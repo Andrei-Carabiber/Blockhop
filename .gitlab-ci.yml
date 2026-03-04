@@ -1,0 +1,18 @@
+image: eclipse-temurin:21
+
+stages:
+  - build
+  - deploy
+
+build:
+  stage: build
+  script:
+    - chmod +x gradlew
+    - ./gradlew build
+
+deploy:
+  stage: deploy
+  script:
+    - echo "Deploy step"
+  only:
+    - dev
