@@ -9,7 +9,7 @@ stages:
   - deploy
 
 before_script:
-  - export GRADLE_USER_HOME="$(pwd)/.gradle"
+  - export GRADLE_USER_HOME=`pwd`/.gradle
 
 compile_job:
   stage: build
@@ -26,7 +26,7 @@ javadoc_job:
   artifacts: 
     when: always
     paths:
-      - build/docs/javadoc
+      - build/docs
     expire_in: 1 hour
 
 test_job:
@@ -35,12 +35,8 @@ test_job:
 
 pages:
   stage: deploy
-  needs:
-    - job: javadoc_job
-      artifacts: true
   script:
-    - mkdir -p public
-    - mv build/docs/javadoc/* public/
+    - mv build/docs/javadoc public
   artifacts:
     paths:
       - public
