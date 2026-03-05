@@ -26,7 +26,7 @@ javadoc_job:
   artifacts: 
     when: always
     paths:
-      - build/docs
+      - build/docs/javadoc
     expire_in: 1 hour
 
 test_job:
