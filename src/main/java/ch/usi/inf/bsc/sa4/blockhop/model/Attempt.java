@@ -4,7 +4,7 @@ package ch.usi.inf.bsc.sa4.blockhop.model;
 public class Attempt {
 
     // private Long id;
-    // private Long userId;
+    // private String userId;
     // private Long levelId;
     // private boolean completed;
     // private LocalDateTime startedAt;
