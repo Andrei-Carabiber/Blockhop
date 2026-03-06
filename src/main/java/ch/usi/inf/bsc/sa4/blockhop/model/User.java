@@ -13,8 +13,7 @@ public class User {
      * @spec.effects creates a new user with the provided SWITCH id and username
      * @param switchId the SWITCH identifier of the user, must not be null and blank
      * @param username the username of the user, must not be null and blank
-     * @throws IllegalArgumentException if switchId or username are null or blank         
-     * @return nothing        
+     * @throws IllegalArgumentException if switchId or username are null or blank                
      */
     public User(String switchId, String username) {
         this.switchId = validateSwitchId(switchId);
