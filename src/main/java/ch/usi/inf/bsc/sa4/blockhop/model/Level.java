@@ -21,11 +21,30 @@ public class Level {
 
 
 public Level(Long id, String name, WorldLayer worldLayer, ObjectLayer objectLayer, ClearCondition clearCondition) {
-        setId(id);
-        setName(name);
-        setWorldLayer(worldLayer);
-        setObjectLayer(objectLayer);
-        setClearCondition(clearCondition);
+    if (id == null || id <= 0) {
+        throw new IllegalArgumentException("Id must be a positive number.");
+    }
+    this.id = id;
+
+    if (name == null || name.isBlank()) {
+        throw new IllegalArgumentException("Name cannot be empty.");
+    }
+    this.name = name;
+
+    if (worldLayer == null) {
+        throw new IllegalArgumentException("WorldLayer cannot be null.");
+    }
+    this.worldLayer = worldLayer;
+
+    if (objectLayer == null) {
+        throw new IllegalArgumentException("ObjectLayer cannot be null.");
+    }
+    this.objectLayer = objectLayer;
+
+    if (clearCondition == null) {
+        throw new IllegalArgumentException("ClearCondition cannot be null.");
+    }
+    this.clearCondition = clearCondition;      
     }
 //get methods
 /**
