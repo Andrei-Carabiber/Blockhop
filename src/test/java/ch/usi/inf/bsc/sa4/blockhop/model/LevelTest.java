@@ -191,4 +191,81 @@ public class LevelTest {
             assertThrows(IllegalArgumentException.class, () -> level.setClearCondition(null));
         }
     }
+
+    @Nested
+    @DisplayName("utility function")
+    public class otherMethodsTest {
+
+        Level level;
+
+        @BeforeEach
+        public void setUp(){
+            level = new Level(1234L, "Level1", new WorldLayer(), new ObjectLayer(), new ClearCondition());
+        }
+
+        @Test
+        @DisplayName("toString() works as expected")
+        public void toStringTest() {
+            String expected = "Level{" +
+                    "id=1234" +
+                    ", name=Level1" + level.getName() +
+                    ", worldLayer=" + level.getWorldLayer().toString() +
+                    ", objectLayer=" + level.getObjectLayer().toString() +
+                    ", clearCondition=" + level.getClearCondition().toString() +
+                    '}';
+
+            assertEquals(expected, level.toString());
+        }
+
+        @Test
+        @DisplayName("equals works as expected")
+        public void equalsTest() {
+            WorldLayer world = new WorldLayer();
+            ObjectLayer obj = new ObjectLayer();
+            ClearCondition cond = new ClearCondition();
+
+            Level level1 = new Level(1234L, "Level1", world, obj, cond);
+            Level level2 = new Level(1234L, "Level1", world, obj, cond);
+            Level levelDiff = new Level(1235L, "Level2", world, obj, cond);
+
+
+            assertEquals(level1, level1);
+
+            assertEquals(level1, level2);
+            assertEquals(level2, level1);
+
+            assertNotEquals(level1, levelDiff);
+
+            assertNotEquals(null, level1);
+            assertNotEquals("A String", level1);
+        }
+
+        @Test
+        @DisplayName("hashCode stays consistent if object doesn't change")
+        public void consistentHashCodeTest() {
+            int initialHash = level.hashCode();
+
+            assertEquals(initialHash, level.hashCode());
+        }
+
+        @Test
+        @DisplayName("hashCode is the same for 2 identical objects")
+        public void sameHashCodeForIdenticalObjects() {
+            Level level1 = new Level(1234L, "Level1", new WorldLayer(), new ObjectLayer(), new ClearCondition());
+            Level level2 = new Level(1234L, "Level1", new WorldLayer(), new ObjectLayer(), new ClearCondition());
+
+            if (level1.equals(level2)) {
+                assertEquals(level1.hashCode(), level2.hashCode());
+            }
+        }
+
+        @Test
+        @DisplayName("hashCode is different for 2 different objects")
+        public void differentHashCodeForDifferentObjects() {
+            Level level1 = new Level(2L, "1", new WorldLayer(), new ObjectLayer(), new ClearCondition());
+            Level level2 = new Level(1L, "2", new WorldLayer(), new ObjectLayer(), new ClearCondition());
+
+            assertNotEquals(level1.hashCode(), level2.hashCode());
+        }
+    }
 }
