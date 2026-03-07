@@ -208,7 +208,7 @@ public class LevelTest {
         public void toStringTest() {
             String expected = "Level{" +
                     "id=1234" +
-                    ", name=Level1" + level.getName() +
+                    ", name=" + level.getName() +
                     ", worldLayer=" + level.getWorldLayer().toString() +
                     ", objectLayer=" + level.getObjectLayer().toString() +
                     ", clearCondition=" + level.getClearCondition().toString() +
