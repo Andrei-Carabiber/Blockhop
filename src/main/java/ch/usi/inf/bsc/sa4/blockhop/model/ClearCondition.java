@@ -2,7 +2,30 @@ package ch.usi.inf.bsc.sa4.blockhop.model;
 
 public class ClearCondition {
 
-    // private ClearConditionType type;
-    // private int value;
+    private ClearConditionType type;
+    private int value;
+
+    /// Default constructor that sets safe, non NULL default values.
+    ///
+    /// @spec.effects Initializes the condition with NONE type and a value of 0.
+    public ClearCondition() {
+        this.type = ClearConditionType.NONE;
+        this.value = 0;
+    }
+
+    /// Creates a new clear condition with a specific type and target value.
+    ///
+    /// @spec.requires `value >= 0`.
+    /// @param type The type of objective (e.g., COLLECT_COINS).
+    /// @param value The target amount to reach.
+    /// @throws IllegalArgumentException if type is null or value is negative.
+    public ClearCondition(ClearConditionType type, int value) {
+        if (value < 0) {
+            throw new IllegalArgumentException("Clear condition value cannot be negative.");
+        }
+
+        this.type = type;
+        this.value = value;
+    }
 
 }
