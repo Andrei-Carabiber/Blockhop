@@ -40,3 +40,8 @@ out/
 .DS_Store
 
 .metals
+
+
+### Postman ###
+.postman/
+postman/
