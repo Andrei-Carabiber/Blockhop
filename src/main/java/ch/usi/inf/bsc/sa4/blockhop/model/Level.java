@@ -1,5 +1,7 @@
 package ch.usi.inf.bsc.sa4.blockhop.model;
 
+import java.util.Objects;
+
 public class Level {
 
     private Long id;
@@ -155,5 +157,53 @@ public Level(Long id, String name, WorldLayer worldLayer, ObjectLayer objectLaye
         if (clearCondition == null) throw new IllegalArgumentException("ClearCondition cannot be null.");
         this.clearCondition = clearCondition;
     }
+
+/**
+ * Returns the name of the level.
+ *
+ * @return a string containing the level name, world layer, object layer, and clear condition
+ */
+    @Override
+    public String toString() {
+        return "Level{" +
+                "id=" + id +
+                ", name=Level1" + name +
+                ", worldLayer=" + worldLayer +
+                ", objectLayer=" + objectLayer +
+                ", clearCondition=" + clearCondition +
+                '}';
+    }
+
+/**
+ * Compares Level with another object.
+ *
+ * @param o the object to compare with the level
+ * @return true if the objects are equal, false otherwise 
+ */
+    @Override
+    public boolean equals(Object o) {
+        return this == o ? true :
+            (o == null || getClass() != o.getClass()) ? false :
+            Objects.equals(id, ((Level) o).id) &&
+            Objects.equals(name, ((Level) o).name) &&
+            Objects.equals(worldLayer, ((Level) o).worldLayer) &&
+            Objects.equals(objectLayer, ((Level) o).objectLayer) &&
+            Objects.equals(clearCondition, ((Level) o).clearCondition);
+    }
+
+/**
+ * Computes the hash code of this Level object.
+ *
+ * @return the hash code of this Level
+ */
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, 
+                            name, 
+                            worldLayer,
+                            objectLayer, 
+                            clearCondition);
+    }
+
 
 }
