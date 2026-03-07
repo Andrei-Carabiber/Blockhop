@@ -6,4 +6,5 @@ public class ObjectLayer {
 
     // private Map<Position, PlacedObject> objects;
 
+    
 }
