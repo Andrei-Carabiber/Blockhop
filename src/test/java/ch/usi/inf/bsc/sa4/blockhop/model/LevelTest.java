@@ -97,6 +97,7 @@ public class LevelTest {
     }
 
     @DisplayName("The setter")
+    @Nested
     public class SetterTest {
 
         Level level;
@@ -104,6 +105,90 @@ public class LevelTest {
         @BeforeEach
         public void setUp(){
             level = new Level(1234L, "Level1", new WorldLayer(), new ObjectLayer(), new ClearCondition());
+        }
+
+        @Test
+        @DisplayName("for id works as expected")
+        public void idSetter() {
+            level.setId(1L);
+            assertEquals(1L, level.getId());
+        }
+
+        @Test
+        @DisplayName("for name works as expected")
+        public void nameSetter() {
+            level.setName("Level2");
+            assertEquals("Level2", level.getName());
+        }
+
+
+        //TODO: Modify test after WorldLayer implementation is complete
+        @Test
+        @DisplayName("for worldLayer works as expected")
+        public void worldLayerSetter() {
+            WorldLayer worldLayer = new WorldLayer();
+            level.setWorldLayer(worldLayer);
+            assertEquals(worldLayer, level.getWorldLayer());
+        }
+
+        //TODO: Modify test after ClearCondition implementation is complete
+        @Test
+        @DisplayName("for clearCondition works as expected")
+        public void clearConditionSetter() {
+            ClearCondition clearCondition = new ClearCondition();
+            level.setClearCondition(clearCondition);
+            assertEquals(clearCondition, level.getClearCondition());
+        }
+
+        //TODO: Modify test after ObjectLayer implementation is complete
+        @Test
+        @DisplayName("for objectLayer works as expected")
+        public void objectLayerSetter() {
+            ObjectLayer objectLayer = new ObjectLayer();
+            level.setObjectLayer(objectLayer);
+            assertEquals(objectLayer, level.getObjectLayer());
+        }
+
+        @Test
+        @DisplayName("for id throws when id is null")
+        @SuppressWarnings("NullAway")
+        public void idSetterThrowsInvalidInputOnNullID() {
+            assertThrows(IllegalArgumentException.class, () -> level.setId(null));
+        }
+
+        @Test
+        @DisplayName("for name throws when name is null")
+        @SuppressWarnings("NullAway")
+        public void nameSetterThrowsInvalidInputOnNullName() {
+            assertThrows(IllegalArgumentException.class, () -> level.setName(null));
+        }
+
+        @Test
+        @DisplayName("for name throws when name is empty string")
+        @SuppressWarnings("NullAway")
+        public void nameSetterThrowsInvalidInputOnEmptyName() {
+            assertThrows(IllegalArgumentException.class, () -> level.setName(""));
+        }
+
+        @Test
+        @DisplayName("for worldLayer throws when worldLayer is null")
+        @SuppressWarnings("NullAway")
+        public void worldLayerSetterThrowsInvalidInputOnNullWorldLayer() {
+            assertThrows(IllegalArgumentException.class, () -> level.setWorldLayer(null));
+        }
+
+        @Test
+        @DisplayName("for objectLayer throws when objectLayer is null")
+        @SuppressWarnings("NullAway")
+        public void objectLayerSetterThrowsInvalidInputOnNullObjectLayer() {
+            assertThrows(IllegalArgumentException.class, () -> level.setObjectLayer(null));
+        }
+
+        @Test
+        @DisplayName("for clearCondition throws when clearCondition is null")
+        @SuppressWarnings("NullAway")
+        public void clearConditionSetterThrowsInvalidInputOnNullClearCondition() {
+            assertThrows(IllegalArgumentException.class, () -> level.setClearCondition(null));
         }
     }
 }
