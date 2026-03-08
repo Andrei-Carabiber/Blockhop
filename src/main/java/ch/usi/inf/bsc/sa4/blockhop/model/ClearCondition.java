@@ -28,4 +28,34 @@ public class ClearCondition {
         this.value = value;
     }
 
+    /// Gets the type of the clear condition.
+    /// @return The condition type.
+    public ClearConditionType getType() {
+        return type;
+    }
+
+    /// Gets the target value of the clear condition.
+    /// @return The target value.
+    public int getValue() {
+        return value;
+    }
+
+    /// Sets the type of the clear condition.
+    /// @spec.modifies this
+    /// @param type The new condition type.
+    public void setType(ClearConditionType type) {
+        this.type = type;
+    }
+
+    /// Sets the target value of the clear condition.
+    /// @spec.requires value >= 0
+    /// @spec.modifies this
+    /// @param value The new target value.
+    /// @throws IllegalArgumentException if value is negative.
+    public void setValue(int value) {
+        if (value < 0) {
+            throw new IllegalArgumentException("Clear condition value cannot be negative.");
+        }
+        this.value = value;
+    }
 }
