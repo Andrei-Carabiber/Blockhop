@@ -83,14 +83,14 @@ public class Position {
     /// @return a string representation of this specific position.
     @Override
     public String toString(){
-        return "Position{x =" + x + ", y =" + y + "}";
+        return "Position{x=" + x + ", y=" + y + "}";
     }
 
     /* METHOD: equals() */
 
     /// Checks if this position is equal to another position.
     /// @spec.requires nothing.
-    /// @spec.effects Returns `true` if `obj` is a `Position` object and its `x` and `y` coordinates are equal to the ones of sthis
+    /// @spec.effects Returns `true` if `obj` is a `Position` object and its `x` and `y` coordinates are equal to the ones of this
     /// `Position` object, otherwise it returns `false`.
     /// @param obj the object that's compared with this position.
     /// @return `true` if this position and `obj` are equal, `false` otherwise.
