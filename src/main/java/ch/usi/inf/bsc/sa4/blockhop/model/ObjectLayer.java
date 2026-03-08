@@ -11,7 +11,7 @@ public class ObjectLayer {
 
     ///
     /// Creates a new empty object layer.
-    /// @spec.require nothing.
+    /// @spec.requires nothing.
     ///
     public ObjectLayer() {
 
@@ -20,7 +20,7 @@ public class ObjectLayer {
 
     ///
     /// Creates a new object layer with the given objects Map.
-    /// @spec.require nothing.
+    /// @spec.requires nothing.
     /// @param objects A map containing the object layer data.
     /// @throws IllegalArgumentException if 'objects == null' or if
     /// objects contains null keys or values.
@@ -45,7 +45,7 @@ public class ObjectLayer {
 
     ///
     /// Returns an unmodifiable copy of 'objects' map.
-    /// @spec.require nothing.
+    /// @spec.requires nothing.
     /// @return a Map that contains the same Position and PlacedObject objects of 'objects'.
     ///
     public Map<Position, PlacedObject> getObjects() {
@@ -55,7 +55,7 @@ public class ObjectLayer {
 
     ///
     /// Returns the PlacedObject at the given position.
-    /// @spec.require nothing.
+    /// @spec.requires nothing.
     /// @return an Optional<PlacedObject>.
     /// @throws IllegalArgumentException if 'pos == null'
     ///
