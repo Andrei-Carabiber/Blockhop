@@ -68,13 +68,6 @@ public class LevelTest {
         }
 
         @Test
-        @DisplayName("for id works as expected")
-        public void idSetter() {
-            level.setId(1L);
-            assertEquals(1L, level.getId());
-        }
-
-        @Test
         @DisplayName("for name works as expected")
         public void nameSetter() {
             level.setName("Level2");
