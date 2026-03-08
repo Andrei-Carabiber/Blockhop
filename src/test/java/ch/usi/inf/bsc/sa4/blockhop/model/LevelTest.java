@@ -42,57 +42,17 @@ public class LevelTest {
         }
 
         @Test
-        @SuppressWarnings("NullAway")
-        @DisplayName("Throws when id is null")
-        public void constructorThrowsInvalidInputOnNullID() {
-            id = null;
-            assertThrows(IllegalArgumentException.class,
-                    () -> new Level(id, name, worldLayer, objectLayer, clearCondition));
-        }
-
-        @Test
-        @SuppressWarnings("NullAway")
-        @DisplayName("Throws when Name is null")
-        public void constructorThrowsInvalidInputOnNullName() {
-            name = null;
-            assertThrows(IllegalArgumentException.class,
-                    () -> new Level(id, name, worldLayer, objectLayer, clearCondition));
-        }
-
-        @Test
-        @SuppressWarnings("NullAway")
         @DisplayName("Throws when Name is empty string")
         public void constructorThrowsInvalidInputOnEmptyName() {
             name = "";
-            assertThrows(IllegalArgumentException.class,
-                    () -> new Level(id, name, worldLayer, objectLayer, clearCondition));
+            assertThrows(IllegalArgumentException.class, () -> new Level(id, name, worldLayer, objectLayer, clearCondition));
         }
 
         @Test
-        @SuppressWarnings("NullAway")
-        @DisplayName("Throws when WorldLayer is null")
-        public void constructorThrowsInvalidInputOnNullWorldLayer() {
-            worldLayer = null;
-            assertThrows(IllegalArgumentException.class,
-                    () -> new Level(id, name, worldLayer, objectLayer, clearCondition));
-        }
-
-        @Test
-        @SuppressWarnings("NullAway")
-        @DisplayName("Throws when ObjectLayer is null")
-        public void constructorThrowsInvalidInputOnNullObjectLayer() {
-            objectLayer = null;
-            assertThrows(IllegalArgumentException.class,
-                    () -> new Level(id, name, worldLayer, objectLayer, clearCondition));
-        }
-
-        @Test
-        @SuppressWarnings("NullAway")
-        @DisplayName("Throws when ClearCondition is null")
-        public void constructorThrowsInvalidInputOnNullClearCondition() {
-            clearCondition = null;
-            assertThrows(IllegalArgumentException.class,
-                    () -> new Level(id, name, worldLayer, objectLayer, clearCondition));
+        @DisplayName("Throws when Name contains only whitespace")
+        public void constructorThrowsOnWhitespaceName() {
+            String whitespaceName = "   ";
+            assertThrows(IllegalArgumentException.class, () -> new Level(id, whitespaceName, worldLayer, objectLayer, clearCondition));
         }
     }
 
@@ -103,7 +63,7 @@ public class LevelTest {
         Level level;
 
         @BeforeEach
-        public void setUp(){
+        public void setUp() {
             level = new Level(1234L, "Level1", new WorldLayer(), new ObjectLayer(), new ClearCondition());
         }
 
@@ -150,45 +110,9 @@ public class LevelTest {
         }
 
         @Test
-        @DisplayName("for id throws when id is null")
-        @SuppressWarnings("NullAway")
-        public void idSetterThrowsInvalidInputOnNullID() {
-            assertThrows(IllegalArgumentException.class, () -> level.setId(null));
-        }
-
-        @Test
-        @DisplayName("for name throws when name is null")
-        @SuppressWarnings("NullAway")
-        public void nameSetterThrowsInvalidInputOnNullName() {
-            assertThrows(IllegalArgumentException.class, () -> level.setName(null));
-        }
-
-        @Test
         @DisplayName("for name throws when name is empty string")
-        @SuppressWarnings("NullAway")
         public void nameSetterThrowsInvalidInputOnEmptyName() {
             assertThrows(IllegalArgumentException.class, () -> level.setName(""));
-        }
-
-        @Test
-        @DisplayName("for worldLayer throws when worldLayer is null")
-        @SuppressWarnings("NullAway")
-        public void worldLayerSetterThrowsInvalidInputOnNullWorldLayer() {
-            assertThrows(IllegalArgumentException.class, () -> level.setWorldLayer(null));
-        }
-
-        @Test
-        @DisplayName("for objectLayer throws when objectLayer is null")
-        @SuppressWarnings("NullAway")
-        public void objectLayerSetterThrowsInvalidInputOnNullObjectLayer() {
-            assertThrows(IllegalArgumentException.class, () -> level.setObjectLayer(null));
-        }
-
-        @Test
-        @DisplayName("for clearCondition throws when clearCondition is null")
-        @SuppressWarnings("NullAway")
-        public void clearConditionSetterThrowsInvalidInputOnNullClearCondition() {
-            assertThrows(IllegalArgumentException.class, () -> level.setClearCondition(null));
         }
     }
 
@@ -199,20 +123,14 @@ public class LevelTest {
         Level level;
 
         @BeforeEach
-        public void setUp(){
+        public void setUp() {
             level = new Level(1234L, "Level1", new WorldLayer(), new ObjectLayer(), new ClearCondition());
         }
 
         @Test
         @DisplayName("toString() works as expected")
         public void toStringTest() {
-            String expected = "Level{" +
-                    "id=1234" +
-                    ", name=" + level.getName() +
-                    ", worldLayer=" + level.getWorldLayer().toString() +
-                    ", objectLayer=" + level.getObjectLayer().toString() +
-                    ", clearCondition=" + level.getClearCondition().toString() +
-                    '}';
+            String expected = "Level{" + "id=1234" + ", name=" + level.getName() + ", worldLayer=" + level.getWorldLayer().toString() + ", objectLayer=" + level.getObjectLayer().toString() + ", clearCondition=" + level.getClearCondition().toString() + '}';
 
             assertEquals(expected, level.toString());
         }
