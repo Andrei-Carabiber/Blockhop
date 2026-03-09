@@ -37,6 +37,7 @@ public class ObjectLayer {
     ///
     /// Returns an unmodifiable copy of 'objects' Map.
     /// @spec.requires nothing.
+    /// @spec.modifies nothing.
     /// @return a Map that contains the same Position and PlacedObject objects of 'objects'.
     ///
     public Map<Position, PlacedObject> getObjects() {
@@ -47,15 +48,15 @@ public class ObjectLayer {
     ///
     /// Returns the PlacedObject at the given position.
     /// @spec.requires nothing.
+    /// @spec.modifies nothing.
     /// @param pos a Position object.
     /// @return a PlacedObject.
     /// @throws IllegalArgumentException if no keys are mapped
-    /// with the given pos.
+    /// with the given pos or the position is invalid (i.e. 'x < 0' or 'y < 0').
     ///
     public PlacedObject getObject(final Position pos) {
 
-        // TO-DO (next milestone): call validate function.
-        // - Check if the Position is valid.
+        validatePosition(pos);
 
         if (!this.objects.containsKey(pos)) {
             throw new IllegalArgumentException("Object " + pos + " does not exist");
@@ -76,5 +77,66 @@ public class ObjectLayer {
     ///
     public void setObjects(Map<Position, PlacedObject> objects) {
         this.objects = new HashMap<>(objects);
+    }
+
+
+    /* OVERRIDDEN METHODS */
+
+    ///
+    /// Returns a string representation of 'this' objects.
+    /// @spec.requires nothing.
+    /// @spec.modifies nothing.
+    /// @return a String containing the ObjectLayer and its contents.
+    ///
+    @Override
+    public String toString() {
+        return "ObjectLayer{objects=" + objects + "}";
+    }
+
+    ///
+    /// Checks of two objects are equal.
+    /// @spec.requires nothing.
+    /// @spec.modifies nothing.
+    /// @param o an Object that has to be compares with the 'this' instance.
+    /// @return a boolean. 'true' if the objects are equal and 'false' if
+    /// they are different.
+    ///
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (getClass() != o.getClass()) return false;
+
+        ObjectLayer that = (ObjectLayer) o;
+        return Objects.equals(objects, that.objects);
+    }
+
+    ///
+    /// Returns the hash code of 'this' ObjectLayer.
+    /// @spec.requires nothing.
+    /// @spec.modifies nothing.
+    /// @return the hash code representation of the Object.
+    ///
+    @Override
+    public int hashCode() {
+        return Objects.hash(objects);
+    }
+
+
+    /* VALIDATION */
+
+    ///
+    /// Validates a Position object.
+    /// @spec.requires nothing.
+    /// @spec.modifies nothing.
+    /// @param position a Position that needs to be validated.
+    /// @return the Position if it is valid.
+    /// @throws IllegalArgumentException if the Position has the parameter 'x < 0'
+    /// or the parameter 'y < 0'.
+    ///
+    private static Position validatePosition(Position position) {
+        if (position.getX() < 0 || position.getY() < 0) {
+            throw new IllegalArgumentException("Invalid position");
+        }
+        return position;
     }
 }
