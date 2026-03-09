@@ -12,6 +12,8 @@ public class ObjectLayer {
     ///
     /// Creates a new empty object layer.
     /// @spec.requires nothing.
+    /// @spec.modifies this.
+    /// @spec.effects assigns 'this.objects' to a new empty hash map.
     ///
     public ObjectLayer() {
 
@@ -19,32 +21,21 @@ public class ObjectLayer {
     }
 
     ///
-    /// Creates a new object layer with the given objects Map.
+    /// Creates a new object layer using the given 'objects' Map.
     /// @spec.requires nothing.
-    /// @param objects A map containing the object layer data.
-    /// @throws IllegalArgumentException if 'objects == null' or if
-    /// objects contains null keys or values.
+    /// @spec.modifies this.
+    /// @spec.effects assigns 'this.objects' to a new hash map with 'objects' map content.
+    /// @param objects a Map<Position, PlacedObject> containing the object layer data.
     ///
     public ObjectLayer(Map<Position, PlacedObject> objects) {
-        if (objects == null) {
-            throw new IllegalArgumentException("objects cannot be null");
-        }
-
-        this.objects = new HashMap<>();
-
-        for (Map.Entry<Position, PlacedObject> entry : objects.entrySet()) {
-            if (entry.getKey() == null || entry.getValue() == null) {
-                throw new IllegalArgumentException("object contains null values");
-            }
-            this.objects.put(entry.getKey(), entry.getValue());
-        }
+        this.objects = new HashMap<>(objects);
     }
 
 
     /* GETTERS (or OBSERVERS) */
 
     ///
-    /// Returns an unmodifiable copy of 'objects' map.
+    /// Returns an unmodifiable copy of 'objects' Map.
     /// @spec.requires nothing.
     /// @return a Map that contains the same Position and PlacedObject objects of 'objects'.
     ///
@@ -56,15 +47,34 @@ public class ObjectLayer {
     ///
     /// Returns the PlacedObject at the given position.
     /// @spec.requires nothing.
-    /// @return an Optional<PlacedObject>.
-    /// @throws IllegalArgumentException if 'pos == null'
+    /// @param pos a Position object.
+    /// @return a PlacedObject.
+    /// @throws IllegalArgumentException if no keys are mapped
+    /// with the given pos.
     ///
-    public Optional<PlacedObject> getObject(final Position pos) {
-        if (pos == null) {
-            throw new IllegalArgumentException("pos cannot be null");
+    public PlacedObject getObject(final Position pos) {
+
+        // TO-DO (next milestone): call validate function.
+        // - Check if the Position is valid.
+
+        if (!this.objects.containsKey(pos)) {
+            throw new IllegalArgumentException("Object " + pos + " does not exist");
         }
 
-        return Optional.ofNullable(this.objects.get(pos));
+        return this.objects.get(pos);
     }
 
+
+    /* SETTERS (or MUTATORS) */
+
+    ///
+    /// Change the current 'objects' Map to the new one.
+    /// @spec.requires nothing.
+    /// @spec.modifies this.
+    /// @spec.effects modifies 'this.objects' using the given Map 'objects'.
+    /// @param objects a Map.
+    ///
+    public void setObjects(Map<Position, PlacedObject> objects) {
+        this.objects = new HashMap<>(objects);
+    }
 }
