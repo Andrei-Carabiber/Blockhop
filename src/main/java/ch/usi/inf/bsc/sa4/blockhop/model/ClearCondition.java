@@ -18,7 +18,7 @@ public class ClearCondition {
     /// @spec.requires `value >= 0`.
     /// @param type The type of objective (e.g., COLLECT_COINS).
     /// @param value The target amount to reach.
-    /// @throws IllegalArgumentException if type is null or value is negative.
+    /// @throws IllegalArgumentException if value is negative.
     public ClearCondition(ClearConditionType type, int value) {
         if (value < 0) {
             throw new IllegalArgumentException("Clear condition value cannot be negative.");
@@ -45,6 +45,10 @@ public class ClearCondition {
     /// @param type The new condition type.
     public void setType(ClearConditionType type) {
         this.type = type;
+    
+        if (type == ClearConditionType.NONE) {
+            this.value = 0;
+        }
     }
 
     /// Sets the target value of the clear condition.
@@ -76,7 +80,7 @@ public class ClearCondition {
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
+        if (getClass() != o.getClass()) return false;
         ClearCondition that = (ClearCondition) o;
         return value == that.value && type == that.type;
     }

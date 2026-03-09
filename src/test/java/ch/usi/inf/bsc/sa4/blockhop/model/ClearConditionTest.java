@@ -5,7 +5,17 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-class ClearConditionTests {
+class ClearConditionTest {
+
+    @Test
+    @DisplayName("Setting type NONE should reset value to 0")
+    public void testNoneTypeResetsValue() {
+        ClearCondition condition = new ClearCondition(ClearConditionType.COLLECT_COINS, 5);
+        condition.setType(ClearConditionType.NONE);
+        
+        assertEquals(ClearConditionType.NONE, condition.getType(), "Type should be NONE after update.");
+        assertEquals(0, condition.getValue(), "Value should be reset to 0 when type is NONE.");
+    }
 
     @Test
     @DisplayName("Tests the default constructor for normal behavior.")
