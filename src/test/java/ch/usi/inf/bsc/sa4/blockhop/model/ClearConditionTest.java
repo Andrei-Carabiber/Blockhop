@@ -90,4 +90,53 @@ class ClearConditionTests {
 
         assertEquals(5, condition.getValue(), "The value should remain unchanged after a failed update attempt.");
     }
+
+    @Test
+    @DisplayName("Tests on `toString`")
+    void testToString() {
+        ClearCondition condition = new ClearCondition(ClearConditionType.BREAK_BOXES, 42);
+        String expected = "ClearCondition{type=BREAK_BOXES, value=42}";
+
+        assertEquals(expected, condition.toString(), "toString should correctly format the type and value.");
+    }
+
+    @Test
+    @DisplayName("Tests on `equals()`")
+    void testEquals() {
+        ClearCondition baseCondition = new ClearCondition(ClearConditionType.COLLECT_COINS, 10);
+
+        // 1. Equality: Same type and same value
+        ClearCondition sameCondition = new ClearCondition(ClearConditionType.COLLECT_COINS, 10);
+        assertEquals(baseCondition, sameCondition, "Objects with the exact same type and value should be equal.");
+
+        // 2. Inequality: Different type
+        ClearCondition differentType = new ClearCondition(ClearConditionType.KILL_SLIMES, 10);
+        assertNotEquals(baseCondition, differentType, "Objects with different types should NOT be equal.");
+
+        // 3. Inequality: Different value
+        ClearCondition differentValue = new ClearCondition(ClearConditionType.COLLECT_COINS, 5);
+        assertNotEquals(baseCondition, differentValue, "Objects with different values should NOT be equal.");
+    }
+
+    @Test
+    @DisplayName("Tests on `equals()` and `hashCode`")
+    void testEqualsAndHashCode() {
+        ClearCondition condition1 = new ClearCondition(ClearConditionType.COLLECT_COINS, 10);
+        ClearCondition condition2 = new ClearCondition(ClearConditionType.COLLECT_COINS, 10);
+        ClearCondition condition3 = new ClearCondition(ClearConditionType.KILL_SLIMES, 10);
+        ClearCondition condition4 = new ClearCondition(ClearConditionType.COLLECT_COINS, 5);
+
+        // Reflexivity
+        assertEquals(condition1, condition1, "An object should be equal to itself.");
+
+        // Symmetry and Equality
+        assertEquals(condition1, condition2, "Two objects with the same type and value should be equal.");
+        assertEquals(condition1.hashCode(), condition2.hashCode(), "Equal objects must have the same hash code.");
+
+        // Inequality
+        assertNotEquals(condition1, condition3, "Objects with different types should not be equal.");
+        assertNotEquals(condition1, condition4, "Objects with different values should not be equal.");
+        assertNotEquals(new Object(), condition1, "Object should not be equal to a different class type.");
+    }
+
 }
