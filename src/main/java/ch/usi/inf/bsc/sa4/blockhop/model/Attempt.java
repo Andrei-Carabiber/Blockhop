@@ -242,6 +242,9 @@ public class Attempt {
         if (completed && endedAt.isEmpty()) {
             throw new IllegalArgumentException("endedAt must be present if completed is true");
         }
+        if (!completed && endedAt.isPresent()) {
+            throw new IllegalArgumentException("endedAt must be empty if completed is false");
+        }
         return completed;
     }
 }
