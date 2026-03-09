@@ -58,4 +58,33 @@ public class ClearCondition {
         }
         this.value = value;
     }
+
+    /// Returns a string representation of the clear condition.
+    /// @return A string detailing the type and value.
+    @Override
+    public String toString() {
+        return "ClearCondition{" +
+                "type=" + type +
+                ", value=" + value +
+                '}';
+    }
+
+    /// Compares this condition to another object for equality.
+    /// Two conditions are equal if they have the same type and value.
+    /// @param o The object to compare with.
+    /// @return true if the objects are equivalent, false otherwise.
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        ClearCondition that = (ClearCondition) o;
+        return value == that.value && type == that.type;
+    }
+
+    /// Generates a hash code for this clear condition.
+    /// @return The hash code based on type and value.
+    @Override
+    public int hashCode() {
+        return java.util.Objects.hash(type, value);
+    }
 }
