@@ -26,14 +26,23 @@ public class ObjectLayerTest {
 
     public static Stream<Arguments> objectLayerMapTestProvider() {
         return Stream.of(
-                Arguments.of(new Position(0,0), new Position(1,0), new PlacedObject(), new PlacedObject()),
-                Arguments.of(new Position(1,1), new Position(2,0), new PlacedObject(), new PlacedObject()),
-                Arguments.of(new Position(1,1), new Position(0,0), new PlacedObject(), new PlacedObject())
-        );
+                Arguments.of(new Position(0,0),
+                        new Position(1,0),
+                        new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER),
+                        new PlacedObject(ObjectType.COIN_BRONZE, ObjectType.COIN_GOLD)),
+                Arguments.of(new Position(1,1),
+                        new Position(2,0),
+                        new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD),
+                        new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER)),
+                Arguments.of(new Position(1,1),
+                        new Position(0,0),
+                        new PlacedObject(ObjectType.COIN_BRONZE, ObjectType.COIN_GOLD),
+                        new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER))
+                        );
     }
 
     @ParameterizedTest(name = "the map should contain the two pairs: " +
-            "<position = {0}, placedObject> and <position2 = {1}, placedObject2>")
+            "<position = {0}, placedObject = {2}> and <position2 = {1}, placedObject2 = {3}>")
     @MethodSource("objectLayerMapTestProvider")
     public void testBasicObjectLayerMap(Position position, Position position2, PlacedObject placedObject, PlacedObject placedObject2) {
 
