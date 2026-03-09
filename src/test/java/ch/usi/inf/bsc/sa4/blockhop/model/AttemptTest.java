@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class AttemptTest {
 
     private static final Long VALID_ID       = 1L;
-    private static final Long VALID_USER_ID  = 2L;
+    private static final String VALID_USER_ID  = "user-123";
     private static final Long VALID_LEVEL_ID = 3L;
 
     private static final LocalDateTime START = LocalDateTime.of(2024, 1, 1, 10, 0, 0);
@@ -57,12 +57,6 @@ class AttemptTest {
         }
 
         @Test
-        @DisplayName("accepts boundary value userId = 1")
-        void boundaryUserIdOne() {
-            assertDoesNotThrow(() -> new Attempt(VALID_ID, 1L, VALID_LEVEL_ID, START));
-        }
-
-        @Test
         @DisplayName("accepts boundary value levelId = 1")
         void boundaryLevelIdOne() {
             assertDoesNotThrow(() -> new Attempt(VALID_ID, VALID_USER_ID, 1L, START));
@@ -94,21 +88,21 @@ class AttemptTest {
         }
 
         @Test
-        @DisplayName("throws when userId is zero")
-        void throwsOnUserIdZero() {
+        @DisplayName("throws when userId is blank")
+        void throwsOnUserIdBlank() {
             IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-                    () -> new Attempt(VALID_ID, 0L, VALID_LEVEL_ID, START));
+                    () -> new Attempt(VALID_ID, "   ", VALID_LEVEL_ID, START));
 
-            assertEquals("userId must be > 0", exception.getMessage());
+            assertEquals("userId must not be blank", exception.getMessage());
         }
 
         @Test
-        @DisplayName("throws when userId is negative")
-        void throwsOnUserIdNegative() {
+        @DisplayName("throws when userId is empty string")
+        void throwsOnUserIdEmpty() {
             IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-                    () -> new Attempt(VALID_ID, -1L, VALID_LEVEL_ID, START));
+                    () -> new Attempt(VALID_ID, "", VALID_LEVEL_ID, START));
 
-            assertEquals("userId must be > 0", exception.getMessage());
+            assertEquals("userId must not be blank", exception.getMessage());
         }
 
         @Test
@@ -214,7 +208,7 @@ class AttemptTest {
             String result = attempt.toString();
 
             assertTrue(result.contains(VALID_ID.toString()));
-            assertTrue(result.contains(VALID_USER_ID.toString()));
+            assertTrue(result.contains(VALID_USER_ID));
             assertTrue(result.contains(VALID_LEVEL_ID.toString()));
             assertTrue(result.contains(START.toString()));
             assertTrue(result.contains("in progress"));
