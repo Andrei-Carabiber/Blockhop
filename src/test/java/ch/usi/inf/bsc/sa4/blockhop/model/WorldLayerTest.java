@@ -8,29 +8,29 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 @DisplayName("In the WorldLayer class")
-public class WorldLayerTest{
+public class WorldLayerTest {
     @Nested
     @DisplayName("the constructor")
-    class ConstructorTest{
+    class ConstructorTest {
 
         int[][] validTiles;
 
         @BeforeEach
-        void setUp(){
+        void setUp() {
             validTiles = new int[WorldLayer.HEIGHT][WorldLayer.WIDTH];
         }
 
         @Test
         @DisplayName("Empty constructor creates a grid with correct zise and zero values")
-        void emptyConstructorCreatesCorrectGrid(){
+        void emptyConstructorCreatesCorrectGrid() {
             WorldLayer layer = new WorldLayer();
             int[][] tiles = layer.getTiles();
 
             assertEquals(WorldLayer.HEIGHT, tiles.length);
             assertEquals(WorldLayer.WIDTH, tiles[0].length);
 
-            for(int y = 0; y <WorldLayer.HEIGHT; y++){
-                for(int x = 0; x < WorldLayer.WIDTH; x++){
+            for (int y = 0; y < WorldLayer.HEIGHT; y++) {
+                for (int x = 0; x < WorldLayer.WIDTH; x++) {
                     assertEquals(0, tiles[y][x]);
                 }
             }
@@ -38,70 +38,120 @@ public class WorldLayerTest{
 
         @Test
         @DisplayName("constructor with tiles copies grid correctly")
-        void constructorCopiesTilesCorrectly(){
+        void constructorCopiesTilesCorrectly() {
             validTiles[3][5] = 7;
             WorldLayer layer = new WorldLayer(validTiles);
 
-            assertEquals(7,layer.getTile(5,3));
+            assertEquals(7, layer.getTile(5, 3));
         }
 
         @Test
         @DisplayName("constructor throws exception when tiles are null")
-        void constructorThrowsWhenTilesNull(){
+        void constructorThrowsWhenTilesNull() {
             assertThrows(IllegalArgumentException.class,
-                () -> new WorldLayer(null)
-            );
+                    () -> new WorldLayer((int[][])null));
         }
 
         @Test
         @DisplayName("constructor throws exception when height is invalid")
-        void constructorThrowsWhenHeightIsInvalid(){
+        void constructorThrowsWhenHeightIsInvalid() {
             int[][] invalid = new int[1][WorldLayer.WIDTH];
 
             assertThrows(IllegalArgumentException.class,
-                () -> new WorldLayer(invalid)
-            );
+                    () -> new WorldLayer(invalid));
         }
 
         @Test
         @DisplayName("constructor throws exception when width is invalid")
-        void constructorThrowsWhenWidthIsInvalid(){
+        void constructorThrowsWhenWidthIsInvalid() {
             int[][] invalid = new int[WorldLayer.HEIGHT][1];
 
             assertThrows(IllegalArgumentException.class,
-                () -> new WorldLayer(invalid)
-            );
+                    () -> new WorldLayer(invalid));
         }
     }
 
     @Nested
     @DisplayName("toString()")
-    class ToStringTest{
+    class ToStringTest {
         WorldLayer layer;
-        
+
         @BeforeEach
-        void setUp(){
+        void setUp() {
             layer = new WorldLayer();
         }
 
-        //TODO: test if string contains width, height, tile
+        @Test
+        @DisplayName("contains width height and tile information")
+        void toStringContainsExpectedFields() {
+            String result = layer.toString();
+
+            assertTrue(result.contains("WorldLayer"));
+            assertTrue(result.contains("width=" + WorldLayer.WIDTH));
+            assertTrue(result.contains("height=" + WorldLayer.HEIGHT));
+            assertTrue(result.contains("tiles="));
+        }
 
     }
 
     @Nested
     @DisplayName("equals()")
-    class EqualsTest{
+    class EqualsTest {
         int[][] tiles;
 
         @BeforeEach
-        void setUp(){
+        void setUp() {
             tiles = new int[WorldLayer.HEIGHT][WorldLayer.WIDTH];
         }
-        //TODO: test if it returns true when comparing to itself
-        //TODO: test if it returns true when comparing to identical one
-        //TODO: test if it returns false when comparing to one with different grid
-        //TODO: test if it returns false when comparing to null
-        //TODO: test if it returns true when comparing to another object of diff type
-        
+
+        @Test
+        @DisplayName("returns true when comparing object to itself")
+        void equalsSameObject() {
+            WorldLayer layer = new WorldLayer();
+
+            assertEquals(layer, layer);
+        }
+
+        @Test
+        @DisplayName("returns true when tile grids are identical")
+        void equalsSameTiles() {
+            tiles[2][4] = 9;
+
+            WorldLayer firstLayer = new WorldLayer(tiles);
+            WorldLayer secondLayer = new WorldLayer(tiles);
+
+            assertEquals(firstLayer, secondLayer);
+        }
+
+        @Test
+        @DisplayName("returns false when tile grids differ")
+        void equalsDifferentTiles() {
+            int[][] tiles1 = new int[WorldLayer.HEIGHT][WorldLayer.WIDTH];
+            int[][] tiles2 = new int[WorldLayer.HEIGHT][WorldLayer.WIDTH];
+
+            tiles1[1][1] = 2;
+            tiles2[1][1] = 6;
+
+            WorldLayer firstLayer = new WorldLayer(tiles1);
+            WorldLayer secondLayer = new WorldLayer(tiles2);
+
+            assertNotEquals(firstLayer, secondLayer);
+        }
+
+        @Test
+        @DisplayName("returns false when comparing to null")
+        void equalsNull() {
+            WorldLayer layer = new WorldLayer();
+
+            assertNotEquals(layer,null);
+        }
+
+        @Test
+        @DisplayName("returns false when comparing with different type")
+        void equalsDifferentType() {
+            WorldLayer layer = new WorldLayer();
+
+            assertNotEquals("string", layer);
+        }
     }
 }
