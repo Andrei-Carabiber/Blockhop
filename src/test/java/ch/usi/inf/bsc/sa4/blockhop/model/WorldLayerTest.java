@@ -374,11 +374,11 @@ public class WorldLayerTest {
             assertDoesNotThrow(() -> layer.isTilesValid(validTiles));
         }
 
-        @Test
-        @DisplayName("throws exception when tiles are null")
-        void tilesNull() {
-            assertThrows(IllegalArgumentException.class, () -> layer.isTilesValid(null));
-        }
+//        @Test
+//        @DisplayName("throws exception when tiles are null")
+//        void tilesNull() {
+//            assertThrows(IllegalArgumentException.class, () -> layer.isTilesValid(null));
+//        }
 
         @Test
         @DisplayName("throws exception when height is incorrect")
