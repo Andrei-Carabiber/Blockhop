@@ -40,3 +40,6 @@ out/
 .DS_Store
 
 .metals
+
+### Environment variables ###
+.env
