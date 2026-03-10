@@ -34,6 +34,10 @@ tasks.named('test') {
 	useJUnitPlatform()
 }
 
+tasks.withType(Test) {
+	failOnNoDiscoveredTests = false
+}
+
 javadoc {
 	options.tags = [ "spec.requires:cm:Requires:", "returns", "spec.effects:cm:Effects:", "spec.modifies:cm:Modifies:"  ]
 }
