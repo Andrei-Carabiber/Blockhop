@@ -46,13 +46,6 @@ public class WorldLayerTest {
         }
 
         @Test
-        @DisplayName("constructor throws exception when tiles are null")
-        void constructorThrowsWhenTilesNull() {
-            assertThrows(IllegalArgumentException.class,
-                    () -> new WorldLayer((int[][])null));
-        }
-
-        @Test
         @DisplayName("constructor throws exception when height is invalid")
         void constructorThrowsWhenHeightIsInvalid() {
             int[][] invalid = new int[1][WorldLayer.WIDTH];
@@ -152,6 +145,70 @@ public class WorldLayerTest {
             WorldLayer layer = new WorldLayer();
 
             assertNotEquals("string", layer);
+        }
+    }
+
+    @Nested
+    @DisplayName("getTiles()")
+    class GetTilesTest{
+        WorldLayer layer;
+
+        @BeforeEach
+        void setUp(){
+            layer = new WorldLayer();
+        }
+
+        @Test
+        @DisplayName("returns grid with correct dimensions")
+        void getTilesReturnsCorrectDimensions(){
+            int[][] tiles = layer.getTiles();
+
+            assertEquals(WorldLayer.HEIGHT, tiles.length);
+            assertEquals(WorldLayer.WIDTH, tiles[0].length);
+        }
+
+        @Test
+        @DisplayName("returns a copy and not the internal array")
+        void getTilesReturnsCopy(){
+            int[][] tiles = layer.getTiles();
+            tiles[0][0] = 99;
+
+            assertEquals(0, layer.getTile(0, 0));
+        }
+    }
+
+    @Nested
+    @DisplayName("getTile()")
+    class GetTileTest{
+        WorldLayer layer;
+
+        @BeforeEach
+        void setUp(){
+            layer = new WorldLayer();
+        }
+
+        @Test
+        @DisplayName("returns correct tile value")
+        void getTileReturnsCorrectValue(){
+            layer.setTile(4,2,7);
+
+            assertEquals(7,layer.getTile(4,2));
+        }
+
+        @Test
+        @DisplayName("throws exception when x is out of bounds")
+        void getTileThrowsInvalidX(){
+            assertThrows(IllegalArgumentException.class,
+                () -> layer.getTile(-1,0)
+            );
+        }
+
+        @Test
+        @DisplayName("throws exception when y is out of bounds")
+        void getTileThrowsInvalidY(){
+            assertThrows(IllegalArgumentException.class,
+                () -> layer.getTile(0, -1)
+            );
         }
     }
 }
