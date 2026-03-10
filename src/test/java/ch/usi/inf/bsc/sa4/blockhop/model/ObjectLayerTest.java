@@ -6,6 +6,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
+import java.lang.reflect.Executable;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.stream.Stream;
@@ -17,14 +18,14 @@ public class ObjectLayerTest {
 
     @Test
     @DisplayName("method ObjectLayer() should work as expected")
-    public void testBasicObjectLayer() {
+    public void testObjectLayerEmptyConstructor() {
         ObjectLayer objectLayer = new ObjectLayer();
 
         assertNotNull(objectLayer);
         assertTrue(objectLayer.getObjects().isEmpty());
     }
 
-    public static Stream<Arguments> objectLayerMapTestProvider() {
+    public static Stream<Arguments> objectLayerConstructorTestProvider() {
         return Stream.of(
                 Arguments.of(new Position(0,0),
                         new Position(1,0),
@@ -43,8 +44,8 @@ public class ObjectLayerTest {
 
     @ParameterizedTest(name = "the map should contain the two pairs: " +
             "<position = {0}, placedObject = {2}> and <position2 = {1}, placedObject2 = {3}>")
-    @MethodSource("objectLayerMapTestProvider")
-    public void testBasicObjectLayerMap(Position position, Position position2, PlacedObject placedObject, PlacedObject placedObject2) {
+    @MethodSource("objectLayerConstructorTestProvider")
+    public void testObjectLayerConstructor(Position position, Position position2, PlacedObject placedObject, PlacedObject placedObject2) {
 
         Map<Position, PlacedObject> objects = new HashMap<>();
         objects.put(position, placedObject);
@@ -59,5 +60,120 @@ public class ObjectLayerTest {
         assertEquals(placedObject2, objectLayer.getObjects().get(position2));
     }
 
+    public static Stream<Arguments> objectLayerObjectGetterTestProvider() {
+        return Stream.of(
+                Arguments.of(new ObjectLayer(Map.of(
+                        new Position(1,1), new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER),
+                        new Position(2,2), new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD),
+                        new Position(3,3), new PlacedObject(ObjectType.BOX, ObjectType.COIN_BRONZE)
+                )), new Position(1,1), new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER)),
+                Arguments.of(new ObjectLayer(Map.of(
+                        new Position(2,2), new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER)
+                )), new Position(2, 2), new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER))
+        );
+    }
+
+    @ParameterizedTest(name = "calling getObject(final Position {1}) on {0} should return {2}.")
+    @MethodSource("objectLayerObjectGetterTestProvider")
+    public void testObjectLayerObjectGetter(ObjectLayer objectLayer, Position position, PlacedObject expectedResult) {
+        PlacedObject result = objectLayer.getObject(position);
+        assertEquals(expectedResult, result);
+    }
+
+    public static Stream<Arguments> objectLayerObjectGetterInvalidTestProvider() {
+        return Stream.of(
+                Arguments.of(new ObjectLayer(Map.of()), new Position(1, 1)),
+                Arguments.of(new ObjectLayer(Map.of(
+                        new Position(1,1), new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER),
+                        new Position(2,2), new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD),
+                        new Position(3,3), new PlacedObject(ObjectType.BOX, ObjectType.COIN_BRONZE)
+                )), new Position(4,4))
+        );
+    }
+
+    @ParameterizedTest(name = "calling getObject(final Position {1}) on {0} should throw an IllegalArgumentException.")
+    @MethodSource("objectLayerObjectGetterInvalidTestProvider")
+    public void testObjectLayerObjectGetterInvalidPosition(ObjectLayer objectLayer, Position position) {
+        assertThrows(IllegalArgumentException.class, () -> objectLayer.getObject(position));
+    }
+
+    public static Stream<Arguments> objectsLayerSetTestProvider() {
+        return Stream.of(
+                Arguments.of(Map.of(
+                    new Position(1,1), new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER),
+                    new Position(2,2), new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD),
+                    new Position(3,3), new PlacedObject(ObjectType.BOX, ObjectType.COIN_BRONZE)
+                )),
+                Arguments.of(Map.of(
+                    new Position(2,2), new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER)
+                )),
+                Arguments.of(Map.of())
+        );
+    }
+
+    @ParameterizedTest(name = "the map should contain the 'objects' parameter pairs:" +
+            " {0}")
+    @MethodSource("objectsLayerSetTestProvider")
+
+    public void testSetObjects(Map<Position, PlacedObject> objects) {
+        ObjectLayer objectLayer = new ObjectLayer();
+        objectLayer.setObjects(objects);
+
+        assertNotNull(objectLayer.getObjects());
+        assertEquals(objects, objectLayer.getObjects());
+    }
+
+    public static Stream<Arguments> objectsLayerEqualsTestProvider() {
+        return Stream.of(
+                Arguments.of(new ObjectLayer(Map.of(
+                        new Position(1,1), new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER),
+                        new Position(2,2), new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD),
+                        new Position(3,3), new PlacedObject(ObjectType.BOX, ObjectType.COIN_BRONZE)
+                )), new ObjectLayer(Map.of(
+                        new Position(1,1), new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER),
+                        new Position(2,2), new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD),
+                        new Position(3,3), new PlacedObject(ObjectType.BOX, ObjectType.COIN_BRONZE)
+                )), true),
+                Arguments.of(new ObjectLayer(Map.of(
+                        new Position(1,1), new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER),
+                        new Position(2,2), new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD),
+                        new Position(3,3), new PlacedObject(ObjectType.BOX, ObjectType.COIN_BRONZE)
+                )), new ObjectLayer(Map.of(
+                        new Position(3,3), new PlacedObject(ObjectType.BOX, ObjectType.COIN_BRONZE),
+                        new Position(2,2), new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD),
+                        new Position(1,1), new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER)
+                )), true),
+                Arguments.of(new ObjectLayer(Map.of(
+                        new Position(1,1), new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER),
+                        new Position(2,2), new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD),
+                        new Position(3,3), new PlacedObject(ObjectType.BOX, ObjectType.COIN_BRONZE)
+                )), new ObjectLayer(Map.of(
+                        new Position(3,3), new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER),
+                        new Position(2,2), new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD)
+                )), false)
+        );
+    }
+
+    @ParameterizedTest(name = "calling equals(Object {1}) on {0} should return {2}")
+    @MethodSource("objectsLayerEqualsTestProvider")
+    public void testObjectLayerEquals(ObjectLayer objectLayer, ObjectLayer objectLayer2, boolean expected) {
+        assertEquals(objectLayer.equals(objectLayer2), expected);
+    }
+
+
+    @Test
+    @DisplayName("method toString() should work as expected")
+    public void testObjectLayerToString() {
+        ObjectLayer objectLayer = new ObjectLayer(Map.of(
+                new Position(1,1), new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER),
+                new Position(1,2), new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD)
+        ));
+
+        String result = objectLayer.toString();
+
+        assertTrue(result.startsWith("ObjectLayer{objects="));
+        assertTrue(result.contains("Position{x=1, y=1}=PlacedObject{type=BOX, content=COIN_SILVER}"));
+        assertTrue(result.contains("Position{x=1, y=2}=PlacedObject{type=BOX, content=COIN_GOLD}"));
+    }
 
 }

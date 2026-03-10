@@ -56,8 +56,6 @@ public class ObjectLayer {
     ///
     public PlacedObject getObject(final Position pos) {
 
-        validatePosition(pos);
-
         if (!this.objects.containsKey(pos)) {
             throw new IllegalArgumentException("Object " + pos + " does not exist");
         }
@@ -121,22 +119,4 @@ public class ObjectLayer {
         return Objects.hash(objects);
     }
 
-
-    /* VALIDATION */
-
-    ///
-    /// Validates a Position object.
-    /// @spec.requires nothing.
-    /// @spec.modifies nothing.
-    /// @param position a Position that needs to be validated.
-    /// @return the Position if it is valid.
-    /// @throws IllegalArgumentException if the Position has the parameter 'x < 0'
-    /// or the parameter 'y < 0'.
-    ///
-    private static Position validatePosition(Position position) {
-        if (position.getX() < 0 || position.getY() < 0) {
-            throw new IllegalArgumentException("Invalid position");
-        }
-        return position;
-    }
 }
