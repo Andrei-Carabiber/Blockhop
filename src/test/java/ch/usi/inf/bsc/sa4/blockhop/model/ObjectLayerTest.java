@@ -6,7 +6,6 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
-import java.lang.reflect.Executable;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.stream.Stream;
@@ -58,6 +57,28 @@ public class ObjectLayerTest {
         assertEquals(objects, objectLayer.getObjects());
         assertEquals(placedObject, objectLayer.getObjects().get(position));
         assertEquals(placedObject2, objectLayer.getObjects().get(position2));
+    }
+
+    @Test
+    @DisplayName("getObjects() should work as expected")
+    public void testObjectLayerObjectsGetter() {
+        Map<Position, PlacedObject> objects = Map.of(
+                new Position(1,1), new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER),
+                new Position(1,2), new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD));
+        ObjectLayer objectLayer = new ObjectLayer(objects);
+
+        assertNotNull(objectLayer);
+        assertEquals(objects, objectLayer.getObjects());
+    }
+
+    @Test
+    @DisplayName("getObjects() should return an unmodifiable map.")
+    public void testObjectLayerGetObjectsUnmodifiable() {
+        ObjectLayer objectLayer = new ObjectLayer(Map.of());
+        Map<Position, PlacedObject> objects = objectLayer.getObjects();
+
+        assertThrows(UnsupportedOperationException.class, () -> objects.put(new Position(1,1), new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER)));
+
     }
 
     public static Stream<Arguments> objectLayerObjectGetterTestProvider() {
@@ -124,6 +145,8 @@ public class ObjectLayerTest {
     }
 
     public static Stream<Arguments> objectsLayerEqualsTestProvider() {
+        ObjectLayer objectLayer = new ObjectLayer();
+
         return Stream.of(
                 Arguments.of(new ObjectLayer(Map.of(
                         new Position(1,1), new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER),
@@ -150,14 +173,16 @@ public class ObjectLayerTest {
                 )), new ObjectLayer(Map.of(
                         new Position(3,3), new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER),
                         new Position(2,2), new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD)
-                )), false)
+                )), false),
+                Arguments.of(objectLayer, objectLayer, true),
+                Arguments.of(objectLayer, "This is not equal.", false)
         );
     }
 
     @ParameterizedTest(name = "calling equals(Object {1}) on {0} should return {2}")
     @MethodSource("objectsLayerEqualsTestProvider")
-    public void testObjectLayerEquals(ObjectLayer objectLayer, ObjectLayer objectLayer2, boolean expected) {
-        assertEquals(objectLayer.equals(objectLayer2), expected);
+    public void testObjectLayerEquals(ObjectLayer objectLayer, Object object, boolean expected) {
+        assertEquals(expected, objectLayer.equals(object));
     }
 
 
@@ -176,4 +201,18 @@ public class ObjectLayerTest {
         assertTrue(result.contains("Position{x=1, y=2}=PlacedObject{type=BOX, content=COIN_GOLD}"));
     }
 
+    @Test
+    @DisplayName("hashCode() should work as expected.")
+    public void testObjectLayerHashCode() {
+        Map<Position, PlacedObject> objects = Map.of(
+                new Position(1,1), new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER),
+                new Position(2,1), new PlacedObject(ObjectType.COIN_GOLD, ObjectType.COIN_SILVER)
+        );
+
+        ObjectLayer objectLayer = new ObjectLayer(objects);
+        ObjectLayer objectLayer2 = new ObjectLayer(objects);
+
+        assertTrue(objectLayer.equals(objectLayer2));
+        assertEquals(objectLayer.hashCode(), objectLayer2.hashCode());
+    }
 }

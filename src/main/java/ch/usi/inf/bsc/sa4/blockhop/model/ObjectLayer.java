@@ -28,6 +28,7 @@ public class ObjectLayer {
     /// @param objects a Map<Position, PlacedObject> containing the object layer data.
     ///
     public ObjectLayer(Map<Position, PlacedObject> objects) {
+
         this.objects = new HashMap<>(objects);
     }
 
@@ -52,7 +53,7 @@ public class ObjectLayer {
     /// @param pos a Position object.
     /// @return a PlacedObject.
     /// @throws IllegalArgumentException if no keys are mapped
-    /// with the given pos or the position is invalid (i.e. 'x < 0' or 'y < 0').
+    /// with the given pos.
     ///
     public PlacedObject getObject(final Position pos) {
 
@@ -92,10 +93,10 @@ public class ObjectLayer {
     }
 
     ///
-    /// Checks of two objects are equal.
+    /// Checks if two objects are equal.
     /// @spec.requires nothing.
     /// @spec.modifies nothing.
-    /// @param o an Object that has to be compares with the 'this' instance.
+    /// @param o an Object that has to be compared with the 'this' instance.
     /// @return a boolean. 'true' if the objects are equal and 'false' if
     /// they are different.
     ///
