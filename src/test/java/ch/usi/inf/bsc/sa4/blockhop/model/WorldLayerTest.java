@@ -154,4 +154,195 @@ public class WorldLayerTest {
             assertNotEquals("string", layer);
         }
     }
+
+
+
+    @Nested
+    @DisplayName("hashcode()")
+    class HashcodeTest {
+        WorldLayer layer;
+
+        @BeforeEach
+        void setUp() {
+            layer = new WorldLayer();
+        }
+
+
+        @Test
+        @DisplayName("hashcode must be consistent")
+        void hashCodeConsistent() {
+            int first = layer.hashCode();
+            int second = layer.hashCode();
+
+            assertEquals(first, second);
+        }
+
+        @Test
+        @DisplayName("equal objects must have same hashcode")
+        void sameTilesSameHashCode() {
+            int[][] tiles = new int[WorldLayer.HEIGHT][WorldLayer.WIDTH];
+            tiles[4][10] = 3;
+
+            WorldLayer first = new WorldLayer(tiles);
+            WorldLayer second = new WorldLayer(tiles);
+
+            assertEquals(first.hashCode(), second.hashCode());
+        }
+
+        @Test
+        @DisplayName("different objects must have different hashcodes")
+        void differentTilesDifferentHashCode() {
+            int[][] tiles1 = new int[WorldLayer.HEIGHT][WorldLayer.WIDTH];
+            int[][] tiles2 = new int[WorldLayer.HEIGHT][WorldLayer.WIDTH];
+
+            tiles1[1][1] = 2;
+            tiles2[1][1] = 7;
+
+            WorldLayer first = new WorldLayer(tiles1);
+            WorldLayer second = new WorldLayer(tiles2);
+
+            assertNotEquals(first.hashCode(), second.hashCode());
+        }
+
+
+    }
+
+
+    @Nested
+    @DisplayName("setTile()")
+    class SetTileTest {
+        WorldLayer layer;
+
+        @BeforeEach
+        void setUp() {
+            layer = new WorldLayer();
+        }
+
+        @Test
+        @DisplayName("sets tile correctly for valid coordinates and valid gid")
+        void setTileValid() {
+            layer.setTile(5, 3, 9);
+
+            assertEquals(9, layer.getTile(5, 3));
+        }
+
+        @Test
+        @DisplayName("throws exception when gid is negative")
+        void setTileNegativeGid() {
+            assertThrows(IllegalArgumentException.class, () -> layer.setTile(5, 3, -1));
+        }
+
+        @Test
+        @DisplayName("throws exception when x is out of bounds")
+        void setTileXOutOfBounds() {
+            assertThrows(IllegalArgumentException.class, () -> layer.setTile(WorldLayer.WIDTH, 5, 1));
+        }
+
+        @Test
+        @DisplayName("throws exception when y is out of bounds")
+        void setTileYOutOfBounds() {
+            assertThrows(IllegalArgumentException.class, () -> layer.setTile(5, WorldLayer.HEIGHT, 1));
+        }
+
+        @Test
+        @DisplayName("throws exception when coordinates are negative")
+        void setTileNegativeCoordinates() {
+            assertThrows(IllegalArgumentException.class, () -> layer.setTile(-1, -1, 3));
+        }
+
+
+    }
+
+
+    @Nested
+    @DisplayName("checkBounds()")
+    class checkBoundsTest {
+
+        WorldLayer layer;
+
+        @BeforeEach
+        void setUp() {
+            layer = new WorldLayer();
+        }
+
+        @Test
+        @DisplayName("does not throw for valid coordinates")
+        void validCoordinates() {
+            assertDoesNotThrow(() -> layer.checkBounds(0,0));
+            assertDoesNotThrow(() -> layer.checkBounds(WorldLayer.WIDTH - 1, WorldLayer.HEIGHT - 1));
+        }
+
+        @Test
+        @DisplayName("throws exception when x is negative")
+        void xNegative() {
+            assertThrows(IllegalArgumentException.class, () -> layer.checkBounds(-1, 0));
+        }
+
+        @Test
+        @DisplayName("throws exception when y is negative")
+        void yNegative() {
+            assertThrows(IllegalArgumentException.class, () -> layer.checkBounds(0, -1));
+        }
+
+        @Test
+        @DisplayName("throws exception when x >= WIDTH")
+        void xTooLarge() {
+            assertThrows(IllegalArgumentException.class, () -> layer.checkBounds(WorldLayer.WIDTH, 0));
+        }
+
+        @Test
+        @DisplayName("throws exception when y >= HEIGHT")
+        void yTooLarge() {
+            assertThrows(IllegalArgumentException.class, () -> layer.checkBounds(0, WorldLayer.HEIGHT));
+        }
+
+
+    }
+
+    @Nested
+    @DisplayName("isTilesValid()")
+    class isTilesValidTest {
+        WorldLayer layer;
+
+        @BeforeEach
+        void setUp() {
+            layer = new WorldLayer();
+        }
+
+        @Test
+        @DisplayName("does not throw for valid tiles array")
+        void validTiles() {
+            int[][] validTiles = new int[WorldLayer.HEIGHT][WorldLayer.WIDTH];
+
+            assertDoesNotThrow(() -> layer.isTilesValid(validTiles));
+        }
+
+        @Test
+        @DisplayName("throws exception when tiles are null")
+        void tilesNull() {
+            assertThrows(IllegalArgumentException.class, () -> layer.isTilesValid(null));
+        }
+
+        @Test
+        @DisplayName("throws exception when height is incorrect")
+        void invalidHeight() {
+            int[][] invalid = new int[10][WorldLayer.WIDTH];
+
+            assertThrows(IllegalArgumentException.class, () -> layer.isTilesValid(invalid));
+        }
+
+        @Test
+        @DisplayName("throws exception when width is incorrect")
+        void invalidWidth() {
+            int[][] invalid = new int[WorldLayer.HEIGHT][10];
+
+            assertThrows(IllegalArgumentException.class, () -> layer.isTilesValid(invalid));
+        }
+
+
+    }
+
+
+
+
 }
