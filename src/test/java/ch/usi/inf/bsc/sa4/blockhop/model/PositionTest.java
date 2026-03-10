@@ -9,6 +9,7 @@ import org.junit.jupiter.api.function.Executable;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 public class PositionTest {
     public static Stream<Arguments> validPositionsProvider(){
@@ -95,5 +96,42 @@ public class PositionTest {
             executable,
             () -> "setY() set y to a negative value"
         );
+    }
+
+    @Test
+    @DisplayName("toString() returns the expected string representation")
+    void toStringReturnsExpectedRepresentation(){
+        Position position = new Position(3, 5);
+        assertEquals("Position{x=3, y=5}", position.toString(),
+        () -> "toString() didn't return the expected representation");
+    }
+    
+    @Test
+    @DisplayName("equals() returns true for positions with the same coordinates")
+    void equalsReturnsTrueForSameCoordinates(){
+        Position first = new Position(3, 5);
+        Position second = new Position(3, 5);
+        assertEquals(first, second, 
+            () -> "Two positions with the same coordinates should be equal"
+        );
+    }
+
+    @Test
+    @DisplayName("equals() returns false for positions with different coordinates")
+    void equalsReturnsFalseForDifferentCoordinates(){
+        Position first = new Position(3, 5);
+        Position second = new Position(5, 3);
+        assertNotEquals(first, second, 
+            () -> "Two positions with different coordinates shouldn't be equal"
+        );
+    }
+
+    @Test
+    @DisplayName("hashCode() returns the same value for equal positions")
+    void hashCodeIsConsistentWithEquals(){
+        Position first = new Position(3, 5);
+        Position second = new Position(3, 5);
+        assertEquals(first.hashCode(), second.hashCode(), 
+            () -> "Equal positions should have the same hash code");
     }
 }

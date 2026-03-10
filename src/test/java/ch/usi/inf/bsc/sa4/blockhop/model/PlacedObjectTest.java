@@ -9,6 +9,7 @@ import org.junit.jupiter.api.function.Executable;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 public class PlacedObjectTest{
     public static Stream<Arguments> validBoxContentsProvider(){
@@ -136,5 +137,42 @@ public class PlacedObjectTest{
             () -> "setContent() shouldn't change the type");
         assertEquals(ObjectType.ENEMY_SLIME, placedObject.getContent(),
             () -> "setContent() didn't update the content correctly");
+    }
+
+    @Test
+    @DisplayName("toString() returns the expected string representation")
+    void toStringReturnsExpectedRepresentation(){
+        PlacedObject placedObject = new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD);
+        assertEquals("PlacedObject{type=BOX, content=COIN_GOLD}", placedObject.toString(),
+            () -> "toString() didn't return the expected representation");
+    }
+
+    @Test
+    @DisplayName("equals() returns true for placed objects with the same type and content")
+    void equalsReturnsTrueForSameTypeAndContent(){
+        PlacedObject first = new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD);
+        PlacedObject second = new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD);
+        assertEquals(first, second, 
+            () -> "Two placed objects with the same type and content should be equal"
+        );
+    }
+
+    @Test
+    @DisplayName("equals() returns false for placed objects with different type or content")
+    void equalsReturnsFalseForDifferentTypeOrContent(){
+        PlacedObject first = new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD);
+        PlacedObject second = new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER);
+        assertNotEquals(first, second, 
+            () -> "Two placed objects with different type or content shouldn't be equal"
+        );
+    }
+
+    @Test
+    @DisplayName("hashCode() returns the same value for equal placed objects")
+    void hashCodeIsConsistentWithEquals(){
+        PlacedObject first = new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD);
+        PlacedObject second = new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD);
+        assertEquals(first.hashCode(), second.hashCode(), 
+            () -> "Equal placed objects should have the same hash code");
     }
 }
