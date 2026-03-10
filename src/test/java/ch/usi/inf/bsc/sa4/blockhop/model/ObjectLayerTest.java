@@ -29,14 +29,14 @@ public class ObjectLayerTest {
                 Arguments.of(new Position(0,0),
                         new Position(1,0),
                         new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER),
-                        new PlacedObject(ObjectType.COIN_BRONZE, ObjectType.COIN_GOLD)),
+                        new PlacedObject(ObjectType.COIN_BRONZE, ObjectType.NONE)),
                 Arguments.of(new Position(1,1),
                         new Position(2,0),
                         new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD),
                         new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER)),
                 Arguments.of(new Position(1,1),
                         new Position(0,0),
-                        new PlacedObject(ObjectType.COIN_BRONZE, ObjectType.COIN_GOLD),
+                        new PlacedObject(ObjectType.COIN_BRONZE, ObjectType.NONE),
                         new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER))
                         );
     }
@@ -206,7 +206,7 @@ public class ObjectLayerTest {
     public void testObjectLayerHashCode() {
         Map<Position, PlacedObject> objects = Map.of(
                 new Position(1,1), new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER),
-                new Position(2,1), new PlacedObject(ObjectType.COIN_GOLD, ObjectType.COIN_SILVER)
+                new Position(2,1), new PlacedObject(ObjectType.COIN_GOLD, ObjectType.NONE)
         );
 
         ObjectLayer objectLayer = new ObjectLayer(objects);

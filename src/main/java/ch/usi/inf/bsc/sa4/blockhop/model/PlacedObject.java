@@ -20,6 +20,22 @@ public class PlacedObject {
         objectType == ObjectType.COIN_GOLD;
     }
 
+    /* HELPER FUNCTION TO CHECK IF THE TYPE-CONTENT PAIR IS CORRECT */
+
+    /// Returns `true` if the given type-content pair is valid.
+    /// @spec.requires nothing.
+    /// @spec.effects Returns `true` if a box contains either a coin or `NONE`,
+    /// or if a non-box object contains `NONE`; otherwise, it returns `false`.
+    /// @param type the object type to check.
+    /// @param content the content to check.
+    /// @return `true` if the type-content pair is valid, `false` otherwise.
+    private boolean isValidContentForType(ObjectType type, ObjectType content){
+        if(type == ObjectType.BOX){
+            return content == ObjectType.NONE || isCoin(content);
+        }
+        return content == ObjectType.NONE;
+    }
+
     /* CONSTRUCTOR */
 
     /// Creates a placed object with the given type and content.
@@ -28,10 +44,11 @@ public class PlacedObject {
     /// @spec.effects Creates a `PlacedObject` with the given `type` and `content`.
     /// @param type the type of the placed object.
     /// @param content the content of the placed object.
-    /// @throws IllegalArgumentException if `type == ObjectType.BOX` and `content` is not a coin.
+    /// @throws IllegalArgumentException if `type == ObjectType.BOX` and `content` is neither a coin nor `NONE`,
+    /// or if `type != ObjectType.BOX` and `content != ObjectType.NONE`.
     public PlacedObject(ObjectType type, ObjectType content){
-        if(type == ObjectType.BOX && !isCoin(content)){
-            throw new IllegalArgumentException("A box can contain only coins.");
+        if(!isValidContentForType(type, content)){
+            throw new IllegalArgumentException("Invalid content for the given object type.");
         }
         this.type = type;
         this.content = content;
@@ -62,10 +79,11 @@ public class PlacedObject {
     /// @spec.modifies this.
     /// @spec.effects Sets the type of this `PlacedObject` to `type`.
     /// @param type the new type of this placed object.
-    /// @throws IllegalArgumentException if `type == ObjectType.BOX` and `this.content` is not a coin.
+    /// @throws IllegalArgumentException if `type == ObjectType.BOX` and `this.content` is neither a coin nor `NONE`,
+    /// or if `type != ObjectType.BOX` and `this.content != ObjectType.NONE`.
     public void setType(ObjectType type){
-        if(type == ObjectType.BOX && !isCoin(this.content)){
-            throw new IllegalArgumentException("A box can contain only coins.");
+        if(!isValidContentForType(type, this.content)){
+            throw new IllegalArgumentException("Invalid content for the given object type.");
         }
         this.type = type;
     }
@@ -75,10 +93,11 @@ public class PlacedObject {
     /// @spec.modifies this.
     /// @spec.effects Sets the content of this `PlacedObject` to `content`.
     /// @param content the new content of this placed object.
-    /// @throws IllegalArgumentException if `this.type == ObjectType.BOX` and `content` is not a coin.
+    /// @throws IllegalArgumentException if `this.type == ObjectType.BOX` and `content` is neither a coin nor `NONE`,
+    /// or if `this.type != ObjectType.BOX` and `content != ObjectType.NONE`.
     public void setContent(ObjectType content){
-        if(this.type == ObjectType.BOX && !isCoin(content)){
-            throw new IllegalArgumentException("A box can contain only coins.");
+        if(!isValidContentForType(this.type, content)){
+            throw new IllegalArgumentException("Invalid content for the given object type.");
         }
         this.content = content;
     }
