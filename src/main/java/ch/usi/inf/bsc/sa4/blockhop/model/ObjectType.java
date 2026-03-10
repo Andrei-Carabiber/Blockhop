@@ -1,6 +1,7 @@
 package ch.usi.inf.bsc.sa4.blockhop.model;
 
 public enum ObjectType {
+    NONE,
 
     COIN_BRONZE,
     COIN_SILVER,

@@ -5,6 +5,7 @@ public enum ClearConditionType {
     NONE,
     COLLECT_COINS,
     KILL_SNAILS,
+    KILL_SLIMES,
     BREAK_BOXES
     
 }
