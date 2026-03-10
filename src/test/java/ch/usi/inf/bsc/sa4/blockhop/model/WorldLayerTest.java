@@ -36,10 +36,42 @@ public class WorldLayerTest{
             }
         }
 
-        //TODO: test constructor with tiles copies right?
-        //TODO: test constructor throws exception when tiles are null?
-        //TODO: test constructor throws exception when height is invalid?
-        //TODO: test constructor throws exception when width is invalid?
+        @Test
+        @DisplayName("constructor with tiles copies grid correctly")
+        void constructorCopiesTilesCorrectly(){
+            validTiles[3][5] = 7;
+            WorldLayer layer = new WorldLayer(validTiles);
+
+            assertEquals(7,layer.getTile(5,3));
+        }
+
+        @Test
+        @DisplayName("constructor throws exception when tiles are null")
+        void constructorThrowsWhenTilesNull(){
+            assertThrows(IllegalArgumentException.class,
+                () -> new WorldLayer(null)
+            );
+        }
+
+        @Test
+        @DisplayName("constructor throws exception when height is invalid")
+        void constructorThrowsWhenHeightIsInvalid(){
+            int[][] invalid = new int[1][WorldLayer.WIDTH];
+
+            assertThrows(IllegalArgumentException.class,
+                () -> new WorldLayer(invalid)
+            );
+        }
+
+        @Test
+        @DisplayName("constructor throws exception when width is invalid")
+        void constructorThrowsWhenWidthIsInvalid(){
+            int[][] invalid = new int[WorldLayer.HEIGHT][1];
+
+            assertThrows(IllegalArgumentException.class,
+                () -> new WorldLayer(invalid)
+            );
+        }
     }
 
     @Nested
