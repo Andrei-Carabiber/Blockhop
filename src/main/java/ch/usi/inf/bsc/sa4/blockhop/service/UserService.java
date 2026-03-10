@@ -1,7 +1,6 @@
 package ch.usi.inf.bsc.sa4.blockhop.service;
 import java.util.Optional;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.AuthenticatedUserDto;
@@ -12,8 +11,11 @@ import ch.usi.inf.bsc.sa4.blockhop.repository.UserRepository;
 @Service
 public class UserService {
 
-    @Autowired
-    private UserRepository userRepository;
+    private final UserRepository userRepository;
+    
+    public UserService(UserRepository userRepository) {
+        this.userRepository = userRepository;
+    }
 
     /// Retrieves the authenticated user or creates a new user if it does not exist yet.
     ///
@@ -25,7 +27,7 @@ public class UserService {
     /// @return the user object
     ///
     public User getOrCreateUserAfterLogin(String switchId, String username) {
-        Optional<User> userOptional = userRepository.findBySwitchId(switchId);
+        Optional<User> userOptional = userRepository.findById(switchId);
 
         if (userOptional.isPresent()) {
             return userOptional.get();
@@ -45,7 +47,7 @@ public class UserService {
     /// @throws IllegalArgumentException if user is not found
     ///
     public UserProfileDto getUserProfile(String switchId) {
-        Optional<User> userOptional = userRepository.findBySwitchId(switchId);
+        Optional<User> userOptional = userRepository.findById(switchId);
         
         if (userOptional.isEmpty()) {
             throw new IllegalArgumentException("User with SwitchID " + switchId + " not found");
@@ -55,7 +57,7 @@ public class UserService {
     }
 
     public AuthenticatedUserDto getAuthenticatedUser(String switchId) { 
-        Optional<User> userOptional = userRepository.findBySwitchId(switchId);
+        Optional<User> userOptional = userRepository.findById(switchId);
         
         if (userOptional.isEmpty()) {
             throw new IllegalArgumentException("User with SwitchID " + switchId + " not found");

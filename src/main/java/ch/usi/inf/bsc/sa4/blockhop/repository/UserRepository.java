@@ -14,6 +14,6 @@ public interface UserRepository extends MongoRepository<User, String> {
     /// @param switchId the Switch authentication ID of the user
     /// @return an Optional containing the user if found, empty otherwise
     ///
-    Optional<User> findBySwitchId(String switchId);
+    Optional<User> findById(String switchId);
 
 }

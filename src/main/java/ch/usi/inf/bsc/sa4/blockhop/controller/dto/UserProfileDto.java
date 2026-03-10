@@ -12,7 +12,7 @@ public class UserProfileDto {
 
     /// Constructs a UserProfileDto
     ///
-    /// @spec.requires switchId and username must not be null
+    /// @spec.requires nothing
     /// @spec.modifies this
     /// @spec.effects creates a new profile DTO with the provided switch ID and username
     /// @param switchId the Switch authentication ID
