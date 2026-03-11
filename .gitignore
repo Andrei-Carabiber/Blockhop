@@ -41,6 +41,8 @@ out/
 
 .metals
 
+### Environment variables ###
+.env
 
 ### Postman ###
 .postman/

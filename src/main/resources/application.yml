@@ -1,6 +1,10 @@
 spring:
   application:
     name: blockhop
+
+  data:
+    mongodb:
+      uri: ${MONGODB_URI}
     
   security:
     oauth2:
