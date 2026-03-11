@@ -65,9 +65,13 @@ public class LevelService {
      *
      * @param id the ID of the level
      * @return a copy of the Level object with all details
+     * @throws IllegalArgumentException if id is not valid
      */
     public Level getLevelById(Long id) {
         Level level = levels.get(id);
+        if (level == null) {
+            throw new IllegalArgumentException("Level not found");
+        }
         return level;
     }
 
@@ -83,6 +87,9 @@ public class LevelService {
      */
     public boolean updateLevelProperties(Long id, String userId, String newTitle, String newDescription) {
         Level level = levels.get(id);
+        if (level == null) {
+            throw new IllegalArgumentException("Level not found");
+        }
         if (level.getCreatorSwitchId().equals(userId) && !level.isPublished()) {
             level.setTitle(newTitle);
             level.setDescription(newDescription);
