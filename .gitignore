@@ -43,3 +43,7 @@ out/
 
 ### Environment variables ###
 .env
+
+### Postman ###
+.postman/
+postman/
