@@ -1,7 +1,5 @@
 package ch.usi.inf.bsc.sa4.blockhop.model;
-
 import java.util.Objects;
-
 public class Level {
 
     private final Long id;
