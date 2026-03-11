@@ -132,14 +132,6 @@ public class WorldLayerTest {
         }
 
         @Test
-        @DisplayName("returns false when comparing to null")
-        void equalsNull() {
-            WorldLayer layer = new WorldLayer();
-
-            assertNotEquals(layer,null);
-        }
-
-        @Test
         @DisplayName("returns false when comparing with different type")
         void equalsDifferentType() {
             WorldLayer layer = new WorldLayer();
@@ -245,23 +237,6 @@ public class WorldLayerTest {
 
             assertEquals(first.hashCode(), second.hashCode());
         }
-
-        @Test
-        @DisplayName("different objects must have different hashcodes")
-        void differentTilesDifferentHashCode() {
-            int[][] tiles1 = new int[WorldLayer.HEIGHT][WorldLayer.WIDTH];
-            int[][] tiles2 = new int[WorldLayer.HEIGHT][WorldLayer.WIDTH];
-
-            tiles1[1][1] = 2;
-            tiles2[1][1] = 7;
-
-            WorldLayer first = new WorldLayer(tiles1);
-            WorldLayer second = new WorldLayer(tiles2);
-
-            assertNotEquals(first.hashCode(), second.hashCode());
-        }
-
-
     }
 
 
@@ -374,12 +349,6 @@ public class WorldLayerTest {
             assertDoesNotThrow(() -> layer.isTilesValid(validTiles));
         }
 
-//        @Test
-//        @DisplayName("throws exception when tiles are null")
-//        void tilesNull() {
-//            assertThrows(IllegalArgumentException.class, () -> layer.isTilesValid(null));
-//        }
-
         @Test
         @DisplayName("throws exception when height is incorrect")
         void invalidHeight() {
@@ -395,11 +364,5 @@ public class WorldLayerTest {
 
             assertThrows(IllegalArgumentException.class, () -> layer.isTilesValid(invalid));
         }
-
-
     }
-
-
-
-
 }

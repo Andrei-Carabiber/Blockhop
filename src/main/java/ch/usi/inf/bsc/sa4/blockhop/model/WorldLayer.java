@@ -30,53 +30,42 @@ public class WorldLayer {
 
     // Nicolo:
 
-
-    /**
-    * Creates a new WorldLayer object
-    * @param tiles an array
-    * @spec.requires tiles != null, the length should respect int[14][256] size
-    * @spec.effects creates a new object with the deep copy of the provided array, or throws an IllegalArgumentException if the provided array is not valid
-    *
-    */
+    /// Creates a new WorldLayer object
+    /// tiles an array
+    /// @spec.requires the length should respect int[14][256] size
+    /// @spec.effects creates a new object with the deep copy of the provided array, or throws an IllegalArgumentException if the provided array is not valid
     public WorldLayer(int[][] tiles) {
         isTilesValid(tiles);
         // clone every element (array)
         this.tiles = Arrays.stream(tiles).map(int[]::clone).toArray(int[][]::new);
-
     }
 
-    /**
-     * Returns a copy of the tiles grid
-     * @spec.requires nothing
-     * @spec.effects returns the copy of the bidimensional array
-     * @return an array int[14][256] representing the grid
-     */
+    /// Returns a copy of the tiles grid
+    /// @spec.requires nothing
+    /// @spec.effects returns the copy of the bidimensional array
+    /// @return an array int[14][256] representing the grid
     public int[][] getTiles() {
         // return copy so that real array can not get mutated
         return Arrays.stream(tiles).map(int[]::clone).toArray(int[][]::new);
     }
 
-    /**
-     * Return a specific tile at position x,y in the grid
-     * @param x an integer
-     * @param y an integer
-     * @spec.requires x,y to be inside the grid's bounds
-     * @spec.effects returns the tile at tiles[y][x] or throws an IllegalArgumentException if the position is out of bounds
-     * @return an integer representing the gid of the tile
-     */
+    /// Return a specific tile at position x,y in the grid
+    /// @param x an integer
+    /// @param y an integer
+    /// @spec.requires x,y to be inside the grid's bounds
+    /// @spec.effects returns the tile at tiles[y][x] or throws an IllegalArgumentException if the position is out of bounds
+    ///@return an integer representing the gid of the tile
     public int getTile(int x, int y) {
         checkBounds(x, y);
         return tiles[y][x];
     }
 
-    /**
-     * Modifies a specific tile at position x,y in the grid with a gid
-     * @param x an integer
-     * @param y an integer
-     * @param gid an integer
-     * @spec.requires x,y to be inside of gird's bounds and gid to be positive, existing and of type block or ground
-     * @spec.effects modifies the entry tiles[y][x] with the given gid or throws an IllegalArgumentException if the position is out of bounds or if the gid is invalid
-     */
+    /// Modifies a specific tile at position x,y in the grid with a gid
+    /// @param x an integer
+    /// @param y an integer
+    /// @param gid an integer
+    /// @spec.requires x,y to be inside of gird's bounds and gid to be positive, existing and of type block or ground
+    /// @spec.effects modifies the entry tiles[y][x] with the given gid or throws an IllegalArgumentException if the position is out of bounds or if the gid is invalid
     public void setTile(int x, int y, int gid) {
         checkBounds(x, y);
         // add another condition for inexistent gids
@@ -86,32 +75,24 @@ public class WorldLayer {
         tiles[y][x] = gid;
     }
 
-    // TODO: maybe use position instead of x, y integers
-    /**
-     * Checks the bounds of a specific position
-     * @param x an integer
-     * @param y an integer
-     * @spec.requires nothing
-     * @spec.effects throws an exception if the position is out of bounds
-     */
+    /// TODO: maybe use position instead of x, y integers
+    /// Checks the bounds of a specific position
+    /// @param x an integer
+    /// @param y an integer
+    /// @spec.requires nothing
+    /// @spec.effects throws an exception if the position is out of bounds
     public void checkBounds(int x, int y) {
         if (x < 0 || x >= WIDTH || y < 0 || y >= HEIGHT) {
             throw new IllegalArgumentException("Position outside of bounds");
         }
     }
 
-
-    /**
-     * Checks the validity of a tiles array's size
-     * @param tiles an array
-     * @spec.requires nothing
-     * @spec.effects throws exceptions if array is null, if the height is not 14 or if the width is not 256
-     */
+    /// Checks the validity of a tiles array's size
+    /// @param tiles an array
+    /// @spec.requires nothing
+    /// @spec.effects throws exceptions if the height is not 14 or if the width is not 256
     public void isTilesValid(int[][] tiles) {
 
-        if (tiles == null) {
-            throw new IllegalArgumentException("Tiles cannot be null");
-        }
         if (tiles.length != HEIGHT) {
             throw new IllegalArgumentException("tiles provided do not respect system requirements: height");
         }
@@ -123,34 +104,29 @@ public class WorldLayer {
 
     }
 
-
-    /**
-     * Checks if a specific tile is an empty tile
-     * @param x an integer
-     * @param y an integer
-     * @spec.requires x,y to be inside of gird's bounds
-     * @spec.effects returns true if it's empty (0), false if it's not, or throws an exception if the position is out of bounds
-     * @return a boolean
-     */
+    /// Checks if a specific tile is an empty tile
+    /// @param x an integer
+    /// @param y an integer
+    /// @spec.requires x,y to be inside of gird's bounds
+    /// @spec.effects returns true if it's empty (0), false if it's not, or throws an exception if the position is out of bounds
+    /// @return a boolean
     public boolean isEmpty(int x, int y) {
         checkBounds(x,y);
         return tiles[y][x] == 0;
     }
 
-    /**
-     * Checks if the caller and the object are equals
-     * @param obj an object
-     * @spec.requires nothing
-     * @spec.effects returns true if the objects are equal, false if they are not
-     * @return a boolean
-     */
+    /// Checks if the caller and the object are equals
+    /// @param obj an object
+    /// @spec.requires nothing
+    /// @spec.effects returns true if the objects are equal, false if they are not
+    /// @return a boolean
     @Override
     public boolean equals(Object obj) {
 
         if (this == obj) {
             return true;
         }
-        if (obj == null || getClass() != obj.getClass()) {
+        if (getClass() != obj.getClass()) {
             return false;
         }
 
@@ -158,13 +134,10 @@ public class WorldLayer {
         return Arrays.deepEquals(this.tiles, other.getTiles());
     }
 
-
-    /**
-     * Returns a string representing the hashcode of an object
-     * @spec.requires nothing
-     * @spec.effects returns a string hashcode based on the fields
-     * @return a string
-     */
+    /// Returns a string representing the hashcode of an object
+    /// @spec.requires nothing
+    /// @spec.effects returns a string hashcode based on the fields
+    /// @return a string
     @Override
     public int hashCode() {
         return Objects.hash(WIDTH, HEIGHT, Arrays.deepHashCode(tiles));
