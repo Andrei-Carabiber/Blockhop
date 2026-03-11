@@ -1,11 +1,14 @@
 package ch.usi.inf.bsc.sa4.blockhop.service;
 
+import ch.usi.inf.bsc.sa4.blockhop.model.ClearCondition;
 import ch.usi.inf.bsc.sa4.blockhop.model.Level;
+import ch.usi.inf.bsc.sa4.blockhop.model.ObjectLayer;
+import ch.usi.inf.bsc.sa4.blockhop.model.WorldLayer;
+import org.springframework.stereotype.Service;
+
 import java.util.*;
 
-/**
- * Simple service to manage Levels in memory.
- */
+@Service
 public class LevelService {
 
     private final Map<Long, Level> levels = new HashMap<>();
@@ -23,9 +26,9 @@ public class LevelService {
      * @return the newly created Level
      */
     public Level createLevel(String title, String creatorId, String description,        
-                            ch.usi.inf.bsc.sa4.blockhop.model.WorldLayer worldLayer,
-                            ch.usi.inf.bsc.sa4.blockhop.model.ObjectLayer objectLayer,
-                            ch.usi.inf.bsc.sa4.blockhop.model.ClearCondition clearCondition) {
+                            WorldLayer worldLayer,
+                            ObjectLayer objectLayer,
+                            ClearCondition clearCondition) {
         Level level = new Level(nextId++, title, creatorId, description,
                 worldLayer, objectLayer, clearCondition);
         levels.put(level.getId(), level);
