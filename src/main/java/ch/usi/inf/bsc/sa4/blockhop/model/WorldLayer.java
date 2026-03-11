@@ -53,7 +53,7 @@ public class WorldLayer {
     /// @param x an integer
     /// @param y an integer
     /// @spec.requires x,y to be inside the grid's bounds
-    /// @spec.effects returns the tile at tiles[y][x] or throws an IllegalArgumentException if the position is out of bounds
+    /// @spec.effects returns the tile at {@code tiles[y][x]} or throws an IllegalArgumentException if the position is out of bounds
     ///@return an integer representing the gid of the tile
     public int getTile(int x, int y) {
         checkBounds(x, y);
@@ -65,7 +65,7 @@ public class WorldLayer {
     /// @param y an integer
     /// @param gid an integer
     /// @spec.requires x,y to be inside of gird's bounds and gid to be positive, existing and of type block or ground
-    /// @spec.effects modifies the entry tiles[y][x] with the given gid or throws an IllegalArgumentException if the position is out of bounds or if the gid is invalid
+    /// @spec.effects modifies the entry {@code tiles[y][x]} with the given gid or throws an IllegalArgumentException if the position is out of bounds or if the gid is invalid
     public void setTile(int x, int y, int gid) {
         checkBounds(x, y);
         // add another condition for inexistent gids
