@@ -81,11 +81,11 @@ public class LevelService {
      * @param newDescription the new description for the level
      * @return true if the update was successful, false if the level is published or user is not the owner
      */
-    public boolean updateLevelProperties(Long id, String userId, String title, String description) {
+    public boolean updateLevelProperties(Long id, String userId, String newTitle, String newDescription) {
         Level level = levels.get(id);
         if (level.getCreatorSwitchId().equals(userId) && !level.isPublished()) {
-            level.setTitle(title);
-            level.setDescription(description);
+            level.setTitle(newTitle);
+            level.setDescription(newDescription);
             return true;
         }
 
@@ -116,14 +116,14 @@ public class LevelService {
      * @param userId     the id of the user duplicating
      * @return the duplicated level
      */
-    public Level duplicateOwnLevel(Level original, String userId) {
+    public Level duplicateOwnLevel(Level originalId, String userId) {
         return createLevel(
-                original.getTitle() + " (Copy)",
+                originalId.getTitle() + " (Copy)",
                 userId,
-                original.getDescription(),
-                original.getWorldLayer(),
-                original.getObjectLayer(),
-                original.getClearCondition()
+                originalId.getDescription(),
+                originalId.getWorldLayer(),
+                originalId.getObjectLayer(),
+                originalId.getClearCondition()
         );
     }
 }
