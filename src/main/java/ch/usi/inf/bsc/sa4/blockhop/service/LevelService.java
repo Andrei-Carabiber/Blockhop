@@ -28,7 +28,7 @@ public class LevelService {
     /// @return the newly created Level
     ///
     public Level createLevel(String title, String creatorId, String description, WorldLayer worldLayer, ObjectLayer objectLayer, ClearCondition clearCondition) {
-        Level level = new Level(null, title, creatorId, description, worldLayer, objectLayer, clearCondition);
+        Level level = new Level(title, creatorId, description, worldLayer, objectLayer, clearCondition);
         return levelRepository.save(level);
     }
 
