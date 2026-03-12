@@ -1,10 +1,11 @@
 package ch.usi.inf.bsc.sa4.blockhop.repository;
 
-import ch.usi.inf.bsc.sa4.blockhop.model.Level;
-import org.springframework.data.mongodb.repository.MongoRepository;
-
 import java.util.List;
 import java.util.Optional;
+
+import org.springframework.data.mongodb.repository.MongoRepository;
+
+import ch.usi.inf.bsc.sa4.blockhop.model.Level;
 
 
 /*
@@ -12,9 +13,9 @@ import java.util.Optional;
  */
 
 
-public interface LevelRepository extends MongoRepository<Level, Long> {
+public interface LevelRepository extends MongoRepository<Level, String> {
 
-    Optional<Level> findById(Long id);
+    Optional<Level> findById(String id);
 
     Level save(Level level);
 

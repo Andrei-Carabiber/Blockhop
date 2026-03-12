@@ -60,7 +60,7 @@ public class LevelService {
     /// @return a copy of the Level object with all details
     /// @throws IllegalArgumentException if id is not valid
     ///
-    public Level getLevelById(Long id) {
+    public Level getLevelById(String id) {
         Optional<Level> level = levelRepository.findById(id);
         if (level.isEmpty()) {
             throw new IllegalArgumentException("Level not found");
@@ -79,7 +79,7 @@ public class LevelService {
     /// @param newDescription the new description for the level
     /// @return true if the update was successful, false if the level is published or user is not the owner
     ///
-    public boolean updateLevelProperties(Long id, String userId, String newTitle, String newDescription) {
+    public boolean updateLevelProperties(String id, String userId, String newTitle, String newDescription) {
         Optional<Level> level = levelRepository.findById(id);
         if (level.isEmpty()) {
             throw new IllegalArgumentException("Level not found");
