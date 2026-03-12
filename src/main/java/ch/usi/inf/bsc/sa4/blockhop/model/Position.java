@@ -3,8 +3,8 @@ import java.util.Objects;
 
 public class Position {
 
-    private int x;
-    private int y;
+    private final int x;
+    private final int y;
 
     /* CONSTRUCTORS */
 
@@ -45,34 +45,6 @@ public class Position {
     /// @return the coordinate `y`.
     public int getY(){
         return y;
-    }
-
-    /* SETTERS */
-
-    /// Sets the x coordinate of this specific position.
-    /// @spec.requires nothing.
-    /// @spec.modifies this.
-    /// @spec.effects Sets the x coordinate of this `Position` object to `x`.
-    /// @param x the new x coordinate.
-    /// @throws IllegalArgumentException if `x < 0`.
-    public void setX(int x){
-        if(x < 0){
-            throw new IllegalArgumentException("x can't be negative.");
-        }
-        this.x = x;
-    }
-
-    /// Sets the y coordinate of this specific position.
-    /// @spec.requires nothing.
-    /// @spec.modifies this.
-    /// @spec.effects Sets the y coordinate of this `Position` object to `y`.
-    /// @param y the new y coordinate.
-    /// @throws IllegalArgumentException if `y < 0`.
-    public void setY(int y){
-        if(y < 0){
-            throw new IllegalArgumentException("y can't be negative.");
-        }
-        this.y = y;
     }
 
     /* METHOD: toString() */

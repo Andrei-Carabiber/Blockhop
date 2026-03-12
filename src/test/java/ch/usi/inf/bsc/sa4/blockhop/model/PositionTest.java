@@ -65,40 +65,6 @@ public class PositionTest {
     }
 
     @Test
-    @DisplayName("Setters update the coordinates")
-    void settersUpdateCoordinates(){
-        Position position = new Position(1, 2);
-        position.setX(7);
-        position.setY(9);
-        assertEquals(7, position.getX(), () -> "setX() didn't set x to the correct value");
-        assertEquals(9, position.getY(), () -> "setY() didn't set y to the correct value");
-    }
-
-    @Test
-    @DisplayName("setX() doesn't set x to negative values")
-    void setXDoesNotSetXToNegativeValues(){
-        Position position = new Position(1, 2);
-        Executable executable = () -> position.setX(-1);
-        assertThrows(
-            IllegalArgumentException.class,
-            executable,
-            () -> "setX() set x to a negative value"
-        );
-    }
-
-    @Test
-    @DisplayName("setY() doesn't set y to negative values")
-    void setYDoesNotSetYToNegativeValues(){
-        Position position = new Position(1, 2);
-        Executable executable = () -> position.setY(-1);
-        assertThrows(
-            IllegalArgumentException.class,
-            executable,
-            () -> "setY() set y to a negative value"
-        );
-    }
-
-    @Test
     @DisplayName("toString() returns the expected string representation")
     void toStringReturnsExpectedRepresentation(){
         Position position = new Position(3, 5);
