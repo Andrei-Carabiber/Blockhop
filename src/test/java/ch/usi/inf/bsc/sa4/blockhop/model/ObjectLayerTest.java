@@ -5,12 +5,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
-import org.springframework.security.core.parameters.P;
 
-import java.lang.reflect.Executable;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.concurrent.Callable;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -23,7 +20,6 @@ public class ObjectLayerTest {
     public void testObjectLayerEmptyConstructor() {
         ObjectLayer objectLayer = new ObjectLayer();
 
-        assertNotNull(objectLayer);
         assertTrue(objectLayer.getObjects().isEmpty());
     }
 
@@ -55,7 +51,6 @@ public class ObjectLayerTest {
 
         ObjectLayer objectLayer = new ObjectLayer(objects);
 
-        assertNotNull(objectLayer);
         assertFalse(objectLayer.getObjects().isEmpty());
         assertEquals(objects, objectLayer.getObjects());
         assertEquals(placedObject, objectLayer.getObjects().get(position));
@@ -70,18 +65,7 @@ public class ObjectLayerTest {
                 new Position(1,2), new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD));
         ObjectLayer objectLayer = new ObjectLayer(objects);
 
-        assertNotNull(objectLayer);
         assertEquals(objects, objectLayer.getObjects());
-    }
-
-    @Test
-    @DisplayName("getObjects() should return an unmodifiable map.")
-    public void testObjectLayerGetObjectsUnmodifiable() {
-        ObjectLayer objectLayer = new ObjectLayer(Map.of());
-        Map<Position, PlacedObject> objects = objectLayer.getObjects();
-
-        assertThrows(UnsupportedOperationException.class, () -> objects.put(new Position(1,1), new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER)));
-
     }
 
     public static Stream<Arguments> objectLayerObjectGetterTestProvider() {
@@ -119,32 +103,6 @@ public class ObjectLayerTest {
     @MethodSource("objectLayerObjectGetterInvalidTestProvider")
     public void testObjectLayerObjectGetterInvalidPosition(ObjectLayer objectLayer, Position position) {
         assertThrows(IllegalArgumentException.class, () -> objectLayer.getObjectAt(position));
-    }
-
-    public static Stream<Arguments> objectsLayerSetterTestProvider() {
-        return Stream.of(
-                Arguments.of(Map.of(
-                    new Position(1,1), new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER),
-                    new Position(2,2), new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD),
-                    new Position(3,3), new PlacedObject(ObjectType.BOX, ObjectType.COIN_BRONZE)
-                )),
-                Arguments.of(Map.of(
-                    new Position(2,2), new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER)
-                )),
-                Arguments.of(Map.of())
-        );
-    }
-
-    @ParameterizedTest(name = "the map should contain the 'objects' parameter pairs:" +
-            " {0}")
-    @MethodSource("objectsLayerSetterTestProvider")
-
-    public void testSetterObjects(Map<Position, PlacedObject> objects) {
-        ObjectLayer objectLayer = new ObjectLayer();
-        objectLayer.setObjects(objects);
-
-        assertNotNull(objectLayer.getObjects());
-        assertEquals(objects, objectLayer.getObjects());
     }
 
     public static Stream<Arguments> objectsLayerObjectSetterTestProvider() {
@@ -194,7 +152,7 @@ public class ObjectLayerTest {
     @MethodSource("objectsLayerObjectRemoveTestProvider")
     public void objectsLayerObjectRemove(ObjectLayer objectLayer, Position pos) {
         objectLayer.removeObject(pos);
-        assertTrue(!objectLayer.getObjects().containsKey(pos));
+        assertFalse(objectLayer.getObjects().containsKey(pos));
     }
 
     public static Stream<Arguments> objectsLayerObjectRemoveInvalidTestProvider() {

@@ -21,6 +21,25 @@ public class ObjectLayer {
     }
 
     ///
+    /// Creates a new object layer by copying the given ObjectLayer.
+    /// @spec.requires nothing.
+    /// @spec.modifies this.
+    /// @spec.effects initializes this object with a deep copy of 'other'.
+    /// @param other the ObjectLayer to copy.
+    ///
+    public ObjectLayer(ObjectLayer other) {
+        Map<Position, PlacedObject> copy = new HashMap<>();
+        for (Map.Entry<Position, PlacedObject> entry : other.objects.entrySet()) {
+            // TODO: change new Position with copy constructor (when implemented).
+            Position key = new Position(entry.getKey().getX(), entry.getKey().getY());
+            // TODO: change new PlacedObject with copy constructor (when implemented).
+            PlacedObject value = new PlacedObject(entry.getValue().getType(), entry.getValue().getContent());
+            copy.put(key, value);
+        }
+        this.objects = copy;
+    }
+
+    ///
     /// Creates a new object layer using the given 'objects' Map.
     /// @spec.requires nothing.
     /// @spec.modifies this.
@@ -28,22 +47,39 @@ public class ObjectLayer {
     /// @param objects a Map<Position, PlacedObject> containing the object layer data.
     ///
     public ObjectLayer(Map<Position, PlacedObject> objects) {
+        Map<Position, PlacedObject> copy = new HashMap<>();
+        for (Map.Entry<Position, PlacedObject> entry : objects.entrySet()) {
+            // TODO: change new Position with copy constructor (when implemented).
+            Position key = new Position(entry.getKey().getX(), entry.getKey().getY());
+            // TODO: change new PlacedObject with copy constructor (when implemented).
+            PlacedObject value = new PlacedObject(entry.getValue().getType(), entry.getValue().getContent());
+            copy.put(key, value);
+        }
 
-        this.objects = new HashMap<>(objects);
+        this.objects = copy;
     }
 
 
     /* GETTERS (or OBSERVERS) */
 
     ///
-    /// Returns an unmodifiable copy of 'objects' Map.
+    /// Returns a copy of 'objects' Map.
     /// @spec.requires nothing.
     /// @spec.modifies nothing.
     /// @return a Map that contains the same Position and PlacedObject objects of 'objects'.
     ///
     public Map<Position, PlacedObject> getObjects() {
 
-        return Collections.unmodifiableMap(this.objects);
+        Map<Position, PlacedObject> copy = new HashMap<>();
+        for (Map.Entry<Position, PlacedObject> entry : this.objects.entrySet()) {
+            // TODO: change new Position with copy constructor (when implemented).
+            Position position = new Position(entry.getKey().getX(), entry.getKey().getY());
+            // TODO: change new PlacedObject with copy constructor (when implemented).
+            PlacedObject placedObject = new PlacedObject(entry.getValue().getType(), entry.getValue().getContent());
+            copy.put(position, placedObject);
+        }
+        return copy;
+
     }
 
     ///
@@ -61,22 +97,14 @@ public class ObjectLayer {
             throw new IllegalArgumentException("Object " + pos + " does not exist");
         }
 
-        return this.objects.get(pos);
+        PlacedObject placedObject = this.objects.get(pos);
+        // TODO: change new PlacedObject with copy constructor (when implemented).
+        PlacedObject copy = new PlacedObject(placedObject.getType(), placedObject.getContent());
+        return copy;
     }
 
 
     /* SETTERS (or MUTATORS) */
-
-    ///
-    /// Change the current 'objects' Map to the new one.
-    /// @spec.requires nothing.
-    /// @spec.modifies this.
-    /// @spec.effects modifies 'this.objects' using the given Map 'objects'.
-    /// @param objects a Map.
-    ///
-    public void setObjects(Map<Position, PlacedObject> objects) {
-        this.objects = new HashMap<>(objects);
-    }
 
     ///
     /// Adds (or modifies) a new object to this 'objects'.
@@ -87,7 +115,11 @@ public class ObjectLayer {
     /// @param object A PlacedObject object.
     ///
     public void addObject(final Position pos, final PlacedObject object) {
-        this.objects.put(pos, object);
+        // TODO: change new Position with copy constructor (when implemented).
+       Position position = new Position(pos.getX(), pos.getY());
+        // TODO: change new PlacedObject with copy constructor (when implemented).
+       PlacedObject placedObject = new PlacedObject(object.getType(), object.getContent());
+        this.objects.put(position, placedObject);
     }
 
     ///
@@ -131,7 +163,7 @@ public class ObjectLayer {
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (getClass() != o.getClass()) return false;
+        if (!(o instanceof ObjectLayer)) return false;
 
         ObjectLayer that = (ObjectLayer) o;
         return Objects.equals(objects, that.objects);
