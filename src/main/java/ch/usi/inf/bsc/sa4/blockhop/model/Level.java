@@ -1,8 +1,15 @@
 package ch.usi.inf.bsc.sa4.blockhop.model;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
+
 import java.util.Objects;
+
+@Document("levels")
 public class Level {
 
+    @Id
     private final Long id;
+
     private final String creatorSwitchId;
     private String title;
     private String description;
