@@ -4,6 +4,9 @@ import ch.usi.inf.bsc.sa4.blockhop.model.ClearCondition;
 import ch.usi.inf.bsc.sa4.blockhop.model.Level;
 import ch.usi.inf.bsc.sa4.blockhop.model.ObjectLayer;
 import ch.usi.inf.bsc.sa4.blockhop.model.WorldLayer;
+import ch.usi.inf.bsc.sa4.blockhop.repository.AttemptRepository;
+import ch.usi.inf.bsc.sa4.blockhop.repository.LevelRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
@@ -11,9 +14,8 @@ import java.util.*;
 @Service
 public class LevelService {
 
-    private final Map<Long, Level> levels = new HashMap<>();
-    private long nextId = 1;
-
+    @Autowired
+    private LevelRepository levelRepository;
 
     /// Create a new level.
     ///
@@ -26,9 +28,8 @@ public class LevelService {
     /// @return the newly created Level
     ///
     public Level createLevel(String title, String creatorId, String description, WorldLayer worldLayer, ObjectLayer objectLayer, ClearCondition clearCondition) {
-        Level level = new Level(nextId++, title, creatorId, description, worldLayer, objectLayer, clearCondition);
-        levels.put(level.getId(), level);
-        return level;
+        Level level = new Level(null, title, creatorId, description, worldLayer, objectLayer, clearCondition);
+        return levelRepository.save(level);
     }
 
 
@@ -38,25 +39,15 @@ public class LevelService {
     /// @return list of published levels, sorted by stats
     ///
     public List<Level> getPublishedLevels(AttemptRepository attemptRepository) {
-        List<Level> published = new ArrayList<>();
-        for (Level level : levels.values()) {
-            if (level.isPublished()) {
-                published.add(level);
-            }
-        }
-        for (int i = 0; i < published.size(); i++) {
-            for (int j = 0; j < published.size() - 1; j++) {
-                int stats1 = attemptRepository.getAttemptsForLevel(published.get(j));
-                int stats2 = attemptRepository.getAttemptsForLevel(published.get(j + 1));
-                if (stats1 < stats2) {
-                    Level temp = published.get(j);
-                    published.set(j, published.get(j + 1));
-                    published.set(j + 1, temp);
-                }
-            }
-        }
+        List<Level> published = levelRepository.findAllByPublishedTrue();
 
-        return published;
+        return published.stream().sorted(
+                (l1, l2) -> {
+                    int stats1 = attemptRepository.getAttemptsForLevel(l1);
+                    int stats2 = attemptRepository.getAttemptsForLevel(l2);
+                    return stats2 - stats1;
+                }
+        ).toList();
     }
 
     ///
@@ -67,11 +58,12 @@ public class LevelService {
     /// @throws IllegalArgumentException if id is not valid
     ///
     public Level getLevelById(Long id) {
-        Level level = levels.get(id);
-        if (level == null) {
+        Optional<Level> level = levelRepository.findById(id);
+        if (level.isEmpty()) {
             throw new IllegalArgumentException("Level not found");
+        } else {
+            return level.get();
         }
-        return level;
     }
 
     ///
@@ -85,13 +77,15 @@ public class LevelService {
     /// @return true if the update was successful, false if the level is published or user is not the owner
     ///
     public boolean updateLevelProperties(Long id, String userId, String newTitle, String newDescription) {
-        Level level = levels.get(id);
-        if (level == null) {
+        Optional<Level> level = levelRepository.findById(id);
+        if (level.isEmpty()) {
             throw new IllegalArgumentException("Level not found");
         }
-        if (level.getCreatorSwitchId().equals(userId) && !level.isPublished()) {
-            level.setTitle(newTitle);
-            level.setDescription(newDescription);
+
+        if (level.get().getCreatorSwitchId().equals(userId) && !level.get().isPublished()) {
+            level.get().setTitle(newTitle);
+            level.get().setDescription(newDescription);
+            levelRepository.save(level.get());
             return true;
         }
 
@@ -106,13 +100,7 @@ public class LevelService {
     /// @return a list of levels created by the user
     ///
     public List<Level> getLevelsCreatedByUser(String userId) {
-        List<Level> result = new ArrayList<>();
-        for (Level level : levels.values()) {
-            if (level.getCreatorSwitchId().equals(userId)) {
-                result.add(level);
-            }
-        }
-        return result;
+        return levelRepository.findAllByCreatorSwitchId(userId);
     }
 
     ///
@@ -123,6 +111,10 @@ public class LevelService {
     /// @return the duplicated level
     ///
     public Level duplicateOwnLevel(Level originalId, String userId) {
-        return createLevel(originalId.getTitle() + " (Copy)", userId, originalId.getDescription(), originalId.getWorldLayer(), originalId.getObjectLayer(), originalId.getClearCondition());
+        if (originalId.getCreatorSwitchId().equals(userId)) {
+            return createLevel(originalId.getTitle() + " (Copy)", userId, originalId.getDescription(), originalId.getWorldLayer(), originalId.getObjectLayer(), originalId.getClearCondition());
+        }
+
+        throw new IllegalArgumentException("User is not the owner");
     }
 }
