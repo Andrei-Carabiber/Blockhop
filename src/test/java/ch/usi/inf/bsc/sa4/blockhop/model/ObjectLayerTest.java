@@ -5,9 +5,12 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.springframework.security.core.parameters.P;
 
+import java.lang.reflect.Executable;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.Callable;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -94,10 +97,10 @@ public class ObjectLayerTest {
         );
     }
 
-    @ParameterizedTest(name = "calling getObject(final Position {1}) on {0} should return {2}.")
+    @ParameterizedTest(name = "calling getObjectAt(final Position {1}) on {0} should return {2}.")
     @MethodSource("objectLayerObjectGetterTestProvider")
     public void testObjectLayerObjectGetter(ObjectLayer objectLayer, Position position, PlacedObject expectedResult) {
-        PlacedObject result = objectLayer.getObject(position);
+        PlacedObject result = objectLayer.getObjectAt(position);
         assertEquals(expectedResult, result);
     }
 
@@ -112,13 +115,13 @@ public class ObjectLayerTest {
         );
     }
 
-    @ParameterizedTest(name = "calling getObject(final Position {1}) on {0} should throw an IllegalArgumentException.")
+    @ParameterizedTest(name = "calling getObjectAt(final Position {1}) on {0} should throw an IllegalArgumentException.")
     @MethodSource("objectLayerObjectGetterInvalidTestProvider")
     public void testObjectLayerObjectGetterInvalidPosition(ObjectLayer objectLayer, Position position) {
-        assertThrows(IllegalArgumentException.class, () -> objectLayer.getObject(position));
+        assertThrows(IllegalArgumentException.class, () -> objectLayer.getObjectAt(position));
     }
 
-    public static Stream<Arguments> objectsLayerSetTestProvider() {
+    public static Stream<Arguments> objectsLayerSetterTestProvider() {
         return Stream.of(
                 Arguments.of(Map.of(
                     new Position(1,1), new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER),
@@ -134,14 +137,86 @@ public class ObjectLayerTest {
 
     @ParameterizedTest(name = "the map should contain the 'objects' parameter pairs:" +
             " {0}")
-    @MethodSource("objectsLayerSetTestProvider")
+    @MethodSource("objectsLayerSetterTestProvider")
 
-    public void testSetObjects(Map<Position, PlacedObject> objects) {
+    public void testSetterObjects(Map<Position, PlacedObject> objects) {
         ObjectLayer objectLayer = new ObjectLayer();
         objectLayer.setObjects(objects);
 
         assertNotNull(objectLayer.getObjects());
         assertEquals(objects, objectLayer.getObjects());
+    }
+
+    public static Stream<Arguments> objectsLayerObjectSetterTestProvider() {
+        return Stream.of(
+                Arguments.of(new ObjectLayer(Map.of()),
+                        new Position[]{new Position(1, 1), new Position(0, 0)},
+                        new PlacedObject[]{new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER), new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD)}
+                ),
+                Arguments.of(new ObjectLayer(Map.of()),
+                        new Position[]{},
+                        new PlacedObject[]{}
+                        )
+        );
+    }
+
+    @ParameterizedTest(name = "the ObjectLayer {0} should contain the Position objects {1} mapped with " +
+            "the PlacedObject {2} respectively.")
+    @MethodSource("objectsLayerObjectSetterTestProvider")
+    public void testObjectSetter(ObjectLayer  objectLayer, Position[] positions, PlacedObject[] placedObjects) {
+        for (int i = 0; i < positions.length; i++) {
+            objectLayer.addObject(positions[i], placedObjects[i]);
+        }
+
+        for (int i = 0; i < placedObjects.length; i++) {
+            assertNotNull(objectLayer.getObjectAt(positions[i]));
+            assertEquals(placedObjects[i], objectLayer.getObjectAt(positions[i]));
+        }
+    }
+
+    public static Stream<Arguments> objectsLayerObjectRemoveTestProvider() {
+        return Stream.of(
+                Arguments.of(new ObjectLayer(Map.of(
+                      new Position(0,0), new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER),
+                      new Position(1, 1), new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD)
+                )),
+                        new Position(0,0)),
+                Arguments.of(new ObjectLayer(Map.of(
+                        new Position(0,0), new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER),
+                        new Position(1, 1), new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD),
+                        new Position(2,2), new PlacedObject(ObjectType.BOX, ObjectType.COIN_BRONZE)
+                )),
+                        new Position(1,1))
+        );
+    }
+
+    @ParameterizedTest(name = "the objectLayer {0} should not contain the PlacedObject mapped with the Position {1}.")
+    @MethodSource("objectsLayerObjectRemoveTestProvider")
+    public void objectsLayerObjectRemove(ObjectLayer objectLayer, Position pos) {
+        objectLayer.removeObject(pos);
+        assertTrue(!objectLayer.getObjects().containsKey(pos));
+    }
+
+    public static Stream<Arguments> objectsLayerObjectRemoveInvalidTestProvider() {
+        return Stream.of(
+                Arguments.of(new ObjectLayer(Map.of(
+                        new Position(0,0), new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER),
+                        new Position(1, 1), new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD)
+                )),
+                        new Position(2,0)),
+                Arguments.of(new ObjectLayer(Map.of(
+                        new Position(0,0), new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER),
+                        new Position(1, 1), new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD),
+                        new Position(2,2), new PlacedObject(ObjectType.BOX, ObjectType.COIN_BRONZE)
+                )),
+                        new Position(3,1))
+        );
+    }
+
+    @ParameterizedTest(name = "calling removeObject(Position {1}) on {0} should throw an IllegalArgumentException.")
+    @MethodSource("objectsLayerObjectRemoveInvalidTestProvider")
+    public void testObjectRemoveInvalid(ObjectLayer objectLayer, Position pos) {
+        assertThrows(IllegalArgumentException.class, () -> objectLayer.removeObject(pos));
     }
 
     public static Stream<Arguments> objectsLayerEqualsTestProvider() {

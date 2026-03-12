@@ -55,7 +55,7 @@ public class ObjectLayer {
     /// @throws IllegalArgumentException if no keys are mapped
     /// with the given pos.
     ///
-    public PlacedObject getObject(final Position pos) {
+    public PlacedObject getObjectAt(final Position pos) {
 
         if (!this.objects.containsKey(pos)) {
             throw new IllegalArgumentException("Object " + pos + " does not exist");
@@ -76,6 +76,34 @@ public class ObjectLayer {
     ///
     public void setObjects(Map<Position, PlacedObject> objects) {
         this.objects = new HashMap<>(objects);
+    }
+
+    ///
+    /// Adds (or modifies) a new object to this 'objects'.
+    /// @spec.requires nothing.
+    /// @spec.modifies this.
+    /// @spec.effects modifies 'objects' inserting a new <key, value> pair.
+    /// @param pos a Position object.
+    /// @param object A PlacedObject object.
+    ///
+    public void addObject(final Position pos, final PlacedObject object) {
+        this.objects.put(pos, object);
+    }
+
+    ///
+    /// Removes a <Position, Object> map using the given pos.
+    /// @spec.requires nothing.
+    /// @spec.modifies this.
+    /// @spec.effects modifies 'objects' removing the key assigned to the given pos.
+    /// @param pos a Position object.
+    /// @throws IllegalArgumentException if no objects are mapped with the given pos.
+    ///
+    public void removeObject(final Position pos) {
+        if (!this.objects.containsKey(pos)) {
+            throw new IllegalArgumentException("Object " + pos + " does not exist");
+        }
+
+        this.objects.remove(pos);
     }
 
 
