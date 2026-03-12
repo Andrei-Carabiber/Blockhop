@@ -3,7 +3,7 @@ package ch.usi.inf.bsc.sa4.blockhop.service;
 import ch.usi.inf.bsc.sa4.blockhop.model.Level;
 import java.util.*;
 
-/**
+/*
  * Simple service to manage Levels in memory.
  */
 public class LevelService {
