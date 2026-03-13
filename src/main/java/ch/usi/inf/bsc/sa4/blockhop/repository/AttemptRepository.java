@@ -1,11 +1,13 @@
 package ch.usi.inf.bsc.sa4.blockhop.repository;
 
+import ch.usi.inf.bsc.sa4.blockhop.model.Attempt;
 import ch.usi.inf.bsc.sa4.blockhop.model.Level;
+import org.springframework.data.mongodb.repository.MongoRepository;
 
-public class AttemptRepository {
+public interface AttemptRepository extends MongoRepository<Attempt, String> {
 
-    public int countDistinctPlayersByLevelIdInPeriod(Level level) {
-        throw new UnsupportedOperationException("Not supported yet.");
-    }
+    int countDistinctPlayersByLevelIdInPeriod(Level level);
+
+    int countDistinctCompletedPlayersByLevelIdInPeriod(Level level);
 
 }

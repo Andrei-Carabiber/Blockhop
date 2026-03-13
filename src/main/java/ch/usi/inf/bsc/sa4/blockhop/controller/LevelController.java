@@ -1,26 +1,18 @@
 package ch.usi.inf.bsc.sa4.blockhop.controller;
 
-import java.util.List;
-import java.util.stream.Collectors;
-
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PatchMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
-
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.CreateLevelDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelDetailsDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelSummaryDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.UpdateLevelPropertiesDto;
 import ch.usi.inf.bsc.sa4.blockhop.model.Level;
 import ch.usi.inf.bsc.sa4.blockhop.service.LevelService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/levels")
@@ -71,15 +63,12 @@ public class LevelController {
     /// - An empty list if no levels are published *
     @GetMapping
     public ResponseEntity<List<LevelSummaryDto>> getPublishedLevels() {
-        List<LevelSummaryDto> summaryList = levelService.getPublishedLevels().stream()
-                .map(level -> new LevelSummaryDto(
-                        level.getId(),
-                        level.getTitle(),
-                        level.getCreatorSwitchId(),
-                        level.getPlayersPlayed(),
-                        level.getPlayersCompleted(),
-                        level.getClearRate(),
-                        level.getThumbnailUrl()))
+        List<LevelSummaryDto> summaryList = levelService.getPublishedLevels().stream().map(level -> {
+                    LevelService.LevelStats stats = levelService.getLevelStats(level);
+
+                    return new LevelSummaryDto(level.getId(), level.getTitle(), level.getCreatorSwitchId(), stats.players(),
+                            stats.playersThatCompleted(), stats.ratio(), level.getThumbnailUrl());
+                })
                 .collect(Collectors.toList());
 
         return ResponseEntity.ok(summaryList);
@@ -99,16 +88,11 @@ public class LevelController {
         if (level == null) {
             return ResponseEntity.notFound().build();
         }
-        LevelDetailsDto details = new LevelDetailsDto(
-                level.getId(),
-                level.getTitle(),
-                level.getDescription(),
-                level.getCreatorSwitchId(),
-                level.getWorldLayer(),
-                level.getObjectLayer(),
-                level.getPlayersPlayed(),
-                level.getPlayersCompleted(),
-                level.getClearRate());
+
+        LevelService.LevelStats stats = levelService.getLevelStats(level);
+        LevelDetailsDto details = new LevelDetailsDto(level.getId(), level.getTitle(), level.getDescription(),
+                level.getCreatorSwitchId(), level.getWorldLayer(), level.getObjectLayer(), stats.players(),
+                stats.playersThatCompleted(), stats.ratio());
 
         return ResponseEntity.ok(details);
     }
@@ -154,16 +138,12 @@ public class LevelController {
         if (updated == null) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
-        LevelDetailsDto details = new LevelDetailsDto(
-                updated.getId(),
-                updated.getTitle(),
-                updated.getDescription(),
-                updated.getCreatorSwitchId(),
-                updated.getWorldLayer(),
-                updated.getObjectLayer(),
-                updated.getPlayersPlayed(),
-                updated.getPlayersCompleted(),
-                updated.getClearRate());
+
+        LevelService.LevelStats stats = levelService.getLevelStats(updated);
+
+        LevelDetailsDto details = new LevelDetailsDto(updated.getId(), updated.getTitle(), updated.getDescription(),
+                updated.getCreatorSwitchId(), updated.getWorldLayer(), updated.getObjectLayer(), stats.players(),
+                stats.playersThatCompleted(), stats.ratio());
 
         return ResponseEntity.ok(details);
     }
@@ -192,16 +172,11 @@ public class LevelController {
         }
 
         Level copy = levelService.duplicateOwnLevel(original, userId);
-        LevelDetailsDto details = new LevelDetailsDto(
-                copy.getId(),
-                copy.getTitle(),
-                copy.getDescription(),
-                copy.getCreatorSwitchId(),
-                copy.getWorldLayer(),
-                copy.getObjectLayer(),
-                copy.getPlayersPlayed(),
-                copy.getPlayersCompleted(),
-                copy.getClearRate());
+        LevelService.LevelStats stats = levelService.getLevelStats(copy);
+        LevelDetailsDto details = new LevelDetailsDto(copy.getId(), copy.getTitle(), copy.getDescription(),
+                copy.getCreatorSwitchId(), copy.getWorldLayer(), copy.getObjectLayer(), stats.players(),
+                stats.playersThatCompleted(), stats.ratio());
+
 
         return ResponseEntity.status(HttpStatus.CREATED).body(details);
     }

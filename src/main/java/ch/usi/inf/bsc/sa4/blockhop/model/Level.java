@@ -17,9 +17,6 @@ public class Level {
     private ObjectLayer objectLayer;
     private ClearCondition clearCondition;
     private boolean published;
-    private int playersPlayed;
-    private int playersCompleted;
-    private double clearRate;
     private String thumbnailUrl;
 
     /// Creates a new Level.
@@ -109,28 +106,6 @@ public class Level {
     /// @return the level description
     public String getDescription() {
         return description;
-    }
-
-    /// Returns the number of players who have played this level.
-    /// 
-    /// @return number of players played
-    public int getPlayersPlayed() {
-        return playersPlayed;
-    }
-
-    /// Sets the number of players who have played this level.
-    /// 
-    /// @param playersPlayed number of players
-    /// @return the level with updated players played
-    public int getPlayersCompleted() {
-        return playersCompleted;
-    }
-
-    ///Returns the clear rate of the level.
-    ///
-    ///@return the clear rate as a double between 0 and 1
-    public double getClearRate() {
-        return clearRate;
     }
 
     /// Returns the thumbnail URL of the level.

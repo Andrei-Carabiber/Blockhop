@@ -1,18 +1,16 @@
 package ch.usi.inf.bsc.sa4.blockhop.service;
 
-import java.util.List;
-import java.util.Optional;
-
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-
 import ch.usi.inf.bsc.sa4.blockhop.model.ClearCondition;
 import ch.usi.inf.bsc.sa4.blockhop.model.Level;
 import ch.usi.inf.bsc.sa4.blockhop.model.ObjectLayer;
 import ch.usi.inf.bsc.sa4.blockhop.model.WorldLayer;
 import ch.usi.inf.bsc.sa4.blockhop.repository.AttemptRepository;
 import ch.usi.inf.bsc.sa4.blockhop.repository.LevelRepository;
-import jakarta.annotation.Nullable;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.Optional;
 
 /*
  * Simple service to manage Levels in memory.
@@ -122,5 +120,15 @@ public class LevelService {
         }
 
         throw new IllegalArgumentException("User is not the owner");
+    }
+
+    public record LevelStats(int players, int playersThatCompleted, double ratio) {
+    }
+
+    public LevelStats getLevelStats(Level level) {
+        int players = attemptRepository.countDistinctPlayersByLevelIdInPeriod(level);
+        int playersThatCompleted = attemptRepository.countDistinctCompletedPlayersByLevelIdInPeriod(level);
+        double ratio = (double) players / playersThatCompleted;
+        return new LevelStats(players, playersThatCompleted, ratio);
     }
 }
