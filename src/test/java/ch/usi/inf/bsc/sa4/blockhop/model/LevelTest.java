@@ -37,9 +37,9 @@ public class LevelTest {
             Level level = new Level(title, creatorSwitchId, description, worldLayer, objectLayer, clearCondition);
 
             assertEquals(title, level.getTitle());
-            assertSame(worldLayer, level.getWorldLayer());
-            assertSame(objectLayer, level.getObjectLayer());
-            assertSame(clearCondition, level.getClearCondition());
+            assertEquals(worldLayer, level.getWorldLayer());
+            assertEquals(objectLayer, level.getObjectLayer());
+            assertEquals(clearCondition, level.getClearCondition());
             assertFalse(level.isPublished());
             assertEquals(creatorSwitchId, level.getCreatorSwitchId());
             assertEquals(description, level.getDescription());

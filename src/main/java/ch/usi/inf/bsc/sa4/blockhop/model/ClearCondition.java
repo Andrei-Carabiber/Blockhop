@@ -13,6 +13,21 @@ public class ClearCondition {
         this.value = 0;
     }
 
+    /// Copy constructor for ClearCondition
+    ///
+    /// @spec.requires other to be not null
+    /// @spec.effects creates a new ClearCondition with the same type and value as the provided ClearCondition
+    /// 
+    public ClearCondition(ClearCondition other) {
+        if (other != null) {
+            this.type = other.type;
+            this.value = other.value;
+        } else {
+            this.type = ClearConditionType.NONE;
+            this.value = 0;
+        }
+    }
+
     /// Creates a new clear condition with a specific type and target value.
     ///
     /// @spec.requires `value >= 0`.

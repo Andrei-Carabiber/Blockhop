@@ -34,9 +34,9 @@ public class Level {
         this.title = validateName(title);
         this.creatorSwitchId = creatorSwitchId; // might want to validate if not empty. To see
         this.description = description;
-        this.worldLayer = worldLayer;
-        this.objectLayer = objectLayer;
-        this.clearCondition = clearCondition;
+        this.worldLayer = new WorldLayer(worldLayer);
+        this.objectLayer = new ObjectLayer(objectLayer);
+        this.clearCondition = new ClearCondition(clearCondition);
         this.thumbnailUrl = "";
     }
 
@@ -44,7 +44,6 @@ public class Level {
     ///
     /// @return the level id
     public String getId() {
-
         return id;
     }
 
@@ -77,21 +76,21 @@ public class Level {
     ///
     /// @return the world layer
     public WorldLayer getWorldLayer() {
-        return worldLayer;
+        return new WorldLayer(this.worldLayer);
     }
 
     /// Returns the object layer of the level.
     ///
     /// @return the object layer
     public ObjectLayer getObjectLayer() {
-        return objectLayer;
+        return new ObjectLayer(this.objectLayer);
     }
 
     /// Returns the clear condition of the level.
     ///
     /// @return the clear condition
     public ClearCondition getClearCondition() {
-        return clearCondition;
+        return new ClearCondition(this.clearCondition);
     }
 
     /// Returns the creator switch id of the level.
@@ -133,21 +132,21 @@ public class Level {
     ///
     /// @param worldLayer the worldLayer object
     public void setWorldLayer(WorldLayer worldLayer) {
-        this.worldLayer = worldLayer;
+        this.worldLayer = new WorldLayer(worldLayer);
     }
 
     /// Sets the clear condition of the level.
     ///
     /// @param clearCondition the clear condition of the level
     public void setClearCondition(ClearCondition clearCondition) {
-        this.clearCondition = clearCondition;
+        this.clearCondition = new ClearCondition(clearCondition);
     }
 
     /// Sets the object layer of the level.
     ///
     /// @param objectLayer the objectLayer object
     public void setObjectLayer(ObjectLayer objectLayer) {
-        this.objectLayer = objectLayer;
+        this.objectLayer = new ObjectLayer(objectLayer);
     }
 
     /// Sets if the level is published or not.
