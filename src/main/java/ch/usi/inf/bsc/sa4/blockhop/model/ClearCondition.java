@@ -17,8 +17,7 @@ public class ClearCondition {
         this.value = 0;
     }
 
-    /// Copy constructor.
-    /// Defensive copy to prevent representation exposure.
+    /// Copy constructor. Defensive copy to prevent representation exposure.
     public ClearCondition(ClearCondition other) {
         this.type = other.type;
         this.value = other.value;
@@ -26,7 +25,7 @@ public class ClearCondition {
 
     /// Creates a new clear condition with a specific type and target value.
     ///
-    /// @param type The type of objective (e.g., COLLECT_COINS).
+    /// @param type  The type of objective (e.g., COLLECT_COINS).
     /// @param value The target amount to reach.
     /// @throws IllegalArgumentException if value is negative.
     public ClearCondition(ClearConditionType type, int value) {
@@ -36,24 +35,29 @@ public class ClearCondition {
     }
 
     /// Gets the type of the clear condition.
+    /// 
     /// @return The condition type.
     public ClearConditionType getType() {
         return type;
     }
 
     /// Gets the target value of the clear condition.
+    /// 
     /// @return The target value.
     public int getValue() {
         return value;
     }
 
     /// Sets the type of the clear condition.
+    /// 
     /// @spec.modifies this
     /// @param type The new condition type.
+    /// @throws IllegalArgumentException if value is too high for enemy condition.
     public void setType(ClearConditionType type) {
 
         if (isEnemyType(type) && this.value > MAX_ENEMIES_TARGET) {
-            throw new IllegalArgumentException("Target value is too high for enemy conditions (Max: " + MAX_ENEMIES_TARGET + ").");
+            throw new IllegalArgumentException(
+                    "Target value is too high for enemy condition (Max: " + MAX_ENEMIES_TARGET + ").");
         }
         if (type == ClearConditionType.NONE) {
             this.value = 0;
@@ -63,9 +67,12 @@ public class ClearCondition {
     }
 
     /// Sets the target value of the clear condition.
+    /// 
     /// @spec.modifies this
     /// @param value The new target value.
-    /// @throws IllegalArgumentException if value is negative.
+    /// @throws IllegalArgumentException if value is negative
+    /// @throws IllegalArgumentException if value is non-zero for a NONE condition
+    /// @throws IllegalArgumentException if value is too high for enemy condition
     public void setValue(int value) {
         if (value < 0) {
             throw new IllegalArgumentException("Clear condition value cannot be negative.");
@@ -75,7 +82,8 @@ public class ClearCondition {
         }
         // Prevent creators from setting impossible enemy targets for a 14x256 map
         if (isEnemyType(this.type) && value > MAX_ENEMIES_TARGET) {
-            throw new IllegalArgumentException("Target value is too high for enemy conditions (Max: " + MAX_ENEMIES_TARGET + ").");
+            throw new IllegalArgumentException(
+                    "Target value is too high for enemy conditions (Max: " + MAX_ENEMIES_TARGET + ").");
         }
 
         this.value = value;
@@ -89,6 +97,7 @@ public class ClearCondition {
     }
 
     /// Returns a string representation of the clear condition.
+    /// 
     /// @return A string detailing the type and value.
     @Override
     public String toString() {
@@ -98,19 +107,23 @@ public class ClearCondition {
                 '}';
     }
 
-    /// Compares this condition to another object for equality.
-    /// Two conditions are equal if they have the same type and value.
+    /// Compares this condition to another object for equality. Two conditions are
+    /// equal if they have the same type and value.
+    /// 
     /// @param o The object to compare with.
     /// @return true if the objects are equivalent, false otherwise.
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (getClass() != o.getClass()) return false;
+        if (this == o)
+            return true;
+        if (getClass() != o.getClass())
+            return false;
         ClearCondition that = (ClearCondition) o;
         return value == that.value && type == that.type;
     }
 
     /// Generates a hash code for this clear condition.
+    /// 
     /// @return The hash code based on type and value.
     @Override
     public int hashCode() {
