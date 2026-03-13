@@ -10,7 +10,7 @@ public class ObjectLayer {
     /* CONSTRUCTORS (or CREATORS) */
 
     ///
-    /// Creates a new empty object layer.
+    /// Creates a new empty ObjectLayer.
     /// @spec.requires nothing.
     /// @spec.modifies this.
     /// @spec.effects assigns 'this.objects' to a new empty hash map.
@@ -21,7 +21,7 @@ public class ObjectLayer {
     }
 
     ///
-    /// Creates a new object layer by copying the given ObjectLayer.
+    /// Creates a new ObjectLayer by copying the given 'other' ObjectLayer.
     /// @spec.requires nothing.
     /// @spec.modifies this.
     /// @spec.effects initializes this object with a deep copy of 'other'.
@@ -107,14 +107,19 @@ public class ObjectLayer {
     /* SETTERS (or MUTATORS) */
 
     ///
-    /// Adds (or modifies) a new object to this 'objects'.
+    /// Adds a new object to this 'objects'.
     /// @spec.requires nothing.
     /// @spec.modifies this.
     /// @spec.effects modifies 'objects' inserting a new <key, value> pair.
     /// @param pos a Position object.
     /// @param object A PlacedObject object.
+    /// @throws IllegalArgumentException if an object already exists at the given position.
     ///
     public void addObject(final Position pos, final PlacedObject object) {
+        if (this.objects.containsKey(pos)) {
+            throw new IllegalArgumentException("Object " + pos + " already exists");
+        }
+
         // TODO: change new Position with copy constructor (when implemented).
        Position position = new Position(pos.getX(), pos.getY());
         // TODO: change new PlacedObject with copy constructor (when implemented).
