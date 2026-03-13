@@ -36,7 +36,7 @@ public class PlacedObject {
         return content == ObjectType.NONE;
     }
 
-    /* CONSTRUCTOR */
+    /* CONSTRUCTORS */
 
     /// Creates a placed object with the given type and content.
     /// @spec.requires nothing.
@@ -52,6 +52,14 @@ public class PlacedObject {
         }
         this.type = type;
         this.content = content;
+    }
+
+    /// Creates a copy of the given placed object
+    /// @spec.requires nothing.
+    /// @spec.effects Creates a `PlacedObject` with the same type and content as `other`.
+    /// @param other the placed object to copy.
+    public PlacedObject(PlacedObject other){
+        this(other.getType(), other.getContent());
     }
 
     /* GETTERS */

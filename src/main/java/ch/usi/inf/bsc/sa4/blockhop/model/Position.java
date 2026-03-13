@@ -29,6 +29,14 @@ public class Position {
         this.y = y;
     }
 
+    /// Creates a copy of the given position
+    /// @spec.requires nothing.
+    /// @spec.effects Creates a `Position` object with the same coordinates as `other`.
+    /// @param other the position to copy
+    public Position(Position other){
+        this(other.getX(), other.getY());
+    }
+
     /* GETTERS */
 
     /// Returns the x coordinate of this specific position.

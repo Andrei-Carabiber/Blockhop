@@ -10,6 +10,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 
 public class PlacedObjectTest{
     public static Stream<Arguments> validBoxContentsProvider(){
@@ -93,6 +94,19 @@ public class PlacedObjectTest{
             IllegalArgumentException.class,
             executable,
             () -> "Constructor accepted a non-box object with invalid content " + content
+        );
+    }
+
+    @Test
+    @DisplayName("Copy constructor creates an equal but distinct placed object")
+    void copyConstructorCreatesEqualButDistinctPlacedObject(){
+        PlacedObject original = new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD);
+        PlacedObject copy = new PlacedObject(original);
+        assertEquals(original, copy, 
+            () -> "Copy constructor should create an equal placed object"
+        );
+        assertNotSame(original, copy, 
+        () -> "Copy constructor should create a distinct object"
         );
     }
 
