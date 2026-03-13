@@ -47,9 +47,8 @@ public class LevelService {
         return levelRepository.save(level);
     }
 
-    /// Get all published levels sorted by stats (simple, easy to understand).
+    /// Get all published levels sorted by stats
     ///
-    /// @param attemptRepository repository to get level statistics
     /// @return list of published levels, sorted by stats
     ///
     public List<Level> getPublishedLevels() {
@@ -57,8 +56,8 @@ public class LevelService {
 
         return published.stream().sorted(
                 (l1, l2) -> {
-                    int stats1 = attemptRepository.getAttemptsForLevel(l1);
-                    int stats2 = attemptRepository.getAttemptsForLevel(l2);
+                    int stats1 = attemptRepository.countDistinctPlayersByLevelIdInPeriod(l1);
+                    int stats2 = attemptRepository.countDistinctPlayersByLevelIdInPeriod(l2);
                     return stats2 - stats1;
                 }).toList();
     }
@@ -69,10 +68,9 @@ public class LevelService {
     /// @return a copy of the Level object with all details
     /// @throws IllegalArgumentException if id is not valid
     ///
-    @Nullable
     public Level getLevelById(String id) {
         Optional<Level> level = levelRepository.findById(id);
-        return level.orElse(null);
+        return level.orElseThrow(() -> new IllegalArgumentException("Level not found"));
     }
 
     /// Update the editable properties of a level. Only updates if the level is
@@ -115,6 +113,7 @@ public class LevelService {
     /// @param originalLevel the level to duplicate
     /// @param userId        the id of the user duplicating
     /// @return the duplicated level
+    /// @throws IllegalArgumentException when the user is not the owner of the level
     ///
     public Level duplicateOwnLevel(Level originalLevel, String userId) {
         if (originalLevel.getCreatorSwitchId().equals(userId)) {
