@@ -65,7 +65,7 @@ public class ObjectLayerTest {
         }
 
         @Test
-        @DisplayName("Copy constructor creates a deep copy of the object layer")
+        @DisplayName("copy constructor creates a deep copy of the object layer")
         public void testCopyConstructorCreatesDeepCopy(){
             Position position = new Position(1, 1);
             PlacedObject placedObject = new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD);
@@ -139,21 +139,6 @@ public class ObjectLayerTest {
             assertFalse(objectLayer.getObjects().isEmpty());
         }
 
-        public static Stream<Arguments> getObjectAtTestProvider() {
-            PlacedObject placedObject = new PlacedObject(ObjectType.BOX, ObjectType.COIN_BRONZE);
-            PlacedObject placedObject2 = new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER);
-            return Stream.of(
-                    Arguments.of(new ObjectLayer(Map.of(
-                            new Position(1,1), placedObject,
-                            new Position(2,2), new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD),
-                            new Position(3,3), new PlacedObject(ObjectType.BOX, ObjectType.COIN_BRONZE)
-                    )), new Position(1,1), placedObject),
-                    Arguments.of(new ObjectLayer(Map.of(
-                            new Position(2,2), placedObject2
-                    )), new Position(2, 2), placedObject2)
-            );
-        }
-
         @Test
         @DisplayName("getObjects() returns a deep copy of the objects map")
         public void testGetObjectsReturnsDeepCopy(){
@@ -172,6 +157,21 @@ public class ObjectLayerTest {
             assertNotSame(placedObject, copiedPlacedObject);
         }
 
+        public static Stream<Arguments> getObjectAtTestProvider() {
+            PlacedObject placedObject = new PlacedObject(ObjectType.BOX, ObjectType.COIN_BRONZE);
+            PlacedObject placedObject2 = new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER);
+            return Stream.of(
+                    Arguments.of(new ObjectLayer(Map.of(
+                            new Position(1,1), placedObject,
+                            new Position(2,2), new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD),
+                            new Position(3,3), new PlacedObject(ObjectType.BOX, ObjectType.COIN_BRONZE)
+                    )), new Position(1,1), placedObject),
+                    Arguments.of(new ObjectLayer(Map.of(
+                            new Position(2,2), placedObject2
+                    )), new Position(2, 2), placedObject2)
+            );
+        }
+
         @ParameterizedTest(name = "calling getObjectAt(final Position {1}) on {0} should return {2}.")
         @MethodSource("getObjectAtTestProvider")
         public void testGetObjectAt(ObjectLayer objectLayer, Position position, PlacedObject expectedResult) {
@@ -183,50 +183,18 @@ public class ObjectLayerTest {
 
         }
 
-        public static Stream<Arguments> objectLayerExistsObjectAtTestProvider(){
-        return Stream.of(
-                Arguments.of(
-                        new ObjectLayer(Map.of(
-                                new Position(1, 1), new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER),
-                                new Position(2,2 ), new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD)
-                        )),
-                        new Position(1,1 ),
-                        true
-                ),
-                Arguments.of(
-                        new ObjectLayer(Map.of(
-                                new Position(1, 1), new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER),
-                                new Position(2, 2), new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD)
-                        )),
-                        new Position(3, 3),
-                        false
-                ),
-                Arguments.of(
-                        new ObjectLayer(Map.of()),
-                        new Position(0, 0),
-                        false
-                )
-        );
-    }
+        @Test
+        @DisplayName("getObjectAt() returns an equal but distinct placed object")
+        public void testGetObjectAtReturnsCopy(){
+            Position position = new Position(1, 1);
+            PlacedObject originalObject = new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD);
+            ObjectLayer objectLayer = new ObjectLayer(Map.of(position, originalObject));
+            PlacedObject result = objectLayer.getObjectAt(position);
+            assertEquals(originalObject, result);
+            assertNotSame(originalObject, result);
+        }
 
-    @ParameterizedTest(name = "calling existsObjectAt(Position {1}) on {0} should return {2}")
-    @MethodSource("objectLayerExistsObjectAtTestProvider")
-    public void testExistsObjectAt(ObjectLayer objectLayer, Position position, boolean expected){
-        assertEquals(expected, objectLayer.existsObjectAt(position));
-    }
-
-    @Test
-    @DisplayName("getObjectAt() returns an equal but distinct placed object")
-    public void testGetObjectAtReturnsCopy(){
-        Position position = new Position(1, 1);
-        PlacedObject originalObject = new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD);
-        ObjectLayer objectLayer = new ObjectLayer(Map.of(position, originalObject));
-        PlacedObject result = objectLayer.getObjectAt(position);
-        assertEquals(originalObject, result);
-        assertNotSame(originalObject, result);
-    }
-
-    public static Stream<Arguments> getObjectAtInvalidPositionTestProvider() {
+        public static Stream<Arguments> getObjectAtInvalidPositionTestProvider() {
             return Stream.of(
                     Arguments.of(new ObjectLayer(Map.of()), new Position(1, 1)),
                     Arguments.of(new ObjectLayer(Map.of(
@@ -241,6 +209,56 @@ public class ObjectLayerTest {
         @MethodSource("getObjectAtInvalidPositionTestProvider")
         public void testGetObjectAtInvalidPosition(ObjectLayer objectLayer, Position position) {
             assertThrows(IllegalArgumentException.class, () -> objectLayer.getObjectAt(position));
+        }
+
+        public static Stream<Arguments> existsObjectAtTestProvider() {
+            return Stream.of(
+                    Arguments.of(
+                            new ObjectLayer(Map.of(
+                                    new Position(1, 1), new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER),
+                                    new Position(2, 2), new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD)
+                            )),
+                            new Position(1, 1),
+                            true
+                    ),
+                    Arguments.of(
+                            new ObjectLayer(Map.of(
+                                    new Position(1, 1), new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER),
+                                    new Position(2, 2), new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD)
+                            )),
+                            new Position(3, 3),
+                            false
+                    ),
+                    Arguments.of(
+                            new ObjectLayer(Map.of()),
+                            new Position(0, 0),
+                            false
+                    )
+            );
+        }
+
+        @ParameterizedTest(name = "calling existsObjectAt(Position {1}) on {0} should return {2}")
+        @MethodSource("existsObjectAtTestProvider")
+        public void testExistsObjectAt(ObjectLayer objectLayer, Position position, boolean expected){
+            assertEquals(expected, objectLayer.existsObjectAt(position));
+        }
+
+        public static Stream<Arguments> validateCoordinatesTestProvider(){
+            return Stream.of(
+                    Arguments.of(new Position(0, 0), true),
+                    Arguments.of(new Position(255, 13), true),
+                    Arguments.of(new Position(256, 0), false),
+                    Arguments.of(new Position(0, 14), false),
+                    Arguments.of(new Position(256, 14), false)
+            );
+        }
+
+        @ParameterizedTest(name = "validateCoordinates(Position {0}) should return {1}")
+        @MethodSource("validateCoordinatesTestProvider")
+        public void testValidateCoordinates(Position position, boolean expected){
+            ObjectLayer objectLayer = new ObjectLayer();
+
+            assertEquals(expected, objectLayer.validateCoordinates(position));
         }
     }
 
@@ -324,6 +342,80 @@ public class ObjectLayerTest {
         public void testObjectRemoveInvalid(ObjectLayer objectLayer, Position pos) {
             assertThrows(IllegalArgumentException.class, () -> objectLayer.removeObject(pos));
         }
+
+
+        public static Stream<Arguments> updateObjectPropertyValidProvider(){
+            return Stream.of(
+                    Arguments.of(
+                            new ObjectLayer(Map.of(
+                                    new Position(1, 1), new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER)
+                            )),
+                            new Position(1, 1),
+                            ObjectType.COIN_GOLD,
+                            new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD)
+                    ),
+                    Arguments.of(
+                            new ObjectLayer(Map.of(
+                                    new Position(2,2), new PlacedObject(ObjectType.BOX, ObjectType.COIN_BRONZE)
+                            )),
+                            new Position(2, 2),
+                            ObjectType.NONE,
+                            new PlacedObject(ObjectType.BOX, ObjectType.NONE)
+                    ),
+                    Arguments.of(
+                            new ObjectLayer(Map.of(
+                                    new Position(3, 3), new PlacedObject(ObjectType.KEY, ObjectType.NONE)
+                            )),
+                            new Position(3, 3),
+                            ObjectType.NONE,
+                            new PlacedObject(ObjectType.KEY, ObjectType.NONE)
+                    )
+            );
+        }
+
+        @ParameterizedTest(name = "calling updateObjectProperty(Position {1}, ObjectType {2}) on {0} should update the object to {3}")
+        @MethodSource("updateObjectPropertyValidProvider")
+        public void testUpdateObjectPropertyValid(ObjectLayer objectLayer, Position position, ObjectType newContent,
+                                                  PlacedObject expectedResult
+        ){
+            objectLayer.updateObjectProperty(position, newContent);
+
+            assertEquals(expectedResult, objectLayer.getObjectAt(position));
+        }
+
+        public static Stream<Arguments> updateObjectPropertyInvalidProvider(){
+            return Stream.of(
+                    Arguments.of(
+                            new ObjectLayer(Map.of(
+                                    new Position(1, 1), new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER)
+                            )),
+                            new Position(2,2 ),
+                            ObjectType.COIN_GOLD
+                    ),
+                    Arguments.of(
+                            new ObjectLayer(Map.of(
+                                    new Position(1, 1), new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER)
+                            )),
+                            new Position(1, 1),
+                            ObjectType.KEY
+                    ),
+                    Arguments.of(
+                            new ObjectLayer(Map.of(
+                                    new Position(3, 3), new PlacedObject(ObjectType.KEY, ObjectType.NONE)
+                            )),
+                            new Position(3, 3),
+                            ObjectType.COIN_BRONZE
+                    )
+            );
+        }
+
+        @ParameterizedTest(name = "calling updateObjectProperty(Position {1}, ObjectType {2}) on {0} should throw an IllegalArgumentException")
+        @MethodSource("updateObjectPropertyInvalidProvider")
+        public void testUpdateObjectPropertyInvalid(ObjectLayer objectLayer, Position position, ObjectType newContent){
+            assertThrows(
+                    IllegalArgumentException.class,
+                    () -> objectLayer.updateObjectProperty(position, newContent));
+        }
     }
 
     @Nested
@@ -400,96 +492,5 @@ public class ObjectLayerTest {
             assertEquals(objectLayer, objectLayer2);
             assertEquals(objectLayer.hashCode(), objectLayer2.hashCode());
         }
-    }
-
-    public static Stream<Arguments> objectLayerUpdateObjectPropertyValidProvider(){
-        return Stream.of(
-                Arguments.of(
-                        new ObjectLayer(Map.of(
-                                new Position(1, 1), new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER)
-                        )),
-                        new Position(1, 1),
-                        ObjectType.COIN_GOLD,
-                        new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD)
-                ),
-                Arguments.of(
-                        new ObjectLayer(Map.of(
-                                new Position(2,2), new PlacedObject(ObjectType.BOX, ObjectType.COIN_BRONZE)
-                        )),
-                        new Position(2, 2),
-                        ObjectType.NONE,
-                        new PlacedObject(ObjectType.BOX, ObjectType.NONE)
-                ),
-                Arguments.of(
-                        new ObjectLayer(Map.of(
-                                new Position(3, 3), new PlacedObject(ObjectType.KEY, ObjectType.NONE)
-                        )),
-                        new Position(3, 3),
-                        ObjectType.NONE,
-                        new PlacedObject(ObjectType.KEY, ObjectType.NONE)
-                )
-        );
-    }
-
-    @ParameterizedTest(name = "calling updateObjectProperty(Position {1}, ObjectType {2}) on {0} should update the object to {3}")
-    @MethodSource("objectLayerUpdateObjectPropertyValidProvider")
-    public void testUpdateObjectPropertyValid(ObjectLayer objectLayer, Position position, ObjectType newContent,
-        PlacedObject expectedResult
-    ){
-        objectLayer.updateObjectProperty(position, newContent);
-
-        assertEquals(expectedResult, objectLayer.getObjectAt(position));
-    }
-
-    public static Stream<Arguments> objectLayerUpdateObjectPropertyInvalidProvider(){
-        return Stream.of(
-                Arguments.of(
-                        new ObjectLayer(Map.of(
-                                new Position(1, 1), new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER)
-                        )),
-                        new Position(2,2 ),
-                        ObjectType.COIN_GOLD
-                ),
-                Arguments.of(
-                        new ObjectLayer(Map.of(
-                                new Position(1, 1), new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER)
-                        )),
-                        new Position(1, 1),
-                        ObjectType.KEY
-                ),
-                Arguments.of(
-                        new ObjectLayer(Map.of(
-                                new Position(3, 3), new PlacedObject(ObjectType.KEY, ObjectType.NONE)
-                        )),
-                        new Position(3, 3),
-                        ObjectType.COIN_BRONZE
-                )
-        );
-    }
-
-    @ParameterizedTest(name = "calling updateObjectProperty(Position {1}, ObjectType {2}) on {0} should throw an IllegalArgumentException")
-    @MethodSource("objectLayerUpdateObjectPropertyInvalidProvider")
-    public void testUpdateObjectPropertyInvalid(ObjectLayer objectLayer, Position position, ObjectType newContent){
-        assertThrows(
-                IllegalArgumentException.class,
-                () -> objectLayer.updateObjectProperty(position, newContent));
-    }
-
-    public static Stream<Arguments> objectLayerValidateCoordinatesTestProvider(){
-        return Stream.of(
-                Arguments.of(new Position(0, 0), true),
-                Arguments.of(new Position(255, 13), true),
-                Arguments.of(new Position(256, 0), false),
-                Arguments.of(new Position(0, 14), false),
-                Arguments.of(new Position(256, 14), false)
-        );
-    }
-
-    @ParameterizedTest(name = "validateCoordinates(Position {0}) should return {1}")
-    @MethodSource("objectLayerValidateCoordinatesTestProvider")
-    public void testValidateCoordinates(Position position, boolean expected){
-        ObjectLayer objectLayer = new ObjectLayer();
-
-        assertEquals(expected, objectLayer.validateCoordinates(position));
     }
 }
