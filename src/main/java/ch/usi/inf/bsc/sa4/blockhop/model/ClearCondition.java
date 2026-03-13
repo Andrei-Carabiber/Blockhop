@@ -2,6 +2,10 @@ package ch.usi.inf.bsc.sa4.blockhop.model;
 
 public class ClearCondition {
 
+    /// The maximum number of enemies a creator can require the player to kill,
+    /// restricted because the map size is limited to 16x256.
+    public static final int MAX_ENEMIES_TARGET = 100;
+
     private ClearConditionType type;
     private int value;
 
@@ -13,19 +17,25 @@ public class ClearCondition {
         this.value = 0;
     }
 
+    /// Copy constructor.
+    /// Defensive copy to prevent representation exposure.
+    public ClearCondition(ClearCondition other) {
+        if (other == null) {
+            throw new IllegalArgumentException("Cannot copy from a null ClearCondition.");
+        }
+        this.type = other.type;
+        this.value = other.value;
+    }
+
     /// Creates a new clear condition with a specific type and target value.
     ///
-    /// @spec.requires `value >= 0`.
     /// @param type The type of objective (e.g., COLLECT_COINS).
     /// @param value The target amount to reach.
     /// @throws IllegalArgumentException if value is negative.
     public ClearCondition(ClearConditionType type, int value) {
-        if (value < 0) {
-            throw new IllegalArgumentException("Clear condition value cannot be negative.");
-        }
 
         this.type = type;
-        this.value = value;
+        setValue(value);
     }
 
     /// Gets the type of the clear condition.
@@ -44,15 +54,18 @@ public class ClearCondition {
     /// @spec.modifies this
     /// @param type The new condition type.
     public void setType(ClearConditionType type) {
-        this.type = type;
-    
+
+        if (isEnemyType(type) && this.value > MAX_ENEMIES_TARGET) {
+            throw new IllegalArgumentException("Target value is too high for enemy conditions (Max: " + MAX_ENEMIES_TARGET + ").");
+        }
         if (type == ClearConditionType.NONE) {
             this.value = 0;
         }
+
+        this.type = type;
     }
 
     /// Sets the target value of the clear condition.
-    /// @spec.requires value >= 0
     /// @spec.modifies this
     /// @param value The new target value.
     /// @throws IllegalArgumentException if value is negative.
@@ -60,7 +73,22 @@ public class ClearCondition {
         if (value < 0) {
             throw new IllegalArgumentException("Clear condition value cannot be negative.");
         }
+        if (this.type == ClearConditionType.NONE && value != 0) {
+            throw new IllegalArgumentException("Inconsistent: Cannot set a non-zero value when type is NONE.");
+        }
+        // Prevent creators from setting impossible enemy targets for a 16x256 map
+        if (isEnemyType(this.type) && value > MAX_ENEMIES_TARGET) {
+            throw new IllegalArgumentException("Target value is too high for enemy conditions (Max: " + MAX_ENEMIES_TARGET + ").");
+        }
+
         this.value = value;
+    }
+
+    /// Helper method to check if the current type is an enemy-related condition
+    private boolean isEnemyType(ClearConditionType type) {
+        return type == ClearConditionType.KILL_SNAILS ||
+                type == ClearConditionType.KILL_SLIMES ||
+                type == ClearConditionType.KILL_ENEMIES;
     }
 
     /// Returns a string representation of the clear condition.
