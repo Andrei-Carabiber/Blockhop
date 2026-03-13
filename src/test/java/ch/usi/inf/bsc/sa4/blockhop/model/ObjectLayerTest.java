@@ -414,4 +414,22 @@ public class ObjectLayerTest {
                 IllegalArgumentException.class,
                 () -> objectLayer.updateObjectProperty(position, newContent));
     } 
+
+    public static Stream<Arguments> objectLayerValidateCoordinatesTestProvider(){
+        return Stream.of(
+                Arguments.of(new Position(0, 0), true),
+                Arguments.of(new Position(255, 13), true),
+                Arguments.of(new Position(256, 0), false),
+                Arguments.of(new Position(0, 14), false),
+                Arguments.of(new Position(256, 14), false)
+        );
+    }
+
+    @ParameterizedTest(name = "validateCoordinates(Position {0}) should return {1}")
+    @MethodSource("objectLayerValidateCoordinatesTestProvider")
+    public void testValidateCoordinates(Position position, boolean expected){
+        ObjectLayer objectLayer = new ObjectLayer();
+
+        assertEquals(expected, objectLayer.validateCoordinates(position));
+    } 
 }

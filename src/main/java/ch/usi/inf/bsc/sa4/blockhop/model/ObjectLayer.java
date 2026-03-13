@@ -48,6 +48,11 @@ public class ObjectLayer {
         Map<Position, PlacedObject> copy = new HashMap<>();
         for (Map.Entry<Position, PlacedObject> entry : objects.entrySet()) {
             Position key = new Position(entry.getKey());
+
+            if (!validateCoordinates(key)) {
+                throw new IllegalArgumentException("Position " + key + " is outside the map boundaries.");
+            }
+
             PlacedObject value = new PlacedObject(entry.getValue());
             copy.put(key, value);
         }
@@ -83,6 +88,10 @@ public class ObjectLayer {
     /// @param pos a Position object.
     /// @return `true` if an object exists at `pos`, `false` otherwise.
     public boolean existsObjectAt(final Position pos){
+        if (!validateCoordinates(pos)) {
+            throw new IllegalArgumentException("Position " + pos + " is outside the map boundaries.");
+        }
+
         return this.objects.containsKey(pos);
     }
 
@@ -96,6 +105,9 @@ public class ObjectLayer {
     /// with the given pos.
     ///
     public PlacedObject getObjectAt(final Position pos) {
+        if (!validateCoordinates(pos)) {
+            throw new IllegalArgumentException("Position " + pos + " is outside the map boundaries.");
+        }
 
         if (!this.objects.containsKey(pos)) {
             throw new IllegalArgumentException("Object " + pos + " does not exist");
@@ -118,6 +130,10 @@ public class ObjectLayer {
     /// @param object A PlacedObject object.
     ///
     public void addObject(final Position pos, final PlacedObject object) {
+        if (!validateCoordinates(pos)) {
+            throw new IllegalArgumentException("Position " + pos + " is outside the map boundaries.");
+        }
+
        Position position = new Position(pos);
        PlacedObject placedObject = new PlacedObject(object);
         this.objects.put(position, placedObject);
@@ -132,6 +148,10 @@ public class ObjectLayer {
     /// @throws IllegalArgumentException if no objects are mapped with the given pos.
     ///
     public void removeObject(final Position pos) {
+        if (!validateCoordinates(pos)) {
+            throw new IllegalArgumentException("Position " + pos + " is outside the map boundaries.");
+        }
+
         if (!this.objects.containsKey(pos)) {
             throw new IllegalArgumentException("Object " + pos + " does not exist");
         }
@@ -181,6 +201,7 @@ public class ObjectLayer {
         return Objects.hash(objects);
     }
 
+    /* UPDATE OBJECT PROPERTY */
 
     /// Updates the properties of an existing object.
     /// @spec.requires nothing.
@@ -190,6 +211,10 @@ public class ObjectLayer {
     /// @param content the new content of the object.
     /// @throws IllegalArgumentException if no object exists at `pos` or if the new content is invalid for the object type.
     public void updateObjectProperty(final Position pos, final ObjectType content){
+        if (!validateCoordinates(pos)) {
+            throw new IllegalArgumentException("Position " + pos + " is outside the map boundaries.");
+        }
+        
         if(!this.objects.containsKey(pos)){
             throw new IllegalArgumentException("Object " + pos + " does not exist.");
         }
@@ -198,5 +223,21 @@ public class ObjectLayer {
         PlacedObject updatedObject = new PlacedObject(currentObject.getType(), content);
 
         this.objects.put(new Position(pos), updatedObject);
+    }
+
+    /* VALIDATE COORDINATES */
+
+    private static final int MAP_WIDTH = 256;
+    private static final int MAP_HEIGHT = 14;
+
+    /// Verifies that the object position is within valid map boundaries.
+    /// @spec.requires nothing.
+    /// @spec.modifies nothing.
+    /// @spec.effects Returns `true` if `pos` is within the valid map boundaries, `false` otherwise.
+    /// @param pos a Position object.
+    /// @return `true` if `pos` is valid, `false` otherwise.
+    public boolean validateCoordinates(final Position pos){
+        return pos.getX() >= 0 && pos.getX() < MAP_WIDTH
+            && pos.getY() >= 0 && pos.getY() < MAP_HEIGHT;
     }
 }
