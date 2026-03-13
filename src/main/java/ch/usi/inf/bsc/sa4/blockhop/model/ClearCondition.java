@@ -3,7 +3,7 @@ package ch.usi.inf.bsc.sa4.blockhop.model;
 public class ClearCondition {
 
     /// The maximum number of enemies a creator can require the player to kill,
-    /// restricted because the map size is limited to 16x256.
+    /// restricted because the map size is limited to 14x256.
     public static final int MAX_ENEMIES_TARGET = 100;
 
     private ClearConditionType type;
@@ -20,9 +20,6 @@ public class ClearCondition {
     /// Copy constructor.
     /// Defensive copy to prevent representation exposure.
     public ClearCondition(ClearCondition other) {
-        if (other == null) {
-            throw new IllegalArgumentException("Cannot copy from a null ClearCondition.");
-        }
         this.type = other.type;
         this.value = other.value;
     }
@@ -76,7 +73,7 @@ public class ClearCondition {
         if (this.type == ClearConditionType.NONE && value != 0) {
             throw new IllegalArgumentException("Inconsistent: Cannot set a non-zero value when type is NONE.");
         }
-        // Prevent creators from setting impossible enemy targets for a 16x256 map
+        // Prevent creators from setting impossible enemy targets for a 14x256 map
         if (isEnemyType(this.type) && value > MAX_ENEMIES_TARGET) {
             throw new IllegalArgumentException("Target value is too high for enemy conditions (Max: " + MAX_ENEMIES_TARGET + ").");
         }
