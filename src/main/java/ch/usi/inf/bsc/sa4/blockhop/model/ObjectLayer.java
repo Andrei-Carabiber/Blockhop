@@ -181,4 +181,22 @@ public class ObjectLayer {
         return Objects.hash(objects);
     }
 
+
+    /// Updates the properties of an existing object.
+    /// @spec.requires nothing.
+    /// @spec.modifies this.
+    /// @spec.effects Replaces the object mapped at `pos` with a new `PlacedObject` having the same type and the given `content`.
+    /// @param pos a Position object.
+    /// @param content the new content of the object.
+    /// @throws IllegalArgumentException if no object exists at `pos` or if the new content is invalid for the object type.
+    public void updateObjectProperty(final Position pos, final ObjectType content){
+        if(!this.objects.containsKey(pos)){
+            throw new IllegalArgumentException("Object " + pos + " does not exist.");
+        }
+
+        PlacedObject currentObject = this.objects.get(pos);
+        PlacedObject updatedObject = new PlacedObject(currentObject.getType(), content);
+
+        this.objects.put(new Position(pos), updatedObject);
+    }
 }

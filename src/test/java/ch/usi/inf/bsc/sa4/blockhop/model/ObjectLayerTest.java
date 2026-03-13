@@ -341,4 +341,77 @@ public class ObjectLayerTest {
         assertTrue(objectLayer.equals(objectLayer2));
         assertEquals(objectLayer.hashCode(), objectLayer2.hashCode());
     }
+
+    public static Stream<Arguments> objectLayerUpdateObjectPropertyValidProvider(){
+        return Stream.of(
+                Arguments.of(
+                        new ObjectLayer(Map.of(
+                                new Position(1, 1), new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER)
+                        )),
+                        new Position(1, 1),
+                        ObjectType.COIN_GOLD,
+                        new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD)
+                ),
+                Arguments.of(
+                        new ObjectLayer(Map.of(
+                                new Position(2,2), new PlacedObject(ObjectType.BOX, ObjectType.COIN_BRONZE)
+                        )),
+                        new Position(2, 2),
+                        ObjectType.NONE,
+                        new PlacedObject(ObjectType.BOX, ObjectType.NONE)
+                ),
+                Arguments.of(
+                        new ObjectLayer(Map.of(
+                                new Position(3, 3), new PlacedObject(ObjectType.KEY, ObjectType.NONE)
+                        )),
+                        new Position(3, 3),
+                        ObjectType.NONE,
+                        new PlacedObject(ObjectType.KEY, ObjectType.NONE)
+                )
+        );
+    }
+
+    @ParameterizedTest(name = "calling updateObjectProperty(Position {1}, ObjectType {2}) on {0} should update the object to {3}")
+    @MethodSource("objectLayerUpdateObjectPropertyValidProvider")
+    public void testUpdateObjectPropertyValid(ObjectLayer objectLayer, Position position, ObjectType newContent, 
+        PlacedObject expectedResult
+    ){
+        objectLayer.updateObjectProperty(position, newContent);
+
+        assertEquals(expectedResult, objectLayer.getObjectAt(position));
+    }
+
+    public static Stream<Arguments> objectLayerUpdateObjectPropertyInvalidProvider(){
+        return Stream.of(
+                Arguments.of(
+                        new ObjectLayer(Map.of(
+                                new Position(1, 1), new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER)
+                        )),
+                        new Position(2,2 ),
+                        ObjectType.COIN_GOLD
+                ),
+                Arguments.of(
+                        new ObjectLayer(Map.of(
+                                new Position(1, 1), new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER)
+                        )),
+                        new Position(1, 1),
+                        ObjectType.KEY
+                ),
+                Arguments.of(
+                        new ObjectLayer(Map.of(
+                                new Position(3, 3), new PlacedObject(ObjectType.KEY, ObjectType.NONE)
+                        )),
+                        new Position(3, 3),
+                        ObjectType.COIN_BRONZE
+                )
+        );
+    }
+
+    @ParameterizedTest(name = "calling updateObjectProperty(Position {1}, ObjectType {2}) on {0} should throw an IllegalArgumentException")
+    @MethodSource("objectLayerUpdateObjectPropertyInvalidProvider")
+    public void testUpdateObjectPropertyInvalid(ObjectLayer objectLayer, Position position, ObjectType newContent){
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> objectLayer.updateObjectProperty(position, newContent));
+    } 
 }
