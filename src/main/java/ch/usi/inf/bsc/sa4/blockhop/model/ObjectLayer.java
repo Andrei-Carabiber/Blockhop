@@ -76,6 +76,16 @@ public class ObjectLayer {
 
     }
 
+    /// Checks whether an object already exists at the given position.
+    /// @spec.requires nothing.
+    /// @spec.modifies nothing.
+    /// @spec.effects Returns `true` if this object layer contains an object at `pos`, `false` otherwise.
+    /// @param pos a Position object.
+    /// @return `true` if an object exists at `pos`, `false` otherwise.
+    public boolean existsObjectAt(final Position pos){
+        return this.objects.containsKey(pos);
+    }
+
     ///
     /// Returns the PlacedObject at the given position.
     /// @spec.requires nothing.

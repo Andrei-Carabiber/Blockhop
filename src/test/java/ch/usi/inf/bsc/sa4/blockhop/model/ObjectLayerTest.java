@@ -138,6 +138,38 @@ public class ObjectLayerTest {
         assertEquals(expectedResult, result);
     }
 
+    public static Stream<Arguments> objectLayerExistsObjectAtTestProvider(){
+        return Stream.of(
+                Arguments.of(
+                        new ObjectLayer(Map.of(
+                                new Position(1, 1), new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER),
+                                new Position(2,2 ), new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD)
+                        )),
+                        new Position(1,1 ),
+                        true
+                ),
+                Arguments.of(
+                        new ObjectLayer(Map.of(
+                                new Position(1, 1), new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER),
+                                new Position(2, 2), new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD)
+                        )),
+                        new Position(3, 3),
+                        false
+                ),
+                Arguments.of(
+                        new ObjectLayer(Map.of()),
+                        new Position(0, 0),
+                        false
+                )
+        );
+    }
+
+    @ParameterizedTest(name = "calling existsObjectAt(Position {1}) on {0} should return {2}")
+    @MethodSource("objectLayerExistsObjectAtTestProvider")
+    public void testExistsObjectAt(ObjectLayer objectLayer, Position position, boolean expected){
+        assertEquals(expected, objectLayer.existsObjectAt(position));
+    }
+
     @Test
     @DisplayName("getObjectAt() returns an equal but distinct placed object")
     public void testGetObjectAtReturnsCopy(){
