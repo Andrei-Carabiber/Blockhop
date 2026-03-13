@@ -1,10 +1,9 @@
 package ch.usi.inf.bsc.sa4.blockhop.model;
 
-import com.mongodb.lang.Nullable;
+import java.util.Objects;
+
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
-
-import java.util.Objects;
 
 @Document("levels")
 public class Level {
@@ -18,6 +17,10 @@ public class Level {
     private ObjectLayer objectLayer;
     private ClearCondition clearCondition;
     private boolean published;
+    private int playersPlayed;
+    private int playersCompleted;
+    private double clearRate;
+    private String thumbnailUrl;
 
     /// Creates a new Level.
     ///
@@ -28,7 +31,8 @@ public class Level {
     /// @param objectLayer     the object layer of the level
     /// @param clearCondition  the clear condition of the level
     /// @throws IllegalArgumentException if title is empty
-    public Level(String title, String creatorSwitchId, String description, WorldLayer worldLayer, ObjectLayer objectLayer, ClearCondition clearCondition) {
+    public Level(String title, String creatorSwitchId, String description, WorldLayer worldLayer,
+            ObjectLayer objectLayer, ClearCondition clearCondition) {
         this.id = "";
         this.title = validateName(title);
         this.creatorSwitchId = creatorSwitchId; // might want to validate if not empty. To see
@@ -36,7 +40,7 @@ public class Level {
         this.worldLayer = worldLayer;
         this.objectLayer = objectLayer;
         this.clearCondition = clearCondition;
-        this.published = false;
+        this.thumbnailUrl = "";
     }
 
     /// Returns the id of the level.
@@ -53,7 +57,8 @@ public class Level {
     /// @return the same title if valid
     /// @throws IllegalArgumentException if title is empty
     public static String validateName(String title) {
-        if (title.isBlank()) throw new IllegalArgumentException("String cannot be empty");
+        if (title.isBlank())
+            throw new IllegalArgumentException("String cannot be empty");
         return title;
     }
 
@@ -106,6 +111,35 @@ public class Level {
         return description;
     }
 
+    /// Returns the number of players who have played this level.
+    /// 
+    /// @return number of players played
+    public int getPlayersPlayed() {
+        return playersPlayed;
+    }
+
+    /// Sets the number of players who have played this level.
+    /// 
+    /// @param playersPlayed number of players
+    /// @return the level with updated players played
+    public int getPlayersCompleted() {
+        return playersCompleted;
+    }
+
+    ///Returns the clear rate of the level.
+    ///
+    ///@return the clear rate as a double between 0 and 1
+    public double getClearRate() {
+        return clearRate;
+    }
+
+    /// Returns the thumbnail URL of the level.
+    ///     
+    /// @return the thumbnail URL
+    public String getThumbnailUrl() {
+        return thumbnailUrl;
+    }
+
     /// Sets the description of the level.
     ///
     /// @param description the description of the level
@@ -154,7 +188,9 @@ public class Level {
     ///         clear condition
     @Override
     public String toString() {
-        return "Level{" + "id=" + id + ", title=" + title + ", creatorSwitchId=" + creatorSwitchId + ", description=" + description + ", worldLayer=" + worldLayer + ", objectLayer=" + objectLayer + ", clearCondition=" + clearCondition + ", published=" + published + '}';
+        return "Level{" + "id=" + id + ", title=" + title + ", creatorSwitchId=" + creatorSwitchId + ", description="
+                + description + ", worldLayer=" + worldLayer + ", objectLayer=" + objectLayer + ", clearCondition="
+                + clearCondition + ", published=" + published + '}';
     }
 
     /// Compares Level with another object.
@@ -163,9 +199,15 @@ public class Level {
     /// @return true if the objects are equal, false otherwise
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof Level other)) return false;
-        return Objects.equals(id, other.id) && Objects.equals(title, other.title) && Objects.equals(worldLayer, other.worldLayer) && Objects.equals(objectLayer, other.objectLayer) && Objects.equals(clearCondition, other.clearCondition) && Objects.equals(published, other.published) && Objects.equals(description, other.description) && Objects.equals(creatorSwitchId, other.creatorSwitchId);
+        if (this == o)
+            return true;
+        if (!(o instanceof Level other))
+            return false;
+        return Objects.equals(id, other.id) && Objects.equals(title, other.title)
+                && Objects.equals(worldLayer, other.worldLayer) && Objects.equals(objectLayer, other.objectLayer)
+                && Objects.equals(clearCondition, other.clearCondition) && Objects.equals(published, other.published)
+                && Objects.equals(description, other.description)
+                && Objects.equals(creatorSwitchId, other.creatorSwitchId);
     }
 
     /// Computes the hash code of this Level object.
@@ -173,7 +215,8 @@ public class Level {
     /// @return the hash code of this Level
     @Override
     public int hashCode() {
-        return Objects.hash(id, title, creatorSwitchId, description, worldLayer, objectLayer, clearCondition, published);
+        return Objects.hash(id, title, creatorSwitchId, description, worldLayer, objectLayer, clearCondition,
+                published);
     }
 
 }
