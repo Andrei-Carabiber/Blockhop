@@ -5,6 +5,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.mockito.Mockito.lenient;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -38,6 +40,36 @@ public class ObjectLayerTest {
                         new PlacedObject(ObjectType.COIN_BRONZE, ObjectType.NONE),
                         new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER))
                         );
+    }
+
+    @Test
+    @DisplayName("Copy constructor creates a deep copy of the object layer")
+    public void testObjectLayerCopyConstructorCreatesDeepCopy(){
+        Position position = new Position(1, 1);
+        PlacedObject placedObject = new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD);
+        ObjectLayer original = new ObjectLayer(Map.of(position, placedObject));
+        ObjectLayer copy = new ObjectLayer(original);
+
+        assertEquals(original, copy);
+        assertNotSame(original, copy);
+
+        Map<Position, PlacedObject> originalObjects = original.getObjects();
+        Map<Position, PlacedObject> copiedObjects = copy.getObjects();
+
+        assertEquals(originalObjects, copiedObjects);
+        assertNotSame(originalObjects, copiedObjects);
+
+        Position originalPosition = originalObjects.keySet().iterator().next();
+        Position copiedPosition = copiedObjects.keySet().iterator().next();
+
+        assertEquals(originalPosition, copiedPosition);
+        assertNotSame(originalPosition, copiedPosition);
+
+        PlacedObject originalPlacedObject = originalObjects.values().iterator().next();
+        PlacedObject copiedPlacedObject = copiedObjects.values().iterator().next();
+
+        assertEquals(originalPlacedObject, copiedPlacedObject);
+        assertNotSame(originalPlacedObject, copiedPlacedObject);
     }
 
     @ParameterizedTest(name = "the map should contain the two pairs: " +
@@ -81,11 +113,40 @@ public class ObjectLayerTest {
         );
     }
 
+    @Test
+    @DisplayName("getObjects() returns a deep copy of the objects map")
+    public void testGetObjectsReturnsDeepCopy(){
+        Position position = new Position(1, 1);
+        PlacedObject placedObject = new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER);
+        Map<Position, PlacedObject> objects = Map.of(position, placedObject);
+        ObjectLayer objectLayer = new ObjectLayer(objects);
+        Map<Position, PlacedObject> result = objectLayer.getObjects();
+        assertEquals(objects, result);
+        assertNotSame(objects, result);
+        Position copiedPosition = result.keySet().iterator().next();
+        PlacedObject copiedPlacedObject = result.values().iterator().next();
+        assertEquals(position, copiedPosition);
+        assertNotSame(position, copiedPosition);
+        assertEquals(placedObject, copiedPlacedObject);
+        assertNotSame(placedObject, copiedPlacedObject); 
+    }
+
     @ParameterizedTest(name = "calling getObjectAt(final Position {1}) on {0} should return {2}.")
     @MethodSource("objectLayerObjectGetterTestProvider")
     public void testObjectLayerObjectGetter(ObjectLayer objectLayer, Position position, PlacedObject expectedResult) {
         PlacedObject result = objectLayer.getObjectAt(position);
         assertEquals(expectedResult, result);
+    }
+
+    @Test
+    @DisplayName("getObjectAt() returns an equal but distinct placed object")
+    public void testGetObjectAtReturnsCopy(){
+        Position position = new Position(1, 1);
+        PlacedObject originalObject = new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD);
+        ObjectLayer objectLayer = new ObjectLayer(Map.of(position, originalObject));
+        PlacedObject result = objectLayer.getObjectAt(position);
+        assertEquals(originalObject, result);
+        assertNotSame(originalObject, result);
     }
 
     public static Stream<Arguments> objectLayerObjectGetterInvalidTestProvider() {

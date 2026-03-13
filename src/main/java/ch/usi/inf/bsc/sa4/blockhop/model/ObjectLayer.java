@@ -30,10 +30,8 @@ public class ObjectLayer {
     public ObjectLayer(ObjectLayer other) {
         Map<Position, PlacedObject> copy = new HashMap<>();
         for (Map.Entry<Position, PlacedObject> entry : other.objects.entrySet()) {
-            // TODO: change new Position with copy constructor (when implemented).
-            Position key = new Position(entry.getKey().getX(), entry.getKey().getY());
-            // TODO: change new PlacedObject with copy constructor (when implemented).
-            PlacedObject value = new PlacedObject(entry.getValue().getType(), entry.getValue().getContent());
+            Position key = new Position(entry.getKey());
+            PlacedObject value = new PlacedObject(entry.getValue());
             copy.put(key, value);
         }
         this.objects = copy;
@@ -49,10 +47,8 @@ public class ObjectLayer {
     public ObjectLayer(Map<Position, PlacedObject> objects) {
         Map<Position, PlacedObject> copy = new HashMap<>();
         for (Map.Entry<Position, PlacedObject> entry : objects.entrySet()) {
-            // TODO: change new Position with copy constructor (when implemented).
-            Position key = new Position(entry.getKey().getX(), entry.getKey().getY());
-            // TODO: change new PlacedObject with copy constructor (when implemented).
-            PlacedObject value = new PlacedObject(entry.getValue().getType(), entry.getValue().getContent());
+            Position key = new Position(entry.getKey());
+            PlacedObject value = new PlacedObject(entry.getValue());
             copy.put(key, value);
         }
 
@@ -72,10 +68,8 @@ public class ObjectLayer {
 
         Map<Position, PlacedObject> copy = new HashMap<>();
         for (Map.Entry<Position, PlacedObject> entry : this.objects.entrySet()) {
-            // TODO: change new Position with copy constructor (when implemented).
-            Position position = new Position(entry.getKey().getX(), entry.getKey().getY());
-            // TODO: change new PlacedObject with copy constructor (when implemented).
-            PlacedObject placedObject = new PlacedObject(entry.getValue().getType(), entry.getValue().getContent());
+            Position position = new Position(entry.getKey());
+            PlacedObject placedObject = new PlacedObject(entry.getValue());
             copy.put(position, placedObject);
         }
         return copy;
@@ -98,8 +92,7 @@ public class ObjectLayer {
         }
 
         PlacedObject placedObject = this.objects.get(pos);
-        // TODO: change new PlacedObject with copy constructor (when implemented).
-        PlacedObject copy = new PlacedObject(placedObject.getType(), placedObject.getContent());
+        PlacedObject copy = new PlacedObject(placedObject);
         return copy;
     }
 
@@ -115,10 +108,8 @@ public class ObjectLayer {
     /// @param object A PlacedObject object.
     ///
     public void addObject(final Position pos, final PlacedObject object) {
-        // TODO: change new Position with copy constructor (when implemented).
-       Position position = new Position(pos.getX(), pos.getY());
-        // TODO: change new PlacedObject with copy constructor (when implemented).
-       PlacedObject placedObject = new PlacedObject(object.getType(), object.getContent());
+       Position position = new Position(pos);
+       PlacedObject placedObject = new PlacedObject(object);
         this.objects.put(position, placedObject);
     }
 

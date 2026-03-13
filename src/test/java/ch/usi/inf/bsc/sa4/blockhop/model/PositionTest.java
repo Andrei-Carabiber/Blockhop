@@ -10,6 +10,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 
 public class PositionTest {
     public static Stream<Arguments> validPositionsProvider(){
@@ -54,6 +55,19 @@ public class PositionTest {
             IllegalArgumentException.class,
             executable,
             () -> "Constructor accepted invalid coordinates x=" + x + ", y=" + y);
+    }
+
+    @Test
+    @DisplayName("Copy constructor creates an equal but distinct position")
+    void copyConstructorCreatesEqualButDistinctPosition(){
+        Position original = new Position(3, 5);
+        Position copy = new Position(original);
+        assertEquals(original, copy, 
+            () -> "Copy constructor should create an equal position"
+        );
+        assertNotSame(original, copy, 
+            () -> "Copy constructor should create a distinct object"
+        );
     }
 
     @Test
