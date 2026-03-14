@@ -1,16 +1,10 @@
 package ch.usi.inf.bsc.sa4.blockhop.repository;
 
-import java.util.List;
-import java.util.Optional;
-
+import ch.usi.inf.bsc.sa4.blockhop.model.Level;
 import org.springframework.data.mongodb.repository.MongoRepository;
 
-import ch.usi.inf.bsc.sa4.blockhop.model.Level;
-
-
-/*
-
- */
+import java.util.List;
+import java.util.Optional;
 
 
 public interface LevelRepository extends MongoRepository<Level, String> {

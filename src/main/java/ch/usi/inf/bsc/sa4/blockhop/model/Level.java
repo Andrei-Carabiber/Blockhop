@@ -1,9 +1,9 @@
 package ch.usi.inf.bsc.sa4.blockhop.model;
 
-import java.util.Objects;
-
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
+
+import java.util.Objects;
 
 @Document("levels")
 public class Level {
@@ -155,6 +155,14 @@ public class Level {
     public void setPublished(Boolean published) {
         this.published = published;
     }
+
+    /// Sets the thumbnail URL of the level.
+    ///
+    /// @param thumbnailUrl the thumbnail URL of the level
+    public void setThumbnailUrl(String thumbnailUrl) {
+        this.thumbnailUrl = thumbnailUrl;
+    }
+
 
     /// Returns a string representation of the level.
     ///

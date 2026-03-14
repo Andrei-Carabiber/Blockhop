@@ -1,11 +1,11 @@
 package ch.usi.inf.bsc.sa4.blockhop.model;
 
-import static org.junit.jupiter.api.Assertions.*;
-
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 @DisplayName("In the Level class")
 public class LevelTest {
@@ -43,6 +43,7 @@ public class LevelTest {
             assertFalse(level.isPublished());
             assertEquals(creatorSwitchId, level.getCreatorSwitchId());
             assertEquals(description, level.getDescription());
+            assertEquals("", level.getThumbnailUrl());
         }
 
         @Test
@@ -120,6 +121,13 @@ public class LevelTest {
             assertTrue(level.isPublished());
         }
 
+        @Test
+        @DisplayName("for thumbnailURL works as expected")
+        public void thumbnailURLSetter() {
+            level.setThumbnailUrl("TestURL");
+            assertEquals("TestURL", level.getThumbnailUrl());
+        }
+
 
         @Test
         @DisplayName("for name throws when name is empty string")
@@ -157,7 +165,7 @@ public class LevelTest {
             Level level1 = new Level("Level1", "creatorId", "description", world, obj, cond);
             Level level2 = new Level("Level1", "creatorId", "description", world, obj, cond);
             Level levelDiff = new Level("Level2", "creatorId", "description", world, obj, cond);
-
+            Object object = new Object();
 
             assertEquals(level1, level1);
 
@@ -165,6 +173,7 @@ public class LevelTest {
             assertEquals(level2, level1);
 
             assertNotEquals(level1, levelDiff);
+            assertNotEquals(level1, object);
 
             assertNotEquals(null, level1);
             assertNotEquals("A String", level1);

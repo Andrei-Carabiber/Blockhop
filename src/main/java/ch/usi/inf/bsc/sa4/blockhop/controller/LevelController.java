@@ -27,21 +27,21 @@ public class LevelController {
 
     /// Creates a new level based on the provided details.
     ///
-    /// @param dto a CreateLevelDto containing the level's title, creator ID,
+    /// @param level a CreateLevelDto containing the level's title, creator ID,
     ///            description, world layer, object layer, and clear condition
     /// @return ResponseEntity containing a CreateLevelDto representing the newly
     ///         created level
     ///
     @PostMapping
-    public ResponseEntity<CreateLevelDto> createLevel(@RequestBody CreateLevelDto dto) {
+    public ResponseEntity<CreateLevelDto> createLevel(@RequestBody CreateLevelDto level) {
 
         Level created = levelService.createLevel(
-                dto.title(),
-                dto.creatorId(),
-                dto.description(),
-                dto.worldLayer(),
-                dto.objectLayer(),
-                dto.clearCondition());
+                level.title(),
+                level.creatorId(),
+                level.description(),
+                level.worldLayer(),
+                level.objectLayer(),
+                level.clearCondition());
 
         CreateLevelDto response = new CreateLevelDto(
                 created.getTitle(),
@@ -85,9 +85,6 @@ public class LevelController {
     public ResponseEntity<LevelDetailsDto> getLevel(@PathVariable String id) {
 
         Level level = levelService.getLevelById(id);
-        if (level == null) {
-            return ResponseEntity.notFound().build();
-        }
 
         LevelService.LevelStats stats = levelService.getLevelStats(level);
         LevelDetailsDto details = new LevelDetailsDto(level.getId(), level.getTitle(), level.getDescription(),
@@ -116,14 +113,6 @@ public class LevelController {
             @PathVariable String id,
             @RequestBody UpdateLevelPropertiesDto dto) {
 
-        Level level = levelService.getLevelById(id);
-
-        if (level == null || !level.getCreatorSwitchId().equals(dto.userId()) || level.isPublished()) {
-            return level == null
-                    ? ResponseEntity.notFound().build()
-                    : ResponseEntity.status(HttpStatus.FORBIDDEN).build();
-        }
-
         boolean success = levelService.updateLevelProperties(
                 id,
                 dto.userId(),
@@ -131,13 +120,10 @@ public class LevelController {
                 dto.newDescription());
 
         if (!success) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
         }
 
         Level updated = levelService.getLevelById(id);
-        if (updated == null) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
-        }
 
         LevelService.LevelStats stats = levelService.getLevelStats(updated);
 
@@ -164,12 +150,6 @@ public class LevelController {
             @RequestParam String userId) {
 
         Level original = levelService.getLevelById(id);
-
-        if (original == null || !original.getCreatorSwitchId().equals(userId)) {
-            return original == null
-                    ? ResponseEntity.notFound().build()
-                    : ResponseEntity.status(HttpStatus.FORBIDDEN).build();
-        }
 
         Level copy = levelService.duplicateOwnLevel(original, userId);
         LevelService.LevelStats stats = levelService.getLevelStats(copy);

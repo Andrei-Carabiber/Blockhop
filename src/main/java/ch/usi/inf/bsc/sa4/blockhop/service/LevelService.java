@@ -125,6 +125,10 @@ public class LevelService {
     public record LevelStats(int players, int playersThatCompleted, double ratio) {
     }
 
+    /// Get amount of players that played the level, that completed the level, and ratio of people finishing the level
+    ///
+    /// @param level the level for which you want to get the statistics
+    /// @return an object that has these 3 statistics
     public LevelStats getLevelStats(Level level) {
         int players = attemptRepository.countDistinctPlayersByLevelIdInPeriod(level);
         int playersThatCompleted = attemptRepository.countDistinctCompletedPlayersByLevelIdInPeriod(level);

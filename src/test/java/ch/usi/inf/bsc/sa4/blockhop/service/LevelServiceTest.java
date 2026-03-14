@@ -247,4 +247,27 @@ class LevelServiceTest {
 
     }
 
+    @DisplayName("When getting player statistics of a level")
+    @Nested
+    class WhenGettingPlayerStats {
+
+        @Test
+        @DisplayName("it should give the correct stats for the level")
+        void itShouldGiveTheCorrectStatsForTheLevel() {
+            Level level = new Level("Title", "User1", "Description", new WorldLayer(), new ObjectLayer(),
+                    new ClearCondition());
+
+            when(attemptRepository.countDistinctPlayersByLevelIdInPeriod(level)).thenReturn(10);
+            when(attemptRepository.countDistinctCompletedPlayersByLevelIdInPeriod(level)).thenReturn(2);
+
+            LevelService.LevelStats stats = levelService.getLevelStats(level);
+
+            assertEquals(10, stats.players());
+            assertEquals(2, stats.playersThatCompleted());
+            assertEquals(5.0, stats.ratio());
+        }
+
+
+    }
+
 }
