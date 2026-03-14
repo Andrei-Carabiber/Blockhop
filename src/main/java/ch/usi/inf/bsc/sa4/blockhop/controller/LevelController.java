@@ -24,13 +24,28 @@ public class LevelController {
         this.levelService = levelService;
     }
 
+    /// Returns clearCondition from its DTO
+    ///
+    /// @param dto the ClearCondition dto
+    /// @return the corresponding ClearCondition object or the default if the dto was invalid
+    private static ClearCondition clearConditionFromDto(ClearConditionDto dto) {
+        if (dto == null || dto.type() == null) {
+            return new ClearCondition(ClearConditionType.NONE, 0);
+        }
+        try {
+            ClearConditionType type = ClearConditionType.valueOf(dto.type().toUpperCase());
+            return new ClearCondition(type, dto.targetValue());
+        } catch (IllegalArgumentException e) {
+            return new ClearCondition(ClearConditionType.NONE, 0);
+        }
+    }
+
     /// Creates a new level based on the provided details.
     ///
     /// @param level a CreateLevelDto containing the level's title, creator ID,
-    ///            description, world layer, object layer, and clear condition
+    ///                         description, world layer, object layer, and clear condition
     /// @return ResponseEntity containing a CreateLevelDto representing the newly
     ///         created level
-    ///
     @PostMapping
     public ResponseEntity<CreateLevelDto> createLevel(@RequestBody CreateLevelDto level) {
 
@@ -44,7 +59,8 @@ public class LevelController {
                 level.objectLayer(),
                 clearCondition);
 
-        ClearConditionDto responseCondition = new ClearConditionDto(created.getClearCondition().getType().toString(), created.getClearCondition().getValue());
+        ClearConditionDto responseCondition = new ClearConditionDto(created.getClearCondition().getType().toString(),
+                created.getClearCondition().getValue());
         CreateLevelDto response = new CreateLevelDto(
                 created.getTitle(),
                 created.getCreatorSwitchId(),
@@ -81,7 +97,6 @@ public class LevelController {
     /// @return ResponseEntity with:
     /// - 200 OK and the Level if found
     /// - 404 Not Found if not
-    ///
     @GetMapping("/{id}")
     public ResponseEntity<LevelDetailsDto> getLevel(@PathVariable String id) {
 
@@ -95,7 +110,8 @@ public class LevelController {
 
         LevelService.LevelStats stats = levelService.getLevelStats(level);
 
-        ClearConditionDto clearCondition = new ClearConditionDto(level.getClearCondition().getType().toString(), level.getClearCondition().getValue());
+        ClearConditionDto clearCondition = new ClearConditionDto(level.getClearCondition().getType().toString(),
+                level.getClearCondition().getValue());
         LevelDetailsDto details = new LevelDetailsDto(level.getId(), level.getTitle(), level.getDescription(),
                 level.getCreatorSwitchId(), level.getWorldLayer(), level.getObjectLayer(), stats.players(),
                 stats.playersThatCompleted(), stats.ratio(), clearCondition);
@@ -107,10 +123,9 @@ public class LevelController {
     ///
     /// @param id  the unique ID of the level to update
     /// @param dto a UpdateLevelPropertiesDto containing:
-    /// - userId: the ID of the user performing the update
-    /// - newTitle: the new title for the level
-    /// - newDescription: the new description for the level
-    ///
+    ///            - userId: the ID of the user performing the update
+    ///            - newTitle: the new title for the level
+    ///            - newDescription: the new description for the level
     /// @return ResponseEntity with:
     /// - 200 OK and the updated LevelDetailsDto if the update succeeds
     /// - 403 Forbidden if the user is not the creator or the level is already
@@ -151,7 +166,8 @@ public class LevelController {
 
         LevelService.LevelStats stats = levelService.getLevelStats(updated);
 
-        ClearConditionDto updatedClearCondition = new ClearConditionDto(updated.getClearCondition().getType().toString(), updated.getClearCondition().getValue());
+        ClearConditionDto updatedClearCondition = new ClearConditionDto(
+                updated.getClearCondition().getType().toString(), updated.getClearCondition().getValue());
 
         LevelDetailsDto details = new LevelDetailsDto(updated.getId(), updated.getTitle(), updated.getDescription(),
                 updated.getCreatorSwitchId(), updated.getWorldLayer(), updated.getObjectLayer(), stats.players(),
@@ -164,12 +180,10 @@ public class LevelController {
     ///
     /// @param id     the level's unique ID to duplicate
     /// @param userId the user requesting the copy
-    ///
     /// @return ResponseEntity with:
     /// - 201 Created and LevelDetailsDto of the duplicated level if successful
     /// - 403 Forbidden if the user is not the owner of the original level
     /// - 404 Not Found if the original level does not exist
-    ///
     @PostMapping("/{id}/duplicate")
     public ResponseEntity<LevelDetailsDto> duplicateLevel(
             @PathVariable String id,
@@ -190,7 +204,8 @@ public class LevelController {
         }
 
         LevelService.LevelStats stats = levelService.getLevelStats(copy);
-        ClearConditionDto copiedClearCondition = new ClearConditionDto(copy.getClearCondition().getType().toString(), copy.getClearCondition().getValue());
+        ClearConditionDto copiedClearCondition = new ClearConditionDto(copy.getClearCondition().getType().toString(),
+                copy.getClearCondition().getValue());
 
         LevelDetailsDto details = new LevelDetailsDto(copy.getId(), copy.getTitle(), copy.getDescription(),
                 copy.getCreatorSwitchId(), copy.getWorldLayer(), copy.getObjectLayer(), stats.players(),
@@ -198,23 +213,5 @@ public class LevelController {
 
 
         return ResponseEntity.status(HttpStatus.CREATED).body(details);
-    }
-
-
-    /// Returns clearCondition from its DTO
-    ///
-    /// @param dto the ClearCondition dto
-    /// @return the corresponding ClearCondition object or the default if the dto was invalid
-    ///
-    private static ClearCondition clearConditionFromDto(ClearConditionDto dto) {
-        if (dto == null || dto.type() == null) {
-            return new ClearCondition(ClearConditionType.NONE, 0);
-        }
-        try {
-            ClearConditionType type = ClearConditionType.valueOf(dto.type().toUpperCase());
-            return new ClearCondition(type, dto.targetValue());
-        } catch (IllegalArgumentException e) {
-            return new ClearCondition(ClearConditionType.NONE, 0);
-        }
     }
 }

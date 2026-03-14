@@ -9,6 +9,7 @@ import java.util.Objects;
 public class Level {
 
     @Id
+    @SuppressWarnings("NullAway.Init")
     private String id;
     private String creatorSwitchId;
     private String title;
@@ -30,7 +31,6 @@ public class Level {
     /// @throws IllegalArgumentException if title is empty
     public Level(String title, String creatorSwitchId, String description, WorldLayer worldLayer,
             ObjectLayer objectLayer, ClearCondition clearCondition) {
-        this.id = "";
         this.title = validateName(title);
         this.creatorSwitchId = creatorSwitchId; // might want to validate if not empty. To see
         this.description = description;
@@ -43,6 +43,7 @@ public class Level {
     /// Returns the id of the level.
     ///
     /// @return the level id
+    @SuppressWarnings("NullAway")
     public String getId() {
         return id;
     }

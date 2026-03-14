@@ -1,6 +1,9 @@
 package ch.usi.inf.bsc.sa4.blockhop.service;
 
-import ch.usi.inf.bsc.sa4.blockhop.model.*;
+import ch.usi.inf.bsc.sa4.blockhop.model.ClearCondition;
+import ch.usi.inf.bsc.sa4.blockhop.model.Level;
+import ch.usi.inf.bsc.sa4.blockhop.model.ObjectLayer;
+import ch.usi.inf.bsc.sa4.blockhop.model.WorldLayer;
 import ch.usi.inf.bsc.sa4.blockhop.repository.AttemptRepository;
 import ch.usi.inf.bsc.sa4.blockhop.repository.LevelRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,7 +24,7 @@ public class LevelService {
 
     @Autowired
     public LevelService(LevelRepository levelRepository,
-            AttemptRepository attemptRepository) {
+                        AttemptRepository attemptRepository) {
         this.levelRepository = levelRepository;
         this.attemptRepository = attemptRepository;
     }
@@ -35,9 +38,8 @@ public class LevelService {
     /// @param objectLayer    the object layer
     /// @param clearCondition the clear condition
     /// @return the newly created Level
-    ///
     public Level createLevel(String title, String creatorId, String description, WorldLayer worldLayer,
-            ObjectLayer objectLayer, ClearCondition clearCondition) {
+                             ObjectLayer objectLayer, ClearCondition clearCondition) {
         Level level = new Level(title, creatorId, description, worldLayer, objectLayer, clearCondition);
         return levelRepository.save(level);
     }
@@ -45,7 +47,6 @@ public class LevelService {
     /// Get all published levels sorted by stats
     ///
     /// @return list of published levels, sorted by stats
-    ///
     public List<Level> getPublishedLevels() {
         List<Level> published = levelRepository.findAllByPublishedTrue();
 
@@ -62,7 +63,6 @@ public class LevelService {
     /// @param id the ID of the level
     /// @return a copy of the Level object with all details
     /// @throws IllegalArgumentException if id is not valid
-    ///
     public Level getLevelById(String id) {
         Optional<Level> level = levelRepository.findById(id);
         return level.orElseThrow(() -> new IllegalArgumentException("Level not found"));
@@ -77,7 +77,6 @@ public class LevelService {
     /// @param newDescription the new description for the level
     /// @return true if the update was successful, false if the level is published or
     ///         user is not the owner
-    ///
     public boolean updateLevelProperties(String id, String userId, String newTitle, String newDescription, ClearCondition newCondtion) {
         Optional<Level> levelOptional = levelRepository.findById(id);
         if (levelOptional.isEmpty()) {
@@ -101,7 +100,6 @@ public class LevelService {
     ///
     /// @param userId the creator id
     /// @return a list of levels created by the user
-    ///
     public List<Level> getLevelsCreatedByUser(String userId) {
         return levelRepository.findAllByCreatorSwitchId(userId);
     }
@@ -112,7 +110,6 @@ public class LevelService {
     /// @param userId        the id of the user duplicating
     /// @return the duplicated level
     /// @throws IllegalArgumentException when the user is not the owner of the level
-    ///
     public Level duplicateOwnLevel(Level originalLevel, String userId) {
         if (originalLevel.getCreatorSwitchId().equals(userId)) {
             return createLevel(originalLevel.getTitle() + " (Copy)", userId, originalLevel.getDescription(),
@@ -120,9 +117,6 @@ public class LevelService {
         }
 
         throw new IllegalArgumentException("User is not the owner");
-    }
-
-    public record LevelStats(int players, int playersThatCompleted, double ratio) {
     }
 
     /// Get amount of players that played the level, that completed the level, and ratio of people finishing the level
@@ -134,5 +128,8 @@ public class LevelService {
         int playersThatCompleted = attemptRepository.countDistinctCompletedPlayersByLevelIdInPeriod(level);
         double ratio = (double) playersThatCompleted / players;
         return new LevelStats(players, playersThatCompleted, ratio);
+    }
+
+    public record LevelStats(int players, int playersThatCompleted, double ratio) {
     }
 }
