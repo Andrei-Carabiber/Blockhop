@@ -28,15 +28,16 @@ public class LevelController {
     ///
     /// @param dto the ClearCondition dto
     /// @return the corresponding ClearCondition object or the default if the dto was invalid
+    /// @throws IllegalArgumentException when dto is null or the Type is not a valid ClearConditionType
     private static ClearCondition clearConditionFromDto(ClearConditionDto dto) {
         if (dto == null || dto.type() == null) {
-            return new ClearCondition(ClearConditionType.NONE, 0);
+            throw new IllegalArgumentException("Invalid clear condition DTO");
         }
         try {
             ClearConditionType type = ClearConditionType.valueOf(dto.type().toUpperCase());
             return new ClearCondition(type, dto.targetValue());
         } catch (IllegalArgumentException e) {
-            return new ClearCondition(ClearConditionType.NONE, 0);
+            throw new IllegalArgumentException("Invalid clear condition DTO");
         }
     }
 
@@ -49,7 +50,13 @@ public class LevelController {
     @PostMapping
     public ResponseEntity<CreateLevelDto> createLevel(@RequestBody CreateLevelDto level) {
 
-        ClearCondition clearCondition = clearConditionFromDto(level.clearCondition());
+        ClearCondition clearCondition;
+        try {
+            clearCondition = clearConditionFromDto(level.clearCondition());
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().build();
+        }
+
 
         Level created = levelService.createLevel(
                 level.title(),
@@ -137,7 +144,13 @@ public class LevelController {
             @PathVariable String id,
             @RequestBody UpdateLevelPropertiesDto dto) {
 
-        ClearCondition newCondition = clearConditionFromDto(dto.newCondition());
+        ClearCondition newCondition;
+        try {
+            newCondition = clearConditionFromDto(dto.newCondition());
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().build();
+        }
+
 
         boolean success;
 

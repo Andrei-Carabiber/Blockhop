@@ -1,9 +1,6 @@
 package ch.usi.inf.bsc.sa4.blockhop.service;
 
-import ch.usi.inf.bsc.sa4.blockhop.model.ClearCondition;
-import ch.usi.inf.bsc.sa4.blockhop.model.Level;
-import ch.usi.inf.bsc.sa4.blockhop.model.ObjectLayer;
-import ch.usi.inf.bsc.sa4.blockhop.model.WorldLayer;
+import ch.usi.inf.bsc.sa4.blockhop.model.*;
 import ch.usi.inf.bsc.sa4.blockhop.repository.AttemptRepository;
 import ch.usi.inf.bsc.sa4.blockhop.repository.LevelRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -249,9 +246,23 @@ class LevelServiceTest {
         @DisplayName("the copy should be a different object")
         void theCopyShouldBeADifferentObject() {
             Level original = new Level("Original", "User1", "Desc", new WorldLayer(), new ObjectLayer(), new ClearCondition());
+            when(levelRepository.save(any(Level.class))).thenAnswer(invocation -> invocation.getArgument(0));
             Level duplicate = levelService.duplicateOwnLevel(original, "User1");
 
             assertNotSame(original, duplicate);
+            assertNotSame(original.getTitle(), duplicate.getTitle());
+            assertNotSame(original.getWorldLayer(), duplicate.getWorldLayer());
+            assertNotSame(original.getObjectLayer(), duplicate.getObjectLayer());
+            assertNotSame(original.getClearCondition(), duplicate.getClearCondition());
+
+            duplicate.setClearCondition(new ClearCondition(ClearConditionType.KILL_ENEMIES, 2));
+            assertNotEquals(original.getClearCondition(), duplicate.getClearCondition());
+
+            WorldLayer newWorldLayer = new WorldLayer();
+            newWorldLayer.setTile(5,5,10);
+            duplicate.setWorldLayer(newWorldLayer);
+            assertNotEquals(original.getWorldLayer(), duplicate.getWorldLayer());
+
         }
 
 

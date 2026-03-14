@@ -139,11 +139,10 @@ public class LevelTest {
         @DisplayName("for objectLayer works as expected")
         public void objectLayerSetter() {
             ObjectLayer objectLayer = new ObjectLayer();
-            Map<Position, PlacedObject> objects = new HashMap<>();
-            objects.put(new Position(5,5), new PlacedObject(ObjectType.COIN_BRONZE, ObjectType.NONE));
-            objectLayer.setObjects(objects);
+            ObjectLayer original = level.getObjectLayer();
             level.setObjectLayer(objectLayer);
             assertEquals(objectLayer, level.getObjectLayer());
+            assertNotSame(original, level.getObjectLayer());
         }
 
         @Test
