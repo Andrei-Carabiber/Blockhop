@@ -60,7 +60,6 @@ public class LevelController {
     ///
     /// @return ResponseEntity with:
     /// - 200 OK and a list of LevelSummaryDto for all published levels
-    /// - An empty list if no levels are published *
     @GetMapping
     public ResponseEntity<List<LevelSummaryDto>> getPublishedLevels() {
         List<LevelSummaryDto> summaryList = levelService.getPublishedLevels().stream().map(level -> {
@@ -84,7 +83,13 @@ public class LevelController {
     @GetMapping("/{id}")
     public ResponseEntity<LevelDetailsDto> getLevel(@PathVariable String id) {
 
-        Level level = levelService.getLevelById(id);
+        Level level;
+
+        try {
+            level = levelService.getLevelById(id);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.notFound().build();
+        }
 
         LevelService.LevelStats stats = levelService.getLevelStats(level);
         LevelDetailsDto details = new LevelDetailsDto(level.getId(), level.getTitle(), level.getDescription(),
@@ -113,17 +118,29 @@ public class LevelController {
             @PathVariable String id,
             @RequestBody UpdateLevelPropertiesDto dto) {
 
-        boolean success = levelService.updateLevelProperties(
-                id,
-                dto.userId(),
-                dto.newTitle(),
-                dto.newDescription());
+        boolean success;
+
+        try {
+            success = levelService.updateLevelProperties(
+                    id,
+                    dto.userId(),
+                    dto.newTitle(),
+                    dto.newDescription());
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.notFound().build();
+        }
 
         if (!success) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
         }
 
-        Level updated = levelService.getLevelById(id);
+        Level updated;
+
+        try {
+            updated = levelService.getLevelById(id);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.notFound().build();
+        }
 
         LevelService.LevelStats stats = levelService.getLevelStats(updated);
 
@@ -149,9 +166,20 @@ public class LevelController {
             @PathVariable String id,
             @RequestParam String userId) {
 
-        Level original = levelService.getLevelById(id);
+        Level original;
+        Level copy;
+        try {
+            original = levelService.getLevelById(id);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.notFound().build();
+        }
 
-        Level copy = levelService.duplicateOwnLevel(original, userId);
+        try {
+            copy = levelService.duplicateOwnLevel(original, userId);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+
         LevelService.LevelStats stats = levelService.getLevelStats(copy);
         LevelDetailsDto details = new LevelDetailsDto(copy.getId(), copy.getTitle(), copy.getDescription(),
                 copy.getCreatorSwitchId(), copy.getWorldLayer(), copy.getObjectLayer(), stats.players(),
