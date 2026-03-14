@@ -5,6 +5,9 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+import java.util.HashMap;
+import java.util.Map;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 @DisplayName("In the Level class")
@@ -114,29 +117,31 @@ public class LevelTest {
         }
 
 
-        //TODO: Modify test after WorldLayer implementation is complete
         @Test
         @DisplayName("for worldLayer works as expected")
         public void worldLayerSetter() {
             WorldLayer worldLayer = new WorldLayer();
+            worldLayer.setTile(0,0, 2);
             level.setWorldLayer(worldLayer);
             assertEquals(worldLayer, level.getWorldLayer());
         }
 
-        //TODO: Modify test after ClearCondition implementation is complete
         @Test
         @DisplayName("for clearCondition works as expected")
         public void clearConditionSetter() {
             ClearCondition clearCondition = new ClearCondition();
+            clearCondition.setType(ClearConditionType.KILL_ENEMIES);
             level.setClearCondition(clearCondition);
             assertEquals(clearCondition, level.getClearCondition());
         }
 
-        //TODO: Modify test after ObjectLayer implementation is complete
         @Test
         @DisplayName("for objectLayer works as expected")
         public void objectLayerSetter() {
             ObjectLayer objectLayer = new ObjectLayer();
+            Map<Position, PlacedObject> objects = new HashMap<>();
+            objects.put(new Position(5,5), new PlacedObject(ObjectType.COIN_BRONZE, ObjectType.NONE));
+            objectLayer.setObjects(objects);
             level.setObjectLayer(objectLayer);
             assertEquals(objectLayer, level.getObjectLayer());
         }
