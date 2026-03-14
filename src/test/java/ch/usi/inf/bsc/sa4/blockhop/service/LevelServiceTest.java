@@ -136,7 +136,7 @@ class LevelServiceTest {
 
             when(levelRepository.save(any(Level.class))).thenReturn(sampleLevel);
 
-            boolean result = levelService.updateLevelProperties(id, userId, newTitle, newDescription);
+            boolean result = levelService.updateLevelProperties(id, userId, newTitle, newDescription, new ClearCondition());
 
             assertTrue(result);
             assertEquals(newTitle, sampleLevel.getTitle());
@@ -150,7 +150,7 @@ class LevelServiceTest {
             String id = "level-123";
             String userId = "WrongUser";
 
-            boolean result = levelService.updateLevelProperties(id, userId, "Title", "Desc");
+            boolean result = levelService.updateLevelProperties(id, userId, "Title", "Desc", new ClearCondition());
 
             assertFalse(result);
             verify(levelRepository, never()).save(any(Level.class));
@@ -163,7 +163,7 @@ class LevelServiceTest {
             String userId = "User1";
             sampleLevel.setPublished(true);
 
-            boolean result = levelService.updateLevelProperties(id, userId, "Title", "Desc");
+            boolean result = levelService.updateLevelProperties(id, userId, "Title", "Desc", new ClearCondition());
 
             assertFalse(result);
             verify(levelRepository, never()).save(any(Level.class));
@@ -177,7 +177,7 @@ class LevelServiceTest {
 
             when(levelRepository.findById(id)).thenReturn(Optional.empty());
 
-            assertThrows(IllegalArgumentException.class, () -> levelService.updateLevelProperties(id, userId, "Title", "Desc"));
+            assertThrows(IllegalArgumentException.class, () -> levelService.updateLevelProperties(id, userId, "Title", "Desc", new ClearCondition()));
         }
 
 
@@ -245,6 +245,16 @@ class LevelServiceTest {
             verify(levelRepository, never()).save(any(Level.class));
         }
 
+        @Test
+        @DisplayName("the copy should be a different object")
+        void theCopyShouldBeADifferentObject() {
+            Level original = new Level("Original", "User1", "Desc", new WorldLayer(), new ObjectLayer(), new ClearCondition());
+            Level duplicate = levelService.duplicateOwnLevel(original, "User1");
+
+            assertNotSame(original, duplicate);
+        }
+
+
     }
 
     @DisplayName("When getting player statistics of a level")
@@ -264,7 +274,7 @@ class LevelServiceTest {
 
             assertEquals(10, stats.players());
             assertEquals(2, stats.playersThatCompleted());
-            assertEquals(5.0, stats.ratio());
+            assertEquals(0.2, stats.ratio());
         }
 
 

@@ -12,5 +12,6 @@ public record LevelDetailsDto(
     ObjectLayer objectLayer,
     int playersPlayed,
     int playersCompleted,
-    double clearRate
+    double clearRate,
+    ClearConditionDto clearCondition
 ) {}

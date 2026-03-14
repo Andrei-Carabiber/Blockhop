@@ -1,9 +1,8 @@
 package ch.usi.inf.bsc.sa4.blockhop.controller;
 
-import ch.usi.inf.bsc.sa4.blockhop.controller.dto.CreateLevelDto;
-import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelDetailsDto;
-import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelSummaryDto;
-import ch.usi.inf.bsc.sa4.blockhop.controller.dto.UpdateLevelPropertiesDto;
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.*;
+import ch.usi.inf.bsc.sa4.blockhop.model.ClearCondition;
+import ch.usi.inf.bsc.sa4.blockhop.model.ClearConditionType;
 import ch.usi.inf.bsc.sa4.blockhop.model.Level;
 import ch.usi.inf.bsc.sa4.blockhop.service.LevelService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -35,21 +34,24 @@ public class LevelController {
     @PostMapping
     public ResponseEntity<CreateLevelDto> createLevel(@RequestBody CreateLevelDto level) {
 
+        ClearCondition clearCondition = clearConditionFromDto(level.clearCondition());
+
         Level created = levelService.createLevel(
                 level.title(),
                 level.creatorId(),
                 level.description(),
                 level.worldLayer(),
                 level.objectLayer(),
-                level.clearCondition());
+                clearCondition);
 
+        ClearConditionDto responseCondition = new ClearConditionDto(created.getClearCondition().getType().toString(), created.getClearCondition().getValue());
         CreateLevelDto response = new CreateLevelDto(
                 created.getTitle(),
                 created.getCreatorSwitchId(),
                 created.getDescription(),
                 created.getWorldLayer(),
                 created.getObjectLayer(),
-                created.getClearCondition());
+                responseCondition);
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
@@ -92,9 +94,11 @@ public class LevelController {
         }
 
         LevelService.LevelStats stats = levelService.getLevelStats(level);
+
+        ClearConditionDto clearCondition = new ClearConditionDto(level.getClearCondition().getType().toString(), level.getClearCondition().getValue());
         LevelDetailsDto details = new LevelDetailsDto(level.getId(), level.getTitle(), level.getDescription(),
                 level.getCreatorSwitchId(), level.getWorldLayer(), level.getObjectLayer(), stats.players(),
-                stats.playersThatCompleted(), stats.ratio());
+                stats.playersThatCompleted(), stats.ratio(), clearCondition);
 
         return ResponseEntity.ok(details);
     }
@@ -118,6 +122,8 @@ public class LevelController {
             @PathVariable String id,
             @RequestBody UpdateLevelPropertiesDto dto) {
 
+        ClearCondition newCondition = clearConditionFromDto(dto.newCondition());
+
         boolean success;
 
         try {
@@ -125,7 +131,8 @@ public class LevelController {
                     id,
                     dto.userId(),
                     dto.newTitle(),
-                    dto.newDescription());
+                    dto.newDescription(),
+                    newCondition);
         } catch (IllegalArgumentException e) {
             return ResponseEntity.notFound().build();
         }
@@ -144,9 +151,11 @@ public class LevelController {
 
         LevelService.LevelStats stats = levelService.getLevelStats(updated);
 
+        ClearConditionDto updatedClearCondition = new ClearConditionDto(updated.getClearCondition().getType().toString(), updated.getClearCondition().getValue());
+
         LevelDetailsDto details = new LevelDetailsDto(updated.getId(), updated.getTitle(), updated.getDescription(),
                 updated.getCreatorSwitchId(), updated.getWorldLayer(), updated.getObjectLayer(), stats.players(),
-                stats.playersThatCompleted(), stats.ratio());
+                stats.playersThatCompleted(), stats.ratio(), updatedClearCondition);
 
         return ResponseEntity.ok(details);
     }
@@ -181,11 +190,31 @@ public class LevelController {
         }
 
         LevelService.LevelStats stats = levelService.getLevelStats(copy);
+        ClearConditionDto copiedClearCondition = new ClearConditionDto(copy.getClearCondition().getType().toString(), copy.getClearCondition().getValue());
+
         LevelDetailsDto details = new LevelDetailsDto(copy.getId(), copy.getTitle(), copy.getDescription(),
                 copy.getCreatorSwitchId(), copy.getWorldLayer(), copy.getObjectLayer(), stats.players(),
-                stats.playersThatCompleted(), stats.ratio());
+                stats.playersThatCompleted(), stats.ratio(), copiedClearCondition);
 
 
         return ResponseEntity.status(HttpStatus.CREATED).body(details);
+    }
+
+
+    /// Returns clearCondition from its DTO
+    ///
+    /// @param dto the ClearCondition dto
+    /// @return the corresponding ClearCondition object or the default if the dto was invalid
+    ///
+    private static ClearCondition clearConditionFromDto(ClearConditionDto dto) {
+        if (dto == null || dto.type() == null) {
+            return new ClearCondition(ClearConditionType.NONE, 0);
+        }
+        try {
+            ClearConditionType type = ClearConditionType.valueOf(dto.type().toUpperCase());
+            return new ClearCondition(type, dto.targetValue());
+        } catch (IllegalArgumentException e) {
+            return new ClearCondition(ClearConditionType.NONE, 0);
+        }
     }
 }

@@ -10,5 +10,5 @@ public record CreateLevelDto(
     String description,
     WorldLayer worldLayer,
     ObjectLayer objectLayer,
-    ClearCondition clearCondition
+    ClearConditionDto clearCondition
 ) {}

@@ -1,9 +1,6 @@
 package ch.usi.inf.bsc.sa4.blockhop.service;
 
-import ch.usi.inf.bsc.sa4.blockhop.model.ClearCondition;
-import ch.usi.inf.bsc.sa4.blockhop.model.Level;
-import ch.usi.inf.bsc.sa4.blockhop.model.ObjectLayer;
-import ch.usi.inf.bsc.sa4.blockhop.model.WorldLayer;
+import ch.usi.inf.bsc.sa4.blockhop.model.*;
 import ch.usi.inf.bsc.sa4.blockhop.repository.AttemptRepository;
 import ch.usi.inf.bsc.sa4.blockhop.repository.LevelRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -81,16 +78,19 @@ public class LevelService {
     /// @return true if the update was successful, false if the level is published or
     ///         user is not the owner
     ///
-    public boolean updateLevelProperties(String id, String userId, String newTitle, String newDescription) {
-        Optional<Level> level = levelRepository.findById(id);
-        if (level.isEmpty()) {
+    public boolean updateLevelProperties(String id, String userId, String newTitle, String newDescription, ClearCondition newCondtion) {
+        Optional<Level> levelOptional = levelRepository.findById(id);
+        if (levelOptional.isEmpty()) {
             throw new IllegalArgumentException("Level not found");
         }
 
-        if (level.get().getCreatorSwitchId().equals(userId) && !level.get().isPublished()) {
-            level.get().setTitle(newTitle);
-            level.get().setDescription(newDescription);
-            levelRepository.save(level.get());
+        Level level = levelOptional.get();
+
+        if (level.getCreatorSwitchId().equals(userId) && !level.isPublished()) {
+            level.setTitle(newTitle);
+            level.setDescription(newDescription);
+            level.setClearCondition(newCondtion);
+            levelRepository.save(level);
             return true;
         }
 
@@ -132,7 +132,7 @@ public class LevelService {
     public LevelStats getLevelStats(Level level) {
         int players = attemptRepository.countDistinctPlayersByLevelIdInPeriod(level);
         int playersThatCompleted = attemptRepository.countDistinctCompletedPlayersByLevelIdInPeriod(level);
-        double ratio = (double) players / playersThatCompleted;
+        double ratio = (double) playersThatCompleted / players;
         return new LevelStats(players, playersThatCompleted, ratio);
     }
 }

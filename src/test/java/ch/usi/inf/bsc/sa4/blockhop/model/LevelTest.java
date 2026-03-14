@@ -61,6 +61,36 @@ public class LevelTest {
         }
     }
 
+    @Nested
+    @DisplayName("the getters")
+    public class ImmutableTest {
+
+        @Test
+        @DisplayName("getWorldLayer returns a copy")
+        public void getWorldLayerReturnsCopy() {
+            WorldLayer worldLayer = new WorldLayer();
+            Level level = new Level("Title", "Creator", "Desc", worldLayer, new ObjectLayer(), new ClearCondition());
+            assertNotSame(worldLayer, level.getWorldLayer());
+        }
+
+        @Test
+        @DisplayName("getObjectLayer returns a copy")
+        public void getObjectLayerReturnsCopy() {
+            ObjectLayer objectLayer = new ObjectLayer();
+            Level level = new Level("Title", "Creator", "Desc", new WorldLayer(), objectLayer, new ClearCondition());
+            assertNotSame(objectLayer, level.getObjectLayer());
+        }
+
+        @Test
+        @DisplayName("getClearCondition returns a copy")
+        public void getClearConditionReturnsCopy() {
+            ClearCondition clearCondition = new ClearCondition();
+            Level level = new Level("Title", "Creator", "Desc", new WorldLayer(), new ObjectLayer(), clearCondition);
+            assertNotSame(clearCondition, level.getClearCondition());
+        }
+
+    }
+
     @DisplayName("The setter")
     @Nested
     public class SetterTest {
