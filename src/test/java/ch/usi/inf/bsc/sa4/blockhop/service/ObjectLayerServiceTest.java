@@ -70,7 +70,7 @@ public class ObjectLayerServiceTest {
         assertEquals(expected, service.existsObjectAt(objectLayer, position));
     }
 
-    public static Stream<Arguments> objectLayerObjectGetterTestProvider() {
+    public static Stream<Arguments> objectLayerGetObjectAtTestProvider() {
         return Stream.of(
             Arguments.of(
                 new ObjectLayer(Map.of(
@@ -82,48 +82,67 @@ public class ObjectLayerServiceTest {
             )
         );
     }
-
+    
     @ParameterizedTest(name = "getObjectAt(ObjectLayer, Position {1}) should return {2}")
-    @MethodSource("objectLayerObjectGetterTestProvider")
+    @MethodSource("objectLayerGetObjectAtTestProvider")
     public void testGetObjectAt(ObjectLayer objectLayer, Position position, PlacedObject expectedResult) {
         ObjectLayerService service = new ObjectLayerService();
-
+    
         PlacedObject result = service.getObjectAt(objectLayer, position);
+    
         assertEquals(expectedResult, result);
     }
-
+    
     @Test
-    @DisplayName("getObjectAt() returns an equal but distinct placed object")
-    public void testGetObjectAtReturnsCopy() {
+    @DisplayName("getObjectAt() in the service returns an equal but distinct placed object")
+    public void testServiceGetObjectAtReturnsCopy() {
         ObjectLayerService service = new ObjectLayerService();
         Position position = new Position(1, 1);
         PlacedObject originalObject = new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD);
         ObjectLayer objectLayer = new ObjectLayer(Map.of(position, originalObject));
-
+    
         PlacedObject result = service.getObjectAt(objectLayer, position);
-
+    
         assertEquals(originalObject, result);
         assertNotSame(originalObject, result);
     }
-
-    public static Stream<Arguments> objectLayerObjectGetterInvalidTestProvider() {
+    
+    public static Stream<Arguments> objectLayerGetObjectAtInvalidProvider() {
         return Stream.of(
-            Arguments.of(new ObjectLayer(Map.of()), new Position(1, 1)),
+            Arguments.of(
+                new ObjectLayer(Map.of()),
+                new Position(1, 1)
+            ),
             Arguments.of(
                 new ObjectLayer(Map.of(
                     new Position(1, 1), new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER)
                 )),
                 new Position(4, 4)
+            ),
+            Arguments.of(
+                new ObjectLayer(Map.of(
+                    new Position(1, 1), new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER)
+                )),
+                new Position(256, 0)
+            ),
+            Arguments.of(
+                new ObjectLayer(Map.of(
+                    new Position(1, 1), new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER)
+                )),
+                new Position(0, 14)
             )
         );
     }
-
+    
     @ParameterizedTest(name = "getObjectAt(ObjectLayer, Position {1}) should throw an IllegalArgumentException")
-    @MethodSource("objectLayerObjectGetterInvalidTestProvider")
-    public void testGetObjectAtInvalidPosition(ObjectLayer objectLayer, Position position) {
+    @MethodSource("objectLayerGetObjectAtInvalidProvider")
+    public void testGetObjectAtInvalid(ObjectLayer objectLayer, Position position) {
         ObjectLayerService service = new ObjectLayerService();
-
-        assertThrows(IllegalArgumentException.class, () -> service.getObjectAt(objectLayer, position));
+    
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> service.getObjectAt(objectLayer, position)
+        );
     }
 
     @Test
@@ -137,7 +156,39 @@ public class ObjectLayerServiceTest {
         ObjectLayer updatedLayer = service.addObject(objectLayer, position, placedObject);
 
         assertTrue(service.existsObjectAt(updatedLayer, position));
-        assertEquals(placedObject, service.getObjectAt(updatedLayer, position));
+        assertEquals(placedObject, updatedLayer.getObjectAt(position));
+    }
+
+    @Test
+    @DisplayName("addObject() should throw an IllegalArgumentException for an occupied position")
+    public void testAddObjectDuplicatePosition() {
+        ObjectLayerService service = new ObjectLayerService();
+        Position position = new Position(1, 1);
+        ObjectLayer objectLayer = new ObjectLayer(Map.of(
+            position, new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER)
+        ));
+        PlacedObject newObject = new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD);
+
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> service.addObject(objectLayer, position, newObject)
+        );
+    }
+
+    @Test
+    @DisplayName("addObject() should not modify the original layer when the position is occupied")
+    public void testAddObjectDuplicatePositionDoesNotChangeOriginalLayer(){
+        ObjectLayerService service = new ObjectLayerService();
+        Position position = new Position(1, 1);
+        PlacedObject originalObject = new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER);
+        ObjectLayer objectLayer = new ObjectLayer(Map.of(position, originalObject));
+        PlacedObject newObject = new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD);
+
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> service.addObject(objectLayer, position, newObject));
+
+        assertEquals(originalObject, objectLayer.getObjectAt(position));
     }
 
     @Test
@@ -194,7 +245,7 @@ public class ObjectLayerServiceTest {
 
         ObjectLayer updatedLayer = service.updateObjectProperty(objectLayer, position, newContent);
 
-        assertEquals(expectedResult, service.getObjectAt(updatedLayer, position));
+        assertEquals(expectedResult, updatedLayer.getObjectAt(position));
     }
 
     public static Stream<Arguments> objectLayerUpdateObjectPropertyInvalidProvider() {

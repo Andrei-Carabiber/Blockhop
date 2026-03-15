@@ -131,6 +131,57 @@ public class ObjectLayerTest {
             assertEquals(placedObject, copiedPlacedObject);
             assertNotSame(placedObject, copiedPlacedObject);
         }
+
+        public static Stream<Arguments> getObjectAtTestProvider() {
+            return Stream.of(
+                Arguments.of(
+                    new ObjectLayer(Map.of(
+                        new Position(1, 1), new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER),
+                        new Position(2, 2), new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD)
+                    )),
+                    new Position(1, 1),
+                    new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER)
+                )
+            );
+        }
+
+        @ParameterizedTest(name = "getObjectAt(Position {1}) should return {2}")
+        @MethodSource("getObjectAtTestProvider")
+        public void testGetObjectAt(ObjectLayer objectLayer, Position position, PlacedObject expectedResult) {
+            PlacedObject result = objectLayer.getObjectAt(position);
+            assertEquals(expectedResult, result);
+        }
+
+        @Test
+        @DisplayName("getObjectAt() returns an equal but distinct placed object")
+        public void testGetObjectAtReturnsCopy() {
+            Position position = new Position(1, 1);
+            PlacedObject originalObject = new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD);
+            ObjectLayer objectLayer = new ObjectLayer(Map.of(position, originalObject));
+
+            PlacedObject result = objectLayer.getObjectAt(position);
+
+            assertEquals(originalObject, result);
+            assertNotSame(originalObject, result);
+        }
+
+        public static Stream<Arguments> getObjectAtInvalidProvider() {
+            return Stream.of(
+                Arguments.of(new ObjectLayer(Map.of()), new Position(1, 1)),
+                Arguments.of(
+                    new ObjectLayer(Map.of(
+                        new Position(1, 1), new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER)
+                    )),
+                    new Position(4, 4)
+                )
+            );
+        }
+
+        @ParameterizedTest(name = "getObjectAt(Position {1}) should throw an IllegalArgumentException")
+        @MethodSource("getObjectAtInvalidProvider")
+        public void testGetObjectAtInvalidPosition(ObjectLayer objectLayer, Position position) {
+            assertThrows(IllegalArgumentException.class, () -> objectLayer.getObjectAt(position));
+        }
     }
 
     @Nested

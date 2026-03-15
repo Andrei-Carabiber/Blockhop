@@ -4,7 +4,7 @@ import java.util.*;
 
 public class ObjectLayer {
 
-    private Map<Position, PlacedObject> objects;
+    private final Map<Position, PlacedObject> objects;
 
 
     /* CONSTRUCTORS (or CREATORS) */
@@ -75,6 +75,24 @@ public class ObjectLayer {
         }
         return copy;
 
+    }
+
+    ///
+    /// Returns a copy of the object at the given position.
+    /// @spec.requires nothing.
+    /// @spec.modifies nothing.
+    /// @spec.effects returns a copy of the object stored at `pos`.
+    /// @param pos the position of the object to retrieve.
+    /// @return a copy of the object stored at `pos`.
+    /// @throws IllegalArgumentException if no object exists at `pos`.
+    ///
+    public PlacedObject getObjectAt(final Position pos) {
+        for (Map.Entry<Position, PlacedObject> entry : this.objects.entrySet()) {
+            if (entry.getKey().equals(pos)) {
+                return new PlacedObject(entry.getValue());
+            }
+        }
+        throw new IllegalArgumentException("Object " + pos + " does not exist.");
     }
 
     /* OVERRIDDEN METHODS */
