@@ -10,8 +10,8 @@ public class WorldLayer {
     public static final int HEIGHT = 14;
     public static final int WIDTH = 256;
 
-    @Id
-    private String id;
+    //@Id
+   // private String id;
 
 
     private final int[][] tiles;
@@ -21,7 +21,8 @@ public class WorldLayer {
     /// @spec.requires nothing.
     /// @spec.effects Creates a new WorldLayer with tile grid that has dimensions
     ///               HEIGHT×WIDTH and every tile value is 0.
-    public WorldLayer() {
+    public WorldLayer(/*String id*/) {
+        //this.id = id;
         this.tiles = new int[HEIGHT][WIDTH];
     }
 
@@ -42,10 +43,11 @@ public class WorldLayer {
     /// @spec.requires the length should respect int[14][256] size
     /// @spec.effects creates a new object with the deep copy of the provided array
     /// @throws IllegalArgumentException if tiles do not respect height or width
-    public WorldLayer(int[][] tiles) {
+    public WorldLayer(/*String id,*/int[][] tiles) {
         isTilesValid(tiles);
         // clone every element (array)
         this.tiles = Arrays.stream(tiles).map(int[]::clone).toArray(int[][]::new);
+        //this.id = id;
     }
 
     /// Creates a new WorldLayer object with a deep copy of another object
@@ -54,6 +56,7 @@ public class WorldLayer {
     /// @spec.effects creates a new object with the deep copy of the provided WorldLayer object
     ///
     public WorldLayer(WorldLayer other){
+        //this.id = other.id;
         this.tiles = Arrays.stream(other.tiles).map(int[]::clone).toArray(int[][]::new);
     }
 
