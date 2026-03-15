@@ -1,9 +1,10 @@
 package ch.usi.inf.bsc.sa4.blockhop.model;
+
 import java.util.Objects;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
-@Document("users")  // MongoDB collection name
+@Document("users") // MongoDB collection name
 public class User {
 
     @Id
@@ -17,17 +18,17 @@ public class User {
     /// @spec.effects creates a new user with the provided SWITCH id and username
     /// @param switchId the SWITCH identifier of the user, must not be blank
     /// @param username the username of the user, must not be blank
-    /// @throws IllegalArgumentException if switchId or username are blank               
+    /// @throws IllegalArgumentException if switchId or username are blank
     ///
     public User(String switchId, String username) {
         this.switchId = validateSwitchId(switchId);
         this.username = validateUsername(username);
     }
 
-    ///Returns the SWITCH identifier of this user
+    /// Returns the SWITCH identifier of this user
     ///
     /// @spec.requires nothing
-    /// @spec.modifies  nothing
+    /// @spec.modifies nothing
     /// @spec.effects returns the unique SWITCH identifier of this user
     /// @return the SWITCH identifier
     ///
@@ -46,7 +47,7 @@ public class User {
         return username;
     }
 
-    ///Updates the username of this user
+    /// Updates the username of this user
     ///
     /// @spec.requires nothing
     /// @spec.modifies this
@@ -63,7 +64,7 @@ public class User {
     /// @spec.requires nothing
     /// @spec.modifies nothing
     /// @spec.effects returns a String representation of the user
-    ///@return a string containing the SWITCH id and username
+    /// @return a string containing the SWITCH id and username
     ///
     @Override
     public String toString() {
@@ -74,7 +75,8 @@ public class User {
     ///
     /// @spec.requires nothing
     /// @spec.modifies nothing
-    /// @spec.effects returns true if the given object is a User with the same SWITCH identifier
+    /// @spec.effects returns true if the given object is a User with the same SWITCH
+    ///               identifier
     /// @param obj the object to compare with
     /// @return true if the objects represent the same user
     ///
@@ -127,7 +129,7 @@ public class User {
     /// @spec.effects returns a validated username
     /// @param username the username to validate
     /// @return the validated username
-    /// @throws IllegalArgumentException if  username is blank
+    /// @throws IllegalArgumentException if username is blank
     ///
     private static String validateUsername(String username) {
         if (username.isBlank()) {

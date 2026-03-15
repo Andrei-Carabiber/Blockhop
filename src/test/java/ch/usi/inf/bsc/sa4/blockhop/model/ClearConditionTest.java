@@ -149,4 +149,71 @@ class ClearConditionTest {
         assertNotEquals(new Object(), condition1, "Object should not be equal to a different class type.");
     }
 
+    @Test
+    @DisplayName("Tests for copy constructor")
+    void testCopyConstructorSuccess() {
+        ClearCondition original = new ClearCondition(ClearConditionType.KILL_SLIMES, 15);
+        ClearCondition copy = new ClearCondition(original);
+
+        assertEquals(original.getType(), copy.getType(), "Copy should have the same type.");
+        assertEquals(original.getValue(), copy.getValue(), "Copy should have the same value.");
+        assertNotSame(original, copy, "Copy should be a distinct memory instance.");
+    }
+
+    @Test
+    @DisplayName("Test for Target Valid Boundary")
+    void testEnemyTargetValidBoundary() {
+        // Testing the exact maximum allowed boundary (100)
+        assertDoesNotThrow(() -> {
+            new ClearCondition(ClearConditionType.KILL_SLIMES, ClearCondition.MAX_ENEMIES_TARGET);
+        }, "Constructor should accept the exact maximum allowed enemy target.");
+    }
+
+    @Test
+    @DisplayName("Tests for target value too high")
+    void testEnemyTargetThrowsOnTooHighValue() {
+        // Testing just above the boundary (101)
+        IllegalArgumentException exceptionBoundary = assertThrows(
+                IllegalArgumentException.class,
+                () -> new ClearCondition(ClearConditionType.KILL_SLIMES, ClearCondition.MAX_ENEMIES_TARGET + 1)
+        );
+        assertNotNull(exceptionBoundary.getMessage());
+        assertTrue(exceptionBoundary.getMessage().contains("too high"), "Should reject values just over the limit.");
+
+        // Testing the creator's extreme case (300)
+        IllegalArgumentException exceptionExtreme = assertThrows(
+                IllegalArgumentException.class,
+                () -> new ClearCondition(ClearConditionType.KILL_SLIMES, 300)
+        );
+        assertNotNull(exceptionExtreme.getMessage());
+        assertTrue(exceptionExtreme.getMessage().contains("too high"), "Should reject extreme values like 300.");
+    }
+
+    @Test
+    @DisplayName("Tests for consistency between NONE type and a set value")
+    void testConsistencyThrowsInConstructor() {
+        // Trying to create a NONE condition with a value of 5
+        IllegalArgumentException exception = assertThrows(
+                IllegalArgumentException.class,
+                () -> new ClearCondition(ClearConditionType.NONE, 5)
+        );
+        assertNotNull(exception.getMessage());
+        assertTrue(exception.getMessage().contains("Inconsistent"));
+    }
+
+    @Test
+    @DisplayName("Tests for consistency on setValue")
+    void testConsistencyThrowsInSetValue() {
+        ClearCondition condition = new ClearCondition();
+
+        IllegalArgumentException exception = assertThrows(
+                IllegalArgumentException.class,
+                () -> condition.setValue(5)
+        );
+        assertNotNull(exception.getMessage());
+        assertTrue(exception.getMessage().contains("Inconsistent"));
+
+        assertEquals(0, condition.getValue());
+    }
+
 }
