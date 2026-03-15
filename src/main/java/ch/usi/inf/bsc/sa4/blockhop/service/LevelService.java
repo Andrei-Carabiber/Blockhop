@@ -9,12 +9,9 @@ import ch.usi.inf.bsc.sa4.blockhop.repository.LevelRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
-
-/*
- * Simple service to manage Levels in memory.
- */
 
 @Service
 public class LevelService {
@@ -52,8 +49,8 @@ public class LevelService {
 
         return published.stream().sorted(
                 (l1, l2) -> {
-                    int stats1 = attemptRepository.countDistinctPlayersByLevelIdInPeriod(l1);
-                    int stats2 = attemptRepository.countDistinctPlayersByLevelIdInPeriod(l2);
+                    int stats1 = attemptRepository.countAttemptsByLevelInPeriod(l1.getId(), LocalDateTime.MIN, LocalDateTime.MAX);
+                    int stats2 = attemptRepository.countCompletedAttemptsByLevelInPeriod(l2.getId(), LocalDateTime.MIN, LocalDateTime.MAX);
                     return stats2 - stats1;
                 }).toList();
     }
@@ -124,8 +121,8 @@ public class LevelService {
     /// @param level the level for which you want to get the statistics
     /// @return an object that has these 3 statistics
     public LevelStats getLevelStats(Level level) {
-        int players = attemptRepository.countDistinctPlayersByLevelIdInPeriod(level);
-        int playersThatCompleted = attemptRepository.countDistinctCompletedPlayersByLevelIdInPeriod(level);
+        int players = attemptRepository.countAttemptsByLevelInPeriod(level.getId(), LocalDateTime.MIN, LocalDateTime.MAX);
+        int playersThatCompleted = attemptRepository.countCompletedAttemptsByLevelInPeriod(level.getId(), LocalDateTime.MIN, LocalDateTime.MAX);
         double ratio = (double) playersThatCompleted / players;
         return new LevelStats(players, playersThatCompleted, ratio);
     }

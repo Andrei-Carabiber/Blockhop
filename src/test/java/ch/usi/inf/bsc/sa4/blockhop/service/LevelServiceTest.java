@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -47,8 +48,8 @@ class LevelServiceTest {
 
         when(levelRepository.findAllByPublishedTrue()).thenReturn(List.of(lowStatLevel, highStatLevel));
 
-        when(attemptRepository.countDistinctPlayersByLevelIdInPeriod(lowStatLevel)).thenReturn(1);
-        when(attemptRepository.countDistinctPlayersByLevelIdInPeriod(highStatLevel)).thenReturn(99);
+        when(attemptRepository.countAttemptsByLevelInPeriod(lowStatLevel.getId(), LocalDateTime.MIN, LocalDateTime.MAX)).thenReturn(1);
+        when(attemptRepository.countAttemptsByLevelInPeriod(highStatLevel.getId(), LocalDateTime.MIN, LocalDateTime.MAX)).thenReturn(99);
 
         List<Level> actual = levelService.getPublishedLevels();
 
@@ -278,8 +279,8 @@ class LevelServiceTest {
             Level level = new Level("Title", "User1", "Description", new WorldLayer(), new ObjectLayer(),
                     new ClearCondition());
 
-            when(attemptRepository.countDistinctPlayersByLevelIdInPeriod(level)).thenReturn(10);
-            when(attemptRepository.countDistinctCompletedPlayersByLevelIdInPeriod(level)).thenReturn(2);
+            when(attemptRepository.countAttemptsByLevelInPeriod(level.getId(), LocalDateTime.MIN, LocalDateTime.MAX)).thenReturn(10);
+            when(attemptRepository.countCompletedAttemptsByLevelInPeriod(level.getId(), LocalDateTime.MIN, LocalDateTime.MAX)).thenReturn(2);
 
             LevelService.LevelStats stats = levelService.getLevelStats(level);
 
