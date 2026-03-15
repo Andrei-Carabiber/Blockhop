@@ -1,7 +1,6 @@
 package ch.usi.inf.bsc.sa4.blockhop.repository;
 
 import ch.usi.inf.bsc.sa4.blockhop.model.Attempt;
-import ch.usi.inf.bsc.sa4.blockhop.model.Level;
 import org.springframework.data.mongodb.repository.MongoRepository;
 import org.springframework.data.mongodb.repository.Query;
 
