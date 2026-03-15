@@ -10,6 +10,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 
 public class PositionTest {
     public static Stream<Arguments> validPositionsProvider(){
@@ -57,45 +58,24 @@ public class PositionTest {
     }
 
     @Test
+    @DisplayName("Copy constructor creates an equal but distinct position")
+    void copyConstructorCreatesEqualButDistinctPosition(){
+        Position original = new Position(3, 5);
+        Position copy = new Position(original);
+        assertEquals(original, copy, 
+            () -> "Copy constructor should create an equal position"
+        );
+        assertNotSame(original, copy, 
+            () -> "Copy constructor should create a distinct object"
+        );
+    }
+
+    @Test
     @DisplayName("Getters return the current coordinates")
     void gettersReturnCurrentCoordinates(){
         Position position = new Position(3, 5);
         assertEquals(3, position.getX(), () -> "getX() didn't return the expected value");
         assertEquals(5, position.getY(), () -> "getY() didn't return the expected value");
-    }
-
-    @Test
-    @DisplayName("Setters update the coordinates")
-    void settersUpdateCoordinates(){
-        Position position = new Position(1, 2);
-        position.setX(7);
-        position.setY(9);
-        assertEquals(7, position.getX(), () -> "setX() didn't set x to the correct value");
-        assertEquals(9, position.getY(), () -> "setY() didn't set y to the correct value");
-    }
-
-    @Test
-    @DisplayName("setX() doesn't set x to negative values")
-    void setXDoesNotSetXToNegativeValues(){
-        Position position = new Position(1, 2);
-        Executable executable = () -> position.setX(-1);
-        assertThrows(
-            IllegalArgumentException.class,
-            executable,
-            () -> "setX() set x to a negative value"
-        );
-    }
-
-    @Test
-    @DisplayName("setY() doesn't set y to negative values")
-    void setYDoesNotSetYToNegativeValues(){
-        Position position = new Position(1, 2);
-        Executable executable = () -> position.setY(-1);
-        assertThrows(
-            IllegalArgumentException.class,
-            executable,
-            () -> "setY() set y to a negative value"
-        );
     }
 
     @Test
