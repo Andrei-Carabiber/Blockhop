@@ -284,6 +284,8 @@ class LevelServiceTest {
             Level level = new Level("Title", "User1", "Description", new WorldLayer(), new ObjectLayer(),
                     new ClearCondition());
 
+            ReflectionTestUtils.setField(level, "id", "1");
+
             when(attemptRepository.countAttemptsByLevelInPeriod(level.getId(), LocalDateTime.MIN, LocalDateTime.MAX)).thenReturn(10L);
             when(attemptRepository.countCompletedAttemptsByLevelInPeriod(level.getId(), LocalDateTime.MIN, LocalDateTime.MAX)).thenReturn(2L);
 
