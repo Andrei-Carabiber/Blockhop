@@ -11,6 +11,7 @@ import org.opentest4j.TestAbortedException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -45,6 +46,10 @@ class LevelServiceTest {
     void itShouldReturnSortedPublishedLevels() {
         Level lowStatLevel = new Level("Low", "U1", "D", new WorldLayer(), new ObjectLayer(), new ClearCondition());
         Level highStatLevel = new Level("High", "U1", "D", new WorldLayer(), new ObjectLayer(), new ClearCondition());
+
+        //Mock IDs
+        ReflectionTestUtils.setField(lowStatLevel, "id", "1");
+        ReflectionTestUtils.setField(highStatLevel, "id", "2");
 
         when(levelRepository.findAllByPublishedTrue()).thenReturn(List.of(lowStatLevel, highStatLevel));
 
