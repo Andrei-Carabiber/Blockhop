@@ -1,0 +1,145 @@
+package ch.usi.inf.bsc.sa4.blockhop.service;
+
+import ch.usi.inf.bsc.sa4.blockhop.model.ClearCondition;
+import ch.usi.inf.bsc.sa4.blockhop.model.Level;
+import ch.usi.inf.bsc.sa4.blockhop.model.ObjectLayer;
+import ch.usi.inf.bsc.sa4.blockhop.model.WorldLayer;
+import ch.usi.inf.bsc.sa4.blockhop.repository.AttemptRepository;
+import ch.usi.inf.bsc.sa4.blockhop.repository.LevelRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+
+@Service
+public class LevelService {
+
+    private final LevelRepository levelRepository;
+    private final AttemptRepository attemptRepository;
+
+    @Autowired
+    public LevelService(LevelRepository levelRepository,
+                        AttemptRepository attemptRepository) {
+        this.levelRepository = levelRepository;
+        this.attemptRepository = attemptRepository;
+    }
+
+    /// Create a new level.
+    ///
+    /// @param title          the level title
+    /// @param creatorId      the id of the creator
+    /// @param description    the level description
+    /// @param worldLayer     the world layer
+    /// @param objectLayer    the object layer
+    /// @param clearCondition the clear condition
+    /// @return the newly created Level
+    public Level createLevel(String title, String creatorId, String description, WorldLayer worldLayer,
+                             ObjectLayer objectLayer, ClearCondition clearCondition) {
+        Level level = new Level(title, creatorId, description, worldLayer, objectLayer, clearCondition);
+        return levelRepository.save(level);
+    }
+
+    /// Get all published levels sorted by number of attempts
+    ///
+    /// @return list of published levels, sorted by number of attempts
+    public List<Level> getPublishedLevels() {
+        List<Level> published = levelRepository.findAllByPublishedTrue();
+
+        return published.stream().sorted(
+                (l1, l2) -> {
+                    int stats1 =(int) attemptRepository.countAttemptsByLevelInPeriod(l1.getId(), LocalDateTime.MIN, LocalDateTime.MAX);
+                    int stats2 =(int) attemptRepository.countAttemptsByLevelInPeriod(l2.getId(), LocalDateTime.MIN, LocalDateTime.MAX);
+                    return stats2 - stats1;
+                }).toList();
+    }
+
+    /// Get all published levels sorted by number of completed attempts
+    ///
+    /// @return list of published levels, sorted by number of completed attempts
+    public List<Level> getPublishedLevelsByCompletedAttempts() {
+        List<Level> published = levelRepository.findAllByPublishedTrue();
+
+        return published.stream().sorted(
+                (l1, l2) -> {
+                    int stats1 =(int) attemptRepository.countCompletedAttemptsByLevelInPeriod(l1.getId(), LocalDateTime.MIN, LocalDateTime.MAX);
+                    int stats2 =(int) attemptRepository.countCompletedAttemptsByLevelInPeriod(l2.getId(), LocalDateTime.MIN, LocalDateTime.MAX);
+                    return stats2 - stats1;
+                }).toList();
+    }
+
+    /// Get the full details of a specific level by its ID.
+    ///
+    /// @param id the ID of the level
+    /// @return a copy of the Level object with all details
+    /// @throws IllegalArgumentException if id is not valid
+    public Level getLevelById(String id) {
+        Optional<Level> level = levelRepository.findById(id);
+        return level.orElseThrow(() -> new IllegalArgumentException("Level not found"));
+    }
+
+    /// Update the editable properties of a level. Only updates if the level is
+    /// unpublished and the user is the owner.
+    ///
+    /// @param id             the ID of the level to update
+    /// @param userId         the ID of the user attempting the update
+    /// @param newTitle       the new title for the level
+    /// @param newDescription the new description for the level
+    /// @return true if the update was successful, false if the level is published or
+    ///         user is not the owner
+    public boolean updateLevelProperties(String id, String userId, String newTitle, String newDescription, ClearCondition newCondition) {
+
+        Level level = this.getLevelById(id);
+
+        if (level.getCreatorSwitchId().equals(userId) && !level.isPublished()) {
+            level.setTitle(newTitle);
+            level.setDescription(newDescription);
+            level.setClearCondition(newCondition);
+            levelRepository.save(level);
+            return true;
+        }
+
+        return false;
+    }
+
+    /// Get all levels created by a specific user.
+    ///
+    /// @param userId the creator id
+    /// @return a list of levels created by the user
+    public List<Level> getLevelsCreatedByUser(String userId) {
+        return levelRepository.findAllByCreatorSwitchId(userId);
+    }
+
+    /// Duplicate a level owned by the user.
+    ///
+    /// @param originalLevel the level to duplicate
+    /// @param userId        the id of the user duplicating
+    /// @return the duplicated level
+    /// @throws IllegalArgumentException when the user is not the owner of the level
+    public Level duplicateOwnLevel(Level originalLevel, String userId) {
+        if (originalLevel.getCreatorSwitchId().equals(userId)) {
+            return createLevel(originalLevel.getTitle() + " (Copy)", userId, originalLevel.getDescription(),
+                    originalLevel.getWorldLayer(), originalLevel.getObjectLayer(), originalLevel.getClearCondition());
+        }
+
+        throw new IllegalArgumentException("User is not the owner");
+    }
+
+    /// Get amount of players that played the level, that completed the level, and ratio of people finishing the level
+    ///
+    /// @param level the level for which you want to get the statistics
+    /// @return an object that has these 3 statistics
+    public LevelStats getLevelStats(Level level) {
+        int players = (int) attemptRepository.countAttemptsByLevelInPeriod(level.getId(), LocalDateTime.MIN, LocalDateTime.MAX);
+        int playersThatCompleted = (int) attemptRepository.countCompletedAttemptsByLevelInPeriod(level.getId(), LocalDateTime.MIN, LocalDateTime.MAX);
+        if (players == 0) {
+            return new LevelStats(0, 0, 0);
+        }
+        double ratio = (double) playersThatCompleted / players;
+        return new LevelStats(players, playersThatCompleted, ratio);
+    }
+
+    public record LevelStats(int players, int playersThatCompleted, double ratio) {
+    }
+}

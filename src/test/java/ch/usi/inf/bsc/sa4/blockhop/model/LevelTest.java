@@ -1,11 +1,11 @@
 package ch.usi.inf.bsc.sa4.blockhop.model;
 
-import static org.junit.jupiter.api.Assertions.*;
-
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 @DisplayName("In the Level class")
 public class LevelTest {
@@ -14,16 +14,18 @@ public class LevelTest {
     @DisplayName("the constructor")
     public class ConstructorTest {
 
-        Long id;
-        String name;
+        String title;
+        String creatorSwitchId;
+        String description;
         WorldLayer worldLayer;
         ObjectLayer objectLayer;
         ClearCondition clearCondition;
 
         @BeforeEach
         public void setUp() {
-            id = 1L;
-            name = "Level 1";
+            title = "Level 1";
+            creatorSwitchId = "UserId1";
+            description = "Description of level 1";
             worldLayer = new WorldLayer();
             objectLayer = new ObjectLayer();
             clearCondition = new ClearCondition();
@@ -32,28 +34,64 @@ public class LevelTest {
         @Test
         @DisplayName("works as expected with valid input")
         public void validConstructorTest() {
-            Level level = new Level(id, name, worldLayer, objectLayer, clearCondition);
+            Level level = new Level(title, creatorSwitchId, description, worldLayer, objectLayer, clearCondition);
 
-            assertEquals(id, level.getId());
-            assertEquals(name, level.getName());
-            assertSame(worldLayer, level.getWorldLayer());
-            assertSame(objectLayer, level.getObjectLayer());
-            assertSame(clearCondition, level.getClearCondition());
+            assertEquals(title, level.getTitle());
+            assertEquals(worldLayer, level.getWorldLayer());
+            assertEquals(objectLayer, level.getObjectLayer());
+            assertEquals(clearCondition, level.getClearCondition());
+            assertFalse(level.isPublished());
+            assertEquals(creatorSwitchId, level.getCreatorSwitchId());
+            assertEquals(description, level.getDescription());
+            assertEquals("", level.getThumbnailUrl());
         }
 
         @Test
-        @DisplayName("Throws when Name is empty string")
+        @DisplayName("Throws when title is empty string")
         public void constructorThrowsInvalidInputOnEmptyName() {
-            name = "";
-            assertThrows(IllegalArgumentException.class, () -> new Level(id, name, worldLayer, objectLayer, clearCondition));
+            title = "";
+            assertThrows(IllegalArgumentException.class,
+                    () -> new Level(title, creatorSwitchId, description, worldLayer, objectLayer, clearCondition));
         }
 
         @Test
-        @DisplayName("Throws when Name contains only whitespace")
+        @DisplayName("Throws when title contains only whitespace")
         public void constructorThrowsOnWhitespaceName() {
             String whitespaceName = "   ";
-            assertThrows(IllegalArgumentException.class, () -> new Level(id, whitespaceName, worldLayer, objectLayer, clearCondition));
+            assertThrows(IllegalArgumentException.class,
+                    () -> new Level(whitespaceName, creatorSwitchId, description, worldLayer, objectLayer,
+                            clearCondition));
         }
+    }
+
+    @Nested
+    @DisplayName("the getters")
+    public class ImmutableTest {
+
+        @Test
+        @DisplayName("getWorldLayer returns a copy")
+        public void getWorldLayerReturnsCopy() {
+            WorldLayer worldLayer = new WorldLayer();
+            Level level = new Level("Title", "Creator", "Desc", worldLayer, new ObjectLayer(), new ClearCondition());
+            assertNotSame(worldLayer, level.getWorldLayer());
+        }
+
+        @Test
+        @DisplayName("getObjectLayer returns a copy")
+        public void getObjectLayerReturnsCopy() {
+            ObjectLayer objectLayer = new ObjectLayer();
+            Level level = new Level("Title", "Creator", "Desc", new WorldLayer(), objectLayer, new ClearCondition());
+            assertNotSame(objectLayer, level.getObjectLayer());
+        }
+
+        @Test
+        @DisplayName("getClearCondition returns a copy")
+        public void getClearConditionReturnsCopy() {
+            ClearCondition clearCondition = new ClearCondition();
+            Level level = new Level("Title", "Creator", "Desc", new WorldLayer(), new ObjectLayer(), clearCondition);
+            assertNotSame(clearCondition, level.getClearCondition());
+        }
+
     }
 
     @DisplayName("The setter")
@@ -64,48 +102,72 @@ public class LevelTest {
 
         @BeforeEach
         public void setUp() {
-            level = new Level(1234L, "Level1", new WorldLayer(), new ObjectLayer(), new ClearCondition());
+            level = new Level("Level1", "creatorId", "description", new WorldLayer(), new ObjectLayer(),
+                    new ClearCondition());
         }
 
         @Test
         @DisplayName("for name works as expected")
         public void nameSetter() {
-            level.setName("Level2");
-            assertEquals("Level2", level.getName());
+            level.setTitle("Level2");
+            assertEquals("Level2", level.getTitle());
         }
 
 
-        //TODO: Modify test after WorldLayer implementation is complete
         @Test
         @DisplayName("for worldLayer works as expected")
         public void worldLayerSetter() {
             WorldLayer worldLayer = new WorldLayer();
+            worldLayer.setTile(0,0, 2);
             level.setWorldLayer(worldLayer);
             assertEquals(worldLayer, level.getWorldLayer());
         }
 
-        //TODO: Modify test after ClearCondition implementation is complete
         @Test
         @DisplayName("for clearCondition works as expected")
         public void clearConditionSetter() {
             ClearCondition clearCondition = new ClearCondition();
+            clearCondition.setType(ClearConditionType.KILL_ENEMIES);
             level.setClearCondition(clearCondition);
             assertEquals(clearCondition, level.getClearCondition());
         }
 
-        //TODO: Modify test after ObjectLayer implementation is complete
         @Test
         @DisplayName("for objectLayer works as expected")
         public void objectLayerSetter() {
             ObjectLayer objectLayer = new ObjectLayer();
+            ObjectLayer original = level.getObjectLayer();
             level.setObjectLayer(objectLayer);
             assertEquals(objectLayer, level.getObjectLayer());
+            assertNotSame(original, level.getObjectLayer());
         }
+
+        @Test
+        @DisplayName("for description works as expected")
+        public void descriptionSetter() {
+            level.setDescription("New description");
+            assertEquals("New description", level.getDescription());
+        }
+
+        @Test
+        @DisplayName("for published works as expected")
+        public void publishedSetter() {
+            level.setPublished(true);
+            assertTrue(level.isPublished());
+        }
+
+        @Test
+        @DisplayName("for thumbnailURL works as expected")
+        public void thumbnailURLSetter() {
+            level.setThumbnailUrl("TestURL");
+            assertEquals("TestURL", level.getThumbnailUrl());
+        }
+
 
         @Test
         @DisplayName("for name throws when name is empty string")
         public void nameSetterThrowsInvalidInputOnEmptyName() {
-            assertThrows(IllegalArgumentException.class, () -> level.setName(""));
+            assertThrows(IllegalArgumentException.class, () -> level.setTitle(""));
         }
     }
 
@@ -117,13 +179,17 @@ public class LevelTest {
 
         @BeforeEach
         public void setUp() {
-            level = new Level(1234L, "Level1", new WorldLayer(), new ObjectLayer(), new ClearCondition());
+            level = new Level("Level1", "creatorId", "description", new WorldLayer(), new ObjectLayer(),
+                    new ClearCondition());
         }
 
         @Test
         @DisplayName("toString() works as expected")
         public void toStringTest() {
-            String expected = "Level{" + "id=1234" + ", name=" + level.getName() + ", worldLayer=" + level.getWorldLayer().toString() + ", objectLayer=" + level.getObjectLayer().toString() + ", clearCondition=" + level.getClearCondition().toString() + '}';
+            String expected = "Level{id=" + level.getId() + ", title=" + level.getTitle() + ", creatorSwitchId=" + level.getCreatorSwitchId() + ", description=" + level.getDescription() + ", worldLayer=" + level.getWorldLayer()
+                    .toString() + ", objectLayer=" + level.getObjectLayer()
+                    .toString() + ", clearCondition=" + level.getClearCondition()
+                    .toString() + ", published=" + level.isPublished() + '}';
 
             assertEquals(expected, level.toString());
         }
@@ -135,10 +201,10 @@ public class LevelTest {
             ObjectLayer obj = new ObjectLayer();
             ClearCondition cond = new ClearCondition();
 
-            Level level1 = new Level(1234L, "Level1", world, obj, cond);
-            Level level2 = new Level(1234L, "Level1", world, obj, cond);
-            Level levelDiff = new Level(1235L, "Level2", world, obj, cond);
-
+            Level level1 = new Level("Level1", "creatorId", "description", world, obj, cond);
+            Level level2 = new Level("Level1", "creatorId", "description", world, obj, cond);
+            Level levelDiff = new Level("Level2", "creatorId", "description", world, obj, cond);
+            Object object = new Object();
 
             assertEquals(level1, level1);
 
@@ -146,6 +212,7 @@ public class LevelTest {
             assertEquals(level2, level1);
 
             assertNotEquals(level1, levelDiff);
+            assertNotEquals(level1, object);
 
             assertNotEquals(null, level1);
             assertNotEquals("A String", level1);
@@ -162,8 +229,10 @@ public class LevelTest {
         @Test
         @DisplayName("hashCode is the same for 2 identical objects")
         public void sameHashCodeForIdenticalObjects() {
-            Level level1 = new Level(1234L, "Level1", new WorldLayer(), new ObjectLayer(), new ClearCondition());
-            Level level2 = new Level(1234L, "Level1", new WorldLayer(), new ObjectLayer(), new ClearCondition());
+            Level level1 = new Level("Level1", "creatorId", "description", new WorldLayer(), new ObjectLayer(),
+                    new ClearCondition());
+            Level level2 = new Level("Level1", "creatorId", "description", new WorldLayer(), new ObjectLayer(),
+                    new ClearCondition());
 
             if (level1.equals(level2)) {
                 assertEquals(level1.hashCode(), level2.hashCode());
@@ -173,8 +242,10 @@ public class LevelTest {
         @Test
         @DisplayName("hashCode is different for 2 different objects")
         public void differentHashCodeForDifferentObjects() {
-            Level level1 = new Level(2L, "1", new WorldLayer(), new ObjectLayer(), new ClearCondition());
-            Level level2 = new Level(1L, "2", new WorldLayer(), new ObjectLayer(), new ClearCondition());
+            Level level1 = new Level("1", "creatorId", "description", new WorldLayer(), new ObjectLayer(),
+                    new ClearCondition());
+            Level level2 = new Level("2", "creatorId", "description", new WorldLayer(), new ObjectLayer(),
+                    new ClearCondition());
 
             assertNotEquals(level1.hashCode(), level2.hashCode());
         }
