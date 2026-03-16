@@ -60,6 +60,23 @@ public class WorldLayer {
         this.tiles = Arrays.stream(other.tiles).map(int[]::clone).toArray(int[][]::new);
     }
 
+    ///
+    /// Copy constructor for WorldLayer
+    ///     
+    /// @spec.requires other to be not null
+    /// @spec.effects creates a new WorldLayer with the deep copy of the provided WorldLayer
+    ///
+    public WorldLayer(WorldLayer other) {
+    if (other != null && other.tiles != null) {
+        this.tiles = new int[HEIGHT][WIDTH];
+        for (int y = 0; y < HEIGHT; y++) {
+            this.tiles[y] = Arrays.copyOf(other.tiles[y], WIDTH);
+        }
+    } else {
+        this.tiles = new int[HEIGHT][WIDTH];
+    }
+}
+
     /// Returns a copy of the tiles grid
     /// 
     /// @spec.requires nothing
@@ -91,7 +108,8 @@ public class WorldLayer {
     /// @spec.requires x,y to be inside of gird's bounds and gid to be positive,
     ///                existing and of type block or ground
     /// @spec.effects modifies the entry {@code tiles[y][x]} with the given gid
-    /// @throws IllegalArgumentException if x and y are out of bounds or tile gid is invalid
+    /// @throws IllegalArgumentException if x and y are out of bounds or tile gid
+    ///                                  is invalid
     public void setTile(int x, int y, int gid) {
         checkBounds(x, y);
         // add another condition for inexistent gids
@@ -118,7 +136,8 @@ public class WorldLayer {
     /// 
     /// @param tiles an array
     /// @spec.requires nothing
-    /// @throws IllegalArgumentException if the height is not 14 or if the width is not 256
+    /// @throws IllegalArgumentException if the height is not 14 or if the width is
+    ///                                  not 256
     public void isTilesValid(int[][] tiles) {
 
         if (tiles.length != HEIGHT) {

@@ -10,6 +10,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 
 public class PlacedObjectTest{
     public static Stream<Arguments> validBoxContentsProvider(){
@@ -76,7 +77,7 @@ public class PlacedObjectTest{
     @ParameterizedTest(name = "Constructor rejects a box with content {1}")
     @MethodSource("invalidBoxContentsProvider")
     @DisplayName("Constructor rejects boxes with invalid content")
-    void constructorRejectsBoxesWithNonCoinContent(ObjectType type, ObjectType content){
+    void constructorRejectsBoxesWithInvalidContent(ObjectType type, ObjectType content){
         Executable executable = () -> new PlacedObject(type, content);
         assertThrows(
             IllegalArgumentException.class, 
@@ -97,6 +98,19 @@ public class PlacedObjectTest{
     }
 
     @Test
+    @DisplayName("Copy constructor creates an equal but distinct placed object")
+    void copyConstructorCreatesEqualButDistinctPlacedObject(){
+        PlacedObject original = new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD);
+        PlacedObject copy = new PlacedObject(original);
+        assertEquals(original, copy, 
+            () -> "Copy constructor should create an equal placed object"
+        );
+        assertNotSame(original, copy, 
+        () -> "Copy constructor should create a distinct object"
+        );
+    }
+
+    @Test
     @DisplayName("Getters return the current type and content")
     void gettersReturnCurrentValues(){
         PlacedObject placedObject = new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD);
@@ -104,83 +118,6 @@ public class PlacedObjectTest{
             () -> "getType() didn't return the expected value");
         assertEquals(ObjectType.COIN_GOLD, placedObject.getContent(),
             () -> "getContent() didn't return the expected value");
-    }
-
-    @Test
-    @DisplayName("setType() updates the type to BOX when the current content is NONE")
-    void setTypeUpdatesTypeToBoxWhenCurrentContentIsNone(){
-        PlacedObject placedObject = new PlacedObject(ObjectType.KEY, ObjectType.NONE);
-        placedObject.setType(ObjectType.BOX);
-        assertEquals(ObjectType.BOX, placedObject.getType(),
-            () -> "setType() didn't update the type correctly");
-            assertEquals(ObjectType.NONE, placedObject.getContent(),
-            () -> "setType() shouldn't change the content");
-    }
-
-    @Test
-    @DisplayName("setType() rejects non-BOX when current content is not NONE")
-    void setTypeRejectsNonBoxWhenCurrentContentIsNotNone(){
-        PlacedObject placedObject = new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD);
-        Executable executable = () -> placedObject.setType(ObjectType.KEY);
-        assertThrows(
-        IllegalArgumentException.class, 
-        executable,
-        () -> "setType() accepted a non-BOX type with non-NONE current content");
-    }
-
-    @Test
-    @DisplayName("setContent() updates the content of a box to NONE")
-    void setContentUpdatesBoxContentToNone(){
-        PlacedObject placedObject = new PlacedObject(ObjectType.BOX, ObjectType.COIN_BRONZE);
-        placedObject.setContent(ObjectType.NONE);
-        assertEquals(ObjectType.BOX, placedObject.getType(),
-            () -> "setContent() shouldn't change the type");
-        assertEquals(ObjectType.NONE, placedObject.getContent(),
-            () -> "setContent() didn't update the content correctly");
-    }
-
-    @Test
-    @DisplayName("setContent() updates the content of a box to a coin")
-    void setContentUpdatesBoxContentWithCoin(){
-        PlacedObject placedObject = new PlacedObject(ObjectType.BOX, ObjectType.NONE);
-        placedObject.setContent(ObjectType.COIN_GOLD);
-        assertEquals(ObjectType.BOX, placedObject.getType(),
-            () -> "setContent() shouldn't change the type");
-        assertEquals(ObjectType.COIN_GOLD, placedObject.getContent(),
-            () -> "setContent() didn't update the content correctly");
-    }
-
-    @Test
-    @DisplayName("setContent() rejects invalid content for a box")
-    void setContentRejectsNonCoinForBox(){
-        PlacedObject placedObject = new PlacedObject(ObjectType.BOX, ObjectType.COIN_BRONZE);
-        Executable executable = () -> placedObject.setContent(ObjectType.KEY);
-        assertThrows(
-        IllegalArgumentException.class, 
-        executable,
-        () -> "setContent() accepted a non-coin content for a box");
-    }
-
-    @Test
-    @DisplayName("setContent() allows NONE for a non-box object")
-    void setContentAllowsNoneForNonBoxObject(){
-        PlacedObject placedObject = new PlacedObject(ObjectType.KEY, ObjectType.NONE);
-        placedObject.setContent(ObjectType.NONE);
-        assertEquals(ObjectType.KEY, placedObject.getType(),
-            () -> "setContent() shouldn't change the type");
-        assertEquals(ObjectType.NONE, placedObject.getContent(),
-            () -> "setContent() didn't keep NONE correctly as content");
-    }
-
-    @Test
-    @DisplayName("setContent() rejects non-NONE content for a non-box object")
-    void setContentRejectsNonNoneForNonBoxObject(){
-        PlacedObject placedObject = new PlacedObject(ObjectType.KEY, ObjectType.NONE);
-        Executable executable = () -> placedObject.setContent(ObjectType.ENEMY_SLIME);
-        assertThrows(
-        IllegalArgumentException.class,
-        executable,
-        () -> "setContent() accepted non-NONE content for a non-box object");
     }
 
     @Test
