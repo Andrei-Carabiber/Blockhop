@@ -74,14 +74,14 @@ public class LevelService {
     /// @param newDescription the new description for the level
     /// @return true if the update was successful, false if the level is published or
     ///         user is not the owner
-    public boolean updateLevelProperties(String id, String userId, String newTitle, String newDescription, ClearCondition newCondtion) {
+    public boolean updateLevelProperties(String id, String userId, String newTitle, String newDescription, ClearCondition newCondition) {
 
         Level level = this.getLevelById(id);
 
         if (level.getCreatorSwitchId().equals(userId) && !level.isPublished()) {
             level.setTitle(newTitle);
             level.setDescription(newDescription);
-            level.setClearCondition(newCondtion);
+            level.setClearCondition(newCondition);
             levelRepository.save(level);
             return true;
         }
