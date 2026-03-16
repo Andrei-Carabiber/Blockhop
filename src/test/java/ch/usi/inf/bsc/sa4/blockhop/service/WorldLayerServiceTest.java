@@ -54,9 +54,9 @@ class WorldLayerServiceTest {
         }
 
         @Test
-        @DisplayName("should throw IllegalArgumentException for invalid coordinates")
+        @DisplayName("should throw IllegalArgumentException for out of bound coordinates")
         void throwsIfCoordinatesInvalid() {
-            Position pos = new Position(-1, 5);
+            Position pos = new Position(WorldLayer.WIDTH, WorldLayer.HEIGHT);
 
             IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> worldLayerService.getTileAtById(pos, "world"));
 
