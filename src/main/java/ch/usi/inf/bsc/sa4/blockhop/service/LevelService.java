@@ -51,7 +51,7 @@ public class LevelService {
                 (l1, l2) -> {
                     int stats1 =(int) attemptRepository.countAttemptsByLevelInPeriod(l1.getId(), LocalDateTime.MIN, LocalDateTime.MAX);
                     int stats2 =(int) attemptRepository.countAttemptsByLevelInPeriod(l2.getId(), LocalDateTime.MIN, LocalDateTime.MAX);
-                    return stats2 - stats1;
+                    return stats1 - stats2;
                 }).toList();
     }
 
