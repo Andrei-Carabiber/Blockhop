@@ -16,7 +16,7 @@ public interface AttemptRepository extends MongoRepository<Attempt, String> {
     /// @return the number of attempts for the level in the period
     ///
     @Query(value = "{ 'levelId': ?0, 'startedAt': { $gte: ?1, $lte: ?2 } }", count = true)
-    int countAttemptsByLevelInPeriod(String levelId,
+    long countAttemptsByLevelInPeriod(String levelId,
                                       LocalDateTime startedAt,
                                       LocalDateTime endedAt);
 
@@ -28,7 +28,7 @@ public interface AttemptRepository extends MongoRepository<Attempt, String> {
     /// @return the number of completed attempts for the level in the period
     ///
     @Query(value = "{ 'levelId': ?0, 'completed': true, 'startedAt': { $gte: ?1, $lte: ?2 } }", count = true)
-    int countCompletedAttemptsByLevelInPeriod(String levelId,
+    long countCompletedAttemptsByLevelInPeriod(String levelId,
                                                LocalDateTime startedAt,
                                                LocalDateTime endedAt);
 }

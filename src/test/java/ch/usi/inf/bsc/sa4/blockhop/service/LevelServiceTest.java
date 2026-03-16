@@ -48,8 +48,8 @@ class LevelServiceTest {
 
         when(levelRepository.findAllByPublishedTrue()).thenReturn(List.of(lowStatLevel, highStatLevel));
 
-        when(attemptRepository.countAttemptsByLevelInPeriod(lowStatLevel.getId(), LocalDateTime.MIN, LocalDateTime.MAX)).thenReturn(1);
-        when(attemptRepository.countAttemptsByLevelInPeriod(highStatLevel.getId(), LocalDateTime.MIN, LocalDateTime.MAX)).thenReturn(99);
+        when(attemptRepository.countAttemptsByLevelInPeriod(lowStatLevel.getId(), LocalDateTime.MIN, LocalDateTime.MAX)).thenReturn(1L);
+        when(attemptRepository.countAttemptsByLevelInPeriod(highStatLevel.getId(), LocalDateTime.MIN, LocalDateTime.MAX)).thenReturn(99L);
 
         List<Level> actual = levelService.getPublishedLevels();
 
@@ -279,8 +279,8 @@ class LevelServiceTest {
             Level level = new Level("Title", "User1", "Description", new WorldLayer(), new ObjectLayer(),
                     new ClearCondition());
 
-            when(attemptRepository.countAttemptsByLevelInPeriod(level.getId(), LocalDateTime.MIN, LocalDateTime.MAX)).thenReturn(10);
-            when(attemptRepository.countCompletedAttemptsByLevelInPeriod(level.getId(), LocalDateTime.MIN, LocalDateTime.MAX)).thenReturn(2);
+            when(attemptRepository.countAttemptsByLevelInPeriod(level.getId(), LocalDateTime.MIN, LocalDateTime.MAX)).thenReturn(10L);
+            when(attemptRepository.countCompletedAttemptsByLevelInPeriod(level.getId(), LocalDateTime.MIN, LocalDateTime.MAX)).thenReturn(2L);
 
             LevelService.LevelStats stats = levelService.getLevelStats(level);
 
