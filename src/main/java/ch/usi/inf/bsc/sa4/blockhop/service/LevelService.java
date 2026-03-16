@@ -75,12 +75,8 @@ public class LevelService {
     /// @return true if the update was successful, false if the level is published or
     ///         user is not the owner
     public boolean updateLevelProperties(String id, String userId, String newTitle, String newDescription, ClearCondition newCondtion) {
-        Optional<Level> levelOptional = levelRepository.findById(id);
-        if (levelOptional.isEmpty()) {
-            throw new IllegalArgumentException("Level not found");
-        }
 
-        Level level = levelOptional.get();
+        Level level = this.getLevelById(id);
 
         if (level.getCreatorSwitchId().equals(userId) && !level.isPublished()) {
             level.setTitle(newTitle);
