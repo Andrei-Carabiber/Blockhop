@@ -1,6 +1,5 @@
 package ch.usi.inf.bsc.sa4.blockhop.controller.dto;
 
-import ch.usi.inf.bsc.sa4.blockhop.model.ClearCondition;
 import ch.usi.inf.bsc.sa4.blockhop.model.ObjectLayer;
 import ch.usi.inf.bsc.sa4.blockhop.model.WorldLayer;
 
