@@ -49,8 +49,8 @@ public class LevelService {
 
         return published.stream().sorted(
                 (l1, l2) -> {
-                    int stats1 = attemptRepository.countAttemptsByLevelInPeriod(l1.getId(), LocalDateTime.MIN, LocalDateTime.MAX);
-                    int stats2 = attemptRepository.countCompletedAttemptsByLevelInPeriod(l2.getId(), LocalDateTime.MIN, LocalDateTime.MAX);
+                    int stats1 =(int) attemptRepository.countAttemptsByLevelInPeriod(l1.getId(), LocalDateTime.MIN, LocalDateTime.MAX);
+                    int stats2 =(int) attemptRepository.countAttemptsByLevelInPeriod(l2.getId(), LocalDateTime.MIN, LocalDateTime.MAX);
                     return stats2 - stats1;
                 }).toList();
     }
@@ -117,8 +117,11 @@ public class LevelService {
     /// @param level the level for which you want to get the statistics
     /// @return an object that has these 3 statistics
     public LevelStats getLevelStats(Level level) {
-        int players = attemptRepository.countAttemptsByLevelInPeriod(level.getId(), LocalDateTime.MIN, LocalDateTime.MAX);
-        int playersThatCompleted = attemptRepository.countCompletedAttemptsByLevelInPeriod(level.getId(), LocalDateTime.MIN, LocalDateTime.MAX);
+        int players = (int) attemptRepository.countAttemptsByLevelInPeriod(level.getId(), LocalDateTime.MIN, LocalDateTime.MAX);
+        int playersThatCompleted = (int) attemptRepository.countCompletedAttemptsByLevelInPeriod(level.getId(), LocalDateTime.MIN, LocalDateTime.MAX);
+        if (players == 0) {
+            return new LevelStats(0, 0, 0);
+        }
         double ratio = (double) playersThatCompleted / players;
         return new LevelStats(players, playersThatCompleted, ratio);
     }
