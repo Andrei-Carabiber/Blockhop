@@ -10,6 +10,9 @@ public interface AttemptRepository extends MongoRepository<Attempt, String> {
 
     /// Counts the number of attempts for a specific level within a given time period.
     ///
+    /// @spec.requires nothing
+    /// @spec.modifies nothing
+    /// @spec.effects counts all attempts for the level in the given period
     /// @param levelId   the id of the level
     /// @param startedAt the start of the time period (inclusive)
     /// @param endedAt   the end of the time period (inclusive)
@@ -22,6 +25,9 @@ public interface AttemptRepository extends MongoRepository<Attempt, String> {
 
     /// Counts the number of completed attempts for a specific level within a given time period.
     ///
+    /// @spec.requires nothing
+    /// @spec.modifies nothing
+    /// @spec.effects counts all completed attempts for the level in the given period
     /// @param levelId   the id of the level
     /// @param startedAt the start of the time period (inclusive)
     /// @param endedAt   the end of the time period (inclusive)
