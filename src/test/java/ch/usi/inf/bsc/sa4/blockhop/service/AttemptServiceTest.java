@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.*;
 public class AttemptServiceTest {
 
     private static final String USER_ID  = "user-123";
-    private static final Long   LEVEL_ID = 1L;
+    private static final String LEVEL_ID = "level-abc";
 
     private static final LocalDateTime START = LocalDateTime.of(2024, 1, 1, 10, 0, 0);
     private static final LocalDateTime END   = LocalDateTime.of(2024, 1, 1, 11, 0, 0);
@@ -34,9 +34,6 @@ public class AttemptServiceTest {
         AttemptRepository attemptRepository = Mockito.mock(AttemptRepository.class);
         attemptService = new AttemptService(attemptRepository);
 
-        // Level constructor: (String title, String creatorSwitchId, String description,
-        //                     WorldLayer, ObjectLayer, ClearCondition)
-        // Level sets id = "" by default (assigned by MongoDB later)
         publishedLevel = new Level("Test Level", USER_ID, "A test level",
                 new WorldLayer(), new ObjectLayer(), new ClearCondition());
         publishedLevel.setPublished(true);
@@ -198,7 +195,7 @@ public class AttemptServiceTest {
     @Test
     @DisplayName("validateAttempt() throws when levelId does not match level id")
     public void testValidateAttemptWrongLevelId() {
-        Attempt attempt = new Attempt(USER_ID, 99L, START);
+        Attempt attempt = new Attempt(USER_ID, "wrong-level-id", START);
 
         assertThrows(IllegalArgumentException.class,
                 () -> attemptService.validateAttempt(attempt, publishedLevel));

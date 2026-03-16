@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.*;
 public class AttemptTest {
 
     private static final String VALID_USER_ID  = "user-123";
-    private static final Long   VALID_LEVEL_ID = 3L;
+    private static final String VALID_LEVEL_ID = "level-abc";
 
     private static final LocalDateTime START = LocalDateTime.of(2024, 1, 1, 10, 0, 0);
     private static final LocalDateTime END   = LocalDateTime.of(2024, 1, 1, 11, 0, 0);
@@ -49,12 +49,6 @@ public class AttemptTest {
     }
 
     @Test
-    @DisplayName("constructor accepts boundary value levelId = 1")
-    public void boundaryLevelIdOne() {
-        assertDoesNotThrow(() -> new Attempt(VALID_USER_ID, 1L, START));
-    }
-
-    @Test
     @DisplayName("constructor accepts endedAt one nanosecond after startedAt")
     public void boundaryEndedAtOneNanoAfterStart() {
         assertDoesNotThrow(() ->
@@ -63,16 +57,16 @@ public class AttemptTest {
 
     public static Stream<Arguments> invalidConstructorInputProvider() {
         return Stream.of(
-                Arguments.of("   ", 3L, "userId must not be blank"),
-                Arguments.of("",   3L, "userId must not be blank"),
-                Arguments.of(VALID_USER_ID, 0L,  "levelId must be > 0"),
-                Arguments.of(VALID_USER_ID, -1L, "levelId must be > 0")
+                Arguments.of("   ", VALID_LEVEL_ID, "userId must not be blank"),
+                Arguments.of("",   VALID_LEVEL_ID, "userId must not be blank"),
+                Arguments.of(VALID_USER_ID, "   ", "levelId must not be blank"),
+                Arguments.of(VALID_USER_ID, "",    "levelId must not be blank")
         );
     }
 
     @ParameterizedTest(name = "constructor throws when userId={0} levelId={1}: expects \"{2}\"")
     @MethodSource("invalidConstructorInputProvider")
-    public void constructorThrowsOnInvalidInput(String userId, Long levelId, String expectedMessage) {
+    public void constructorThrowsOnInvalidInput(String userId, String levelId, String expectedMessage) {
         IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
                 () -> new Attempt(userId, levelId, START));
 
@@ -163,7 +157,7 @@ public class AttemptTest {
         String result = attempt.toString();
 
         assertTrue(result.contains(VALID_USER_ID));
-        assertTrue(result.contains(VALID_LEVEL_ID.toString()));
+        assertTrue(result.contains(VALID_LEVEL_ID));
         assertTrue(result.contains(START.toString()));
         assertTrue(result.contains("in progress"));
     }
@@ -182,14 +176,14 @@ public class AttemptTest {
     public static Stream<Arguments> equalsProvider() {
         Attempt base = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
         Attempt same = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
-        Attempt diff = new Attempt(VALID_USER_ID, 99L, START);
+        Attempt diff = new Attempt(VALID_USER_ID, "level-xyz", START);
 
         return Stream.of(
-                Arguments.of(base, base,              true,  "same object"),
-                Arguments.of(base, same,              true,  "two in-progress attempts with same fields"),
-                Arguments.of(base, diff,              false, "attempts with different levelIds"),
-                Arguments.of(base, null,              false, "attempt compared to null"),
-                Arguments.of(base, "not an Attempt",  false, "attempt compared to a different type")
+                Arguments.of(base, base,             true,  "same object"),
+                Arguments.of(base, same,             true,  "two in-progress attempts with same fields"),
+                Arguments.of(base, diff,             false, "attempts with different levelIds"),
+                Arguments.of(base, null,             false, "attempt compared to null"),
+                Arguments.of(base, "not an Attempt", false, "attempt compared to a different type")
         );
     }
 

@@ -66,7 +66,7 @@ public class AttemptService {
         if (!level.isPublished()) {
             throw new IllegalArgumentException("Cannot attempt an unpublished level");
         }
-        if (!attempt.getLevelId().toString().equals(level.getId())) {
+        if (!attempt.getLevelId().equals(level.getId())) {
             throw new IllegalArgumentException("Attempt levelId does not match level id");
         }
     }

@@ -13,7 +13,7 @@ public class Attempt {
     @Id
     private final @Nullable String id;
     private final String userId;
-    private final Long levelId;
+    private final String levelId;
     private boolean completed;
     private final LocalDateTime startedAt;
     private Optional<LocalDateTime> endedAt;
@@ -27,17 +27,17 @@ public class Attempt {
     /// @spec.modifies this
     /// @spec.effects creates a new attempt with the provided fields
     /// @param userId    the id of the user making the attempt, must not be blank
-    /// @param levelId   the id of the level being attempted, must be > 0
+    /// @param levelId   the id of the level being attempted, must not be blank
     /// @param completed whether the attempt has been completed; if true, endedAt must be present
     /// @param startedAt the time the attempt started
     /// @param endedAt   an Optional containing the end time, or Optional.empty()
-    /// @throws IllegalArgumentException if levelId is <= 0,
-    ///                                  if userId is blank,
+    /// @throws IllegalArgumentException if userId is blank,
+    ///                                  if levelId is blank,
     ///                                  if endedAt is present and not strictly after startedAt,
     ///                                  if completed is true and endedAt is empty,
     ///                                  or if completed is false and endedAt is present
     ///
-    public Attempt(String userId, Long levelId, boolean completed,
+    public Attempt(String userId, String levelId, boolean completed,
                    LocalDateTime startedAt, Optional<LocalDateTime> endedAt) {
         this.id = null;
         this.userId = validateUserId(userId);
@@ -53,11 +53,11 @@ public class Attempt {
     /// @spec.modifies this
     /// @spec.effects creates a new in-progress attempt with completed=false and no endedAt
     /// @param userId    the id of the user making the attempt, must not be blank
-    /// @param levelId   the id of the level being attempted, must be > 0
+    /// @param levelId   the id of the level being attempted, must not be blank
     /// @param startedAt the time the attempt started
-    /// @throws IllegalArgumentException if levelId is <= 0, or if userId is blank
+    /// @throws IllegalArgumentException if userId is blank, or if levelId is blank
     ///
-    public Attempt(String userId, Long levelId, LocalDateTime startedAt) {
+    public Attempt(String userId, String levelId, LocalDateTime startedAt) {
         this(userId, levelId, false, startedAt, Optional.empty());
     }
 
@@ -112,7 +112,7 @@ public class Attempt {
     /// @spec.effects returns the levelId of this attempt
     /// @return the level id
     ///
-    public Long getLevelId() {
+    public String getLevelId() {
         return levelId;
     }
 
@@ -229,15 +229,15 @@ public class Attempt {
 
     /// Validates a level id.
     ///
-    /// @spec.requires levelId > 0
+    /// @spec.requires !levelId.isBlank()
     /// @spec.modifies nothing
     /// @spec.effects returns a validated levelId
     /// @param levelId the levelId to validate
     /// @return the same levelId if valid
-    /// @throws IllegalArgumentException if levelId is <= 0
+    /// @throws IllegalArgumentException if levelId is blank
     ///
-    private static Long validateLevelId(Long levelId) {
-        if (levelId <= 0) throw new IllegalArgumentException("levelId must be > 0");
+    private static String validateLevelId(String levelId) {
+        if (levelId.isBlank()) throw new IllegalArgumentException("levelId must not be blank");
         return levelId;
     }
 
