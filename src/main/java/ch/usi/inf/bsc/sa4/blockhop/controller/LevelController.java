@@ -121,7 +121,7 @@ public class LevelController {
                 level.getClearCondition().getValue());
         LevelDetailsDto details = new LevelDetailsDto(level.getId(), level.getTitle(), level.getDescription(),
                 level.getCreatorSwitchId(), level.getWorldLayer(), level.getObjectLayer(), stats.players(),
-                stats.playersThatCompleted(), stats.ratio(), clearCondition);
+                stats.playersThatCompleted(), stats.ratio(), clearCondition, level.getThumbnailUrl());
 
         return ResponseEntity.ok(details);
     }
@@ -184,7 +184,7 @@ public class LevelController {
 
         LevelDetailsDto details = new LevelDetailsDto(updated.getId(), updated.getTitle(), updated.getDescription(),
                 updated.getCreatorSwitchId(), updated.getWorldLayer(), updated.getObjectLayer(), stats.players(),
-                stats.playersThatCompleted(), stats.ratio(), updatedClearCondition);
+                stats.playersThatCompleted(), stats.ratio(), updatedClearCondition, updated.getThumbnailUrl());
 
         return ResponseEntity.ok(details);
     }
@@ -222,7 +222,7 @@ public class LevelController {
 
         LevelDetailsDto details = new LevelDetailsDto(copy.getId(), copy.getTitle(), copy.getDescription(),
                 copy.getCreatorSwitchId(), copy.getWorldLayer(), copy.getObjectLayer(), stats.players(),
-                stats.playersThatCompleted(), stats.ratio(), copiedClearCondition);
+                stats.playersThatCompleted(), stats.ratio(), copiedClearCondition, copy.getThumbnailUrl());
 
 
         return ResponseEntity.status(HttpStatus.CREATED).body(details);

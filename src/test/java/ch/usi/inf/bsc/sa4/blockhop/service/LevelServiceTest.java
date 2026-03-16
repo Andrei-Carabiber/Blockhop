@@ -41,26 +41,65 @@ class LevelServiceTest {
         sampleLevel = new Level("level-123", "User1", "Title", new WorldLayer(), new ObjectLayer(), new ClearCondition());
     }
 
-    @Test
-    @DisplayName("it should return all published levels sorted by player count")
-    void itShouldReturnSortedPublishedLevels() {
-        Level lowStatLevel = new Level("Low", "U1", "D", new WorldLayer(), new ObjectLayer(), new ClearCondition());
-        Level highStatLevel = new Level("High", "U1", "D", new WorldLayer(), new ObjectLayer(), new ClearCondition());
+    @Nested
+    @DisplayName("When getting all levels")
+    class WhenGettingPublishedLevels {
 
-        //Mock IDs
-        ReflectionTestUtils.setField(lowStatLevel, "id", "1");
-        ReflectionTestUtils.setField(highStatLevel, "id", "2");
+        @Test
+        @DisplayName("it should return all published levels sorted by player count")
+        void itShouldReturnSortedPublishedLevels() {
+            Level lowStatLevel = new Level("Low", "U1", "D", new WorldLayer(), new ObjectLayer(), new ClearCondition());
+            Level highStatLevel = new Level("High", "U1", "D", new WorldLayer(), new ObjectLayer(),
+                    new ClearCondition());
 
-        when(levelRepository.findAllByPublishedTrue()).thenReturn(List.of(lowStatLevel, highStatLevel));
+            //Mock IDs
+            ReflectionTestUtils.setField(lowStatLevel, "id", "1");
+            ReflectionTestUtils.setField(highStatLevel, "id", "2");
 
-        when(attemptRepository.countAttemptsByLevelInPeriod(lowStatLevel.getId(), LocalDateTime.MIN, LocalDateTime.MAX)).thenReturn(1L);
-        when(attemptRepository.countAttemptsByLevelInPeriod(highStatLevel.getId(), LocalDateTime.MIN, LocalDateTime.MAX)).thenReturn(99L);
+            when(levelRepository.findAllByPublishedTrue()).thenReturn(List.of(lowStatLevel, highStatLevel));
 
-        List<Level> actual = levelService.getPublishedLevels();
+            when(attemptRepository.countAttemptsByLevelInPeriod(lowStatLevel.getId(), LocalDateTime.MIN,
+                    LocalDateTime.MAX)).thenReturn(1L);
+            when(attemptRepository.countAttemptsByLevelInPeriod(highStatLevel.getId(), LocalDateTime.MIN,
+                    LocalDateTime.MAX)).thenReturn(99L);
 
-        assertEquals(2, actual.size());
-        assertEquals("High", actual.get(0).getTitle());
-        assertEquals("Low", actual.get(1).getTitle());
+            List<Level> actual = levelService.getPublishedLevels();
+
+            assertEquals(2, actual.size());
+            assertEquals("High", actual.get(0).getTitle());
+            assertEquals("Low", actual.get(1).getTitle());
+        }
+
+        @Test
+        @DisplayName("it should return all published levels sorted by completed attempts if asked")
+        void itShouldReturnSortedByCompletedPublishedLevels() {
+            Level lowCompletionLevel = new Level("Low", "U1", "D", new WorldLayer(), new ObjectLayer(),
+                    new ClearCondition());
+            Level highCompletionLevel = new Level("High", "U1", "D", new WorldLayer(), new ObjectLayer(),
+                    new ClearCondition());
+
+            //Mock IDs
+            ReflectionTestUtils.setField(lowCompletionLevel, "id", "1");
+            ReflectionTestUtils.setField(highCompletionLevel, "id", "2");
+
+            when(levelRepository.findAllByPublishedTrue()).thenReturn(List.of(lowCompletionLevel, highCompletionLevel));
+
+            when(attemptRepository.countAttemptsByLevelInPeriod(lowCompletionLevel.getId(), LocalDateTime.MIN,
+                    LocalDateTime.MAX)).thenReturn(200L);
+            when(attemptRepository.countAttemptsByLevelInPeriod(highCompletionLevel.getId(), LocalDateTime.MIN,
+                    LocalDateTime.MAX)).thenReturn(100L);
+            when(attemptRepository.countCompletedAttemptsByLevelInPeriod(lowCompletionLevel.getId(), LocalDateTime.MIN,
+                    LocalDateTime.MAX)).thenReturn(10L);
+            when(attemptRepository.countCompletedAttemptsByLevelInPeriod(highCompletionLevel.getId(), LocalDateTime.MIN,
+                    LocalDateTime.MAX)).thenReturn(99L);
+
+            List<Level> actual = levelService.getPublishedLevelsByCompletedAttempts();
+
+            assertEquals(2, actual.size());
+            assertEquals("High", actual.get(0).getTitle());
+            assertEquals("Low", actual.get(1).getTitle());
+
+        }
     }
 
     @DisplayName("When creating a level")

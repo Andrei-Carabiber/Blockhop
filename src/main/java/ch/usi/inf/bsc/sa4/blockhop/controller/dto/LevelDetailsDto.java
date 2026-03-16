@@ -13,5 +13,6 @@ public record LevelDetailsDto(
     int playersPlayed,
     int playersCompleted,
     double clearRate,
-    ClearConditionDto clearCondition
+    ClearConditionDto clearCondition,
+    String thumbnailURL
 ) {}

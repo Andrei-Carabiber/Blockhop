@@ -41,9 +41,9 @@ public class LevelService {
         return levelRepository.save(level);
     }
 
-    /// Get all published levels sorted by stats
+    /// Get all published levels sorted by number of attempts
     ///
-    /// @return list of published levels, sorted by stats
+    /// @return list of published levels, sorted by number of attempts
     public List<Level> getPublishedLevels() {
         List<Level> published = levelRepository.findAllByPublishedTrue();
 
@@ -51,6 +51,20 @@ public class LevelService {
                 (l1, l2) -> {
                     int stats1 =(int) attemptRepository.countAttemptsByLevelInPeriod(l1.getId(), LocalDateTime.MIN, LocalDateTime.MAX);
                     int stats2 =(int) attemptRepository.countAttemptsByLevelInPeriod(l2.getId(), LocalDateTime.MIN, LocalDateTime.MAX);
+                    return stats2 - stats1;
+                }).toList();
+    }
+
+    /// Get all published levels sorted by number of completed attempts
+    ///
+    /// @return list of published levels, sorted by number of completed attempts
+    public List<Level> getPublishedLevelsByCompletedAttempts() {
+        List<Level> published = levelRepository.findAllByPublishedTrue();
+
+        return published.stream().sorted(
+                (l1, l2) -> {
+                    int stats1 =(int) attemptRepository.countCompletedAttemptsByLevelInPeriod(l1.getId(), LocalDateTime.MIN, LocalDateTime.MAX);
+                    int stats2 =(int) attemptRepository.countCompletedAttemptsByLevelInPeriod(l2.getId(), LocalDateTime.MIN, LocalDateTime.MAX);
                     return stats2 - stats1;
                 }).toList();
     }
