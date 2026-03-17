@@ -4,83 +4,78 @@ import ch.usi.inf.bsc.sa4.blockhop.model.Position;
 import ch.usi.inf.bsc.sa4.blockhop.model.WorldLayer;
 import org.springframework.stereotype.Service;
 
-import java.util.Optional;
 
 @Service
 public class WorldLayerService {
 
-    private final WorldLayerRepository worldLayerRepository;
-
-    public WorldLayerService(WorldLayerRepository worldLayerRepository) {
-        this.worldLayerRepository = worldLayerRepository;
-    }
-
-
+    private static final int MAP_WIDTH = WorldLayer.WIDTH;
+    private static final int MAP_HEIGHT = WorldLayer.HEIGHT;
 
     //Nicolo
-    /// Retrieves a tile by its world layer id
+    /// Retrieves a tile at given position
     ///
     /// @param pos the position of the tile
-    /// @param worldLayerId the id of the world layer
+    /// @param worldLayer the object of which tile we are retrieving
+    /// @param pos position of tile in worldLayer
     /// @spec.requires nothing
     ///
     /// @return an integer representing the gid of the tile in that position
-    /// @throws RuntimeException if the world layer is not found
-    public int getTileAtById(Position pos, String worldLayerId){
-        validateCoordinates(pos.getX(), pos.getY());
-        Optional<WorldLayer> worldOpt = worldLayerRepository.findById(worldLayerId);
-        if(worldOpt.isEmpty()){
-            throw new RuntimeException("WorldLayer not found with Id: " + worldLayerId);
+    /// @throws IllegalArgumentException if pos is out of map boundaries
+    public int getTileAt(final WorldLayer worldLayer, final Position pos){
+        if (!validateCoordinates(pos)){
+            throw new IllegalArgumentException("Position " + pos + " is outside the map boundaries.");
         }
-        WorldLayer world = worldOpt.get();
 
-        return world.getTile(pos.getX(),pos.getY());
+        return worldLayer.getTile(pos.getX(), pos.getY());
     }
 
     /// Checks if a position is within world layer boundaries
     ///
-    /// @param x an integer
-    /// @param y an integer
+    /// @param pos a position 
     /// @spec.requires nothing
-    ///
-    /// @throws IllegalArgumentException if the position is out of bounds
-    public void validateCoordinates(int x, int y){
-        if (x < 0 || x >= WorldLayer.WIDTH || y < 0 || y >= WorldLayer.HEIGHT) {
-            throw new IllegalArgumentException("Position outside of bounds of world layer");
-        }
+    /// @spec.effects Returns true if pos is within bounds, false otherwise
+    public boolean validateCoordinates(final Position pos){
+        return pos.getX() >= 0 && pos.getX() < MAP_WIDTH
+            && pos.getY() >= 0 && pos.getY() < MAP_HEIGHT;
     }
 
     //Jana
 
-    ///Sets the tile at a given position in a world layer
+    /// Returns a new world layer with the tile at the given position updated.
     /// 
-    /// @param pos the position of the tile
-    /// @param worldLayerId the id of the world layer
+    /// @param worldLayer the world layer
+    /// @param pos the position
     /// @param gid the gid of the tile
     /// @spec.requires nothing
-    /// @spec.modifies the world laeyr stored in the repository
-    /// @spec.effects updated the tile at coordinates (pos.x,pox.y) with gid 
-    /// @throws RuntimeException if the world layer is not found
-    public void setTileAt(Position pos, String worldLayerId, int gid){
-        WorldLayer world = worldLayerRepository.findById(worldLayerId).orElseThrow(() -> new RuntimeException("WorldLayer not found with Id: " + worldLayerId));
+    /// @spec.modifies nothing
+    /// @spec.effects returns a new WorldLayer equal to worldLayer except the tile at pos is set to gid
+    /// @throws IllegalArgumentException if pos is out of map boundaries
+    public WorldLayer setTileAt(final WorldLayer worldLayer, final Position pos, final int gid){
+        if(!validateCoordinates(pos)){
+            throw new IllegalArgumentException("Position " + pos + " is outside the map boundaries.");
+        }
 
-        world.setTile(pos.getX(), pos.getY(), gid);
-        worldLayerRepository.save(world);
+        WorldLayer copy = new WorldLayer(worldLayer);
+        copy.setTile(pos.getX(), pos.getY(), gid);
+        return copy;
     }
 
-    ///Clears the tile at a given position in a world layer.
+    ///Returns a new world layer with the tile at the given position cleared
     /// 
-    /// @param pos the position of the tile
-    /// @param worldLayerId the id of the world layer
+    /// @param worldLayer the world layer
+    /// @param pos the position
     /// @spec.requires nothing
-    /// @spec.modifies the world layer stored in repository
-    /// @spec.effects sets the tile at coordinates (pos.x,pos.y) to 0 (empty tile)
-    /// @throws RuntimeException if the world layer is not found
-    public void clearTileAt(Position pos, String worldLayerId) {
-        
-        WorldLayer world = worldLayerRepository.findById(worldLayerId).orElseThrow(()-> new RuntimeException("WorldLayer not found with Id: " + worldLayerId));
+    /// @spec.modifies nothing
+    /// @spec.effects returns a new WorldLayer equal to worldLayer except the tile at pos is set to 0
+    /// @throws IllegalArgumentException if pos is out of map boundaries
+    public WorldLayer clearTileAt(final WorldLayer worldLayer, final Position pos) {
+        if(!validateCoordinates(pos)){
+            throw new IllegalArgumentException("Position " + pos + " is outside the map boundaries.");
+        }
 
-        world.setTile(pos.getX(), pos.getY(), 0);
-        worldLayerRepository.save(world);
+        WorldLayer copy = new WorldLayer(worldLayer);
+        copy.setTile(pos.getX(), pos.getY(), 0);
+
+        return copy;
     }
 }
