@@ -54,6 +54,7 @@ public class WorldLayerService {
         if(!validateCoordinates(pos)){
             throw new IllegalArgumentException("Position " + pos + " is outside the map boundaries.");
         }
+       
 
         WorldLayer copy = new WorldLayer(worldLayer);
         copy.setTile(pos.getX(), pos.getY(), gid);

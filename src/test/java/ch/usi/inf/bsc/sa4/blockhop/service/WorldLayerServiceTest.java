@@ -5,61 +5,57 @@ import ch.usi.inf.bsc.sa4.blockhop.model.WorldLayer;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
-import java.util.Optional;
+
+import java.util.Random;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
+
 
 class WorldLayerServiceTest {
 
-    private final WorldLayerRepository worldLayerRepository = mock(WorldLayerRepository.class);
-    private final WorldLayerService worldLayerService = new WorldLayerService(worldLayerRepository);
+    private final WorldLayerService service = new WorldLayerService();
+
+
 
     @Nested
     @DisplayName("getTileAtById")
     class getTileAtByIdTests {
 
         @Test
-        @DisplayName("returns the tile gid when the world layer exists and the coordinates are valid")
+        @DisplayName("returns the tile gid when the coordinates are valid")
         void returnsTileGid() {
-            Position pos = new Position(1, 2);
-            String worldId = "world1";
 
-            WorldLayer world = mock(WorldLayer.class);
+            WorldLayer world = new WorldLayer();
+            Position pos = new Position(2, 3);
 
-            when(worldLayerRepository.findById(worldId)).thenReturn(Optional.of(world));
-            when(world.getTile(1, 2)).thenReturn(42);
+            world.setTile(2, 3, 7);
 
-            int result = worldLayerService.getTileAtById(pos, worldId);
+            int result = service.getTileAt(world, pos);
 
-            assertEquals(42, result);
-            verify(world).getTile(1, 2);
+            assertEquals(7, result);
+
         }
 
-        @Test
-        @DisplayName("throws RuntimeException if world layer id does not exist")
-        void throwsIfWorldLayerNotFound() {
-            Position pos = new Position(1, 1);
-            String worldId = "missing";
-
-            when(worldLayerRepository.findById(worldId)).thenReturn(Optional.empty());
-
-            RuntimeException exception = assertThrows(RuntimeException.class,
-                    () -> worldLayerService.getTileAtById(pos, worldId));
-            assertEquals("WorldLayer not found with Id: " + worldId, exception.getMessage());
-            verify(worldLayerRepository).findById(worldId);
-        }
 
         @Test
         @DisplayName("should throw IllegalArgumentException for out of bound coordinates")
         void throwsIfCoordinatesInvalid() {
+
+            WorldLayer world = new WorldLayer();
             Position pos = new Position(WorldLayer.WIDTH, WorldLayer.HEIGHT);
 
-            IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-                    () -> worldLayerService.getTileAtById(pos, "world"));
+            IllegalArgumentException exception = assertThrows(
+                    IllegalArgumentException.class,
+                    () -> service.getTileAt(world, pos)
+            );
 
-            assertEquals("Position outside of bounds of world layer", exception.getMessage());
+            assertEquals("Position " + pos + " is outside the map boundaries.", exception.getMessage());
+
 
         }
 
@@ -68,27 +64,23 @@ class WorldLayerServiceTest {
     @Nested
     @DisplayName("validateCoordinates")
     class validateCoordinatesTests {
+        static Random random = new Random();
 
-        @Test
-        @DisplayName("doesn't throw for valid coordinates")
-        void validCoordinates() {
-            assertDoesNotThrow(() -> worldLayerService.validateCoordinates(0, 0));
+        static Stream<Arguments> coordinateProvider() {
+            return Stream.of(
+                    Arguments.of(new Position(0,0), true),
+                    Arguments.of(new Position(WorldLayer.WIDTH-1, WorldLayer.HEIGHT-1), true),
+                    Arguments.of(new Position(WorldLayer.WIDTH,WorldLayer.HEIGHT), false),
+                    Arguments.of(new Position(random.nextInt(256),random.nextInt(14)), true),
+                    Arguments.of(new Position(WorldLayer.WIDTH,0), false),
+                    Arguments.of(new Position(0,WorldLayer.HEIGHT), false)
+            );
         }
 
-        @Test
-        @DisplayName("throws IllegalArgumentException for negative coordinates")
-        void negativeCoordinates() {
-            IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-                    () -> worldLayerService.validateCoordinates(-1, -1));
-            assertEquals("Position outside of bounds of world layer", exception.getMessage());
-        }
-
-        @Test
-        @DisplayName("throws IllegalArgumentException when coordinates exceed bounds")
-        void coordinatesOutOfBounds() {
-            IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-                    () -> worldLayerService.validateCoordinates(WorldLayer.WIDTH, WorldLayer.HEIGHT));
-            assertEquals("Position outside of bounds of world layer", exception.getMessage());
+        @ParameterizedTest(name = "validateCoordinates({0}) should return {1}")
+        @MethodSource("coordinateProvider")
+        void testValidateCoordinates(Position pos, boolean expected) {
+            assertEquals(expected, service.validateCoordinates(pos));
         }
 
     }
@@ -98,33 +90,35 @@ class WorldLayerServiceTest {
     class setTileAtTests {
 
         @Test
-        @DisplayName("updates the tile and saves the world layer")
-        void updatesTileAndSavesWorldLayer() {
-            Position pos = new Position(2, 2);
-            String worldId = "world1";
-
+        @DisplayName("returns a distinct world layer with the new gid")
+        void returnUpdatedNewWorldLayer() {
             WorldLayer world = new WorldLayer();
+            Position pos = new Position(4, 4);
+            int gid = 9;
 
-            when(worldLayerRepository.findById(worldId)).thenReturn(Optional.of(world));
+            WorldLayer updated = service.setTileAt(world, pos, 9);
 
-            worldLayerService.setTileAt(pos, worldId, 7);
+            assertNotSame(world, updated);
+            assertEquals(9, updated.getTile(4, 4));
+            assertEquals(0, world.getTile(4, 4));
 
-            assertEquals(7, world.getTile(2, 2));
-            verify(worldLayerRepository).save(world);
         }
 
+
         @Test
-        @DisplayName("throws RuntimeException if world layer does not exist")
-        void throwsIfWorldLayerMissing() {
-            Position pos = new Position(1, 1);
-            String worldId = "missing";
+        @DisplayName("throws IllegalArgumentException if coordinates are invalid")
+        void throwsIfCoordinatesInvalid() {
+            WorldLayer world = new WorldLayer();
+            Position pos = new Position(WorldLayer.WIDTH, WorldLayer.HEIGHT);
+            int gid = 14;
 
-            when(worldLayerRepository.findById(worldId)).thenReturn(Optional.empty());
+            IllegalArgumentException exception = assertThrows(
+                    IllegalArgumentException.class,
+                    () -> service.setTileAt(world, pos, gid)
+            );
 
-            RuntimeException exception = assertThrows(RuntimeException.class,
-                    () -> worldLayerService.setTileAt(pos, worldId, 5));
+            assertEquals("Position " + pos + " is outside the map boundaries.", exception.getMessage());
 
-            assertEquals("WorldLayer not found with Id: " + worldId, exception.getMessage());
         }
     }
 
@@ -133,34 +127,34 @@ class WorldLayerServiceTest {
     class clearTileAtTests {
 
         @Test
-        @DisplayName("sets the tile to empty and saves the world layer")
-        void clearsTileAndSavesWorldLayer() {
-            Position pos = new Position(3, 3);
-            String worldId = "world1";
-
+        @DisplayName("sets the tile to empty and returns a new world layer")
+        void clearsTileAndReturnNewWorldLayer() {
             WorldLayer world = new WorldLayer();
-            world.setTile(3, 3, 9);
+            Position pos = new Position(3, 3);
 
-            when(worldLayerRepository.findById(worldId)).thenReturn(Optional.of(world));
+            world.setTile(3, 3, 5);
 
-            worldLayerService.clearTileAt(pos, worldId);
+            WorldLayer cleared = service.clearTileAt(world, pos);
 
-            assertEquals(0, world.getTile(3, 3));
-            verify(worldLayerRepository).save(world);
+            assertNotSame(world, cleared);
+            assertEquals(0, cleared.getTile(3, 3));
+            assertEquals(5, world.getTile(3, 3));
+
         }
 
         @Test
-        @DisplayName("throws RuntimeException if world layer does not exist")
-        void throwsIfWorldLayerMissing() {
-            Position pos = new Position(1, 1);
-            String worldId = "missing";
+        @DisplayName("throws RuntimeException if coordinates are invalid")
+        void throwsIfCoordinatesInvalid() {
+            WorldLayer world = new WorldLayer();
+            Position pos = new Position(WorldLayer.WIDTH, WorldLayer.HEIGHT);
 
-            when(worldLayerRepository.findById(worldId)).thenReturn(Optional.empty());
+            IllegalArgumentException exception = assertThrows(
+                    IllegalArgumentException.class,
+                    () -> service.clearTileAt(world, pos)
+            );
 
-            RuntimeException exception = assertThrows(RuntimeException.class,
-                    () -> worldLayerService.clearTileAt(pos, worldId));
+            assertEquals("Position " + pos + " is outside the map boundaries.", exception.getMessage());
 
-            assertEquals("WorldLayer not found with Id: " + worldId, exception.getMessage());
         }
     }
 
