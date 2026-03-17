@@ -2,8 +2,6 @@ package ch.usi.inf.bsc.sa4.blockhop.service;
 
 import ch.usi.inf.bsc.sa4.blockhop.model.Position;
 import ch.usi.inf.bsc.sa4.blockhop.model.WorldLayer;
-import ch.usi.inf.bsc.sa4.blockhop.repository.UserRepository;
-import ch.usi.inf.bsc.sa4.blockhop.repository.WorldLayerRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.Optional;

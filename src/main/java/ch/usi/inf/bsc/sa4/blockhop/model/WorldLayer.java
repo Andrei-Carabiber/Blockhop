@@ -50,15 +50,6 @@ public class WorldLayer {
         //this.id = id;
     }
 
-    /// Creates a new WorldLayer object with a deep copy of another object
-    ///
-    /// @spec.requires nothing
-    /// @spec.effects creates a new object with the deep copy of the provided WorldLayer object
-    ///
-    public WorldLayer(WorldLayer other){
-        //this.id = other.id;
-        this.tiles = Arrays.stream(other.tiles).map(int[]::clone).toArray(int[][]::new);
-    }
 
     ///
     /// Copy constructor for WorldLayer
