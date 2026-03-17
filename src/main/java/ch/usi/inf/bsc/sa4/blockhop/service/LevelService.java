@@ -142,4 +142,95 @@ public class LevelService {
 
     public record LevelStats(int players, int playersThatCompleted, double ratio) {
     }
+
+    /// Publishes a level if all publishability conditions are satisfied.
+    ///
+    /// @param levelId the ID of the level to publish
+    /// @param userId  the ID of the user attempting to publish
+    /// @return true if the level was published, false otherwise
+    /// @throws IllegalArgumentException if the level does not exist
+    public boolean publishLevel(String levelId, String userId) {
+        Level level = levelRepository.findById(levelId)
+                .orElseThrow(() -> new IllegalArgumentException("Level with ID " + levelId + " does not exist"));
+
+        if (!level.getCreatorSwitchId().equals(userId)) {
+            return false;
+        }
+        if (!level.isPublishable()) {
+            return false;
+        }
+
+        level.setPublished(true);
+        levelRepository.save(level);
+        return true;
+    }
+
+    /// Unpublishes a previously published level.
+    ///Only the creator can unpublish the level.
+    ///
+    /// @param levelId the ID of the level to unpublish
+    /// @param userId  the ID of the user attempting to unpublish
+    /// @return true if the level was unpublished, false otherwise
+    /// @throws IllegalArgumentException if the level does not exist
+    public boolean unpublishLevel(String levelId, String userId) {
+        Level level = levelRepository.findById(levelId)
+                .orElseThrow(() -> new IllegalArgumentException("Level with ID " + levelId + " does not exist"));
+
+        if (!level.getCreatorSwitchId().equals(userId)) {
+            return false;
+        }
+        if (!level.isPublished()) {
+            return false;
+        }
+
+        level.setPublished(false);
+        levelRepository.save(level);
+        return true;
+    }
+
+    /// Verifies whether a level satisfies the conditions required for publication.
+    ///
+    /// @param levelId the ID of the level
+    /// @return true if the level meets all conditions to be published, false otherwise
+    public boolean isLevelPublishable(String levelId) {
+        return getLevelById(levelId).isPublishable();
+    }
+
+    /// Marks a level as edited, invalidating previous creator completions.
+    ///
+    /// Only the level creator can perform this action.
+    ///
+    /// @param levelId the ID of the level
+    /// @param userId  the ID of the user performing the edit
+    /// @return true if the level was marked as edited, false if the user is not the creator
+    /// @throws IllegalArgumentException if the level does not exist
+    public boolean markLevelAsEditedAfterCompletion(String levelId, String userId) {
+        Level level = levelRepository.findById(levelId).orElseThrow(() -> new IllegalArgumentException("Level with ID " + levelId + " does not exist"));
+
+        if (!level.getCreatorSwitchId().equals(userId)) {
+            return false;
+        }
+
+        level.markAsEdited();
+        levelRepository.save(level);
+        return true;
+    }
+
+    /// Retrieves the full playable version of a level.
+    ///
+    /// Only published levels are accessible to all users. Unpublished levels
+    /// can only be accessed by their creator. If the level does not exist or
+    /// the user is not authorized to access it, the result will be empty.
+    ///
+    /// @param levelId the unique identifier of the level to retrieve
+    /// @param userId  the unique identifier of the user requesting access
+    /// @return an Optional containing the Level if it exists and is accessible;
+    ///         otherwise, an empty Optional
+    public Optional<Level> getLevelForPlay(String levelId, String userId) {
+        Optional<Level> levelOpt = levelRepository.findById(levelId);
+
+        return levelOpt.filter(level ->
+                level.isPublished() || level.getCreatorSwitchId().equals(userId)
+        );
+    }
 }
