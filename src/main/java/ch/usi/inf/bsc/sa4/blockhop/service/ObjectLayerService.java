@@ -1,5 +1,6 @@
 package ch.usi.inf.bsc.sa4.blockhop.service;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import ch.usi.inf.bsc.sa4.blockhop.model.ObjectLayer;
@@ -7,13 +8,23 @@ import ch.usi.inf.bsc.sa4.blockhop.model.ObjectType;
 import ch.usi.inf.bsc.sa4.blockhop.model.PlacedObject;
 import ch.usi.inf.bsc.sa4.blockhop.model.Position;
 
+import ch.usi.inf.bsc.sa4.blockhop.model.Level;
+import ch.usi.inf.bsc.sa4.blockhop.repository.LevelRepository;
+
 import java.util.Map;
 
 @Service
 public class ObjectLayerService {
 
+    private final LevelRepository levelRepository;
+
     private static final int MAP_WIDTH = 256;
     private static final int MAP_HEIGHT = 14;
+
+    @Autowired
+    public ObjectLayerService(LevelRepository levelRepository){
+        this.levelRepository = levelRepository;
+    }
 
     /* VALIDATE COORDINATES */
 
@@ -144,5 +155,25 @@ public class ObjectLayerService {
         Map<Position, PlacedObject> objects = objectLayer.getObjects();
         objects.put(new Position(pos), updatedObject);
         return new ObjectLayer(objects);
+    }
+
+    /* GET OBJECT AT FOR LEVEL */
+
+    /// Retrieves the object at the given position in the specified level.
+    /// @spec.requires nothing.
+    /// @spec.modifies nothing.
+    /// @spec.effects Returns a defensive copy of the object stored at position `pos` in the object layer of the level
+    /// identified by `levelId`.
+    /// @param levelId the id of the level.
+    /// @param pos the position of the object to retrieve.
+    /// @return a copy of the object stored at `pos` in the given level.
+    /// @throws IllegalArgumentException if the level does not exist
+    /// or if no object exists at `pos`, or if `pos` is outside the map boundaries.
+    public PlacedObject getObjectAtForLevel(final String levelId, final Position pos){
+        Level level = levelRepository.findById(levelId).orElseThrow(
+            () -> new IllegalArgumentException("Level not found.")
+        );
+
+        return getObjectAt(level.getObjectLayer(), pos);
     }
 }
