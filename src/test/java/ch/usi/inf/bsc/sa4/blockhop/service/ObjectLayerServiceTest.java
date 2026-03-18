@@ -4,11 +4,14 @@ import ch.usi.inf.bsc.sa4.blockhop.model.ObjectLayer;
 import ch.usi.inf.bsc.sa4.blockhop.model.ObjectType;
 import ch.usi.inf.bsc.sa4.blockhop.model.PlacedObject;
 import ch.usi.inf.bsc.sa4.blockhop.model.Position;
+import ch.usi.inf.bsc.sa4.blockhop.repository.LevelRepository;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.mockito.Mockito;
 
 import java.util.Map;
 import java.util.stream.Stream;
@@ -17,6 +20,15 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @DisplayName("In the ObjectLayerService class")
 public class ObjectLayerServiceTest {
+
+    private ObjectLayerService service;
+
+    @BeforeEach
+    public void setup() {
+        LevelRepository levelRepository = Mockito.mock(LevelRepository.class);
+        LevelService mockLevelService = Mockito.mock(LevelService.class);
+        service = new ObjectLayerService(mockLevelService, levelRepository);
+    }
 
     public static Stream<Arguments> objectLayerValidateCoordinatesTestProvider() {
         return Stream.of(
@@ -31,7 +43,6 @@ public class ObjectLayerServiceTest {
     @ParameterizedTest(name = "validateCoordinates(Position {0}) should return {1}")
     @MethodSource("objectLayerValidateCoordinatesTestProvider")
     public void testValidateCoordinates(Position position, boolean expected) {
-        ObjectLayerService service = new ObjectLayerService();
 
         assertEquals(expected, service.validateCoordinates(position));
     }
@@ -65,7 +76,6 @@ public class ObjectLayerServiceTest {
     @ParameterizedTest(name = "existsObjectAt(ObjectLayer, Position {1}) should return {2}")
     @MethodSource("objectLayerExistsObjectAtTestProvider")
     public void testExistsObjectAt(ObjectLayer objectLayer, Position position, boolean expected) {
-        ObjectLayerService service = new ObjectLayerService();
 
         assertEquals(expected, service.existsObjectAt(objectLayer, position));
     }
@@ -86,7 +96,6 @@ public class ObjectLayerServiceTest {
     @ParameterizedTest(name = "getObjectAt(ObjectLayer, Position {1}) should return {2}")
     @MethodSource("objectLayerGetObjectAtTestProvider")
     public void testGetObjectAt(ObjectLayer objectLayer, Position position, PlacedObject expectedResult) {
-        ObjectLayerService service = new ObjectLayerService();
     
         PlacedObject result = service.getObjectAt(objectLayer, position);
     
@@ -96,7 +105,6 @@ public class ObjectLayerServiceTest {
     @Test
     @DisplayName("getObjectAt() in the service returns an equal but distinct placed object")
     public void testServiceGetObjectAtReturnsCopy() {
-        ObjectLayerService service = new ObjectLayerService();
         Position position = new Position(1, 1);
         PlacedObject originalObject = new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD);
         ObjectLayer objectLayer = new ObjectLayer(Map.of(position, originalObject));
@@ -137,7 +145,6 @@ public class ObjectLayerServiceTest {
     @ParameterizedTest(name = "getObjectAt(ObjectLayer, Position {1}) should throw an IllegalArgumentException")
     @MethodSource("objectLayerGetObjectAtInvalidProvider")
     public void testGetObjectAtInvalid(ObjectLayer objectLayer, Position position) {
-        ObjectLayerService service = new ObjectLayerService();
     
         assertThrows(
             IllegalArgumentException.class,
@@ -148,7 +155,6 @@ public class ObjectLayerServiceTest {
     @Test
     @DisplayName("addObject() should return a layer containing the new object")
     public void testAddObject() {
-        ObjectLayerService service = new ObjectLayerService();
         ObjectLayer objectLayer = new ObjectLayer();
         Position position = new Position(1, 1);
         PlacedObject placedObject = new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER);
@@ -162,7 +168,6 @@ public class ObjectLayerServiceTest {
     @Test
     @DisplayName("addObject() should throw an IllegalArgumentException for an occupied position")
     public void testAddObjectDuplicatePosition() {
-        ObjectLayerService service = new ObjectLayerService();
         Position position = new Position(1, 1);
         ObjectLayer objectLayer = new ObjectLayer(Map.of(
             position, new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER)
@@ -178,7 +183,6 @@ public class ObjectLayerServiceTest {
     @Test
     @DisplayName("addObject() should not modify the original layer when the position is occupied")
     public void testAddObjectDuplicatePositionDoesNotChangeOriginalLayer(){
-        ObjectLayerService service = new ObjectLayerService();
         Position position = new Position(1, 1);
         PlacedObject originalObject = new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER);
         ObjectLayer objectLayer = new ObjectLayer(Map.of(position, originalObject));
@@ -194,7 +198,6 @@ public class ObjectLayerServiceTest {
     @Test
     @DisplayName("removeObject() should return a layer without the removed object")
     public void testRemoveObject() {
-        ObjectLayerService service = new ObjectLayerService();
         Position position = new Position(1, 1);
         ObjectLayer objectLayer = new ObjectLayer(Map.of(
             position, new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER)
@@ -208,7 +211,6 @@ public class ObjectLayerServiceTest {
     @Test
     @DisplayName("removeObject() should throw an IllegalArgumentException for missing position")
     public void testRemoveObjectInvalid() {
-        ObjectLayerService service = new ObjectLayerService();
         ObjectLayer objectLayer = new ObjectLayer(Map.of());
 
         assertThrows(
@@ -241,7 +243,6 @@ public class ObjectLayerServiceTest {
     @ParameterizedTest(name = "updateObjectProperty(ObjectLayer, Position {1}, ObjectType {2}) should update the object to {3}")
     @MethodSource("objectLayerUpdateObjectPropertyValidProvider")
     public void testUpdateObjectPropertyValid(ObjectLayer objectLayer, Position position, ObjectType newContent, PlacedObject expectedResult) {
-        ObjectLayerService service = new ObjectLayerService();
 
         ObjectLayer updatedLayer = service.updateObjectProperty(objectLayer, position, newContent);
 
@@ -277,7 +278,6 @@ public class ObjectLayerServiceTest {
     @ParameterizedTest(name = "updateObjectProperty(ObjectLayer, Position {1}, ObjectType {2}) should throw an IllegalArgumentException")
     @MethodSource("objectLayerUpdateObjectPropertyInvalidProvider")
     public void testUpdateObjectPropertyInvalid(ObjectLayer objectLayer, Position position, ObjectType newContent) {
-        ObjectLayerService service = new ObjectLayerService();
 
         assertThrows(
             IllegalArgumentException.class,

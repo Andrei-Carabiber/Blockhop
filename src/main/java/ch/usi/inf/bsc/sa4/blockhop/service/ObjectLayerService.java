@@ -1,11 +1,10 @@
 package ch.usi.inf.bsc.sa4.blockhop.service;
 
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.AddObjectDto;
+import ch.usi.inf.bsc.sa4.blockhop.model.*;
+import ch.usi.inf.bsc.sa4.blockhop.repository.LevelRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-
-import ch.usi.inf.bsc.sa4.blockhop.model.ObjectLayer;
-import ch.usi.inf.bsc.sa4.blockhop.model.ObjectType;
-import ch.usi.inf.bsc.sa4.blockhop.model.PlacedObject;
-import ch.usi.inf.bsc.sa4.blockhop.model.Position;
 
 import java.util.Map;
 
@@ -14,6 +13,14 @@ public class ObjectLayerService {
 
     private static final int MAP_WIDTH = 256;
     private static final int MAP_HEIGHT = 14;
+    private final LevelService levelService;
+    private final LevelRepository levelRepository;
+
+    @Autowired
+    public ObjectLayerService(LevelService levelService, LevelRepository levelRepository) {
+        this.levelService = levelService;
+        this.levelRepository = levelRepository;
+    }
 
     /* VALIDATE COORDINATES */
 
@@ -85,12 +92,53 @@ public class ObjectLayerService {
         }
 
         Map<Position, PlacedObject> objects = objectLayer.getObjects();
-        if(objects.containsKey(pos)){
+        if (objects.containsKey(pos)){
             throw new IllegalArgumentException("Object " + pos + " already exists.");
         }
+
         objects.put(new Position(pos), new PlacedObject(object));
         return new ObjectLayer(objects);
     }
+
+
+    /* ADD OBJECT TO LEVEL */
+
+    //
+    // Adds an ObjectLayer to a Level.
+    // @spec.requires nothing.
+    // @spec.modifies nothing.
+    // @spec.effects nothing.
+    // @param levelId the level ID.
+    // @param userId the user ID.
+    // @param addObjectDto the dto object containing data.
+    // @throws IllegalArgumentException if the position is invalid,
+    // if the user is not the creator of the level, or if the level
+    // is already published.
+    //
+
+    public void addObjectToLevel(String levelId, String userId, AddObjectDto addObjectDto) {
+        Position pos = addObjectDto.position();
+        if (!validateCoordinates(pos)) {
+            throw new IllegalArgumentException("Position " + pos + " is outside the map boundaries.");
+        }
+
+        Level level =  levelService.getLevelById(levelId);
+
+        String creatorSwitchId = level.getCreatorSwitchId();
+        if (!userId.equals(creatorSwitchId)) {
+            throw new IllegalArgumentException("User " + userId + " is not the creator of the level.");
+        }
+
+        if (level.isPublished()) {
+            throw new IllegalArgumentException("Level " + levelId + " is already published. Cannot add object.");
+        }
+
+        ObjectLayer updatedObjectLayer = addObject(level.getObjectLayer(), addObjectDto.position(), addObjectDto.placedObject());
+        level.setObjectLayer(updatedObjectLayer);
+
+        levelRepository.save(level);
+    }
+
 
     /* REMOVE OBJECT */
 
