@@ -37,31 +37,77 @@ public class LevelController {
         this.levelService = levelService;
     }
 
+    /// Converts a ClearCondition model into its DTO representation.
+    ///
+    /// @param clearCondition the model to transform.
+    /// @return the resulting DTO, or null if the input was null.
+    private ClearConditionDto toDto(ClearCondition clearCondition) {
+        if (clearCondition == null) {
+            return null;
+        }
+
+        return new ClearConditionDto(
+                clearCondition.getType().toString(),
+                clearCondition.getValue());
+    }
+
+    /// Converts a Level entity into a detailed DTO including statistics.
+    ///
+    /// @param level the level entity to process.
+    /// @return a LevelDetailsDto containing all level data and statistics
+    private LevelDetailsDto toDetails(Level level) {
+        if (level == null) {
+            return null;
+        }
+
+        LevelService.LevelStats stats = levelService.getLevelStats(level);
+
+        ClearConditionDto clearConditionDto = toDto(level.getClearCondition());
+
+        return new LevelDetailsDto(
+                level.getId(),
+                level.getTitle(),
+                level.getDescription(),
+                level.getCreatorSwitchId(),
+                level.getWorldLayer(),
+                level.getObjectLayer(),
+                stats.players(),
+                stats.playersThatCompleted(),
+                stats.ratio(),
+                clearConditionDto,
+                level.getThumbnailUrl());
+    }
+
     /// Returns clearCondition from its DTO
     ///
     /// @param dto the ClearCondition dto
-    /// @return the corresponding ClearCondition object or the default if the dto
-    /// was invalid
-    /// @throws IllegalArgumentException when dto is null or the Type is not a valid
-    /// ClearConditionType
+    /// @return the corresponding ClearCondition object or the default if the dto was
+    ///         invalid
+    /// @throws IllegalArgumentException when dto is null or the Type is not a
+    ///                                  valid ClearConditionType
+    /// Returns clearCondition from its DTO
+    ///
+    /// @param dto the ClearCondition dto
+    /// @return the corresponding ClearCondition object or the default if the dto was invalid
     private static ClearCondition clearConditionFromDto(ClearConditionDto dto) {
         if (dto == null || dto.type() == null) {
-            throw new IllegalArgumentException("Invalid clear condition DTO");
+            return new ClearCondition(ClearConditionType.NONE, 0);
         }
         try {
             ClearConditionType type = ClearConditionType.valueOf(dto.type().toUpperCase());
             return new ClearCondition(type, dto.targetValue());
         } catch (IllegalArgumentException e) {
-            throw new IllegalArgumentException("Invalid clear condition DTO");
+            return new ClearCondition(ClearConditionType.NONE, 0);
         }
     }
+
 
     /// Creates a new level based on the provided details.
     ///
     /// @param level a CreateLevelDto containing the level's title, creator ID,
-    /// description, world layer, object layer, and clear condition
+    ///              description, world layer, object layer, and clear condition
     /// @return ResponseEntity containing a CreateLevelDto representing the newly
-    /// created level
+    ///         created level
     @PostMapping
     public ResponseEntity<CreateLevelDto> createLevel(@RequestBody CreateLevelDto level) {
 
@@ -80,19 +126,15 @@ public class LevelController {
                 level.objectLayer(),
                 clearCondition);
 
-        ClearConditionDto responseCondition = new ClearConditionDto(created.getClearCondition().getType().toString(),
-                created.getClearCondition().getValue());
         CreateLevelDto response = new CreateLevelDto(
                 created.getTitle(),
                 created.getCreatorSwitchId(),
                 created.getDescription(),
                 created.getWorldLayer(),
                 created.getObjectLayer(),
-                responseCondition);
+                toDto(created.getClearCondition()));
 
-        return ResponseEntity
-                .status(HttpStatus.CREATED)
-                .body(response);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     /// Gets all levels that have been published.
@@ -120,29 +162,17 @@ public class LevelController {
     /// - 404 Not Found if not
     @GetMapping("/{id}")
     public ResponseEntity<LevelDetailsDto> getLevel(@PathVariable String id) {
-
-        Level level;
-
         try {
-            level = levelService.getLevelById(id);
+            Level level = levelService.getLevelById(id);
+            return ResponseEntity.ok(toDetails(level));
         } catch (IllegalArgumentException e) {
             return ResponseEntity.notFound().build();
         }
-
-        LevelService.LevelStats stats = levelService.getLevelStats(level);
-
-        ClearConditionDto clearCondition = new ClearConditionDto(level.getClearCondition().getType().toString(),
-                level.getClearCondition().getValue());
-        LevelDetailsDto details = new LevelDetailsDto(level.getId(), level.getTitle(), level.getDescription(),
-                level.getCreatorSwitchId(), level.getWorldLayer(), level.getObjectLayer(), stats.players(),
-                stats.playersThatCompleted(), stats.ratio(), clearCondition, level.getThumbnailUrl());
-
-        return ResponseEntity.ok(details);
     }
 
     /// Updates the title and description of an existing unpublished level
     ///
-    /// @param id the unique ID of the level to update
+    /// @param id  the unique ID of the level to update
     /// @param dto a UpdateLevelPropertiesDto containing:
     /// - userId: the ID of the user performing the update
     /// - newTitle: the new title for the level
@@ -150,61 +180,35 @@ public class LevelController {
     /// @return ResponseEntity with:
     /// - 200 OK and the updated LevelDetailsDto if the update succeeds
     /// - 403 Forbidden if the user is not the creator or the level is already
-    /// published
+    ///   published
     /// - 404 Not Found if the level does not exist
     /// - 500 Internal Server Error if the update operation fails *
     @PatchMapping("/{id}")
     public ResponseEntity<LevelDetailsDto> updateLevel(
             @PathVariable String id,
             @RequestBody UpdateLevelPropertiesDto dto) {
-
-        ClearCondition newCondition;
         try {
-            newCondition = clearConditionFromDto(dto.newCondition());
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().build();
-        }
-
-        boolean success;
-
-        try {
-            success = levelService.updateLevelProperties(
+            boolean success = levelService.updateLevelProperties(
                     id,
                     dto.userId(),
                     dto.newTitle(),
                     dto.newDescription(),
-                    newCondition);
+                    clearConditionFromDto(dto.newCondition()));
+
+            if (!success)
+                return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+
+            Level updated = levelService.getLevelById(id);
+            return ResponseEntity.ok(toDetails(updated));
+
         } catch (IllegalArgumentException e) {
             return ResponseEntity.notFound().build();
         }
-
-        if (!success) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
-        }
-
-        Level updated;
-
-        try {
-            updated = levelService.getLevelById(id);
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.notFound().build();
-        }
-
-        LevelService.LevelStats stats = levelService.getLevelStats(updated);
-
-        ClearConditionDto updatedClearCondition = new ClearConditionDto(
-                updated.getClearCondition().getType().toString(), updated.getClearCondition().getValue());
-
-        LevelDetailsDto details = new LevelDetailsDto(updated.getId(), updated.getTitle(), updated.getDescription(),
-                updated.getCreatorSwitchId(), updated.getWorldLayer(), updated.getObjectLayer(), stats.players(),
-                stats.playersThatCompleted(), stats.ratio(), updatedClearCondition, updated.getThumbnailUrl());
-
-        return ResponseEntity.ok(details);
     }
 
     /// Duplicates an existing level for its creator.
     ///
-    /// @param id the level's unique ID to duplicate
+    /// @param id     the level's unique ID to duplicate
     /// @param userId the user requesting the copy
     /// @return ResponseEntity with:
     /// - 201 Created and LevelDetailsDto of the duplicated level if successful
@@ -214,35 +218,20 @@ public class LevelController {
     public ResponseEntity<LevelDetailsDto> duplicateLevel(
             @PathVariable String id,
             @RequestParam String userId) {
-
-        Level original;
-        Level copy;
         try {
-            original = levelService.getLevelById(id);
+            Level original = levelService.getLevelById(id);
+            Level copy = levelService.duplicateOwnLevel(original, userId);
+            return ResponseEntity.status(HttpStatus.CREATED).body(toDetails(copy));
         } catch (IllegalArgumentException e) {
             return ResponseEntity.notFound().build();
-        }
-
-        try {
-            copy = levelService.duplicateOwnLevel(original, userId);
-        } catch (IllegalArgumentException e) {
+        } catch (SecurityException e) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
         }
-
-        LevelService.LevelStats stats = levelService.getLevelStats(copy);
-        ClearConditionDto copiedClearCondition = new ClearConditionDto(copy.getClearCondition().getType().toString(),
-                copy.getClearCondition().getValue());
-
-        LevelDetailsDto details = new LevelDetailsDto(copy.getId(), copy.getTitle(), copy.getDescription(),
-                copy.getCreatorSwitchId(), copy.getWorldLayer(), copy.getObjectLayer(), stats.players(),
-                stats.playersThatCompleted(), stats.ratio(), copiedClearCondition, copy.getThumbnailUrl());
-
-        return ResponseEntity.status(HttpStatus.CREATED).body(details);
     }
 
     /// Publishes a level, making it visible to all players.
     ///
-    /// @param id the unique ID of the level to publish
+    /// @param id     the unique ID of the level to publish
     /// @param userId the ID of the user performing the action
     /// @return ResponseEntity with:
     /// - 200 OK if the level was successfully published
@@ -253,24 +242,18 @@ public class LevelController {
             @PathVariable String id,
             @RequestParam String userId) {
 
-        boolean success;
-
         try {
-            success = levelService.publishLevel(id, userId);
+            return levelService.publishLevel(id, userId)
+                    ? ResponseEntity.ok().build()
+                    : ResponseEntity.status(HttpStatus.FORBIDDEN).build();
         } catch (IllegalArgumentException e) {
             return ResponseEntity.notFound().build();
         }
-
-        if (!success) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
-        }
-
-        return ResponseEntity.ok().build();
     }
 
     /// Unpublishes a level, hiding it from public listing.
     ///
-    /// @param id the unique ID of the level to unpublish
+    /// @param id     the unique ID of the level to unpublish
     /// @param userId the ID of the user performing the action
     /// @return ResponseEntity with:
     /// - 200 OK if the level was successfully unpublished
@@ -281,59 +264,46 @@ public class LevelController {
             @PathVariable String id,
             @RequestParam String userId) {
 
-        boolean success;
-
         try {
-            success = levelService.unpublishLevel(id, userId);
+            boolean success = levelService.unpublishLevel(id, userId);
+            return success ? ResponseEntity.ok().build()
+                    : ResponseEntity.status(HttpStatus.FORBIDDEN).build();
         } catch (IllegalArgumentException e) {
             return ResponseEntity.notFound().build();
         }
-
-        if (!success) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
-        }
-
-        return ResponseEntity.ok().build();
     }
 
     /// Returns the play data for a level if the requesting user is authorised to
-    /// play it.
-    /// A level is playable by everyone if published, or only by its creator if
-    /// unpublished.
+    /// play it. A level is playable by everyone if published, or only by its creator
+    /// if unpublished.
     ///
-    /// @param id the unique ID of the level to retrieve for play
+    /// @param id     the unique ID of the level to retrieve for play
     /// @param userId the ID of the user requesting to play
     /// @return ResponseEntity with:
     /// - 200 OK and a LevelPlayDto containing the world layer, object layer, and
-    /// clear condition
-    /// - 403 Forbidden if the level is not published and the user is not its
-    /// creator
+    ///   clear condition
+    /// - 403 Forbidden if the level is not published and the user is not its creator
     /// - 404 Not Found if the level does not exist
     @GetMapping("/{id}/play")
     public ResponseEntity<LevelPlayDto> getLevelForPlay(
             @PathVariable String id,
             @RequestParam String userId) {
 
-        Level level;
         try {
-            level = levelService.getLevelById(id);
+            Level level = levelService.getLevelById(id);
+            if (!level.isPublished() && !level.getCreatorSwitchId().equals(userId)) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+            }
+
+            LevelPlayDto dto = new LevelPlayDto(
+                    level.getWorldLayer(),
+                    level.getObjectLayer(),
+                    toDto(level.getClearCondition()));
+
+            return ResponseEntity.ok(dto);
+
         } catch (IllegalArgumentException e) {
             return ResponseEntity.notFound().build();
         }
-
-        if (!level.isPublished() && !level.getCreatorSwitchId().equals(userId)) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
-        }
-
-        ClearConditionDto clearCondition = new ClearConditionDto(
-                level.getClearCondition().getType().toString(),
-                level.getClearCondition().getValue());
-
-        LevelPlayDto playDto = new LevelPlayDto(
-                level.getWorldLayer(),
-                level.getObjectLayer(),
-                clearCondition);
-
-        return ResponseEntity.ok(playDto);
     }
 }
