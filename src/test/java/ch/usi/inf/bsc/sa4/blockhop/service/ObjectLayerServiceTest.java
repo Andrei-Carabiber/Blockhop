@@ -318,7 +318,11 @@ public class ObjectLayerServiceTest {
 
     @ParameterizedTest(name = "updateObjectProperty(ObjectLayer, Position {1}, ObjectType {2}) should update the object to {3}")
     @MethodSource("objectLayerUpdateObjectPropertyValidProvider")
-    public void testUpdateObjectPropertyValid(ObjectLayer objectLayer, Position position, ObjectType newContent, PlacedObject expectedResult) {
+    public void testUpdateObjectPropertyValid(
+            ObjectLayer objectLayer,
+            Position position,
+            ObjectType newContent,
+            PlacedObject expectedResult) {
         ObjectLayer updatedLayer = objectLayerService.updateObjectProperty(objectLayer, position, newContent);
         assertEquals(expectedResult, updatedLayer.getObjectAt(position));
     }
@@ -357,4 +361,188 @@ public class ObjectLayerServiceTest {
             () -> objectLayerService.updateObjectProperty(objectLayer, position, newContent)
         );
     }
+    
+    @Test
+    @DisplayName("updateObjectPropertyForLevel() should update the object property")
+    public void testUpdateObjectPropertyForLevel() {
+        Position position = new Position(1, 1);
+        PlacedObject originalObject = new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER);
+        ObjectLayer objectLayer = new ObjectLayer(Map.of(position, originalObject));
+        Level level = new Level(
+            "Test level",
+            "creator-1",
+            "description",
+            new WorldLayer(),
+            objectLayer,
+            new ClearCondition()
+        );
+
+        when(levelRepository.findById("level-1")).thenReturn(Optional.of(level));
+
+        boolean result = objectLayerService.updateObjectPropertyForLevel(
+            "level-1",
+            "creator-1",
+            position,
+            ObjectType.COIN_GOLD
+        );
+
+        assertTrue(result);
+        assertEquals(
+            new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD),
+            level.getObjectLayer().getObjectAt(position)
+        );
+    }
+
+    @Test
+    @DisplayName("updateObjectPropertyForLevel() should return false if the user is not the creator")
+    public void testUpdateObjectPropertyForLevelWithWrongUser() {
+        Position position = new Position(1, 1);
+        PlacedObject originalObject = new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER);
+        Level level = new Level(
+            "Test level",
+            "creator-1",
+            "description",
+            new WorldLayer(),
+            new ObjectLayer(Map.of(position, originalObject)),
+            new ClearCondition()
+        );
+
+        when(levelRepository.findById("level-1")).thenReturn(Optional.of(level));
+
+        boolean result = objectLayerService.updateObjectPropertyForLevel(
+            "level-1",
+            "another-user",
+            position,
+            ObjectType.COIN_GOLD
+        );
+
+        assertFalse(result);
+        assertEquals(originalObject, level.getObjectLayer().getObjectAt(position));
+    }
+
+    @Test
+    @DisplayName("updateObjectPropertyForLevel() should return false if the level is published")
+    public void testUpdateObjectPropertyForLevelWithPublishedLevel() {
+        Position position = new Position(1, 1);
+        PlacedObject originalObject = new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER);
+        Level level = new Level(
+            "Test level",
+            "creator-1",
+            "description",
+            new WorldLayer(),
+            new ObjectLayer(Map.of(position, originalObject)),
+            new ClearCondition()
+        );
+        level.setPublished(true);
+
+        when(levelRepository.findById("level-1")).thenReturn(Optional.of(level));
+
+        boolean result = objectLayerService.updateObjectPropertyForLevel(
+            "level-1",
+            "creator-1",
+            position,
+            ObjectType.COIN_GOLD
+        );
+
+        assertFalse(result);
+        assertEquals(originalObject, level.getObjectLayer().getObjectAt(position));
+    }
+
+    @Test
+    @DisplayName("updateObjectPropertyForLevel() should throw an IllegalArgumentException if the level does not exist")
+    public void testUpdateObjectPropertyForLevelWithMissingLevel() {
+        when(levelRepository.findById("missing-level")).thenReturn(Optional.empty());
+
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> objectLayerService.updateObjectPropertyForLevel(
+                "missing-level",
+                "creator-1",
+                new Position(1, 1),
+                ObjectType.COIN_GOLD
+            )
+        );
+    }
+
+    @Test
+    @DisplayName("updateObjectPropertyForLevel() should throw an IllegalArgumentException if no object exists at the given position")
+    public void testUpdateObjectPropertyForLevelWithMissingObject() {
+        Level level = new Level(
+            "Test level",
+            "creator-1",
+            "description",
+            new WorldLayer(),
+            new ObjectLayer(),
+            new ClearCondition()
+        );
+
+        when(levelRepository.findById("level-1")).thenReturn(Optional.of(level));
+
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> objectLayerService.updateObjectPropertyForLevel(
+                "level-1",
+                "creator-1",
+                new Position(1, 1),
+                ObjectType.COIN_GOLD
+            )
+        );
+    }
+
+    @Test
+    @DisplayName("updateObjectPropertyForLevel() should throw an IllegalArgumentException for invalid content")
+    public void testUpdateObjectPropertyForLevelWithInvalidContent() {
+        Position position = new Position(1, 1);
+        Level level = new Level(
+            "Test level",
+            "creator-1",
+            "description",
+            new WorldLayer(),
+            new ObjectLayer(Map.of(
+                position, new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER)
+            )),
+            new ClearCondition()
+        );
+
+        when(levelRepository.findById("level-1")).thenReturn(Optional.of(level));
+
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> objectLayerService.updateObjectPropertyForLevel(
+                "level-1",
+                "creator-1",
+                position,
+                ObjectType.KEY
+            )
+        );
+    }
+
+    @Test
+    @DisplayName("updateObjectPropertyForLevel() should throw an IllegalArgumentException for invalid coordinates")
+    public void testUpdateObjectPropertyForLevelWithInvalidCoordinates() {
+        Position validPosition = new Position(1, 1);
+        Level level = new Level(
+            "Test level",
+            "creator-1",
+            "description",
+            new WorldLayer(),
+            new ObjectLayer(Map.of(
+                validPosition, new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER)
+            )),
+            new ClearCondition()
+        );
+
+        when(levelRepository.findById("level-1")).thenReturn(Optional.of(level));
+
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> objectLayerService.updateObjectPropertyForLevel(
+                "level-1",
+                "creator-1",
+                new Position(256, 0),
+                ObjectType.COIN_GOLD
+            )
+        );
+    }
+
 }
