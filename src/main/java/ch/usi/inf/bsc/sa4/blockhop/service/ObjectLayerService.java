@@ -18,21 +18,15 @@ import java.util.Map;
 @Service
 public class ObjectLayerService {
 
-    private final LevelRepository levelRepository;
-
     private static final int MAP_WIDTH = 256;
     private static final int MAP_HEIGHT = 14;
+
     private final LevelService levelService;
     private final LevelRepository levelRepository;
 
     @Autowired
     public ObjectLayerService(LevelService levelService, LevelRepository levelRepository) {
         this.levelService = levelService;
-        this.levelRepository = levelRepository;
-    }
-
-    @Autowired
-    public ObjectLayerService(LevelRepository levelRepository){
         this.levelRepository = levelRepository;
     }
 

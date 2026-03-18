@@ -1,16 +1,15 @@
 package ch.usi.inf.bsc.sa4.blockhop.service;
 
-import ch.usi.inf.bsc.sa4.blockhop.model.ClearCondition;
-import ch.usi.inf.bsc.sa4.blockhop.model.Level;
-import ch.usi.inf.bsc.sa4.blockhop.model.ObjectLayer;
-import ch.usi.inf.bsc.sa4.blockhop.model.ObjectType;
-import ch.usi.inf.bsc.sa4.blockhop.model.PlacedObject;
-import ch.usi.inf.bsc.sa4.blockhop.model.Position;
+import ch.usi.inf.bsc.sa4.blockhop.model.*;
+import ch.usi.inf.bsc.sa4.blockhop.repository.LevelRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.util.Map;
 import java.util.Optional;
@@ -23,14 +22,14 @@ import static org.mockito.Mockito.when;
 @DisplayName("In the ObjectLayerService class")
 public class ObjectLayerServiceTest {
 
-    private ObjectLayerService service;
+    @Autowired
+    private ObjectLayerService objectLayerService;
 
-    @BeforeEach
-    public void setup() {
-        LevelRepository levelRepository = Mockito.mock(LevelRepository.class);
-        LevelService mockLevelService = Mockito.mock(LevelService.class);
-        service = new ObjectLayerService(mockLevelService, levelRepository);
-    }
+    @MockitoBean
+    private LevelRepository levelRepository;
+
+    @MockitoBean
+    private LevelService levelService;
 
     public static Stream<Arguments> objectLayerValidateCoordinatesTestProvider() {
         return Stream.of(
