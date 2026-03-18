@@ -112,7 +112,7 @@ public class Level {
     }
 
     /// Returns the thumbnail URL of the level.
-    ///     
+    ///
     /// @return the thumbnail URL
     public String getThumbnailUrl() {
         return thumbnailUrl;
@@ -214,9 +214,14 @@ public class Level {
     ///         clear condition
     @Override
     public String toString() {
-        return "Level{" + "id=" + id + ", title=" + title + ", creatorSwitchId=" + creatorSwitchId + ", description="
-                + description + ", worldLayer=" + worldLayer + ", objectLayer=" + objectLayer + ", clearCondition="
-                + clearCondition + ", published=" + published +
+        return "Level{" + "id=" + id +
+                ", title=" + title +
+                ", creatorSwitchId=" + creatorSwitchId +
+                ", description=" + description +
+                ", worldLayer=" + worldLayer +
+                ", objectLayer=" + objectLayer +
+                ", clearCondition=" + clearCondition +
+                ", published=" + published +
                 ", needsRecompletionBeforePublish=" + needsRecompletionBeforePublish + '}';
     }
 

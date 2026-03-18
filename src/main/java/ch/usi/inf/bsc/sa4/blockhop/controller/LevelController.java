@@ -43,7 +43,7 @@ public class LevelController {
     /// @return the resulting DTO, or null if the input was null.
     private ClearConditionDto toDto(ClearCondition clearCondition) {
         if (clearCondition == null) {
-            return null;
+            throw new IllegalArgumentException("Level cannot be null");
         }
 
         return new ClearConditionDto(
@@ -57,7 +57,7 @@ public class LevelController {
     /// @return a LevelDetailsDto containing all level data and statistics
     private LevelDetailsDto toDetails(Level level) {
         if (level == null) {
-            return null;
+            throw new IllegalArgumentException("Level cannot be null");
         }
 
         LevelService.LevelStats stats = levelService.getLevelStats(level);
