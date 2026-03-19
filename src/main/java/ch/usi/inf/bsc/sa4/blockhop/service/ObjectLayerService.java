@@ -144,20 +144,7 @@ public class ObjectLayerService {
     ///
 
     public ObjectLayer addObjectToLevel(String levelId, String userId, Position position, PlacedObject placedObject) {
-        Level level =  levelService.getLevelById(levelId);
-
-        if (level.isPublished()) {
-            throw new IllegalArgumentException("Level " + levelId + " is already published. Cannot add object.");
-        }
-
-        String creatorSwitchId = level.getCreatorSwitchId();
-        if (!userId.equals(creatorSwitchId)) {
-            throw new IllegalArgumentException("User " + userId + " is not the creator of the level.");
-        }
-
-        if (!validateCoordinates(position)) {
-            throw new IllegalArgumentException("Position " + position + " is outside the map boundaries.");
-        }
+        Level level = chekAndGetLevel(levelId, userId);
 
         ObjectLayer updatedObjectLayer = addObject(level.getObjectLayer(), position, placedObject);
         level.setObjectLayer(updatedObjectLayer);
@@ -191,6 +178,63 @@ public class ObjectLayerService {
         objects.remove(pos);
         return new ObjectLayer(objects);
     }
+
+    /* REMOVE OBJECT FROM LEVEL */
+
+    ///
+    /// Removes an ObjectLayer from a Level.
+    /// @spec.requires nothing.
+    /// @spec.modifies the given level (using levelId).
+    /// @spec.effects changes the level 'ObjectLayer' by removing the 'PlacedObject' at the specific position.
+    /// @param levelId the level ID.
+    /// @param userId the user ID.
+    /// @param position the position of the placed object.
+    /// @throws IllegalArgumentException if:
+    /// - the position is invalid (i.e. x and/or y are out of bounds);
+    /// - the user is not the creator of the level;
+    /// - the level is already published;
+    /// - the object layer map of the level is empty;
+    ///
+    public ObjectLayer removeObjectFromLevel(String levelId, String userId, Position position) {
+        Level level = chekAndGetLevel(levelId, userId);
+
+        ObjectLayer updatedObjectLayer = removeObject(level.getObjectLayer(), position);
+        level.setObjectLayer(updatedObjectLayer);
+
+        levelRepository.save(level);
+
+        return updatedObjectLayer;
+    }
+
+    /* HELPER FUNCTION - CHECK AND GET LEVEL */
+
+    ///
+    /// Retrieves the level from the database and checks basic conditions.
+    /// @spec.requires nothing.
+    /// @spec.modifies nothing.
+    /// @spec.effects nothing.
+    /// @param levelId the level ID.
+    /// @param userId the user ID.
+    /// @return the level corresponding to the given level ID.
+    /// @throws IllegalArgumentException if:
+    /// - the user is not the creator of the level;
+    /// - the level is already published;
+    ///
+    private Level chekAndGetLevel(String levelId, String userId) {
+        Level level = levelService.getLevelById(levelId);
+
+        if (level.isPublished()) {
+            throw new IllegalArgumentException("Level " + levelId + " is already published. Cannot add object.");
+        }
+
+        String creatorSwitchId = level.getCreatorSwitchId();
+        if (!userId.equals(creatorSwitchId)) {
+            throw new IllegalArgumentException("User " + userId + " is not the creator of the level.");
+        }
+
+        return level;
+    }
+
 
     /* UPDATE OBJECT PROPERTY */
 
