@@ -15,6 +15,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
@@ -68,5 +69,136 @@ public class ObjectLayerControllerTest {
     public void testGetObjectAtInvalidCoordinates() throws Exception {
         mockMvc.perform(get("/levels/level-1/objects/-1/2"))
             .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @DisplayName("PATCH /levels/{id}/objects/{x}/{y} should return 200 OK and the updated object when the update succeeds")
+    public void testUpdateObjectPropertySuccess() throws Exception {
+        Position position = new Position(1, 2);
+        PlacedObject updatedObject = new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD);
+
+        when(objectLayerService.updateObjectPropertyForLevel(
+            "level-1",
+            "creator-1",
+            position,
+            ObjectType.COIN_GOLD
+        )).thenReturn(true);
+
+        when(objectLayerService.getObjectAtForLevel("level-1", position))
+            .thenReturn(updatedObject);
+
+        mockMvc.perform(
+                patch("/levels/level-1/objects/1/2")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""
+                        {
+                        "userId": "creator-1",
+                        "newContent": "COIN_GOLD"
+                        }
+                        """)
+            )
+            .andExpect(status().isOk())
+            .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+            .andExpect(jsonPath("$.type").value("BOX"))
+            .andExpect(jsonPath("$.content").value("COIN_GOLD"));
+    }
+
+    @Test
+    @DisplayName("PATCH /levels/{id}/objects/{x}/{y} should return 400 Bad Request for invalid coordinates")
+    public void testUpdateObjectPropertyInvalidCoordinates() throws Exception {
+        mockMvc.perform(patch("/levels/level-1/objects/-1/2")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {
+                    "userId": "creator-1",
+                    "newContent": "COIN_GOLD"
+                    }
+                    """))
+            .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @DisplayName("PATCH /levels/{id}/objects/{x}/{y} should return 400 Bad Request for invalid object type value")
+    public void testUpdateObjectPropertyInvalidEnumValue() throws Exception {
+        Position position = new Position(1, 2);
+        PlacedObject currentObject = new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER);
+
+        when(objectLayerService.getObjectAtForLevel("level-1", position))
+            .thenReturn(currentObject);
+
+        mockMvc.perform(patch("/levels/level-1/objects/1/2")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {
+                    "userId": "creator-1",
+                    "newContent": "NOT_A_VALID_TYPE"
+                    }
+                    """))
+            .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @DisplayName("PATCH /levels/{id}/objects/{x}/{y} should return 400 Bad Request for invalid property update")
+    public void testUpdateObjectPropertyInvalidPropertyUpdate() throws Exception {
+        Position position = new Position(1, 2);
+        PlacedObject currentObject = new PlacedObject(ObjectType.KEY, ObjectType.NONE);
+
+        when(objectLayerService.getObjectAtForLevel("level-1", position))
+            .thenReturn(currentObject);
+
+        mockMvc.perform(patch("/levels/level-1/objects/1/2")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {
+                    "userId": "creator-1",
+                    "newContent": "COIN_GOLD"
+                    }
+                    """))
+            .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @DisplayName("PATCH /levels/{id}/objects/{x}/{y} should return 403 Forbidden if the update is not allowed")
+    public void testUpdateObjectPropertyForbidden() throws Exception {
+        Position position = new Position(1, 2);
+        PlacedObject currentObject = new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER);
+
+        when(objectLayerService.getObjectAtForLevel("level-1", position))
+            .thenReturn(currentObject);
+        when(objectLayerService.updateObjectPropertyForLevel(
+            "level-1",
+            "creator-1",
+            position,
+            ObjectType.COIN_GOLD
+        )).thenReturn(false);
+
+        mockMvc.perform(patch("/levels/level-1/objects/1/2")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {
+                    "userId": "creator-1",
+                    "newContent": "COIN_GOLD"
+                    }
+                    """))
+            .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @DisplayName("PATCH /levels/{id}/objects/{x}/{y} should return 404 Not Found if the object or level does not exist")
+    public void testUpdateObjectPropertyNotFound() throws Exception {
+        Position position = new Position(1, 2);
+
+        when(objectLayerService.getObjectAtForLevel("level-1", position))
+            .thenThrow(new IllegalArgumentException("Not found"));
+
+        mockMvc.perform(patch("/levels/level-1/objects/1/2")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {
+                    "userId": "creator-1",
+                    "newContent": "COIN_GOLD"
+                    }
+                    """))
+            .andExpect(status().isNotFound());
     }
 }
