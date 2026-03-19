@@ -1,10 +1,9 @@
 package ch.usi.inf.bsc.sa4.blockhop.model;
 
-import org.springframework.data.annotation.Id;
-import org.springframework.data.mongodb.core.mapping.Document;
-
 import java.util.Objects;
 
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
 
 @Document("levels")
 public class Level {
@@ -69,7 +68,8 @@ public class Level {
         return title;
     }
 
-    /// Returns whether the creator must complete the level again before it can be published.
+    /// Returns whether the creator must complete the level again before it can be
+    /// published.
     ///
     /// @return true if recompletion is needed, false otherwise
     public boolean needsRecompletionBeforePublish() {
@@ -118,9 +118,8 @@ public class Level {
         return thumbnailUrl;
     }
 
-
-    /// Sets the title of the level.
-    /// The level must be completed again before publishing.
+    /// Sets the title of the level. The level must be completed again before
+    /// publishing.
     ///
     /// @param title the title of the level
     public void setTitle(String title) {
@@ -128,8 +127,8 @@ public class Level {
         this.markAsEdited();
     }
 
-    /// Sets the description of the level.
-    /// The level must be completed again before publishing.
+    /// Sets the description of the level. The level must be completed again before
+    /// publishing.
     ///
     /// @param description the description of the level
     public void setDescription(String description) {
@@ -145,17 +144,18 @@ public class Level {
         return published;
     }
 
-    /// Sets the world layer of the level.
-    /// The level must be completed again before publishing.
+    /// Sets the world layer of the level. The level must be completed again before
+    /// publishing.
     ///
     /// @param worldLayer the worldLayer object
     public void setWorldLayer(WorldLayer worldLayer) {
         this.worldLayer = new WorldLayer(worldLayer);
-        this.markAsEdited();;
+        this.markAsEdited();
+        ;
     }
 
-    /// Sets the clear condition of the level.
-    /// The level must be completed again before publishing.
+    /// Sets the clear condition of the level. The level must be completed again
+    /// before publishing.
     ///
     /// @param clearCondition the clear condition of the level
     public void setClearCondition(ClearCondition clearCondition) {
@@ -163,8 +163,8 @@ public class Level {
         this.markAsEdited();
     }
 
-    /// Sets the object layer of the level.
-    /// The level must be completed again before publishing.
+    /// Sets the object layer of the level. The level must be completed again before
+    /// publishing.
     ///
     /// @param objectLayer the objectLayer object
     public void setObjectLayer(ObjectLayer objectLayer) {
@@ -186,22 +186,14 @@ public class Level {
         this.published = published;
     }
 
-
-    /// Marks the level as edited, requiring the creator
-    /// to complete it again before publishing.
+    /// Marks the level as edited, requiring the creator to complete it again
+    /// before publishing.
     public void markAsEdited() {
         this.needsRecompletionBeforePublish = true;
     }
 
-    /// Marks the level as completed by the creator,
-    /// allowing it to be published.
-    public void markAsCompleted() {
-        this.needsRecompletionBeforePublish = false;
-    }
-
-    /// Returns whether the level can be published.
-    /// A level is publishable if it is not already published
-    /// and does not need recompletion.
+    /// Returns whether the level can be published. A level is publishable if it is
+    /// not already published and does not need recompletion.
     ///
     /// @return true if the level is publishable, false otherwise
     public boolean isPublishable() {
@@ -235,22 +227,31 @@ public class Level {
             return true;
         if (!(o instanceof Level other))
             return false;
-        return Objects.equals(id, other.id) && Objects.equals(title, other.title)
-                && Objects.equals(worldLayer, other.worldLayer) && Objects.equals(objectLayer, other.objectLayer)
-                && Objects.equals(clearCondition, other.clearCondition) && Objects.equals(published, other.published)
+        return Objects.equals(id, other.id)
+                && Objects.equals(title, other.title)
+                && Objects.equals(worldLayer, other.worldLayer)
+                && Objects.equals(objectLayer, other.objectLayer)
+                && Objects.equals(clearCondition, other.clearCondition)
+                && Objects.equals(published, other.published)
                 && Objects.equals(description, other.description)
                 && Objects.equals(creatorSwitchId, other.creatorSwitchId)
                 && needsRecompletionBeforePublish == other.needsRecompletionBeforePublish;
     }
-
 
     /// Computes the hash code of this Level object.
     ///
     /// @return the hash code of this Level
     @Override
     public int hashCode() {
-        return Objects.hash(id, title, creatorSwitchId, description, worldLayer, objectLayer, clearCondition,
-                published,needsRecompletionBeforePublish);
+        return Objects.hash(id,
+                title,
+                creatorSwitchId,
+                description,
+                worldLayer,
+                objectLayer,
+                clearCondition,
+                published,
+                needsRecompletionBeforePublish);
     }
 
 }

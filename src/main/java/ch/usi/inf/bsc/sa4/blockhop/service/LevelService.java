@@ -35,9 +35,14 @@ public class LevelService {
     /// @param objectLayer    the object layer
     /// @param clearCondition the clear condition
     /// @return the newly created Level
-    public Level createLevel(String title, String creatorId, String description, WorldLayer worldLayer,
-                             ObjectLayer objectLayer, ClearCondition clearCondition) {
+    public Level createLevel(String title,
+                             String creatorId,
+                             String description,
+                             WorldLayer worldLayer,
+                             ObjectLayer objectLayer,
+                             ClearCondition clearCondition) {
         Level level = new Level(title, creatorId, description, worldLayer, objectLayer, clearCondition);
+        level.markAsEdited();
         return levelRepository.save(level);
     }
 
@@ -92,15 +97,20 @@ public class LevelService {
 
         Level level = this.getLevelById(id);
 
-        if (level.getCreatorSwitchId().equals(userId) && !level.isPublished()) {
+        if (!level.getCreatorSwitchId().equals(userId) || level.isPublished()) {
+            return false;
+        }
             level.setTitle(newTitle);
             level.setDescription(newDescription);
             level.setClearCondition(newCondition);
-            levelRepository.save(level);
-            return true;
+
+        boolean marked = markLevelAsEditedAfterCompletion(id, userId);
+        if (!marked) {
+            return false;
         }
 
-        return false;
+        levelRepository.save(level);
+        return true;
     }
 
     /// Get all levels created by a specific user.
@@ -193,6 +203,7 @@ public class LevelService {
     /// @param levelId the ID of the level
     /// @return true if the level meets all conditions to be published, false otherwise
     public boolean isLevelPublishable(String levelId) {
+
         return getLevelById(levelId).isPublishable();
     }
 
