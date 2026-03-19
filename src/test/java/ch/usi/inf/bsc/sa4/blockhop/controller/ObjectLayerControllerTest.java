@@ -32,9 +32,11 @@ public class ObjectLayerControllerTest {
     @Test
     @DisplayName("GET /levels/{id}/objects/{x}/{y} should return 200 OK and the object when it exists")
     public void testGetObjectAtSuccess() throws Exception {
+        Position position = new Position(1, 2);
         PlacedObject object = new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER);
 
-        when(objectLayerService.getObjectAtForLevel("level-1", new Position(1, 2)))
+        when(objectLayerService.validateCoordinates(position)).thenReturn(true);
+        when(objectLayerService.getObjectAtForLevel("level-1", position))
             .thenReturn(object);
 
         mockMvc.perform(get("/levels/level-1/objects/1/2"))
@@ -47,7 +49,10 @@ public class ObjectLayerControllerTest {
     @Test
     @DisplayName("GET /levels/{id}/objects/{x}/{y} should return 404 Not Found if the level does not exist")
     public void testGetObjectAtLevelNotFound() throws Exception {
-        when(objectLayerService.getObjectAtForLevel("missing-level", new Position(1, 2)))
+        Position position = new Position(1, 2);
+
+        when(objectLayerService.validateCoordinates(position)).thenReturn(true);
+        when(objectLayerService.getObjectAtForLevel("missing-level", position))
             .thenThrow(new IllegalArgumentException("Level not found."));
 
         mockMvc.perform(get("/levels/missing-level/objects/1/2"))
@@ -57,7 +62,10 @@ public class ObjectLayerControllerTest {
     @Test
     @DisplayName("GET /levels/{id}/objects/{x}/{y} should return 404 Not Found if no object exists at that position")
     public void testGetObjectAtMissingObject() throws Exception {
-        when(objectLayerService.getObjectAtForLevel("level-1", new Position(1, 2)))
+        Position position = new Position(1, 2);
+
+        when(objectLayerService.validateCoordinates(position)).thenReturn(true);
+        when(objectLayerService.getObjectAtForLevel("level-1", position))
             .thenThrow(new IllegalArgumentException("Object Position{x=1, y=2} does not exist."));
 
         mockMvc.perform(get("/levels/level-1/objects/1/2"))
@@ -77,6 +85,7 @@ public class ObjectLayerControllerTest {
         Position position = new Position(1, 2);
         PlacedObject updatedObject = new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD);
 
+        when(objectLayerService.validateCoordinates(position)).thenReturn(true);
         when(objectLayerService.updateObjectPropertyForLevel(
             "level-1",
             "creator-1",
@@ -123,6 +132,7 @@ public class ObjectLayerControllerTest {
         Position position = new Position(1, 2);
         PlacedObject currentObject = new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER);
 
+        when(objectLayerService.validateCoordinates(position)).thenReturn(true);
         when(objectLayerService.getObjectAtForLevel("level-1", position))
             .thenReturn(currentObject);
 
@@ -143,6 +153,7 @@ public class ObjectLayerControllerTest {
         Position position = new Position(1, 2);
         PlacedObject currentObject = new PlacedObject(ObjectType.KEY, ObjectType.NONE);
 
+        when(objectLayerService.validateCoordinates(position)).thenReturn(true);
         when(objectLayerService.getObjectAtForLevel("level-1", position))
             .thenReturn(currentObject);
 
@@ -163,6 +174,7 @@ public class ObjectLayerControllerTest {
         Position position = new Position(1, 2);
         PlacedObject currentObject = new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER);
 
+        when(objectLayerService.validateCoordinates(position)).thenReturn(true);
         when(objectLayerService.getObjectAtForLevel("level-1", position))
             .thenReturn(currentObject);
         when(objectLayerService.updateObjectPropertyForLevel(
@@ -188,6 +200,7 @@ public class ObjectLayerControllerTest {
     public void testUpdateObjectPropertyNotFound() throws Exception {
         Position position = new Position(1, 2);
 
+        when(objectLayerService.validateCoordinates(position)).thenReturn(true);
         when(objectLayerService.getObjectAtForLevel("level-1", position))
             .thenThrow(new IllegalArgumentException("Not found"));
 

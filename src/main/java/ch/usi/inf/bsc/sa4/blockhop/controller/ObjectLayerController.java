@@ -40,6 +40,10 @@ public class ObjectLayerController {
         } catch(IllegalArgumentException e){
             return ResponseEntity.badRequest().build();
         }
+
+        if(!objectLayerService.validateCoordinates(pos)){
+            return ResponseEntity.badRequest().build();
+        }
         
         try{
             PlacedObject object = objectLayerService.getObjectAtForLevel(id, pos);
@@ -76,29 +80,38 @@ public class ObjectLayerController {
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().build();
         }
+
+        if(!objectLayerService.validateCoordinates(pos)){
+            return ResponseEntity.badRequest().build();
+        }
+
         final PlacedObject currentObject;
         try {
             currentObject = objectLayerService.getObjectAtForLevel(id, pos);
         } catch (IllegalArgumentException e) {
             return ResponseEntity.notFound().build();
         }
+
         final ObjectType content;
         try {
             content = ObjectType.valueOf(dto.newContent().toUpperCase());
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().build();
         }
+
         try {
             new PlacedObject(currentObject.getType(), content);
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().build();
         }
+
         boolean updated = objectLayerService.updateObjectPropertyForLevel(
             id,
             dto.userId(),
             pos,
             content
         );
+
         if (!updated) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
         }
