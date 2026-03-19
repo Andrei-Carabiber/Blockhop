@@ -1,7 +1,6 @@
 package ch.usi.inf.bsc.sa4.blockhop.service;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import ch.usi.inf.bsc.sa4.blockhop.controller.dto.AddObjectDto;
 import ch.usi.inf.bsc.sa4.blockhop.model.*;
 import ch.usi.inf.bsc.sa4.blockhop.repository.LevelRepository;
 import org.springframework.stereotype.Service;
@@ -136,14 +135,15 @@ public class ObjectLayerService {
     /// @spec.effects changes the level 'ObjectLayer' by adding a new 'PlacedObject' at a specific position.
     /// @param levelId the level ID.
     /// @param userId the user ID.
-    /// @param addObjectDto the dto object containing data.
+    /// @param position the position of the placed object.
+    /// @param placedObject the PlacedObject to be placed.
     /// @throws IllegalArgumentException if:
     /// - the position is invalid (i.e. x and/or y are out of bounds);
     /// - the user is not the creator of the level;
     /// - the level is already published;
     ///
 
-    public ObjectLayer addObjectToLevel(String levelId, String userId, AddObjectDto addObjectDto) {
+    public ObjectLayer addObjectToLevel(String levelId, String userId, Position position, PlacedObject placedObject) {
         Level level =  levelService.getLevelById(levelId);
 
         if (level.isPublished()) {
@@ -155,22 +155,16 @@ public class ObjectLayerService {
             throw new IllegalArgumentException("User " + userId + " is not the creator of the level.");
         }
 
-        int x = addObjectDto.x();
-        int y = addObjectDto.y();
-        Position pos = new Position(x, y);
-
-        if (!validateCoordinates(pos)) {
-            throw new IllegalArgumentException("Position " + pos + " is outside the map boundaries.");
+        if (!validateCoordinates(position)) {
+            throw new IllegalArgumentException("Position " + position + " is outside the map boundaries.");
         }
 
-        PlacedObject placedObject = new PlacedObject(addObjectDto.type(), ObjectType.NONE);
-
-        ObjectLayer updatedObjectLayer = addObject(level.getObjectLayer(), pos, placedObject);
+        ObjectLayer updatedObjectLayer = addObject(level.getObjectLayer(), position, placedObject);
         level.setObjectLayer(updatedObjectLayer);
 
         levelRepository.save(level);
 
-        return new ObjectLayer(updatedObjectLayer);
+        return updatedObjectLayer;
     }
 
 

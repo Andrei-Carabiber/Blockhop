@@ -12,10 +12,10 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.util.Map;
-import java.util.Optional;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @SpringBootTest
@@ -271,6 +271,118 @@ public class ObjectLayerServiceTest {
 
         assertEquals(originalObject, objectLayer.getObjectAt(position));
     }
+
+    @Test
+    @DisplayName("addObjectToLevel() should return the new object layer contained in the level")
+    public void testAddObjectToLevel() {
+        Level level = new Level(
+                "Test level",
+                "creator",
+                "description",
+                new WorldLayer(),
+                new ObjectLayer(),
+                new ClearCondition()
+        );
+
+        ObjectLayer oldObjectLayer = level.getObjectLayer();
+
+        when(levelService.getLevelById("level-1")).thenReturn(level);
+
+        Position position = new Position(1, 1);
+        PlacedObject placedObject = new PlacedObject(ObjectType.BOX, ObjectType.NONE);
+
+        ObjectLayer updatedObjectLayer = objectLayerService.addObjectToLevel("level-1", "creator", position, placedObject);
+        assertNotEquals(updatedObjectLayer, oldObjectLayer);
+        assertEquals(placedObject, updatedObjectLayer.getObjectAt(position));
+        assertEquals(updatedObjectLayer, level.getObjectLayer());
+
+        verify(levelRepository).save(level);
+    }
+
+    @Test
+    @DisplayName("addObjectToLevel() should throw an IllegalArgumentException if the level is published")
+    public void testAddObjectToLevelWhenLevelIsPublished() {
+        Level level = new Level(
+                "Test level",
+                "creator",
+                "description",
+                new WorldLayer(),
+                new ObjectLayer(),
+                new ClearCondition()
+        );
+
+        level.setPublished(true);
+
+        when(levelService.getLevelById("level-1")).thenReturn(level);
+
+        Position position = new Position(1, 1);
+        PlacedObject placedObject = new PlacedObject(ObjectType.BOX, ObjectType.NONE);
+        assertThrows(IllegalArgumentException.class, () -> objectLayerService.addObjectToLevel(
+                "level-1",
+                "creator",
+                position,
+                placedObject
+        ));
+    }
+
+    @Test
+    @DisplayName("addObjectToLevel() should throw an IllegalArgumentException if the user is not the creator of the level")
+    public void testAddObjectToLevelWhenUserIsNotTheCreatorOfTheLevel() {
+        Level level = new Level(
+                "Test level",
+                "creator",
+                "description",
+                new WorldLayer(),
+                new ObjectLayer(),
+                new ClearCondition()
+        );
+
+        when(levelService.getLevelById("level-1")).thenReturn(level);
+
+        Position position = new Position(1, 1);
+        PlacedObject placedObject = new PlacedObject(ObjectType.BOX, ObjectType.NONE);
+        assertThrows(IllegalArgumentException.class, () -> objectLayerService.addObjectToLevel(
+                "level-1",
+                "not-creator",
+                position,
+                placedObject
+        ));
+    }
+
+    public static Stream<Arguments> addObjectAtForLevelTestProvider() {
+        return Stream.of(
+                Arguments.of(
+                        new Position(300,0)
+                ),
+                Arguments.of(
+                        new Position(0,16)
+                )
+        );
+    }
+
+    @ParameterizedTest(name = "addObjectToLevel() should throw an IllegalArgumentException with the invalid position: {0}")
+    @MethodSource("addObjectAtForLevelTestProvider")
+    public void testAddObjectToLevelWhenPositionIsNotValid(Position position) {
+        Level level = new Level(
+                "Test level",
+                "creator",
+                "description",
+                new WorldLayer(),
+                new ObjectLayer(),
+                new ClearCondition()
+        );
+
+        when(levelService.getLevelById("level-1")).thenReturn(level);
+
+        PlacedObject placedObject = new PlacedObject(ObjectType.BOX, ObjectType.NONE);
+        assertThrows(IllegalArgumentException.class, () -> objectLayerService.addObjectToLevel(
+                "level-1",
+                "creator",
+                position,
+                placedObject
+        ));
+    }
+
 
     @Test
     @DisplayName("removeObject() should return a layer without the removed object")
