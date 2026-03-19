@@ -91,6 +91,7 @@ public class LevelService {
     /// @param userId         the ID of the user attempting the update
     /// @param newTitle       the new title for the level
     /// @param newDescription the new description for the level
+    /// @param newCondition   the new clear condition for the level
     /// @return true if the update was successful, false if the level is published or
     ///         user is not the owner
     public boolean updateLevelProperties(String id, String userId, String newTitle, String newDescription, ClearCondition newCondition) {
@@ -104,13 +105,7 @@ public class LevelService {
             level.setDescription(newDescription);
             level.setClearCondition(newCondition);
 
-        boolean marked = markLevelAsEditedAfterCompletion(id, userId);
-        if (!marked) {
-            return false;
-        }
-
-        levelRepository.save(level);
-        return true;
+        return markLevelAsEditedAfterCompletion(level, userId);
     }
 
     /// Get all levels created by a specific user.
@@ -211,17 +206,17 @@ public class LevelService {
     ///
     /// Only the level creator can perform this action.
     ///
-    /// @param levelId the ID of the level
+    /// @param level   the Level object to mark as edited
     /// @param userId  the ID of the user performing the edit
     /// @return true if the level was marked as edited, false if the user is not the creator
     /// @throws IllegalArgumentException if the level does not exist
-    public boolean markLevelAsEditedAfterCompletion(String levelId, String userId) {
-        Level level = levelRepository.findById(levelId).orElseThrow(() -> new IllegalArgumentException("Level with ID " + levelId + " does not exist"));
-
+    public boolean markLevelAsEditedAfterCompletion(Level level, String userId) {
+        if (level == null) {
+            throw new IllegalArgumentException("Level does not exist");
+        }
         if (!level.getCreatorSwitchId().equals(userId)) {
             return false;
         }
-
         level.markAsEdited();
         levelRepository.save(level);
         return true;
