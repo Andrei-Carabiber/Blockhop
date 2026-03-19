@@ -96,9 +96,7 @@ public class ObjectLayerService {
     /// @throws IllegalArgumentException if the level does not exist
     /// or if no object exists at `pos`, or if `pos` is outside the map boundaries.
     public PlacedObject getObjectAtForLevel(final String levelId, final Position pos){
-        Level level = levelRepository.findById(levelId).orElseThrow(
-            () -> new IllegalArgumentException("Level not found.")
-        );
+        Level level = levelService.getLevelById(levelId);
 
         return getObjectAt(level.getObjectLayer(), pos);
     }
@@ -131,40 +129,48 @@ public class ObjectLayerService {
 
     /* ADD OBJECT TO LEVEL */
 
-    //
-    // Adds an ObjectLayer to a Level.
-    // @spec.requires nothing.
-    // @spec.modifies nothing.
-    // @spec.effects nothing.
-    // @param levelId the level ID.
-    // @param userId the user ID.
-    // @param addObjectDto the dto object containing data.
-    // @throws IllegalArgumentException if the position is invalid,
-    // if the user is not the creator of the level, or if the level
-    // is already published.
-    //
+    ///
+    /// Adds an ObjectLayer to a Level.
+    /// @spec.requires nothing.
+    /// @spec.modifies the given level (using levelId).
+    /// @spec.effects changes the level 'ObjectLayer' by adding a new 'PlacedObject' at a specific position.
+    /// @param levelId the level ID.
+    /// @param userId the user ID.
+    /// @param addObjectDto the dto object containing data.
+    /// @throws IllegalArgumentException if:
+    /// - the position is invalid (i.e. x and/or y are out of bounds);
+    /// - the user is not the creator of the level;
+    /// - the level is already published;
+    ///
 
-    public void addObjectToLevel(String levelId, String userId, AddObjectDto addObjectDto) {
-        Position pos = addObjectDto.position();
-        if (!validateCoordinates(pos)) {
-            throw new IllegalArgumentException("Position " + pos + " is outside the map boundaries.");
-        }
-
+    public ObjectLayer addObjectToLevel(String levelId, String userId, AddObjectDto addObjectDto) {
         Level level =  levelService.getLevelById(levelId);
+
+        if (level.isPublished()) {
+            throw new IllegalArgumentException("Level " + levelId + " is already published. Cannot add object.");
+        }
 
         String creatorSwitchId = level.getCreatorSwitchId();
         if (!userId.equals(creatorSwitchId)) {
             throw new IllegalArgumentException("User " + userId + " is not the creator of the level.");
         }
 
-        if (level.isPublished()) {
-            throw new IllegalArgumentException("Level " + levelId + " is already published. Cannot add object.");
+        int x = addObjectDto.x();
+        int y = addObjectDto.y();
+        Position pos = new Position(x, y);
+
+        if (!validateCoordinates(pos)) {
+            throw new IllegalArgumentException("Position " + pos + " is outside the map boundaries.");
         }
 
-        ObjectLayer updatedObjectLayer = addObject(level.getObjectLayer(), addObjectDto.position(), addObjectDto.placedObject());
+        PlacedObject placedObject = new PlacedObject(addObjectDto.type(), ObjectType.NONE);
+
+        ObjectLayer updatedObjectLayer = addObject(level.getObjectLayer(), pos, placedObject);
         level.setObjectLayer(updatedObjectLayer);
 
         levelRepository.save(level);
+
+        return new ObjectLayer(updatedObjectLayer);
     }
 
 
@@ -240,9 +246,7 @@ public class ObjectLayerService {
     /// if no object exists at `pos` or if `content` is invalid for the object type.
     public boolean updateObjectPropertyForLevel(final String levelId, final String userId,
         final Position pos, final ObjectType content){
-            Level level = levelRepository.findById(levelId).orElseThrow(
-                () -> new IllegalArgumentException("Level not found.")
-            );
+            Level level = levelService.getLevelById(levelId);
 
             if(!level.getCreatorSwitchId().equals(userId) || level.isPublished()){
                 return false;

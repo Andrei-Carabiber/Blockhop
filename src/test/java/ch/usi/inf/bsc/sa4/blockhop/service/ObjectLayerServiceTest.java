@@ -167,7 +167,7 @@ public class ObjectLayerServiceTest {
             new ClearCondition()
         );
 
-        when(levelRepository.findById("level-1")).thenReturn(Optional.of(level));
+        when(levelService.getLevelById("level-1")).thenReturn(level);
 
         PlacedObject result = objectLayerService.getObjectAtForLevel("level-1", position);
 
@@ -178,11 +178,11 @@ public class ObjectLayerServiceTest {
     @Test
     @DisplayName("getObjectAtForLevel() should throw an IllegalArgumentException if the level does not exist")
     public void testGetObjectAtForLevelWithMissingLevel() {
-        when(levelRepository.findById("missing-level")).thenReturn(Optional.empty());
+        when(levelService.getLevelById("missing-level")).thenThrow(IllegalArgumentException.class);
 
         assertThrows(
-            IllegalArgumentException.class,
-            () -> objectLayerService.getObjectAtForLevel("missing-level", new Position(1, 1))
+                IllegalArgumentException.class,
+                () -> objectLayerService.getObjectAtForLevel("missing-level", new Position(1, 1))
         );
     }
 
@@ -198,7 +198,7 @@ public class ObjectLayerServiceTest {
             new ClearCondition()
         );
 
-        when(levelRepository.findById("level-1")).thenReturn(Optional.of(level));
+        when(levelService.getLevelById("level-1")).thenReturn(level);
 
         assertThrows(
             IllegalArgumentException.class,
@@ -220,7 +220,7 @@ public class ObjectLayerServiceTest {
             new ClearCondition()
         );
 
-        when(levelRepository.findById("level-1")).thenReturn(Optional.of(level));
+        when(levelService.getLevelById("level-1")).thenReturn(level);
 
         assertThrows(
             IllegalArgumentException.class,
@@ -376,7 +376,7 @@ public class ObjectLayerServiceTest {
             new ClearCondition()
         );
 
-        when(levelRepository.findById("level-1")).thenReturn(Optional.of(level));
+        when(levelService.getLevelById("level-1")).thenReturn(level);
 
         boolean result = objectLayerService.updateObjectPropertyForLevel(
             "level-1",
@@ -406,7 +406,7 @@ public class ObjectLayerServiceTest {
             new ClearCondition()
         );
 
-        when(levelRepository.findById("level-1")).thenReturn(Optional.of(level));
+        when(levelService.getLevelById("level-1")).thenReturn(level);
 
         boolean result = objectLayerService.updateObjectPropertyForLevel(
             "level-1",
@@ -434,7 +434,7 @@ public class ObjectLayerServiceTest {
         );
         level.setPublished(true);
 
-        when(levelRepository.findById("level-1")).thenReturn(Optional.of(level));
+        when(levelService.getLevelById("level-1")).thenReturn(level);
 
         boolean result = objectLayerService.updateObjectPropertyForLevel(
             "level-1",
@@ -450,7 +450,7 @@ public class ObjectLayerServiceTest {
     @Test
     @DisplayName("updateObjectPropertyForLevel() should throw an IllegalArgumentException if the level does not exist")
     public void testUpdateObjectPropertyForLevelWithMissingLevel() {
-        when(levelRepository.findById("missing-level")).thenReturn(Optional.empty());
+        when(levelService.getLevelById("missing-level")).thenThrow(IllegalArgumentException.class);
 
         assertThrows(
             IllegalArgumentException.class,
@@ -475,7 +475,7 @@ public class ObjectLayerServiceTest {
             new ClearCondition()
         );
 
-        when(levelRepository.findById("level-1")).thenReturn(Optional.of(level));
+        when(levelService.getLevelById("level-1")).thenReturn(level);
 
         assertThrows(
             IllegalArgumentException.class,
@@ -503,7 +503,7 @@ public class ObjectLayerServiceTest {
             new ClearCondition()
         );
 
-        when(levelRepository.findById("level-1")).thenReturn(Optional.of(level));
+        when(levelService.getLevelById("level-1")).thenReturn(level);
 
         assertThrows(
             IllegalArgumentException.class,
@@ -531,7 +531,7 @@ public class ObjectLayerServiceTest {
             new ClearCondition()
         );
 
-        when(levelRepository.findById("level-1")).thenReturn(Optional.of(level));
+        when(levelService.getLevelById("level-1")).thenReturn(level);
 
         assertThrows(
             IllegalArgumentException.class,
