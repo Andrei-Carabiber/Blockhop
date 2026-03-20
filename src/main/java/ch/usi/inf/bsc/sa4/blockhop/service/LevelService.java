@@ -35,9 +35,14 @@ public class LevelService {
     /// @param objectLayer    the object layer
     /// @param clearCondition the clear condition
     /// @return the newly created Level
-    public Level createLevel(String title, String creatorId, String description, WorldLayer worldLayer,
-                             ObjectLayer objectLayer, ClearCondition clearCondition) {
+    public Level createLevel(String title,
+                             String creatorId,
+                             String description,
+                             WorldLayer worldLayer,
+                             ObjectLayer objectLayer,
+                             ClearCondition clearCondition) {
         Level level = new Level(title, creatorId, description, worldLayer, objectLayer, clearCondition);
+        level.markAsEdited();
         return levelRepository.save(level);
     }
 
@@ -86,21 +91,21 @@ public class LevelService {
     /// @param userId         the ID of the user attempting the update
     /// @param newTitle       the new title for the level
     /// @param newDescription the new description for the level
+    /// @param newCondition   the new clear condition for the level
     /// @return true if the update was successful, false if the level is published or
     ///         user is not the owner
     public boolean updateLevelProperties(String id, String userId, String newTitle, String newDescription, ClearCondition newCondition) {
 
         Level level = this.getLevelById(id);
 
-        if (level.getCreatorSwitchId().equals(userId) && !level.isPublished()) {
+        if (!level.getCreatorSwitchId().equals(userId) || level.isPublished()) {
+            return false;
+        }
             level.setTitle(newTitle);
             level.setDescription(newDescription);
             level.setClearCondition(newCondition);
-            levelRepository.save(level);
-            return true;
-        }
 
-        return false;
+        return markLevelAsEditedAfterCompletion(level, userId);
     }
 
     /// Get all levels created by a specific user.
@@ -193,6 +198,7 @@ public class LevelService {
     /// @param levelId the ID of the level
     /// @return true if the level meets all conditions to be published, false otherwise
     public boolean isLevelPublishable(String levelId) {
+
         return getLevelById(levelId).isPublishable();
     }
 
@@ -200,17 +206,17 @@ public class LevelService {
     ///
     /// Only the level creator can perform this action.
     ///
-    /// @param levelId the ID of the level
+    /// @param level   the Level object to mark as edited
     /// @param userId  the ID of the user performing the edit
     /// @return true if the level was marked as edited, false if the user is not the creator
     /// @throws IllegalArgumentException if the level does not exist
-    public boolean markLevelAsEditedAfterCompletion(String levelId, String userId) {
-        Level level = levelRepository.findById(levelId).orElseThrow(() -> new IllegalArgumentException("Level with ID " + levelId + " does not exist"));
-
+    public boolean markLevelAsEditedAfterCompletion(Level level, String userId) {
+        if (level == null) {
+            throw new IllegalArgumentException("Level does not exist");
+        }
         if (!level.getCreatorSwitchId().equals(userId)) {
             return false;
         }
-
         level.markAsEdited();
         levelRepository.save(level);
         return true;
