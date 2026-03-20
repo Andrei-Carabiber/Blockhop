@@ -42,7 +42,6 @@ public class LevelService {
                              ObjectLayer objectLayer,
                              ClearCondition clearCondition) {
         Level level = new Level(title, creatorId, description, worldLayer, objectLayer, clearCondition);
-        level.markAsEdited();
         return levelRepository.save(level);
     }
 
@@ -217,7 +216,7 @@ public class LevelService {
         if (!level.getCreatorSwitchId().equals(userId)) {
             return false;
         }
-        level.markAsEdited();
+        level.setNeedsRecompletionBeforePublish(true);
         levelRepository.save(level);
         return true;
     }

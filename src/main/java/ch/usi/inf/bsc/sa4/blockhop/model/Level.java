@@ -39,6 +39,7 @@ public class Level {
         this.objectLayer = new ObjectLayer(objectLayer);
         this.clearCondition = new ClearCondition(clearCondition);
         this.thumbnailUrl = "";
+        this.published = false;
         this.needsRecompletionBeforePublish = true;
     }
 
@@ -124,7 +125,6 @@ public class Level {
     /// @param title the title of the level
     public void setTitle(String title) {
         this.title = validateName(title);
-        this.markAsEdited();
     }
 
     /// Sets the description of the level. The level must be completed again before
@@ -133,8 +133,6 @@ public class Level {
     /// @param description the description of the level
     public void setDescription(String description) {
         this.description = description;
-        this.markAsEdited();
-
     }
 
     /// Returns if the level is published or not.
@@ -150,7 +148,7 @@ public class Level {
     /// @param worldLayer the worldLayer object
     public void setWorldLayer(WorldLayer worldLayer) {
         this.worldLayer = new WorldLayer(worldLayer);
-        this.markAsEdited();
+        this.setNeedsRecompletionBeforePublish(true);
         ;
     }
 
@@ -160,7 +158,7 @@ public class Level {
     /// @param clearCondition the clear condition of the level
     public void setClearCondition(ClearCondition clearCondition) {
         this.clearCondition = new ClearCondition(clearCondition);
-        this.markAsEdited();
+        this.setNeedsRecompletionBeforePublish(true);
     }
 
     /// Sets the object layer of the level. The level must be completed again before
@@ -169,7 +167,7 @@ public class Level {
     /// @param objectLayer the objectLayer object
     public void setObjectLayer(ObjectLayer objectLayer) {
         this.objectLayer = new ObjectLayer(objectLayer);
-        this.markAsEdited();
+        this.setNeedsRecompletionBeforePublish(true);
     }
 
     /// Sets the thumbnail URL of the level.
@@ -186,10 +184,9 @@ public class Level {
         this.published = published;
     }
 
-    /// Marks the level as edited, requiring the creator to complete it again
-    /// before publishing.
-    public void markAsEdited() {
-        this.needsRecompletionBeforePublish = true;
+    /// Set if the level needs to be recompleted before being able to publish it
+    public void setNeedsRecompletionBeforePublish(boolean needsRecompletionBeforePublish) {
+        this.needsRecompletionBeforePublish = needsRecompletionBeforePublish;
     }
 
     /// Returns whether the level can be published. A level is publishable if it is
