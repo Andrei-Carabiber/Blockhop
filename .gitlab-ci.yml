@@ -1,0 +1,30 @@
+image: node:24
+
+stages:
+  - install
+  - build
+
+cache:
+  paths:
+    - node_modules/
+
+install_job:
+  stage: install
+  script:
+    - npm ci
+  artifacts:
+    when: always
+    paths:
+      - node_modules/
+    expire_in: 1 hour
+
+build_job:
+  stage: build
+  script:
+    - npm ci
+    - npm run build
+  artifacts:
+    when: always
+    paths:
+      - dist
+    expire_in: 1 hour
