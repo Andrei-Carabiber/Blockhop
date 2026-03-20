@@ -62,6 +62,20 @@ public class WorldLayerTest {
             assertThrows(IllegalArgumentException.class,
                     () -> new WorldLayer(invalid));
         }
+
+        @Test
+        @DisplayName("copy constructor creates a new object independent of the original")
+        void copyConstructorIndependence(){
+            WorldLayer original = new WorldLayer();
+
+            original.setTile(2,1, 10);
+
+            WorldLayer copy = new WorldLayer(original);
+            copy.setTile(2,1,20);
+
+            assertEquals(10, original.getTile(2, 1));
+            assertNotSame(original, copy);
+        }
     }
 
     @Nested
