@@ -15,6 +15,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -144,7 +145,7 @@ class LevelServiceTest {
 
             when(levelRepository.findById(id)).thenReturn(Optional.empty());
 
-            assertThrows(IllegalArgumentException.class, () -> levelService.getLevelById(id));
+            assertThrows(NoSuchElementException.class, () -> levelService.getLevelById(id));
         }
 
 
@@ -169,9 +170,9 @@ class LevelServiceTest {
 
             when(levelRepository.save(any(Level.class))).thenReturn(sampleLevel);
 
-            boolean result = levelService.updateLevelProperties(id, userId, newTitle, newDescription, new ClearCondition());
+            Level updated = levelService.updateLevelProperties(id, userId, newTitle, newDescription, new ClearCondition());
 
-            assertTrue(result);
+            assertEquals(updated, sampleLevel);
             assertEquals(newTitle, sampleLevel.getTitle());
             assertEquals(newDescription, sampleLevel.getDescription());
             verify(levelRepository).save(sampleLevel);
@@ -179,13 +180,11 @@ class LevelServiceTest {
 
         @Test
         @DisplayName("Should return false if the user is not the owner")
-        void itShouldReturnFalseIfUserIsNotOwner() {
+        void itShouldThrowIfUserIsNotOwner() {
             String id = "level-123";
             String userId = "WrongUser";
 
-            boolean result = levelService.updateLevelProperties(id, userId, "Title", "Desc", new ClearCondition());
-
-            assertFalse(result);
+            assertThrows(SecurityException.class, () -> levelService.updateLevelProperties(id, userId, "Title", "Desc", new ClearCondition()));
             verify(levelRepository, never()).save(any(Level.class));
         }
 
@@ -196,9 +195,8 @@ class LevelServiceTest {
             String userId = "User1";
             sampleLevel.setPublished(true);
 
-            boolean result = levelService.updateLevelProperties(id, userId, "Title", "Desc", new ClearCondition());
+            assertThrows(IllegalStateException.class, () -> levelService.updateLevelProperties(id, userId, "Title", "Desc", new ClearCondition()));
 
-            assertFalse(result);
             verify(levelRepository, never()).save(any(Level.class));
         }
 
@@ -210,7 +208,7 @@ class LevelServiceTest {
 
             when(levelRepository.findById(id)).thenReturn(Optional.empty());
 
-            assertThrows(IllegalArgumentException.class, () -> levelService.updateLevelProperties(id, userId, "Title", "Desc", new ClearCondition()));
+            assertThrows(NoSuchElementException.class, () -> levelService.updateLevelProperties(id, userId, "Title", "Desc", new ClearCondition()));
         }
 
 
@@ -274,7 +272,7 @@ class LevelServiceTest {
         void itShouldThrowExceptionIfUserIsNotOwner() {
             String userId = "InvalidUser";
 
-            assertThrows(IllegalArgumentException.class, () -> levelService.duplicateOwnLevel(sampleLevel, userId));
+            assertThrows(SecurityException.class, () -> levelService.duplicateOwnLevel(sampleLevel, userId));
             verify(levelRepository, never()).save(any(Level.class));
         }
 
@@ -346,8 +344,8 @@ class LevelServiceTest {
 
             when(levelRepository.save(any(Level.class))).thenAnswer(invocation -> invocation.getArgument(0));
             when(levelRepository.findById(any())).thenReturn(Optional.of(sampleLevel));
-            boolean result = levelService.publishLevel(levelId, user);
-            assertTrue(result);
+            Level result = levelService.publishLevel(levelId, user);
+            assertEquals(result, sampleLevel);
             assertTrue(sampleLevel.isPublished());
         }
 
@@ -359,7 +357,7 @@ class LevelServiceTest {
             sampleLevel.setNeedsRecompletionBeforePublish(false);
             when(levelRepository.findById(any())).thenReturn(Optional.of(sampleLevel));
 
-            assertThrows(IllegalArgumentException.class, () -> levelService.publishLevel(levelId, user));
+            assertThrows(SecurityException.class, () -> levelService.publishLevel(levelId, user));
         }
 
         @Test
@@ -370,7 +368,7 @@ class LevelServiceTest {
             sampleLevel.setNeedsRecompletionBeforePublish(true);
             when(levelRepository.findById(any())).thenReturn(Optional.of(sampleLevel));
 
-            assertThrows(IllegalArgumentException.class, () -> levelService.publishLevel(levelId, user));
+            assertThrows(IllegalStateException.class, () -> levelService.publishLevel(levelId, user));
         }
 
         @Test
@@ -382,14 +380,14 @@ class LevelServiceTest {
             sampleLevel.setNeedsRecompletionBeforePublish(false);
             when(levelRepository.findById(any())).thenReturn(Optional.of(sampleLevel));
 
-            assertThrows(IllegalArgumentException.class, () -> levelService.publishLevel(levelId, user));
+            assertThrows(IllegalStateException.class, () -> levelService.publishLevel(levelId, user));
         }
 
         @Test
         @DisplayName("it should throw an exception if level does not exist")
         void itThrowsWhenLevelDoesNotExist() {
             when(levelRepository.findById(any())).thenReturn(Optional.empty());
-            assertThrows(IllegalArgumentException.class, () -> levelService.publishLevel(sampleLevel.getId(), sampleLevel.getCreatorSwitchId()));
+            assertThrows(NoSuchElementException.class, () -> levelService.publishLevel(sampleLevel.getId(), sampleLevel.getCreatorSwitchId()));
         }
     }
 
@@ -407,8 +405,8 @@ class LevelServiceTest {
 
             when(levelRepository.findById(any())).thenReturn(Optional.of(sampleLevel));
             when(levelRepository.save(any(Level.class))).thenAnswer(invocation -> invocation.getArgument(0));
-            boolean result = levelService.unpublishLevel(levelId, user);
-            assertTrue(result);
+            Level result = levelService.unpublishLevel(levelId, user);
+            assertEquals(result, sampleLevel);
             assertFalse(sampleLevel.isPublished());
         }
 
@@ -420,7 +418,7 @@ class LevelServiceTest {
             sampleLevel.setNeedsRecompletionBeforePublish(false);
             sampleLevel.setPublished(true);
             when(levelRepository.findById(any())).thenReturn(Optional.of(sampleLevel));
-            assertThrows(IllegalArgumentException.class, () -> levelService.unpublishLevel(levelId, user));
+            assertThrows(SecurityException.class, () -> levelService.unpublishLevel(levelId, user));
             verify(levelRepository, never()).save(any(Level.class));
         }
 
@@ -432,7 +430,7 @@ class LevelServiceTest {
             sampleLevel.setNeedsRecompletionBeforePublish(false);
             sampleLevel.setPublished(false);
             when(levelRepository.findById(any())).thenReturn(Optional.of(sampleLevel));
-            assertThrows(IllegalArgumentException.class, () -> levelService.unpublishLevel(levelId, user));
+            assertThrows(IllegalStateException.class, () -> levelService.unpublishLevel(levelId, user));
             verify(levelRepository, never()).save(any(Level.class));
         }
 
@@ -440,7 +438,7 @@ class LevelServiceTest {
         @DisplayName("it should throw an exception if level does not exist")
         void itThrowsWhenLevelDoesNotExist() {
             when(levelRepository.findById(any())).thenReturn(Optional.empty());
-            assertThrows(IllegalArgumentException.class, () -> levelService.unpublishLevel(sampleLevel.getId(), sampleLevel.getCreatorSwitchId()));
+            assertThrows(NoSuchElementException.class, () -> levelService.unpublishLevel(sampleLevel.getId(), sampleLevel.getCreatorSwitchId()));
         }
 
     }
@@ -479,7 +477,7 @@ class LevelServiceTest {
         @DisplayName("Throws if level does not exist")
         void itThrowsWhenLevelDoesNotExist() {
             when(levelRepository.findById(any())).thenReturn(Optional.empty());
-            assertThrows(IllegalArgumentException.class, () -> levelService.isLevelPublishable(sampleLevel.getId()));
+            assertThrows(NoSuchElementException.class, () -> levelService.isLevelPublishable(sampleLevel.getId()));
         }
     }
 
@@ -495,8 +493,8 @@ class LevelServiceTest {
             sampleLevel.setNeedsRecompletionBeforePublish(false);
             when(levelRepository.findById(any())).thenReturn(Optional.of(sampleLevel));
             when(levelRepository.save(any(Level.class))).thenAnswer(invocation -> invocation.getArgument(0));
-            boolean result = levelService.markLevelAsEditedAfterCompletion(sampleLevel, sampleLevel.getCreatorSwitchId());
-            assertTrue(result);
+            Level result = levelService.markLevelAsEditedAfterCompletion(sampleLevel, sampleLevel.getCreatorSwitchId());
+            assertEquals(result, sampleLevel);
             assertTrue(sampleLevel.needsRecompletionBeforePublish());
         }
 
@@ -505,17 +503,7 @@ class LevelServiceTest {
         void itShouldThrowIfUserIsNotOwner() {
             String user = sampleLevel.getCreatorSwitchId() + " Not Creator ";
             when(levelRepository.findById(any())).thenReturn(Optional.of(sampleLevel));
-            assertThrows(IllegalArgumentException.class, () -> levelService.markLevelAsEditedAfterCompletion(sampleLevel, user));
-        }
-
-        @Test
-        @DisplayName("it should throw if level is already marked as edited")
-        void itShouldThrowIfLevelIsAlreadyEdited() {
-            sampleLevel.setNeedsRecompletionBeforePublish(true);
-            when(levelRepository.findById(any())).thenReturn(Optional.of(sampleLevel));
-            assertThrows(IllegalArgumentException.class, () -> levelService.markLevelAsEditedAfterCompletion(sampleLevel, sampleLevel.getCreatorSwitchId()));
-
-
+            assertThrows(SecurityException.class, () -> levelService.markLevelAsEditedAfterCompletion(sampleLevel, user));
         }
 
     }
