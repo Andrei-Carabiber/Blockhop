@@ -1,24 +1,68 @@
 package ch.usi.inf.bsc.sa4.blockhop.controller;
 
-import ch.usi.inf.bsc.sa4.blockhop.model.PlacedObject;
-import ch.usi.inf.bsc.sa4.blockhop.model.Position;
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.AddObjectDto;
+import ch.usi.inf.bsc.sa4.blockhop.model.*;
+import ch.usi.inf.bsc.sa4.blockhop.service.LevelService;
 import ch.usi.inf.bsc.sa4.blockhop.service.ObjectLayerService;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.UpdateObjectPropertyDto;
-import ch.usi.inf.bsc.sa4.blockhop.model.ObjectType;
 import org.springframework.http.HttpStatus;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/levels")
 public class ObjectLayerController {
     private final ObjectLayerService objectLayerService;
+    private final LevelService levelService;
 
     @Autowired
-    public ObjectLayerController(ObjectLayerService objectLayerService){
+    public ObjectLayerController(ObjectLayerService objectLayerService, LevelService levelService){
         this.objectLayerService = objectLayerService;
+        this.levelService = levelService;
     }
+
+    ///
+    /// Adds the given object to the specified level.
+    /// @spec.requires nothing.
+    /// @spec.modifies nothing.
+    /// @spec.effects nothing.
+    /// @param id the level id.
+    /// @param addObjectDto the dto object containing the data for placing the PlacedObject at the right position.
+    /// @return ResponseEntity with:
+    /// - 200 OK and the object sent
+    /// - 400 Bad Request if the coordinates are invalid or if the level is already published
+    /// - 403 Forbidden if the user is not the creator of the level
+    ///
+    @PostMapping("/{id}/objects")
+    public ResponseEntity<PlacedObject> postObject(@PathVariable String id,
+                                                   @RequestBody AddObjectDto addObjectDto) {
+        Position pos;
+        try {
+            pos = new Position(addObjectDto.x(), addObjectDto.y());
+        }  catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().build();
+        }
+
+        ObjectType objectType = addObjectDto.type();
+
+        PlacedObject placedObject = new PlacedObject(objectType, ObjectType.NONE);
+
+        try{
+            objectLayerService.addObjectToLevel(id, addObjectDto.userId(), pos, placedObject);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().build();
+        } catch (IllegalStateException e) {
+            return ResponseEntity.badRequest().build();
+        } catch (AccessDeniedException e) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+
+        return ResponseEntity.ok(placedObject);
+    }
+
+
 
     /// Returns the object at the given position in the specified level.
     /// @spec.requires nothing.

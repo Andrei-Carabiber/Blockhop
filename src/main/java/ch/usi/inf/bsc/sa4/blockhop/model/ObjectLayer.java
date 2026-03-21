@@ -84,7 +84,7 @@ public class ObjectLayer {
     /// @spec.effects returns a copy of the object stored at `pos`.
     /// @param pos the position of the object to retrieve.
     /// @return a copy of the object stored at `pos`.
-    /// @throws IllegalArgumentException if no object exists at `pos`.
+    /// @throws NoSuchElementException if no object exists at `pos`.
     ///
     public PlacedObject getObjectAt(final Position pos) {
         for (Map.Entry<Position, PlacedObject> entry : this.objects.entrySet()) {
@@ -92,7 +92,7 @@ public class ObjectLayer {
                 return new PlacedObject(entry.getValue());
             }
         }
-        throw new IllegalArgumentException("Object " + pos + " does not exist.");
+        throw new NoSuchElementException("Object " + pos + " does not exist.");
     }
 
     /* OVERRIDDEN METHODS */

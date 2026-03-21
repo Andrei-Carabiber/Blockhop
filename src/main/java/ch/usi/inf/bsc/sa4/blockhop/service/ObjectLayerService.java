@@ -3,6 +3,7 @@ package ch.usi.inf.bsc.sa4.blockhop.service;
 import org.springframework.beans.factory.annotation.Autowired;
 import ch.usi.inf.bsc.sa4.blockhop.model.*;
 import ch.usi.inf.bsc.sa4.blockhop.repository.LevelRepository;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 
 import ch.usi.inf.bsc.sa4.blockhop.model.ObjectLayer;
@@ -13,6 +14,7 @@ import ch.usi.inf.bsc.sa4.blockhop.model.Position;
 import ch.usi.inf.bsc.sa4.blockhop.model.Level;
 
 import java.util.Map;
+import java.util.NoSuchElementException;
 
 @Service
 public class ObjectLayerService {
@@ -69,14 +71,15 @@ public class ObjectLayerService {
     /// @param objectLayer the object layer to inspect.
     /// @param pos the position of the object to retrieve.
     /// @return a copy of the object stored at `pos`.
-    /// @throws IllegalArgumentException if `pos` is outside the map boundaries or if no object exists at `pos`.
+    /// @throws IllegalArgumentException if `pos` is outside the map boundaries.
+    /// @throws NoSuchElementException no object exists at `pos`.
     public PlacedObject getObjectAt(final ObjectLayer objectLayer, final Position pos){
         if(!validateCoordinates(pos)){
             throw new IllegalArgumentException("Position " + pos + " is outside the map boundaries.");
         }
 
         if(!objectLayer.getObjects().containsKey(pos)){
-            throw new IllegalArgumentException("Object " + pos + " does not exist.");
+            throw new NoSuchElementException("Object " + pos + " does not exist.");
         }
 
         return objectLayer.getObjectAt(pos);
@@ -92,8 +95,9 @@ public class ObjectLayerService {
     /// @param levelId the id of the level.
     /// @param pos the position of the object to retrieve.
     /// @return a copy of the object stored at `pos` in the given level.
-    /// @throws IllegalArgumentException if the level does not exist
-    /// or if no object exists at `pos`, or if `pos` is outside the map boundaries.
+    /// @throws NoSuchElementException if the level does not exist
+    /// or if no object exists at `pos`.
+    /// @throws IllegalArgumentException if `pos` is outside the map boundaries.
     public PlacedObject getObjectAtForLevel(final String levelId, final Position pos){
         Level level = levelService.getLevelById(levelId);
 
@@ -110,7 +114,8 @@ public class ObjectLayerService {
     /// @param pos the position where the object must be added.
     /// @param object the object to add.
     /// @return a new object layer containing the added object.
-    /// @throws IllegalArgumentException if `pos` is outside the map boundaries or if an object already exists at `pos`.
+    /// @throws IllegalArgumentException if `pos` is outside the map boundaries.
+    /// @throws IllegalStateException if an object already exists at `pos`.
     public ObjectLayer addObject(final ObjectLayer objectLayer, final Position pos, final PlacedObject object) {
         if (!validateCoordinates(pos)) {
             throw new IllegalArgumentException("Position " + pos + " is outside the map boundaries.");
@@ -118,7 +123,7 @@ public class ObjectLayerService {
 
         Map<Position, PlacedObject> objects = objectLayer.getObjects();
         if (objects.containsKey(pos)){
-            throw new IllegalArgumentException("Object " + pos + " already exists.");
+            throw new IllegalStateException("Object " + pos + " already exists.");
         }
 
         objects.put(new Position(pos), new PlacedObject(object));
@@ -137,10 +142,9 @@ public class ObjectLayerService {
     /// @param userId the user ID.
     /// @param position the position of the placed object.
     /// @param placedObject the PlacedObject to be placed.
-    /// @throws IllegalArgumentException if:
-    /// - the position is invalid (i.e. x and/or y are out of bounds);
-    /// - the user is not the creator of the level;
-    /// - the level is already published;
+    /// @throws IllegalArgumentException if the position is invalid (i.e. x and/or y are out of bounds).
+    /// @throws AccessDeniedException if the user is not the creator of the level.
+    /// @throws IllegalStateException if the level is already published.
     ///
 
     public ObjectLayer addObjectToLevel(String levelId, String userId, Position position, PlacedObject placedObject) {
@@ -164,7 +168,8 @@ public class ObjectLayerService {
     /// @param objectLayer the original object layer.
     /// @param pos the position of the object to remove.
     /// @return a new object layer without the object at `pos`.
-    /// @throws IllegalArgumentException if `pos` is outside the map boundaries or if no object exists at `pos`.
+    /// @throws IllegalArgumentException if `pos` is outside the map boundaries.
+    /// @throws NoSuchElementException if no object exists at `pos`.
     public ObjectLayer removeObject(final ObjectLayer objectLayer, final Position pos) {
         if (!validateCoordinates(pos)) {
             throw new IllegalArgumentException("Position " + pos + " is outside the map boundaries.");
@@ -172,7 +177,7 @@ public class ObjectLayerService {
 
         Map<Position, PlacedObject> objects = objectLayer.getObjects();
         if (!objects.containsKey(pos)) {
-            throw new IllegalArgumentException("Object " + pos + " does not exist.");
+            throw new NoSuchElementException("Object " + pos + " does not exist.");
         }
 
         objects.remove(pos);
@@ -189,11 +194,10 @@ public class ObjectLayerService {
     /// @param levelId the level ID.
     /// @param userId the user ID.
     /// @param position the position of the placed object.
-    /// @throws IllegalArgumentException if:
-    /// - the position is invalid (i.e. x and/or y are out of bounds);
-    /// - the user is not the creator of the level;
-    /// - the level is already published;
-    /// - the object layer map of the level is empty;
+    /// @throws IllegalArgumentException if the position is invalid (i.e. x and/or y are out of bounds).
+    /// @throws AccessDeniedException if the user is not the creator of the level.
+    /// @throws IllegalStateException if the level is already published or if
+    /// the object layer map of the level is empty;
     ///
     public ObjectLayer removeObjectFromLevel(String levelId, String userId, Position position) {
         Level level = chekAndGetLevel(levelId, userId);
@@ -216,20 +220,19 @@ public class ObjectLayerService {
     /// @param levelId the level ID.
     /// @param userId the user ID.
     /// @return the level corresponding to the given level ID.
-    /// @throws IllegalArgumentException if:
-    /// - the user is not the creator of the level;
-    /// - the level is already published;
+    /// @throws IllegalStateException if the level is already published
+    /// @throws AccessDeniedException if the user is not the creator of the level;
     ///
     private Level chekAndGetLevel(String levelId, String userId) {
         Level level = levelService.getLevelById(levelId);
 
         if (level.isPublished()) {
-            throw new IllegalArgumentException("Level " + levelId + " is already published. Cannot add object.");
+            throw new IllegalStateException("Level " + levelId + " is already published. Cannot add object.");
         }
 
         String creatorSwitchId = level.getCreatorSwitchId();
         if (!userId.equals(creatorSwitchId)) {
-            throw new IllegalArgumentException("User " + userId + " is not the creator of the level.");
+            throw new AccessDeniedException("User " + userId + " is not the creator of the level.");
         }
 
         return level;
@@ -247,15 +250,16 @@ public class ObjectLayerService {
     /// @param pos the position of the object to update.
     /// @param content the new content of the object.
     /// @return a new object layer containing the updated object.
-    /// @throws IllegalArgumentException if `pos` is outside the map boundaries, if no object exists at `pos`,
-    /// or if `content` is invalid for that object type.
+    /// @throws IllegalArgumentException if `pos` is outside the map boundaries or
+    /// if `content` is invalid for that object type.
+    /// @throws NoSuchElementException if no object exists at `pos`.
     public ObjectLayer updateObjectProperty(final ObjectLayer objectLayer, final Position pos, final ObjectType content) {
         if (!validateCoordinates(pos)) {
             throw new IllegalArgumentException("Position " + pos + " is outside the map boundaries.");
         }
 
         if(!objectLayer.getObjects().containsKey(pos)){
-            throw new IllegalArgumentException("Object " + pos + " does not exist.");
+            throw new NoSuchElementException("Object " + pos + " does not exist.");
         }
 
         PlacedObject currentObject = objectLayer.getObjectAt(pos);
@@ -280,8 +284,10 @@ public class ObjectLayerService {
     /// @param content the new content of the object.
     /// @return `true` if the update succeeds, `false` if the user is not the creator or
     /// the level is already published.
-    /// @throws IllegalArgumentException if the level does not exist, if `pos` is outside the map boundaries,
-    /// if no object exists at `pos` or if `content` is invalid for the object type.
+    /// @throws IllegalArgumentException if `pos` is outside the map boundaries.
+    /// or if `content` is invalid for the object type.
+    /// @throws NoSuchElementException if the level does not exist or if no object exists at `pos`
+    ///
     public boolean updateObjectPropertyForLevel(final String levelId, final String userId,
         final Position pos, final ObjectType content){
             Level level = levelService.getLevelById(levelId);
