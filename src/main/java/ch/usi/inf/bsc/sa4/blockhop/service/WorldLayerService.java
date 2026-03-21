@@ -105,9 +105,9 @@ public class WorldLayerService {
     ///               world layer (setting it to 0), updates the level with the
     ///               modified world layer, and persists the changes
     ///
-    /// @spec.throws IllegalArgumentException if the level does not exist or if pos
+    /// @throws IllegalArgumentException if the level does not exist or if pos
     ///              is invalid
-    /// @spec.throws IllegalStateException if the user is not the creator of the
+    /// @throws IllegalStateException if the user is not the creator of the
     ///              level or if the level is published
     public void clearWorldLayerTileForLevel(String levelId, Position pos, String userId) {
 
@@ -130,5 +130,33 @@ public class WorldLayerService {
         level.setWorldLayer(updated);
 
         levelRepository.save(level);
+    }
+
+    /// Retrieves the world layer of a specific level.
+    ///
+    /// @param levelId the id of the level
+    /// @param userId  the id of the requesting user
+    ///
+    /// @spec.requires levelId and userId are not null
+    /// @spec.modifies nothing
+    ///
+    /// @spec.effects retrieves the level identified by levelId, verifies that the
+    ///               userId is allowed to access the level (creator or published),
+    ///               and returns the world layer of the level
+    ///
+    /// @throws IllegalArgumentException if the level does not exist
+    /// @throws IllegalStateException if access is not allowed
+    public WorldLayer getWorldLayerForLevel(String levelId, String userId) {
+
+        Level level = levelRepository.findById(levelId)
+                .orElseThrow(() -> new IllegalArgumentException("Level not found"));
+
+        // access rule: either creator OR published
+        if (!level.isPublished() && !level.getCreatorSwitchId().equals(userId)) {
+            throw new IllegalStateException("Access denied");
+        }
+
+        // returns defensive copy (already handled inside Level)
+        return level.getWorldLayer();
     }
 }
