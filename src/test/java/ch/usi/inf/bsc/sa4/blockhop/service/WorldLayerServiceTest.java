@@ -2,13 +2,15 @@ package ch.usi.inf.bsc.sa4.blockhop.service;
 
 import ch.usi.inf.bsc.sa4.blockhop.model.Position;
 import ch.usi.inf.bsc.sa4.blockhop.model.WorldLayer;
+import ch.usi.inf.bsc.sa4.blockhop.repository.LevelRepository;
+
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
-
+import org.mockito.Mockito;
 
 import java.util.Random;
 import java.util.stream.Stream;
@@ -18,9 +20,8 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class WorldLayerServiceTest {
 
-    private final WorldLayerService service = new WorldLayerService();
-
-
+    private final LevelRepository levelRepository = Mockito.mock(LevelRepository.class);
+    private final WorldLayerService service = new WorldLayerService(levelRepository);
 
     @Nested
     @DisplayName("getTileAtById")
@@ -41,7 +42,6 @@ class WorldLayerServiceTest {
 
         }
 
-
         @Test
         @DisplayName("should throw IllegalArgumentException for out of bound coordinates")
         void throwsIfCoordinatesInvalid() {
@@ -51,11 +51,9 @@ class WorldLayerServiceTest {
 
             IllegalArgumentException exception = assertThrows(
                     IllegalArgumentException.class,
-                    () -> service.getTileAt(world, pos)
-            );
+                    () -> service.getTileAt(world, pos));
 
             assertEquals("Position " + pos + " is outside the map boundaries.", exception.getMessage());
-
 
         }
 
@@ -68,13 +66,12 @@ class WorldLayerServiceTest {
 
         static Stream<Arguments> coordinateProvider() {
             return Stream.of(
-                    Arguments.of(new Position(0,0), true),
-                    Arguments.of(new Position(WorldLayer.WIDTH-1, WorldLayer.HEIGHT-1), true),
-                    Arguments.of(new Position(WorldLayer.WIDTH,WorldLayer.HEIGHT), false),
-                    Arguments.of(new Position(random.nextInt(256),random.nextInt(14)), true),
-                    Arguments.of(new Position(WorldLayer.WIDTH,0), false),
-                    Arguments.of(new Position(0,WorldLayer.HEIGHT), false)
-            );
+                    Arguments.of(new Position(0, 0), true),
+                    Arguments.of(new Position(WorldLayer.WIDTH - 1, WorldLayer.HEIGHT - 1), true),
+                    Arguments.of(new Position(WorldLayer.WIDTH, WorldLayer.HEIGHT), false),
+                    Arguments.of(new Position(random.nextInt(256), random.nextInt(14)), true),
+                    Arguments.of(new Position(WorldLayer.WIDTH, 0), false),
+                    Arguments.of(new Position(0, WorldLayer.HEIGHT), false));
         }
 
         @ParameterizedTest(name = "validateCoordinates({0}) should return {1}")
@@ -104,7 +101,6 @@ class WorldLayerServiceTest {
 
         }
 
-
         @Test
         @DisplayName("throws IllegalArgumentException if coordinates are invalid")
         void throwsIfCoordinatesInvalid() {
@@ -114,8 +110,7 @@ class WorldLayerServiceTest {
 
             IllegalArgumentException exception = assertThrows(
                     IllegalArgumentException.class,
-                    () -> service.setTileAt(world, pos, gid)
-            );
+                    () -> service.setTileAt(world, pos, gid));
 
             assertEquals("Position " + pos + " is outside the map boundaries.", exception.getMessage());
 
@@ -150,8 +145,7 @@ class WorldLayerServiceTest {
 
             IllegalArgumentException exception = assertThrows(
                     IllegalArgumentException.class,
-                    () -> service.clearTileAt(world, pos)
-            );
+                    () -> service.clearTileAt(world, pos));
 
             assertEquals("Position " + pos + " is outside the map boundaries.", exception.getMessage());
 
