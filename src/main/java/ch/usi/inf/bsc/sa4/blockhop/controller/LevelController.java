@@ -269,7 +269,7 @@ public class LevelController {
         return ResponseEntity.ok().build();
     }
 
-    /// Returns the play data for a level if the requesting user is authorised to
+    /// Returns the play data for a level if the requesting user is authorized to
     /// play it. A level is playable by everyone if published, or only by its creator
     /// if unpublished.
     ///
