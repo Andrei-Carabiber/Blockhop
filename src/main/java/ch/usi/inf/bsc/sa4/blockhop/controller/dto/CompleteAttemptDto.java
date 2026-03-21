@@ -4,6 +4,8 @@ import java.time.LocalDateTime;
 
 public record CompleteAttemptDto(
         String userId,
+        String levelId,
         LocalDateTime endedAt
 ) {
 }
+
