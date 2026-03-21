@@ -12,6 +12,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @RestController
@@ -34,12 +35,12 @@ public class AttemptController {
     ///
     private AttemptDto toDto(Attempt attempt) {
         return new AttemptDto(
-                attempt.getId(),
+                Optional.ofNullable(attempt.getId()), // Safely wraps the potentially null ID
                 attempt.getUserId(),
                 attempt.getLevelId(),
                 attempt.isCompleted(),
                 attempt.getStartedAt(),
-                attempt.getEndedAt().orElse(null)
+                attempt.getEndedAt()
         );
     }
 
