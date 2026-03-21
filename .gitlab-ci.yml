@@ -32,8 +32,7 @@ javadoc_job:
 test_job:
   stage: test
   script: 
-    - export MONGODB_URI=$MONGODB_URI
-    - gradle test
+    - MONGODB_URI=$MONGODB_URI gradle test
 
 pages:
   stage: deploy
