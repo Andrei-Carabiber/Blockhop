@@ -23,9 +23,9 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
 @WebMvcTest(LevelController.class)
-@AutoConfigureRestTestClient
 @DisplayName("The level controller")
-@Import(SecurityConfiguration.class)
+@AutoConfigureRestTestClient
+@Import({SecurityConfiguration.class, MockMvcDefaultsTestConfiguration.class})
 public class LevelControllerTest2 {
 
     @MockitoBean
@@ -36,10 +36,12 @@ public class LevelControllerTest2 {
 
     @Test
     @DisplayName("POST /levels should create a level with 200 OK")
+    @AutoConfigureRestTestClient
     @WithMockUser(username = "User1")
     public void testPostCreateLevel() {
         CreateLevelDto dto = new CreateLevelDto("Level1", "User1", "", new WorldLayer(), new ObjectLayer(), new ClearConditionDto("NONE", 0));
 
+        // This is probably a little broad :)
         when(levelService.createLevel(any(), any(), any(), any(), any(), any())).thenReturn(new Level("Level1", "User1", "", new WorldLayer(), new ObjectLayer(), new ClearCondition()));
 
         restTestClient.post().uri("/levels").body(dto).exchange().expectStatus().isCreated();
