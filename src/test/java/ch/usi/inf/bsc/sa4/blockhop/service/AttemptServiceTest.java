@@ -2,6 +2,7 @@ package ch.usi.inf.bsc.sa4.blockhop.service;
 
 import ch.usi.inf.bsc.sa4.blockhop.model.*;
 import ch.usi.inf.bsc.sa4.blockhop.repository.AttemptRepository;
+import ch.usi.inf.bsc.sa4.blockhop.repository.LevelRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -12,6 +13,7 @@ import org.mockito.Mockito;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.stream.Stream;
 
@@ -26,31 +28,39 @@ public class AttemptServiceTest {
     private static final String LEVEL_ID   = "level-abc";
     private static final String CREATOR_ID = "creator-456";
 
-    private static final LocalDateTime START     = LocalDateTime.of(2024, 1, 1, 10, 0, 0);
-    private static final LocalDateTime END       = LocalDateTime.of(2024, 1, 1, 11, 0, 0);
-    private static final LocalDateTime LAST_EDIT = LocalDateTime.of(2024, 1, 1, 9, 0, 0);
+    private static final LocalDateTime START = LocalDateTime.of(2024, 1, 1, 10, 0, 0);
+    private static final LocalDateTime END   = LocalDateTime.of(2024, 1, 1, 11, 0, 0);
 
     private AttemptRepository attemptRepository;
+    private LevelRepository levelRepository;
     private AttemptService attemptService;
-
-    // Use Mockito mocks for Level so getId() returns a controlled value
     private Level publishedLevel;
     private Level unpublishedLevel;
+    private Level unpublishedLevelByCreator;
 
     @BeforeEach
     public void setUp() {
         attemptRepository = Mockito.mock(AttemptRepository.class);
-        attemptService = new AttemptService(attemptRepository);
+        levelRepository = Mockito.mock(LevelRepository.class);
+        attemptService = new AttemptService(attemptRepository, levelRepository);
 
         publishedLevel = Mockito.mock(Level.class);
         when(publishedLevel.getId()).thenReturn(LEVEL_ID);
         when(publishedLevel.isPublished()).thenReturn(true);
         when(publishedLevel.getCreatorSwitchId()).thenReturn(CREATOR_ID);
         when(publishedLevel.getClearCondition()).thenReturn(new ClearCondition());
+        when(publishedLevel.needsRecompletionBeforePublish()).thenReturn(false);
 
         unpublishedLevel = Mockito.mock(Level.class);
         when(unpublishedLevel.getId()).thenReturn("level-unpublished");
         when(unpublishedLevel.isPublished()).thenReturn(false);
+        when(unpublishedLevel.getCreatorSwitchId()).thenReturn(CREATOR_ID);
+
+        unpublishedLevelByCreator = Mockito.mock(Level.class);
+        when(unpublishedLevelByCreator.getId()).thenReturn(LEVEL_ID);
+        when(unpublishedLevelByCreator.isPublished()).thenReturn(false);
+        when(unpublishedLevelByCreator.getCreatorSwitchId()).thenReturn(USER_ID);
+        when(unpublishedLevelByCreator.getClearCondition()).thenReturn(new ClearCondition());
     }
 
 
@@ -70,8 +80,17 @@ public class AttemptServiceTest {
     }
 
     @Test
-    @DisplayName("startAttempt() throws when the level is not published")
-    public void startAttemptOnUnpublishedLevel() {
+    @DisplayName("startAttempt() allows the creator to attempt their own unpublished level")
+    public void startAttemptCreatorOnUnpublishedLevel() {
+        Attempt saved = new Attempt(USER_ID, LEVEL_ID, START);
+        when(attemptRepository.save(any(Attempt.class))).thenReturn(saved);
+
+        assertDoesNotThrow(() -> attemptService.startAttempt(USER_ID, unpublishedLevelByCreator));
+    }
+
+    @Test
+    @DisplayName("startAttempt() throws when a non-creator attempts an unpublished level")
+    public void startAttemptNonCreatorOnUnpublishedLevel() {
         assertThrows(IllegalArgumentException.class,
                 () -> attemptService.startAttempt(USER_ID, unpublishedLevel));
     }
@@ -97,7 +116,7 @@ public class AttemptServiceTest {
     public void completeAttemptNotFound() {
         when(attemptRepository.findById("missing")).thenReturn(Optional.empty());
 
-        assertThrows(IllegalArgumentException.class,
+        assertThrows(NoSuchElementException.class,
                 () -> attemptService.completeAttempt("missing", publishedLevel, END));
     }
 
@@ -142,34 +161,19 @@ public class AttemptServiceTest {
     /* hasCreatorCompletedLevelFromScratch */
 
     @Test
-    @DisplayName("hasCreatorCompletedLevelFromScratch() returns true when creator has a successful attempt after last edit")
-    public void creatorCompletedAfterLastEdit() {
-        Attempt successful = new Attempt(CREATOR_ID, LEVEL_ID, true, START, Optional.of(END));
-        when(attemptRepository.findAllByUserIdAndLevelIdAndCompletedTrue(CREATOR_ID, LEVEL_ID))
-                .thenReturn(List.of(successful));
+    @DisplayName("hasCreatorCompletedLevelFromScratch() returns true when needsRecompletionBeforePublish is false")
+    public void creatorCompletedFromScratch() {
+        when(publishedLevel.needsRecompletionBeforePublish()).thenReturn(false);
 
-        assertTrue(attemptService.hasCreatorCompletedLevelFromScratch(publishedLevel, LAST_EDIT));
+        assertTrue(attemptService.hasCreatorCompletedLevelFromScratch(publishedLevel));
     }
 
     @Test
-    @DisplayName("hasCreatorCompletedLevelFromScratch() returns false when creator attempt started before last edit")
-    public void creatorCompletedBeforeLastEdit() {
-        LocalDateTime beforeEdit = LocalDateTime.of(2024, 1, 1, 8, 0, 0);
-        Attempt oldAttempt = new Attempt(CREATOR_ID, LEVEL_ID, true,
-                beforeEdit, Optional.of(beforeEdit.plusHours(1)));
-        when(attemptRepository.findAllByUserIdAndLevelIdAndCompletedTrue(CREATOR_ID, LEVEL_ID))
-                .thenReturn(List.of(oldAttempt));
+    @DisplayName("hasCreatorCompletedLevelFromScratch() returns false when needsRecompletionBeforePublish is true")
+    public void creatorHasNotCompletedFromScratch() {
+        when(publishedLevel.needsRecompletionBeforePublish()).thenReturn(true);
 
-        assertFalse(attemptService.hasCreatorCompletedLevelFromScratch(publishedLevel, LAST_EDIT));
-    }
-
-    @Test
-    @DisplayName("hasCreatorCompletedLevelFromScratch() returns false when no successful attempts exist")
-    public void creatorNoSuccessfulAttempts() {
-        when(attemptRepository.findAllByUserIdAndLevelIdAndCompletedTrue(CREATOR_ID, LEVEL_ID))
-                .thenReturn(List.of());
-
-        assertFalse(attemptService.hasCreatorCompletedLevelFromScratch(publishedLevel, LAST_EDIT));
+        assertFalse(attemptService.hasCreatorCompletedLevelFromScratch(publishedLevel));
     }
 
 
@@ -313,8 +317,8 @@ public class AttemptServiceTest {
     /* validateAttempt */
 
     @Test
-    @DisplayName("validateAttempt() throws when the level is not published")
-    public void testValidateAttemptUnpublished() {
+    @DisplayName("validateAttempt() throws when a non-creator attempts an unpublished level")
+    public void testValidateAttemptUnpublishedNonCreator() {
         assertThrows(IllegalArgumentException.class,
                 () -> attemptService.validateAttempt(USER_ID, unpublishedLevel));
     }
@@ -323,5 +327,11 @@ public class AttemptServiceTest {
     @DisplayName("validateAttempt() does not throw for a published level")
     public void testValidateAttemptPublished() {
         assertDoesNotThrow(() -> attemptService.validateAttempt(USER_ID, publishedLevel));
+    }
+
+    @Test
+    @DisplayName("validateAttempt() does not throw when the creator attempts their own unpublished level")
+    public void testValidateAttemptCreatorUnpublished() {
+        assertDoesNotThrow(() -> attemptService.validateAttempt(USER_ID, unpublishedLevelByCreator));
     }
 }

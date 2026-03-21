@@ -5,57 +5,74 @@ import ch.usi.inf.bsc.sa4.blockhop.model.ClearCondition;
 import ch.usi.inf.bsc.sa4.blockhop.model.ClearConditionType;
 import ch.usi.inf.bsc.sa4.blockhop.model.Level;
 import ch.usi.inf.bsc.sa4.blockhop.repository.AttemptRepository;
+import ch.usi.inf.bsc.sa4.blockhop.repository.LevelRepository;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.NoSuchElementException;
 
 @Service
 public class AttemptService {
 
     private final AttemptRepository attemptRepository;
+    private final LevelRepository levelRepository;
 
-    public AttemptService(AttemptRepository attemptRepository) {
+    public AttemptService(AttemptRepository attemptRepository, LevelRepository levelRepository) {
         this.attemptRepository = attemptRepository;
+        this.levelRepository = levelRepository;
     }
 
     /// Creates a new in-progress attempt for a user on a specific level.
+    /// The level must be published, unless the user is the creator of the level,
+    /// in which case they may attempt their own unpublished level.
     ///
     /// @spec.requires nothing
     /// @spec.modifies this
     /// @spec.effects creates and persists a new in-progress attempt for the given user and level
-    /// @param userId  the id of the user starting the attempt
-    /// @param level   the level being attempted
+    /// @param userId the id of the user starting the attempt
+    /// @param level  the level being attempted
     /// @return the newly created and saved attempt
-    /// @throws IllegalArgumentException if the level is not published
+    /// @throws IllegalArgumentException if the level is not published and the user is not the creator
     ///
     public Attempt startAttempt(String userId, Level level) {
-        validateAttempt(userId, level);
+        if (!level.isPublished() && !userId.equals(level.getCreatorSwitchId())) {
+            throw new IllegalArgumentException("Cannot attempt an unpublished level");
+        }
         Attempt attempt = new Attempt(userId, level.getId(), LocalDateTime.now());
         return attemptRepository.save(attempt);
     }
 
     /// Marks an attempt as completed and evaluates whether it satisfies the level's clear condition.
+    /// If the creator successfully completes their own level, the level's needsRecompletionBeforePublish
+    /// flag is set to false and the level is persisted.
     ///
     /// @spec.requires nothing
-    /// @spec.modifies the attempt with the given id
-    /// @spec.effects sets the attempt as completed if the clear condition is met, persists it
+    /// @spec.modifies the attempt with the given id, and possibly the level's recompletion flag
+    /// @spec.effects sets the attempt as completed, persists it, and updates and persists the level's
+    ///               needsRecompletionBeforePublish flag if the creator completed it successfully
     /// @param attemptId the id of the attempt to complete
     /// @param level     the level associated with the attempt
     /// @param endedAt   the time the attempt was completed
     /// @return the updated attempt
-    /// @throws IllegalArgumentException if the attempt is not found,
-    ///                                  or if the attempt does not belong to the given level
+    /// @throws NoSuchElementException   if the attempt is not found
+    /// @throws IllegalArgumentException if the attempt does not belong to the given level
     ///
     public Attempt completeAttempt(String attemptId, Level level, LocalDateTime endedAt) {
         Attempt attempt = attemptRepository.findById(attemptId)
-                .orElseThrow(() -> new IllegalArgumentException("Attempt not found"));
+                .orElseThrow(() -> new NoSuchElementException("Attempt not found"));
 
         if (!attempt.getLevelId().equals(level.getId())) {
             throw new IllegalArgumentException("Attempt does not belong to this level");
         }
 
         attempt.complete(endedAt);
+
+        if (attempt.getUserId().equals(level.getCreatorSwitchId()) && isSuccessful(attempt, level)) {
+            level.setNeedsRecompletionBeforePublish(false);
+            levelRepository.save(level);
+        }
+
         return attemptRepository.save(attempt);
     }
 
@@ -72,23 +89,18 @@ public class AttemptService {
         return attemptRepository.findAllByUserIdAndLevelId(userId, levelId);
     }
 
-    /// Verifies whether the creator has successfully completed the current version of the level
-    /// from scratch, meaning there is at least one successful attempt that started after the
-    /// level was last edited.
+    /// Verifies whether the creator has successfully completed the current version
+    /// of the level from scratch. This is determined by whether the level's
+    /// needsRecompletionBeforePublish flag is false.
     ///
     /// @spec.requires nothing
     /// @spec.modifies nothing
-    /// @spec.effects returns true if the creator has a successful attempt started after lastEditedAt
-    /// @param level        the level to check
-    /// @param lastEditedAt the time the level was last edited
-    /// @return true if the creator has completed the current version of the level from scratch
+    /// @spec.effects returns true if the creator has completed the current version of the level
+    /// @param level the level to check
+    /// @return true if the creator has completed the current version from scratch, false otherwise
     ///
-    public boolean hasCreatorCompletedLevelFromScratch(Level level, LocalDateTime lastEditedAt) {
-        List<Attempt> successfulAttempts = attemptRepository
-                .findAllByUserIdAndLevelIdAndCompletedTrue(level.getCreatorSwitchId(), level.getId());
-
-        return successfulAttempts.stream()
-                .anyMatch(attempt -> attempt.getStartedAt().isAfter(lastEditedAt));
+    public boolean hasCreatorCompletedLevelFromScratch(Level level) {
+        return !level.needsRecompletionBeforePublish();
     }
 
     /// Determines whether an attempt is successful.
@@ -130,13 +142,13 @@ public class AttemptService {
     ///
     /// @spec.requires nothing
     /// @spec.modifies nothing
-    /// @spec.effects throws if the level is not published
+    /// @spec.effects throws if the user cannot attempt the level
     /// @param userId the id of the user
     /// @param level  the level to validate
-    /// @throws IllegalArgumentException if the level is not published
+    /// @throws IllegalArgumentException if the level is not published and the user is not the creator
     ///
     public void validateAttempt(String userId, Level level) {
-        if (!level.isPublished()) {
+        if (!level.isPublished() && !userId.equals(level.getCreatorSwitchId())) {
             throw new IllegalArgumentException("Cannot attempt an unpublished level");
         }
     }
