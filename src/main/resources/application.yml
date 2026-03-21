@@ -1,10 +1,13 @@
 spring:
+
+  config:
+    import: optional:file:.env[.properties]
+ 
   application:
     name: blockhop
 
-  data:
-    mongodb:
-      uri: ${MONGODB_URI}
+  mongodb:
+    uri: ${MONGODB_URI}
     
   security:
     oauth2:
