@@ -2,6 +2,7 @@ image: gradle:jdk25
 
 variables:
   GRADLE_OPTS: "-Dorg.gradle.daemon=false"
+  MONGODB_URI: "mongodb://mongo:27017/blockhop_test"
 
 stages:
   - build
@@ -31,8 +32,9 @@ javadoc_job:
 
 test_job:
   stage: test
-  script: 
-    - MONGODB_URI=$MONGODB_URI gradle test
+  services:
+    - mongo:latest
+  script: gradle test
 
 pages:
   stage: deploy
