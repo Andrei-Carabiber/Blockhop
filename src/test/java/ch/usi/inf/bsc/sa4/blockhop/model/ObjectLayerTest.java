@@ -10,6 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertNotSame;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.NoSuchElementException;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -177,10 +178,10 @@ public class ObjectLayerTest {
             );
         }
 
-        @ParameterizedTest(name = "getObjectAt(Position {1}) should throw an IllegalArgumentException")
+        @ParameterizedTest(name = "getObjectAt(Position {1}) should throw an NoSuchElementException")
         @MethodSource("getObjectAtInvalidProvider")
         public void testGetObjectAtInvalidPosition(ObjectLayer objectLayer, Position position) {
-            assertThrows(IllegalArgumentException.class, () -> objectLayer.getObjectAt(position));
+            assertThrows(NoSuchElementException.class, () -> objectLayer.getObjectAt(position));
         }
     }
 
