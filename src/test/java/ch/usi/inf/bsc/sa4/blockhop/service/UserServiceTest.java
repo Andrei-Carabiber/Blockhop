@@ -68,7 +68,7 @@ class UserServiceTest {
             User user = new User("switch-789", "lmaooo");
             when(userRepository.findById("switch-789")).thenReturn(Optional.of(user));
 
-            UserProfileDto result = userService.getUserProfile("switch-789");
+            UserProfileDto result = userService.getUserProfile("switch-789").get();
 
             assertEquals("switch-789", result.getSwitchId());
             assertEquals("lmaooo", result.getUsername());
@@ -76,13 +76,11 @@ class UserServiceTest {
         }
 
         @Test
-        @DisplayName("throws IllegalArgumentException when the user does not exist")
-        void throwsWhenUserDoesNotExist() {
+        @DisplayName("return empty Optional when the user does not exist")
+        void returnsEmptyOptionalWhenUserDoesNotExist() {
             when(userRepository.findById("missing-user")).thenReturn(Optional.empty());
 
-            IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> userService.getUserProfile("missing-user"));
-
-            assertEquals("User with SwitchID missing-user not found", exception.getMessage());
+            assertEquals(Optional.empty(), userService.getUserProfile("missing-user"));
             verify(userRepository).findById("missing-user");
         }
     }
@@ -97,7 +95,7 @@ class UserServiceTest {
             User user = new User("switch-999", "alboda");
             when(userRepository.findById("switch-999")).thenReturn(Optional.of(user));
 
-            AuthenticatedUserDto result = userService.getAuthenticatedUser("switch-999");
+            AuthenticatedUserDto result = userService.getAuthenticatedUser("switch-999").get();
 
             assertEquals("switch-999", result.getSwitchId());
             assertEquals("alboda", result.getUsername());
@@ -105,13 +103,11 @@ class UserServiceTest {
         }
 
         @Test
-        @DisplayName("throws IllegalArgumentException when the authenticated user does not exist")
-        void throwsWhenAuthenticatedUserDoesNotExist() {
+        @DisplayName("return empty Optional when the authenticated user does not exist")
+        void returnsEmptyOptionalWhenAuthenticatedUserDoesNotExist() {
             when(userRepository.findById("unknown-user")).thenReturn(Optional.empty());
 
-            IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> userService.getAuthenticatedUser("unknown-user"));
-
-            assertEquals("User with SwitchID unknown-user not found", exception.getMessage());
+            assertEquals(Optional.empty(), userService.getAuthenticatedUser("unknown-user"));
             verify(userRepository).findById("unknown-user");
         }
     }

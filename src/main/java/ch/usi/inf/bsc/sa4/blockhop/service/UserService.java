@@ -43,26 +43,36 @@ public class UserService {
     /// @spec.modifies nothing
     /// @spec.effects retrieves and returns the profile information of the user
     /// @param switchId the Switch authentication ID of the user
-    /// @return UserProfileDto containing the user's profile information
-    /// @throws IllegalArgumentException if user is not found
+    /// @return an optional UserProfileDto containing the user's profile information
+    ///         empty option if user is not found
     ///
-    public UserProfileDto getUserProfile(String switchId) {
+    public Optional<UserProfileDto> getUserProfile(String switchId) {
         Optional<User> userOptional = userRepository.findById(switchId);
         
         if (userOptional.isEmpty()) {
-            throw new IllegalArgumentException("User with SwitchID " + switchId + " not found");
+            return Optional.empty();
         }
 
-        return new UserProfileDto(switchId, userOptional.get().getUsername());
+        return Optional.of(new UserProfileDto(switchId, userOptional.get().getUsername()));
     }
 
-    public AuthenticatedUserDto getAuthenticatedUser(String switchId) { 
+
+    /// Returns the profile information of the authenticated user.
+    ///
+    /// @spec.requires user must exist in the database
+    /// @spec.modifies nothing
+    /// @spec.effects retrieves and returns the profile information of the user
+    /// @param switchId the Switch authentication ID of the user
+    /// @return an optional UserProfileDto containing the user's profile information
+    ///         empty option if user is not found
+    ///
+    public Optional<AuthenticatedUserDto> getAuthenticatedUser(String switchId) { 
         Optional<User> userOptional = userRepository.findById(switchId);
         
         if (userOptional.isEmpty()) {
-            throw new IllegalArgumentException("User with SwitchID " + switchId + " not found");
+            return Optional.empty();
         }
 
-        return new AuthenticatedUserDto(switchId, userOptional.get().getUsername());
+        return Optional.of(new AuthenticatedUserDto(switchId, userOptional.get().getUsername()));
     }
 }
