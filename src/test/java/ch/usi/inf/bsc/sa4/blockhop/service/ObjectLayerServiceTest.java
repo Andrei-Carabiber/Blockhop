@@ -323,7 +323,7 @@ public class ObjectLayerServiceTest {
     }
 
     @Nested
-    public class addObjectToLevelMethod {
+    public class AddObjectToLevelMethod {
         @Test
         @DisplayName("addObjectToLevel() should return the updated object layer of the level with the new placed object")
         public void testAddObjectToLevel() {
@@ -454,7 +454,7 @@ public class ObjectLayerServiceTest {
     }
 
     @Nested
-    public class removeObject {
+    public class RemoveObject {
 
         @Test
         @DisplayName("removeObject() should return a layer without the removed object")
@@ -493,7 +493,7 @@ public class ObjectLayerServiceTest {
     }
 
     @Nested
-    public class removeObjectFromLevelMethod {
+    public class RemoveObjectFromLevelMethod {
         @Test
         @DisplayName("removeObjectFromLevel() should return the updated object layer of the level that should not contain" +
                 "the placed object at the given position")
