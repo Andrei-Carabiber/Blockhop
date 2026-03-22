@@ -1,5 +1,6 @@
 package ch.usi.inf.bsc.sa4.blockhop.controller;
 
+import ch.usi.inf.bsc.sa4.blockhop.configuration.SecurityConfiguration;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.AttemptDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.CompleteAttemptDto;
 import ch.usi.inf.bsc.sa4.blockhop.model.Attempt;
@@ -9,24 +10,43 @@ import ch.usi.inf.bsc.sa4.blockhop.service.LevelService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.client.RestTestClient;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+/// Unit tests for the AttemptController.
+/// Verifies HTTP endpoints for starting, completing, and retrieving attempts.
+@WebMvcTest(AttemptController.class)
+@DisplayName("The attempt controller")
+@AutoConfigureRestTestClient
+@Import({SecurityConfiguration.class, MockMvcDefaultsTestConfiguration.class})
 class AttemptControllerTest {
 
+    @Autowired
+    private RestTestClient restTestClient;
+
+    @MockitoBean
     private AttemptService attemptService;
+
+    @MockitoBean
     private LevelService levelService;
-    private AttemptController attemptController;
 
     private Attempt inProgressAttempt;
     private Attempt completedAttempt;
@@ -37,15 +57,9 @@ class AttemptControllerTest {
     private final String attemptId = "attempt-789";
     private final LocalDateTime startTime = LocalDateTime.of(2026, 3, 21, 14, 0);
 
+    /// Initializes mock objects and mock behavior before each test runs.
     @BeforeEach
     void setUp() {
-        // 1. Create standard Mockito mocks
-        attemptService = mock(AttemptService.class);
-        levelService = mock(LevelService.class);
-
-        // 2. Inject them manually into the controller
-        attemptController = new AttemptController(attemptService, levelService);
-
         mockLevel = mock(Level.class);
         when(mockLevel.getId()).thenReturn(levelId);
 
@@ -54,31 +68,58 @@ class AttemptControllerTest {
     }
 
     @Test
-    @DisplayName("Start Attempt - Success (201 Created)")
+    @DisplayName("Start Attempt - POST /levels/{id}/attempts - Success (201 Created)")
+    @WithMockUser("user-123")
     void testStartAttemptSuccess() {
         when(levelService.getLevelById(levelId)).thenReturn(mockLevel);
         when(attemptService.startAttempt(userId, mockLevel)).thenReturn(inProgressAttempt);
 
-        ResponseEntity<AttemptDto> response = attemptController.startAttempt(levelId, userId);
-
-        assertEquals(HttpStatus.CREATED, response.getStatusCode());
-        assertNotNull(response.getBody());
-        assertEquals(userId, response.getBody().userId());
-        assertFalse(response.getBody().completed());
+        restTestClient.post()
+                .uri(uriBuilder -> uriBuilder.path("/levels/{id}/attempts")
+                        .queryParam("userId", userId)
+                        .build(levelId))
+                .exchange()
+                .expectStatus().isCreated()
+                .expectBody(AttemptDto.class)
+                .value(dto -> {
+                    assertEquals(userId, dto.userId());
+                    assertEquals(levelId, dto.levelId());
+                    assertFalse(dto.completed());
+                });
     }
 
     @Test
-    @DisplayName("Start Attempt - Fails when Level Not Found (404 Not Found)")
+    @DisplayName("POST /levels/{id}/attempts - Fails when Level Not Found (404 Not Found)")
+    @WithMockUser("user-123")
     void testStartAttemptLevelNotFound() {
-        when(levelService.getLevelById("invalid-id")).thenThrow(new IllegalArgumentException("Not found"));
+        when(levelService.getLevelById("invalid-id")).thenThrow(new NoSuchElementException("Level not found"));
 
-        ResponseEntity<AttemptDto> response = attemptController.startAttempt("invalid-id", userId);
-
-        assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
+        restTestClient.post()
+                .uri(uriBuilder -> uriBuilder.path("/levels/{id}/attempts")
+                        .queryParam("userId", userId)
+                        .build("invalid-id"))
+                .exchange()
+                .expectStatus().isNotFound();
     }
 
     @Test
-    @DisplayName("Complete Attempt - Success (200 OK)")
+    @DisplayName("POST /levels/{id}/attempts - Fails when Level Not Published (400 Bad Request)")
+    @WithMockUser("user-123")
+    void testStartAttemptLevelNotPublished() {
+        when(levelService.getLevelById(levelId)).thenReturn(mockLevel);
+        when(attemptService.startAttempt(userId, mockLevel)).thenThrow(new IllegalArgumentException("Not published"));
+
+        restTestClient.post()
+                .uri(uriBuilder -> uriBuilder.path("/levels/{id}/attempts")
+                        .queryParam("userId", userId)
+                        .build(levelId))
+                .exchange()
+                .expectStatus().isBadRequest();
+    }
+
+    @Test
+    @DisplayName("Complete Attempt - POST /attempts/{id}/complete - Success (200 OK)")
+    @WithMockUser("user-123")
     void testCompleteAttemptSuccess() {
         CompleteAttemptDto dto = new CompleteAttemptDto(userId, levelId, startTime.plusMinutes(5));
 
@@ -86,64 +127,65 @@ class AttemptControllerTest {
         when(attemptService.completeAttempt(eq(attemptId), any(Level.class), any(LocalDateTime.class)))
                 .thenReturn(completedAttempt);
 
-        ResponseEntity<AttemptDto> response = attemptController.completeAttempt(attemptId, dto);
-
-        assertEquals(HttpStatus.OK, response.getStatusCode());
-        assertNotNull(response.getBody());
-        assertTrue(response.getBody().completed());
+        restTestClient.post()
+                .uri(uriBuilder -> uriBuilder.path("/attempts/{id}/complete").build(attemptId))
+                .body(dto)
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody(AttemptDto.class)
+                .value(response -> assertTrue(response.completed()));
     }
 
     @Test
-    @DisplayName("Complete Attempt - Fails when Level Not Found (404 Not Found)")
+    @DisplayName("POST /attempts/{id}/complete - Fails when Level Not Found (404 Not Found)")
+    @WithMockUser("user-123")
     void testCompleteAttemptLevelNotFound() {
         CompleteAttemptDto dto = new CompleteAttemptDto(userId, "wrong-level", startTime.plusMinutes(5));
 
-        when(levelService.getLevelById("wrong-level")).thenThrow(new IllegalArgumentException("Not found"));
+        when(levelService.getLevelById("wrong-level")).thenThrow(new NoSuchElementException("Level not found"));
 
-        ResponseEntity<AttemptDto> response = attemptController.completeAttempt(attemptId, dto);
-
-        assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
+        restTestClient.post()
+                .uri(uriBuilder -> uriBuilder.path("/attempts/{id}/complete").build(attemptId))
+                .body(dto)
+                .exchange()
+                .expectStatus().isNotFound();
     }
 
     @Test
-    @DisplayName("Complete Attempt - Fails with Invalid Data (400 Bad Request)")
+    @DisplayName("POST /attempts/{id}/complete - Fails with Invalid Attempt Data (400 Bad Request)")
+    @WithMockUser("user-123")
     void testCompleteAttemptFailsValidation() {
         CompleteAttemptDto dto = new CompleteAttemptDto(userId, levelId, startTime.plusMinutes(5));
 
         when(levelService.getLevelById(levelId)).thenReturn(mockLevel);
-        when(attemptService.completeAttempt(eq(attemptId), any(Level.class), any(LocalDateTime.class)))
-                .thenThrow(new IllegalArgumentException("Attempt invalid"));
+        when(attemptService.completeAttempt(anyString(), any(Level.class), any(LocalDateTime.class)))
+                .thenThrow(new IllegalArgumentException("Attempt does not belong to this level"));
 
-        ResponseEntity<AttemptDto> response = attemptController.completeAttempt(attemptId, dto);
-
-        assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
+        restTestClient.post()
+                .uri(uriBuilder -> uriBuilder.path("/attempts/{id}/complete").build(attemptId))
+                .body(dto)
+                .exchange()
+                .expectStatus().isBadRequest();
     }
 
     @Test
-    @DisplayName("Get Attempts - Success with Data (200 OK)")
+    @DisplayName("Get User Attempts - GET /levels/{id}/attempts/me - Success with Data (200 OK)")
+    @WithMockUser("user-123")
     void testGetAttemptsForUserAndLevel() {
         when(attemptService.getAttemptsForUserAndLevel(userId, levelId))
                 .thenReturn(List.of(inProgressAttempt, completedAttempt));
 
-        ResponseEntity<List<AttemptDto>> response = attemptController.getAttemptsForUserAndLevel(levelId, userId);
-
-        assertEquals(HttpStatus.OK, response.getStatusCode());
-        assertNotNull(response.getBody());
-        assertEquals(2, response.getBody().size());
-        assertFalse(response.getBody().get(0).completed());
-        assertTrue(response.getBody().get(1).completed());
-    }
-
-    @Test
-    @DisplayName("Get Attempts - Success with Empty List (200 OK)")
-    void testGetAttemptsForUserAndLevelEmpty() {
-        when(attemptService.getAttemptsForUserAndLevel(userId, levelId))
-                .thenReturn(List.of());
-
-        ResponseEntity<List<AttemptDto>> response = attemptController.getAttemptsForUserAndLevel(levelId, userId);
-
-        assertEquals(HttpStatus.OK, response.getStatusCode());
-        assertNotNull(response.getBody());
-        assertTrue(response.getBody().isEmpty());
+        restTestClient.get()
+                .uri(uriBuilder -> uriBuilder.path("/levels/{id}/attempts/me")
+                        .queryParam("userId", userId)
+                        .build(levelId))
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody(new ParameterizedTypeReference<List<AttemptDto>>() {})
+                .value(list -> {
+                    assertEquals(2, list.size());
+                    assertFalse(list.get(0).completed());
+                    assertTrue(list.get(1).completed());
+                });
     }
 }

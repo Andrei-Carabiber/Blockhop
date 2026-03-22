@@ -15,12 +15,18 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+/// REST controller for managing level attempts.
+/// Exposes endpoints to start, complete, and retrieve user attempts for specific levels.
 @RestController
 public class AttemptController {
 
     private final AttemptService attemptService;
     private final LevelService levelService;
 
+    /// Constructs a new AttemptController with the required services.
+    ///
+    /// @param attemptService the service handling attempt-related business logic
+    /// @param levelService   the service handling level-related business logic
     @Autowired
     public AttemptController(AttemptService attemptService, LevelService levelService) {
         this.attemptService = attemptService;
@@ -29,13 +35,11 @@ public class AttemptController {
 
     /// Helper method to map an Attempt domain model to an AttemptDto.
     ///
-    /// @spec.effects returns a new AttemptDto mapped from the provided Attempt
-    /// @param attempt the Attempt object
-    /// @return the mapped AttemptDto
-    ///
+    /// @param attempt the domain model to map
+    /// @return the corresponding Data Transfer Object (DTO) safely wrapping the data
     private AttemptDto toDto(Attempt attempt) {
         return new AttemptDto(
-                Optional.ofNullable(attempt.getId()), // Safely wraps the potentially null ID
+                Optional.ofNullable(attempt.getId()),
                 attempt.getUserId(),
                 attempt.getLevelId(),
                 attempt.isCompleted(),
@@ -46,65 +50,55 @@ public class AttemptController {
 
     /// Starts a new attempt for the specified level.
     ///
-    /// @spec.effects returns a 201 Created response with the new AttemptDto if successful,
-    ///               or a 400 Bad Request if the level is not found or not published
     /// @param id     the ID of the level to attempt
     /// @param userId the ID of the user starting the attempt
-    /// @return ResponseEntity containing the AttemptDto and appropriate HTTP status
-    ///
+    /// @requires !id.isBlank() && !userId.isBlank()
+    /// @return a ResponseEntity containing the created AttemptDto and an HTTP 201 Created status
     @PostMapping("/levels/{id}/attempts")
     public ResponseEntity<AttemptDto> startAttempt(
             @PathVariable("id") String id,
             @RequestParam String userId) {
-        try {
-            Level level = levelService.getLevelById(id);
-            Attempt attempt = attemptService.startAttempt(userId, level);
-            return ResponseEntity.status(HttpStatus.CREATED).body(toDto(attempt));
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().build();
-        }
+
+        Level level = levelService.getLevelById(id);
+        Attempt attempt = attemptService.startAttempt(userId, level);
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(toDto(attempt));
     }
 
     /// Completes a specific attempt.
     ///
-    /// @spec.effects returns a 200 OK response with the updated AttemptDto if successful,
-    ///               or a 400 Bad Request if the attempt or level is not found, or validation fails
     /// @param id  the ID of the attempt to complete
-    /// @param dto the CompleteAttemptDto containing the levelId and endedAt time
-    /// @return ResponseEntity containing the updated AttemptDto and appropriate HTTP status
-    ///
+    /// @param dto the DTO containing the completion details (e.g., the level ID and end time)
+    /// @requires !id.isBlank()
+    /// @return a ResponseEntity containing the completed AttemptDto and an HTTP 200 OK status
     @PostMapping("/attempts/{id}/complete")
     public ResponseEntity<AttemptDto> completeAttempt(
             @PathVariable("id") String id,
             @RequestBody CompleteAttemptDto dto) {
-        try {
-            Level level = levelService.getLevelById(dto.levelId());
-            Attempt completedAttempt = attemptService.completeAttempt(id, level, dto.endedAt());
-            return ResponseEntity.ok(toDto(completedAttempt));
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().build();
-        }
+
+        Level level = levelService.getLevelById(dto.levelId());
+        Attempt completedAttempt = attemptService.completeAttempt(id, level, dto.endedAt());
+
+        return ResponseEntity.ok(toDto(completedAttempt));
     }
 
-    /// Returns the current user's attempts for the specified level.
+    /// Retrieves the current user's attempts for the specified level.
     ///
-    /// @spec.effects returns a 200 OK response with a list of AttemptDto objects for the user and level
     /// @param id     the ID of the level
-    /// @param userId the ID of the current user
-    /// @return ResponseEntity containing the list of AttemptDtos
-    ///
+    /// @param userId the ID of the user whose attempts are being requested
+    /// @requires !id.isBlank() && !userId.isBlank()
+    /// @return a ResponseEntity containing a list of AttemptDto and an HTTP 200 OK status
     @GetMapping("/levels/{id}/attempts/me")
     public ResponseEntity<List<AttemptDto>> getAttemptsForUserAndLevel(
             @PathVariable("id") String id,
             @RequestParam String userId) {
-        try {
-            List<Attempt> attempts = attemptService.getAttemptsForUserAndLevel(userId, id);
-            List<AttemptDto> dtos = attempts.stream()
-                    .map(this::toDto)
-                    .collect(Collectors.toList());
-            return ResponseEntity.ok(dtos);
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().build();
-        }
+
+        List<Attempt> attempts = attemptService.getAttemptsForUserAndLevel(userId, id);
+
+        List<AttemptDto> dtos = attempts.stream()
+                .map(this::toDto)
+                .collect(Collectors.toList());
+
+        return ResponseEntity.ok(dtos);
     }
 }
