@@ -1,16 +1,13 @@
 package ch.usi.inf.bsc.sa4.blockhop.service;
 
-import org.springframework.beans.factory.annotation.Autowired;
-import ch.usi.inf.bsc.sa4.blockhop.model.*;
-import ch.usi.inf.bsc.sa4.blockhop.repository.LevelRepository;
-import org.springframework.stereotype.Service;
-
+import ch.usi.inf.bsc.sa4.blockhop.model.Level;
 import ch.usi.inf.bsc.sa4.blockhop.model.ObjectLayer;
 import ch.usi.inf.bsc.sa4.blockhop.model.ObjectType;
 import ch.usi.inf.bsc.sa4.blockhop.model.PlacedObject;
 import ch.usi.inf.bsc.sa4.blockhop.model.Position;
-
-import ch.usi.inf.bsc.sa4.blockhop.model.Level;
+import ch.usi.inf.bsc.sa4.blockhop.repository.LevelRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
 
 import java.util.Map;
 import java.util.NoSuchElementException;
@@ -133,7 +130,7 @@ public class ObjectLayerService {
     /* ADD OBJECT TO LEVEL */
 
     ///
-    /// Adds an ObjectLayer to a Level.
+    /// Adds a placed object to a level's object layer.
     /// @spec.requires nothing.
     /// @spec.modifies the given level (using levelId).
     /// @spec.effects changes the level 'ObjectLayer' by adding a new 'PlacedObject' at a specific position.
@@ -187,7 +184,7 @@ public class ObjectLayerService {
     /* REMOVE OBJECT FROM LEVEL */
 
     ///
-    /// Removes an ObjectLayer from a Level.
+    /// Removes a placed object from a level's object layer.
     /// @spec.requires nothing.
     /// @spec.modifies the given level (using levelId).
     /// @spec.effects changes the level 'ObjectLayer' by removing the 'PlacedObject' at the specific position.
@@ -277,8 +274,7 @@ public class ObjectLayerService {
     /// @spec.requires nothing.
     /// @spec.modifies the level identified by `levelId`.
     /// @spec.effects If the level exists, is unpublished and `userId` matches the creator of the level,
-    /// updates the object property at position `pos`, saves the updated level and returns `true`.
-    /// Otherwise, returns `false`.
+    /// updates the object property at position `pos`, saves the updated level and returns the updated object layer.
     /// @param levelId the id of the level to update.
     /// @param userId the id of the user requesting the update.
     /// @param pos the position of the object to update.

@@ -136,18 +136,14 @@ public class ObjectLayerController {
             @RequestBody UpdateObjectPropertyDto dto) {
 
         Position pos = new Position(x, y);
-
-        PlacedObject object = objectLayerService.getObjectAtForLevel(id, pos);
-
         ObjectType newContent = ObjectType.valueOf(dto.newContent());
         objectLayerService.updateObjectPropertyForLevel(id, dto.userId(), pos, newContent);
-
         PlacedObject updatedObject = objectLayerService.getObjectAtForLevel(id, pos);
 
         ObjectLayerObjectDto objectLayerObjectDto = new ObjectLayerObjectDto(
                 x,
                 y,
-                object.getType(),
+                updatedObject.getType(),
                 updatedObject.getContent()
         );
         return ResponseEntity.ok(objectLayerObjectDto);
