@@ -30,9 +30,19 @@ public class WorldLayerController {
 
 
     // Nicolo
-
-
-    // PATCH
+    /// Updates the worldLayer of an existing unpublished level
+    ///
+    /// @param levelID  the unique ID of the level to update
+    /// @param updateDTO a {@link WorldTileUpdateDTO} containing:
+    ///            - gid: the gid of the tile to place
+    ///            - pos: the position where to place the new tile
+    /// @param authentication the authentication token to retrieve the user id that made the request
+    /// @return ResponseEntity with:
+    /// - 200 OK and the updated {@link WorldLayerDTO} if the update succeeds
+    /// - 403 Forbidden if the user is not the creator
+    /// - 409 Conflict if the level is already published
+    /// - 404 Not Found if the level does not exist
+    /// - 400 Bad request if the position is invalid or if the gid is not a valid ground tile
     @PatchMapping("/levels/{id}/world-layer/tile")
     public ResponseEntity<WorldLayerDTO> updateTileInWorldLayer(
             @PathVariable String levelID,
@@ -48,7 +58,7 @@ public class WorldLayerController {
 
         WorldLayerDTO worldLayerDTO = new WorldLayerDTO(worldLayer.getTiles());
         return ResponseEntity.ok(worldLayerDTO);
-        
+
 
     }
 

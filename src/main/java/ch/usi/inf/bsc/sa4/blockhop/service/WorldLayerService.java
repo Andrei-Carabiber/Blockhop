@@ -28,16 +28,14 @@ public class WorldLayerService {
             21,22,23,24,26,28,31,33,38,39,43,48,49,51,52,53,58,59
     );
     private final LevelRepository levelRepository;
-    private final AttemptRepository attemptRepository;
+
 
     @Autowired
-    public WorldLayerService(LevelRepository levelRepository, AttemptRepository attemptRepository) {
+    public WorldLayerService(LevelRepository levelRepository) {
         this.levelRepository = levelRepository;
-        this.attemptRepository = attemptRepository;
     }
 
 
-    //Nicolo
     /// Retrieves a tile at given position
     ///
     /// @param pos        the position of the tile
@@ -66,6 +64,24 @@ public class WorldLayerService {
 
 
 
+    ///  Updates the world layer for a level and returns the updated world layer
+    ///
+    /// @param levelID a string representing the id of the level
+    /// @param userID a string representing the id of the user
+    /// @param pos the position to modify
+    /// @param gid the gid to place in the position
+    /// @spec.requires
+    ///       - the level must exist
+    ///       - the level must be unpublished
+    ///       - the requesting user must be the creator of the level
+    ///       - the provided position must be within valid bounds
+    ///       - the gid must correspond to a valid ground tile
+    /// @spec.effects saves the new level and changes the worldLayer object related to that level
+    /// @return the updated {@link WorldLayer}
+    /// @throws NoSuchElementException if the level does not exist
+    /// @throws IllegalArgumentException if the position is invalid or if the gid is not a valid ground tile
+    /// @throws SecurityException if the user is not the owner of the level
+    /// @throws IllegalStateException if the level is already published
     public WorldLayer updateWorldLayerTileForLevel(
             final String levelID,
             final String userID,
@@ -85,7 +101,7 @@ public class WorldLayerService {
         if(!validateCoordinates(pos)){
           throw new IllegalArgumentException("Invalid coordinates");
         }
-        if (gid != 0 && !GROUND_GIDS.contains(gid)) {
+        if (!GROUND_GIDS.contains(gid)) {
             throw new IllegalArgumentException("Only ground tiles allowed in world layer");
         }
 
