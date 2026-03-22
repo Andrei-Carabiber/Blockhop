@@ -52,7 +52,7 @@ public class AttemptController {
     ///
     /// @param id     the ID of the level to attempt
     /// @param userId the ID of the user starting the attempt
-    /// @requires !id.isBlank() && !userId.isBlank()
+    /// @spec.requires !id.isBlank() && !userId.isBlank()
     /// @return a ResponseEntity containing the created AttemptDto and an HTTP 201 Created status
     @PostMapping("/levels/{id}/attempts")
     public ResponseEntity<AttemptDto> startAttempt(
@@ -69,7 +69,7 @@ public class AttemptController {
     ///
     /// @param id  the ID of the attempt to complete
     /// @param dto the DTO containing the completion details (e.g., the level ID and end time)
-    /// @requires !id.isBlank()
+    /// @spec.requires !id.isBlank()
     /// @return a ResponseEntity containing the completed AttemptDto and an HTTP 200 OK status
     @PostMapping("/attempts/{id}/complete")
     public ResponseEntity<AttemptDto> completeAttempt(
@@ -86,7 +86,7 @@ public class AttemptController {
     ///
     /// @param id     the ID of the level
     /// @param userId the ID of the user whose attempts are being requested
-    /// @requires !id.isBlank() && !userId.isBlank()
+    /// @spec.requires !id.isBlank() && !userId.isBlank()
     /// @return a ResponseEntity containing a list of AttemptDto and an HTTP 200 OK status
     @GetMapping("/levels/{id}/attempts/me")
     public ResponseEntity<List<AttemptDto>> getAttemptsForUserAndLevel(
