@@ -3,8 +3,11 @@ package ch.usi.inf.bsc.sa4.blockhop.repository;
 import ch.usi.inf.bsc.sa4.blockhop.model.Attempt;
 import org.springframework.data.mongodb.repository.MongoRepository;
 import org.springframework.data.mongodb.repository.Query;
+import org.springframework.data.domain.Sort;
 
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
 
 public interface AttemptRepository extends MongoRepository<Attempt, String> {
 
@@ -37,4 +40,37 @@ public interface AttemptRepository extends MongoRepository<Attempt, String> {
     long countCompletedAttemptsByLevelInPeriod(String levelId,
                                                LocalDateTime startedAt,
                                                LocalDateTime endedAt);
+
+    /// Retrieves all attempts of a specific user for a specific level.
+    ///
+    /// @spec.requires nothing
+    /// @spec.modifies nothing
+    /// @spec.effects returns all attempts matching the given userId and levelId
+    /// @param userId  the id of the user
+    /// @param levelId the id of the level
+    /// @return a list of attempts by the user on the level
+    ///
+    List<Attempt> findAllByUserIdAndLevelId(String userId, String levelId);
+
+    /// Retrieves the most recent attempt of a specific user for a specific level.
+    ///
+    /// @spec.requires nothing
+    /// @spec.modifies nothing
+    /// @spec.effects returns the most recent attempt matching the given userId and levelId
+    /// @param userId  the id of the user
+    /// @param levelId the id of the level
+    /// @return an Optional containing the most recent attempt, or empty if none exists
+    ///
+    Optional<Attempt> findTopByUserIdAndLevelIdOrderByStartedAtDesc(String userId, String levelId);
+
+    /// Retrieves the successful attempts of a specific user for a specific level.
+    ///
+    /// @spec.requires nothing
+    /// @spec.modifies nothing
+    /// @spec.effects returns all completed attempts matching the given userId and levelId
+    /// @param userId  the id of the user
+    /// @param levelId the id of the level
+    /// @return a list of completed attempts by the user on the level
+    ///
+    List<Attempt> findAllByUserIdAndLevelIdAndCompletedTrue(String userId, String levelId);
 }

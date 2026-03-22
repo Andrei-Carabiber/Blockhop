@@ -186,10 +186,15 @@ public class LevelTest {
         @Test
         @DisplayName("toString() works as expected")
         public void toStringTest() {
-            String expected = "Level{id=" + level.getId() + ", title=" + level.getTitle() + ", creatorSwitchId=" + level.getCreatorSwitchId() + ", description=" + level.getDescription() + ", worldLayer=" + level.getWorldLayer()
-                    .toString() + ", objectLayer=" + level.getObjectLayer()
-                    .toString() + ", clearCondition=" + level.getClearCondition()
-                    .toString() + ", published=" + level.isPublished() + '}';
+            String expected = "Level{id=" + level.getId() +
+                    ", title=" + level.getTitle() +
+                    ", creatorSwitchId=" + level.getCreatorSwitchId() +
+                    ", description=" + level.getDescription() +
+                    ", worldLayer=" + level.getWorldLayer().toString() +
+                    ", objectLayer=" + level.getObjectLayer().toString() +
+                    ", clearCondition=" + level.getClearCondition().toString() +
+                    ", published=" + level.isPublished() +
+                    ", needsRecompletionBeforePublish=" + level.needsRecompletionBeforePublish() +'}';
 
             assertEquals(expected, level.toString());
         }
