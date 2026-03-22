@@ -1,0 +1,104 @@
+package ch.usi.inf.bsc.sa4.blockhop.controller;
+
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.AttemptDto;
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.CompleteAttemptDto;
+import ch.usi.inf.bsc.sa4.blockhop.model.Attempt;
+import ch.usi.inf.bsc.sa4.blockhop.model.Level;
+import ch.usi.inf.bsc.sa4.blockhop.service.AttemptService;
+import ch.usi.inf.bsc.sa4.blockhop.service.LevelService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
+/// REST controller for managing level attempts.
+/// Exposes endpoints to start, complete, and retrieve user attempts for specific levels.
+@RestController
+public class AttemptController {
+
+    private final AttemptService attemptService;
+    private final LevelService levelService;
+
+    /// Constructs a new AttemptController with the required services.
+    ///
+    /// @param attemptService the service handling attempt-related business logic
+    /// @param levelService   the service handling level-related business logic
+    @Autowired
+    public AttemptController(AttemptService attemptService, LevelService levelService) {
+        this.attemptService = attemptService;
+        this.levelService = levelService;
+    }
+
+    /// Helper method to map an Attempt domain model to an AttemptDto.
+    ///
+    /// @param attempt the domain model to map
+    /// @return the corresponding Data Transfer Object (DTO) safely wrapping the data
+    private AttemptDto toDto(Attempt attempt) {
+        return new AttemptDto(
+                Optional.ofNullable(attempt.getId()),
+                attempt.getUserId(),
+                attempt.getLevelId(),
+                attempt.isCompleted(),
+                attempt.getStartedAt(),
+                attempt.getEndedAt()
+        );
+    }
+
+    /// Starts a new attempt for the specified level.
+    ///
+    /// @param id     the ID of the level to attempt
+    /// @param userId the ID of the user starting the attempt
+    /// @spec.requires !id.isBlank() && !userId.isBlank()
+    /// @return a ResponseEntity containing the created AttemptDto and an HTTP 201 Created status
+    @PostMapping("/levels/{id}/attempts")
+    public ResponseEntity<AttemptDto> startAttempt(
+            @PathVariable("id") String id,
+            @RequestParam String userId) {
+
+        Level level = levelService.getLevelById(id);
+        Attempt attempt = attemptService.startAttempt(userId, level);
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(toDto(attempt));
+    }
+
+    /// Completes a specific attempt.
+    ///
+    /// @param id  the ID of the attempt to complete
+    /// @param dto the DTO containing the completion details (e.g., the level ID and end time)
+    /// @spec.requires !id.isBlank()
+    /// @return a ResponseEntity containing the completed AttemptDto and an HTTP 200 OK status
+    @PostMapping("/attempts/{id}/complete")
+    public ResponseEntity<AttemptDto> completeAttempt(
+            @PathVariable("id") String id,
+            @RequestBody CompleteAttemptDto dto) {
+
+        Level level = levelService.getLevelById(dto.levelId());
+        Attempt completedAttempt = attemptService.completeAttempt(id, level, dto.endedAt());
+
+        return ResponseEntity.ok(toDto(completedAttempt));
+    }
+
+    /// Retrieves the current user's attempts for the specified level.
+    ///
+    /// @param id     the ID of the level
+    /// @param userId the ID of the user whose attempts are being requested
+    /// @spec.requires !id.isBlank() && !userId.isBlank()
+    /// @return a ResponseEntity containing a list of AttemptDto and an HTTP 200 OK status
+    @GetMapping("/levels/{id}/attempts/me")
+    public ResponseEntity<List<AttemptDto>> getAttemptsForUserAndLevel(
+            @PathVariable("id") String id,
+            @RequestParam String userId) {
+
+        List<Attempt> attempts = attemptService.getAttemptsForUserAndLevel(userId, id);
+
+        List<AttemptDto> dtos = attempts.stream()
+                .map(this::toDto)
+                .collect(Collectors.toList());
+
+        return ResponseEntity.ok(dtos);
+    }
+}
