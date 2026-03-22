@@ -89,9 +89,7 @@ public class WorldLayerService {
             throw new IllegalArgumentException("Only ground tiles allowed in world layer");
         }
 
-//      if(level.completed){
-//          level.setCompleted(false);
-//      }
+        level.setNeedsRecompletionBeforePublish(true);
         level.getWorldLayer().setTile(pos.getX(), pos.getY(), gid);
 
 
