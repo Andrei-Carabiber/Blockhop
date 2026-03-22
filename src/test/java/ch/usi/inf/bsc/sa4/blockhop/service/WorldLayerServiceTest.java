@@ -27,6 +27,7 @@ class WorldLayerServiceTest {
     private WorldLayerService service;
 
 
+    private final LevelRepository levelRepository = Mockito.mock(LevelRepository.class);
 
     @Nested
     @DisplayName("getTileAtById")
@@ -47,7 +48,6 @@ class WorldLayerServiceTest {
 
         }
 
-
         @Test
         @DisplayName("should throw IllegalArgumentException for out of bound coordinates")
         void throwsIfCoordinatesInvalid() {
@@ -57,11 +57,9 @@ class WorldLayerServiceTest {
 
             IllegalArgumentException exception = assertThrows(
                     IllegalArgumentException.class,
-                    () -> service.getTileAt(world, pos)
-            );
+                    () -> service.getTileAt(world, pos));
 
             assertEquals("Position " + pos + " is outside the map boundaries.", exception.getMessage());
-
 
         }
 
@@ -74,13 +72,12 @@ class WorldLayerServiceTest {
 
         static Stream<Arguments> coordinateProvider() {
             return Stream.of(
-                    Arguments.of(new Position(0,0), true),
-                    Arguments.of(new Position(WorldLayer.WIDTH-1, WorldLayer.HEIGHT-1), true),
-                    Arguments.of(new Position(WorldLayer.WIDTH,WorldLayer.HEIGHT), false),
-                    Arguments.of(new Position(random.nextInt(256),random.nextInt(14)), true),
-                    Arguments.of(new Position(WorldLayer.WIDTH,0), false),
-                    Arguments.of(new Position(0,WorldLayer.HEIGHT), false)
-            );
+                    Arguments.of(new Position(0, 0), true),
+                    Arguments.of(new Position(WorldLayer.WIDTH - 1, WorldLayer.HEIGHT - 1), true),
+                    Arguments.of(new Position(WorldLayer.WIDTH, WorldLayer.HEIGHT), false),
+                    Arguments.of(new Position(random.nextInt(256), random.nextInt(14)), true),
+                    Arguments.of(new Position(WorldLayer.WIDTH, 0), false),
+                    Arguments.of(new Position(0, WorldLayer.HEIGHT), false));
         }
 
         @ParameterizedTest(name = "validateCoordinates({0}) should return {1}")
@@ -110,7 +107,6 @@ class WorldLayerServiceTest {
 
         }
 
-
         @Test
         @DisplayName("throws IllegalArgumentException if coordinates are invalid")
         void throwsIfCoordinatesInvalid() {
@@ -120,8 +116,7 @@ class WorldLayerServiceTest {
 
             IllegalArgumentException exception = assertThrows(
                     IllegalArgumentException.class,
-                    () -> service.setTileAt(world, pos, gid)
-            );
+                    () -> service.setTileAt(world, pos, gid));
 
             assertEquals("Position " + pos + " is outside the map boundaries.", exception.getMessage());
 
@@ -156,8 +151,7 @@ class WorldLayerServiceTest {
 
             IllegalArgumentException exception = assertThrows(
                     IllegalArgumentException.class,
-                    () -> service.clearTileAt(world, pos)
-            );
+                    () -> service.clearTileAt(world, pos));
 
             assertEquals("Position " + pos + " is outside the map boundaries.", exception.getMessage());
 
