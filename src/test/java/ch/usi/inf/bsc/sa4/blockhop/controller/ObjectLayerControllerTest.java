@@ -1,5 +1,6 @@
 package ch.usi.inf.bsc.sa4.blockhop.controller;
 
+import ch.usi.inf.bsc.sa4.blockhop.model.ObjectLayer;
 import ch.usi.inf.bsc.sa4.blockhop.model.ObjectType;
 import ch.usi.inf.bsc.sa4.blockhop.model.PlacedObject;
 import ch.usi.inf.bsc.sa4.blockhop.model.Position;
@@ -12,6 +13,9 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+
+import java.util.Map;
+import java.util.NoSuchElementException;
 
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -53,7 +57,7 @@ public class ObjectLayerControllerTest {
 
         when(objectLayerService.validateCoordinates(position)).thenReturn(true);
         when(objectLayerService.getObjectAtForLevel("missing-level", position))
-            .thenThrow(new IllegalArgumentException("Level not found."));
+            .thenThrow(new NoSuchElementException("Level not found."));
 
         mockMvc.perform(get("/levels/missing-level/objects/1/2"))
             .andExpect(status().isNotFound());
@@ -66,7 +70,7 @@ public class ObjectLayerControllerTest {
 
         when(objectLayerService.validateCoordinates(position)).thenReturn(true);
         when(objectLayerService.getObjectAtForLevel("level-1", position))
-            .thenThrow(new IllegalArgumentException("Object Position{x=1, y=2} does not exist."));
+            .thenThrow(new NoSuchElementException("Object does not exist."));
 
         mockMvc.perform(get("/levels/level-1/objects/1/2"))
             .andExpect(status().isNotFound());
@@ -91,7 +95,7 @@ public class ObjectLayerControllerTest {
             "creator-1",
             position,
             ObjectType.COIN_GOLD
-        )).thenReturn(true);
+        )).thenReturn(new ObjectLayer(Map.of(position,updatedObject)));
 
         when(objectLayerService.getObjectAtForLevel("level-1", position))
             .thenReturn(updatedObject);
@@ -156,6 +160,12 @@ public class ObjectLayerControllerTest {
         when(objectLayerService.validateCoordinates(position)).thenReturn(true);
         when(objectLayerService.getObjectAtForLevel("level-1", position))
             .thenReturn(currentObject);
+        when(objectLayerService.updateObjectPropertyForLevel(
+            "level-1",
+            "creator-1",
+            position,
+            ObjectType.COIN_GOLD
+        )).thenThrow(new IllegalArgumentException("Invalid content"));
 
         mockMvc.perform(patch("/levels/level-1/objects/1/2")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -179,16 +189,16 @@ public class ObjectLayerControllerTest {
             .thenReturn(currentObject);
         when(objectLayerService.updateObjectPropertyForLevel(
             "level-1",
-            "creator-1",
+            "not-creator-1",
             position,
             ObjectType.COIN_GOLD
-        )).thenReturn(false);
+        )).thenThrow(new SecurityException(""));
 
         mockMvc.perform(patch("/levels/level-1/objects/1/2")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                     {
-                    "userId": "creator-1",
+                    "userId": "not-creator-1",
                     "newContent": "COIN_GOLD"
                     }
                     """))
@@ -202,7 +212,7 @@ public class ObjectLayerControllerTest {
 
         when(objectLayerService.validateCoordinates(position)).thenReturn(true);
         when(objectLayerService.getObjectAtForLevel("level-1", position))
-            .thenThrow(new IllegalArgumentException("Not found"));
+            .thenThrow(new NoSuchElementException("Not found"));
 
         mockMvc.perform(patch("/levels/level-1/objects/1/2")
                 .contentType(MediaType.APPLICATION_JSON)

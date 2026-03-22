@@ -3,7 +3,6 @@ package ch.usi.inf.bsc.sa4.blockhop.service;
 import org.springframework.beans.factory.annotation.Autowired;
 import ch.usi.inf.bsc.sa4.blockhop.model.*;
 import ch.usi.inf.bsc.sa4.blockhop.repository.LevelRepository;
-import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 
 import ch.usi.inf.bsc.sa4.blockhop.model.ObjectLayer;
@@ -143,12 +142,12 @@ public class ObjectLayerService {
     /// @param position the position of the placed object.
     /// @param placedObject the PlacedObject to be placed.
     /// @throws IllegalArgumentException if the position is invalid (i.e. x and/or y are out of bounds).
-    /// @throws AccessDeniedException if the user is not the creator of the level.
+    /// @throws SecurityException if the user is not the creator of the level.
     /// @throws IllegalStateException if the level is already published.
     ///
 
     public ObjectLayer addObjectToLevel(String levelId, String userId, Position position, PlacedObject placedObject) {
-        Level level = chekAndGetLevel(levelId, userId);
+        Level level = checkAndGetLevel(levelId, userId);
 
         ObjectLayer updatedObjectLayer = addObject(level.getObjectLayer(), position, placedObject);
         level.setObjectLayer(updatedObjectLayer);
@@ -170,6 +169,7 @@ public class ObjectLayerService {
     /// @return a new object layer without the object at `pos`.
     /// @throws IllegalArgumentException if `pos` is outside the map boundaries.
     /// @throws NoSuchElementException if no object exists at `pos`.
+    ///
     public ObjectLayer removeObject(final ObjectLayer objectLayer, final Position pos) {
         if (!validateCoordinates(pos)) {
             throw new IllegalArgumentException("Position " + pos + " is outside the map boundaries.");
@@ -194,13 +194,15 @@ public class ObjectLayerService {
     /// @param levelId the level ID.
     /// @param userId the user ID.
     /// @param position the position of the placed object.
+    /// @return the object layer with the removed object.
     /// @throws IllegalArgumentException if the position is invalid (i.e. x and/or y are out of bounds).
-    /// @throws AccessDeniedException if the user is not the creator of the level.
+    /// @throws SecurityException if the user is not the creator of the level.
     /// @throws IllegalStateException if the level is already published or if
-    /// the object layer map of the level is empty;
+    /// the object layer map of the level is empty.
+    /// @throws NoSuchElementException if no object exists at `pos`.
     ///
     public ObjectLayer removeObjectFromLevel(String levelId, String userId, Position position) {
-        Level level = chekAndGetLevel(levelId, userId);
+        Level level = checkAndGetLevel(levelId, userId);
 
         ObjectLayer updatedObjectLayer = removeObject(level.getObjectLayer(), position);
         level.setObjectLayer(updatedObjectLayer);
@@ -221,9 +223,9 @@ public class ObjectLayerService {
     /// @param userId the user ID.
     /// @return the level corresponding to the given level ID.
     /// @throws IllegalStateException if the level is already published
-    /// @throws AccessDeniedException if the user is not the creator of the level;
+    /// @throws SecurityException if the user is not the creator of the level;
     ///
-    private Level chekAndGetLevel(String levelId, String userId) {
+    private Level checkAndGetLevel(String levelId, String userId) {
         Level level = levelService.getLevelById(levelId);
 
         if (level.isPublished()) {
@@ -232,7 +234,7 @@ public class ObjectLayerService {
 
         String creatorSwitchId = level.getCreatorSwitchId();
         if (!userId.equals(creatorSwitchId)) {
-            throw new AccessDeniedException("User " + userId + " is not the creator of the level.");
+            throw new SecurityException("User " + userId + " is not the creator of the level.");
         }
 
         return level;
@@ -282,24 +284,21 @@ public class ObjectLayerService {
     /// @param userId the id of the user requesting the update.
     /// @param pos the position of the object to update.
     /// @param content the new content of the object.
-    /// @return `true` if the update succeeds, `false` if the user is not the creator or
-    /// the level is already published.
+    /// @return the updated object layer.
     /// @throws IllegalArgumentException if `pos` is outside the map boundaries.
     /// or if `content` is invalid for the object type.
     /// @throws NoSuchElementException if the level does not exist or if no object exists at `pos`
+    /// @throws IllegalStateException if the level is already published
+    /// @throws SecurityException if the user is not the creator of the level;
     ///
-    public boolean updateObjectPropertyForLevel(final String levelId, final String userId,
+    public ObjectLayer updateObjectPropertyForLevel(final String levelId, final String userId,
         final Position pos, final ObjectType content){
-            Level level = levelService.getLevelById(levelId);
-
-            if(!level.getCreatorSwitchId().equals(userId) || level.isPublished()){
-                return false;
-            }
+            Level level = checkAndGetLevel(levelId, userId);
 
             ObjectLayer updatedLayer = updateObjectProperty(level.getObjectLayer(), pos, content);
             level.setObjectLayer(updatedLayer);
 
             levelRepository.save(level);
-            return true;
+            return updatedLayer;
         }
 }
