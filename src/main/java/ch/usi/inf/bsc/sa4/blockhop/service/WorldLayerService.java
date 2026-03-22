@@ -1,5 +1,6 @@
 package ch.usi.inf.bsc.sa4.blockhop.service;
 
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.WorldLayerDTO;
 import ch.usi.inf.bsc.sa4.blockhop.model.Attempt;
 import ch.usi.inf.bsc.sa4.blockhop.model.Level;
 import ch.usi.inf.bsc.sa4.blockhop.model.Position;
@@ -12,6 +13,7 @@ import ch.usi.inf.bsc.sa4.blockhop.model.Level;
 import ch.usi.inf.bsc.sa4.blockhop.repository.LevelRepository;
 import org.springframework.stereotype.Service;
 
+import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.Set;
 
@@ -63,10 +65,8 @@ public class WorldLayerService {
     }
 
 
-    // editing the world layer after creator completion must
-    // invalidate publishability until the level is completed again
-    //TODO customize throws
-    public void updateWorldLayerTileForLevel(
+
+    public WorldLayer updateWorldLayerTileForLevel(
             final String levelID,
             final String userID,
             final Position pos,
@@ -75,12 +75,12 @@ public class WorldLayerService {
 
         Optional<Level> levelopt = levelRepository.findById(levelID);
 
-        Level level = levelopt.orElseThrow(() -> new IllegalArgumentException("Level not found"));
+        Level level = levelopt.orElseThrow(() -> new NoSuchElementException("Level not found"));
         if (level.isPublished()){
-            throw new IllegalArgumentException("Level already published");
+            throw new IllegalStateException("Level already published");
         }
         else if (!level.getCreatorSwitchId().equals(userID)) {
-            throw new IllegalArgumentException("Level not owned by user");
+            throw new SecurityException("Level not owned by user");
         }
         if(!validateCoordinates(pos)){
           throw new IllegalArgumentException("Invalid coordinates");
@@ -91,6 +91,9 @@ public class WorldLayerService {
 
         level.setNeedsRecompletionBeforePublish(true);
         level.getWorldLayer().setTile(pos.getX(), pos.getY(), gid);
+        levelRepository.save(level);
+
+        return level.getWorldLayer();
 
 
     }

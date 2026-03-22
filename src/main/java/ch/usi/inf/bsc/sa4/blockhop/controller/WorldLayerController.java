@@ -1,8 +1,11 @@
 package ch.usi.inf.bsc.sa4.blockhop.controller;
 
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.UpdateLevelPropertiesDto;
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.WorldLayerDTO;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.WorldTileUpdateDTO;
 import ch.usi.inf.bsc.sa4.blockhop.model.Level;
+import ch.usi.inf.bsc.sa4.blockhop.model.Position;
+import ch.usi.inf.bsc.sa4.blockhop.model.WorldLayer;
 import ch.usi.inf.bsc.sa4.blockhop.service.LevelService;
 import ch.usi.inf.bsc.sa4.blockhop.service.WorldLayerService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,12 +20,12 @@ import org.springframework.web.bind.annotation.RestController;
 public class WorldLayerController {
 
     public final WorldLayerService worldLayerService;
-    public final LevelService levelService;
+
 
     @Autowired
-    public WorldLayerController(WorldLayerService worldLayerService, LevelService levelService){
+    public WorldLayerController(WorldLayerService worldLayerService){
         this.worldLayerService = worldLayerService;
-        this.levelService = levelService;
+
     }
 
 
@@ -37,10 +40,15 @@ public class WorldLayerController {
             OAuth2AuthenticationToken authentication
     ){
 
+        WorldLayer worldLayer = worldLayerService.updateWorldLayerTileForLevel(
+                levelID,
+                authentication.getPrincipal().getName(),
+                updateDTO.pos(),
+                updateDTO.gid());
 
-
-
-
+        WorldLayerDTO worldLayerDTO = new WorldLayerDTO(worldLayer.getTiles());
+        return ResponseEntity.ok(worldLayerDTO);
+        
 
     }
 
