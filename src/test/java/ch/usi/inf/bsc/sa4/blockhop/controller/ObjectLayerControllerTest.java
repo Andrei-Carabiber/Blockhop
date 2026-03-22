@@ -16,6 +16,7 @@ import org.springframework.boot.security.oauth2.client.autoconfigure.OAuth2Clien
 import org.springframework.boot.security.oauth2.client.autoconfigure.servlet.OAuth2ClientWebSecurityAutoConfiguration;
 import org.springframework.boot.security.oauth2.server.resource.autoconfigure.servlet.OAuth2ResourceServerAutoConfiguration;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -35,6 +36,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         OAuth2ResourceServerAutoConfiguration.class,
         OAuth2ClientAutoConfiguration.class
     })
+@Import(MockMvcDefaultsTestConfiguration.class)
 @DisplayName("In the ObjectLayerController class")
 public class ObjectLayerControllerTest {
 
@@ -55,7 +57,7 @@ public class ObjectLayerControllerTest {
     public class PostMapping {
         @Test
         @DisplayName("should return 200 OK and the object data wrapped into an ObjectLayerObjectDto")
-        public void testPostAtSuccess() throws Exception {
+        public void testAddObjectAtSuccess() throws Exception {
             String levelId = "level-1";
             AddObjectDto addObjectDto = new AddObjectDto(1,1,ObjectType.BOX,"user123");
 
@@ -77,7 +79,7 @@ public class ObjectLayerControllerTest {
 
         @Test
         @DisplayName("should return 400 Bad Request if the coordinates are invalid")
-        public void testPostAtBadRequest() throws Exception {
+        public void testAddObjectAtBadRequest() throws Exception {
             String levelId = "level-1";
 
             AddObjectDto addObjectDto = new AddObjectDto(300,1,ObjectType.BOX,"user123");
@@ -96,7 +98,7 @@ public class ObjectLayerControllerTest {
 
         @Test
         @DisplayName("should return 403 Forbidden if the user is not the creator of the level")
-        public void testPostAtForbidden() throws Exception {
+        public void testAddObjectAtForbidden() throws Exception {
             String levelId = "level-1";
 
             AddObjectDto addObjectDto = new AddObjectDto(1,1,ObjectType.BOX,"user123");
@@ -115,8 +117,8 @@ public class ObjectLayerControllerTest {
         }
 
         @Test
-        @DisplayName("should return 409 Conflict if the level is already published")
-        public void testPostAtConflict() throws Exception {
+        @DisplayName("should return 409 Conflict if the level is already published or if an object already exists at `pos`.")
+        public void testAddObjectAtConflict() throws Exception {
             String levelId = "level-1";
 
             AddObjectDto addObjectDto = new AddObjectDto(1,1,ObjectType.BOX,"user123");

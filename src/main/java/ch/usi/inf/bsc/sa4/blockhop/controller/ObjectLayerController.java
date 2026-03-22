@@ -2,27 +2,19 @@ package ch.usi.inf.bsc.sa4.blockhop.controller;
 
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.*;
 import ch.usi.inf.bsc.sa4.blockhop.model.*;
-import ch.usi.inf.bsc.sa4.blockhop.service.LevelService;
 import ch.usi.inf.bsc.sa4.blockhop.service.ObjectLayerService;
-import org.springframework.http.HttpStatus;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
-import java.lang.SecurityException;
 import org.springframework.web.bind.annotation.*;
-import ch.usi.inf.bsc.sa4.blockhop.controller.dto.ObjectLayerObjectDto;
-
-import java.util.NoSuchElementException;
 
 @RestController
 @RequestMapping("/levels")
 public class ObjectLayerController {
     private final ObjectLayerService objectLayerService;
-    private final LevelService levelService;
 
     @Autowired
-    public ObjectLayerController(ObjectLayerService objectLayerService, LevelService levelService){
+    public ObjectLayerController(ObjectLayerService objectLayerService) {
         this.objectLayerService = objectLayerService;
-        this.levelService = levelService;
     }
 
     ///
@@ -36,34 +28,26 @@ public class ObjectLayerController {
     /// - 200 OK and an ObjectLayerObjectDto for the frontend
     /// - 400 Bad Request if the coordinates are invalid
     /// - 403 Forbidden if the user is not the creator of the level
-    /// - 409 Conflict if the level is already published
+    /// - 409 Conflict if the level is already published or an object already exists at that position
     ///
     @PostMapping("/{id}/objects")
     public ResponseEntity<ObjectLayerObjectDto> postObject(@PathVariable String id,
                                                    @RequestBody AddObjectDto addObjectDto) {
-        try{
-            Position pos = new Position(addObjectDto.x(), addObjectDto.y());
+        Position pos = new Position(addObjectDto.x(), addObjectDto.y());
 
-            ObjectType objectType = addObjectDto.type();
+        ObjectType objectType = addObjectDto.type();
 
-            PlacedObject placedObject = new PlacedObject(objectType, ObjectType.NONE);
+        PlacedObject placedObject = new PlacedObject(objectType, ObjectType.NONE);
 
-            objectLayerService.addObjectToLevel(id, addObjectDto.userId(), pos, placedObject);
+        objectLayerService.addObjectToLevel(id, addObjectDto.userId(), pos, placedObject);
 
-            ObjectLayerObjectDto objectLayerObjectDto = new ObjectLayerObjectDto(addObjectDto.x(),
-                    addObjectDto.y(),
-                    objectType,
-                    ObjectType.NONE
-            );
+        ObjectLayerObjectDto objectLayerObjectDto = new ObjectLayerObjectDto(addObjectDto.x(),
+                addObjectDto.y(),
+                objectType,
+                ObjectType.NONE
+        );
 
-            return ResponseEntity.ok(objectLayerObjectDto);
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().build();
-        } catch (IllegalStateException e) {
-            return ResponseEntity.status(HttpStatus.CONFLICT).build();
-        } catch (SecurityException e) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
-        }
+        return ResponseEntity.ok(objectLayerObjectDto);
     }
 
     ///
@@ -77,32 +61,23 @@ public class ObjectLayerController {
     /// - 200 OK and an ObjectLayerObjectDto for the frontend
     /// - 400 Bad Request if the coordinates are invalid
     /// - 403 Forbidden if the user is not the creator of the level
+    /// - 404 Not Found if the level does not exist or no object exists at that position
     /// - 409 Conflict if the level is already published
     ///
     @DeleteMapping("/{id}/objects")
     public ResponseEntity<ObjectLayerObjectDto> deleteObject(@PathVariable String id, @RequestBody RemoveObjectDto removeObjectDto) {
-        try {
-            Position pos = new Position(removeObjectDto.x(), removeObjectDto.y());
+        Position pos = new Position(removeObjectDto.x(), removeObjectDto.y());
 
-            objectLayerService.removeObjectFromLevel(id, removeObjectDto.userId(), pos);
+        objectLayerService.removeObjectFromLevel(id, removeObjectDto.userId(), pos);
 
-            ObjectLayerObjectDto objectLayerObjectDto = new ObjectLayerObjectDto(
-                    removeObjectDto.x(),
-                    removeObjectDto.y(),
-                    removeObjectDto.objectType(),
-                    ObjectType.NONE
-            );
+        ObjectLayerObjectDto objectLayerObjectDto = new ObjectLayerObjectDto(
+                removeObjectDto.x(),
+                removeObjectDto.y(),
+                removeObjectDto.objectType(),
+                ObjectType.NONE
+        );
 
-            return ResponseEntity.ok(objectLayerObjectDto);
-
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().build();
-        } catch (IllegalStateException e) {
-            return ResponseEntity.status(HttpStatus.CONFLICT).build();
-        }
-        catch (SecurityException e) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
-        }
+        return ResponseEntity.ok(objectLayerObjectDto);
     }
 
     ///
@@ -121,24 +96,18 @@ public class ObjectLayerController {
     ///
     @GetMapping("/{id}/objects/{x}/{y}")
     public ResponseEntity<ObjectLayerObjectDto> getObjectAt(@PathVariable String id, @PathVariable int x, @PathVariable int y){
-        try{
-            Position pos = new Position(x, y);
+        Position pos = new Position(x, y);
 
-            PlacedObject object = objectLayerService.getObjectAtForLevel(id, pos);
+        PlacedObject object = objectLayerService.getObjectAtForLevel(id, pos);
 
-            ObjectLayerObjectDto objectLayerObjectDto = new ObjectLayerObjectDto(
-                    x,
-                    y,
-                    object.getType(),
-                    object.getContent()
-            );
+        ObjectLayerObjectDto objectLayerObjectDto = new ObjectLayerObjectDto(
+                x,
+                y,
+                object.getType(),
+                object.getContent()
+        );
 
-            return ResponseEntity.ok(objectLayerObjectDto);
-        } catch(IllegalArgumentException e){
-            return ResponseEntity.badRequest().build();
-        } catch (NoSuchElementException e){
-            return ResponseEntity.notFound().build();
-        }
+        return ResponseEntity.ok(objectLayerObjectDto);
     }
 
     ///
@@ -166,31 +135,21 @@ public class ObjectLayerController {
             @PathVariable int y,
             @RequestBody UpdateObjectPropertyDto dto) {
 
-        try {
-            Position pos = new Position(x, y);
+        Position pos = new Position(x, y);
 
-            PlacedObject object = objectLayerService.getObjectAtForLevel(id, pos);
+        PlacedObject object = objectLayerService.getObjectAtForLevel(id, pos);
 
-            ObjectType newContent = ObjectType.valueOf(dto.newContent());
-            objectLayerService.updateObjectPropertyForLevel(id, dto.userId(), pos, newContent);
+        ObjectType newContent = ObjectType.valueOf(dto.newContent());
+        objectLayerService.updateObjectPropertyForLevel(id, dto.userId(), pos, newContent);
 
-            PlacedObject updatedObject = objectLayerService.getObjectAtForLevel(id, pos);
+        PlacedObject updatedObject = objectLayerService.getObjectAtForLevel(id, pos);
 
-            ObjectLayerObjectDto objectLayerObjectDto = new ObjectLayerObjectDto(
-                    x,
-                    y,
-                    object.getType(),
-                    updatedObject.getContent()
-            );
-            return ResponseEntity.ok(objectLayerObjectDto);
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().build();
-        } catch (IllegalStateException e) {
-            return ResponseEntity.status(HttpStatus.CONFLICT).build();
-        } catch (SecurityException e) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
-        } catch(NoSuchElementException e){
-            return ResponseEntity.notFound().build();
-        }
+        ObjectLayerObjectDto objectLayerObjectDto = new ObjectLayerObjectDto(
+                x,
+                y,
+                object.getType(),
+                updatedObject.getContent()
+        );
+        return ResponseEntity.ok(objectLayerObjectDto);
     }
 }

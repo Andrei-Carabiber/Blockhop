@@ -143,7 +143,7 @@ public class ObjectLayerService {
     /// @param placedObject the PlacedObject to be placed.
     /// @throws IllegalArgumentException if the position is invalid (i.e. x and/or y are out of bounds).
     /// @throws SecurityException if the user is not the creator of the level.
-    /// @throws IllegalStateException if the level is already published.
+    /// @throws IllegalStateException if the level is already published or an object already exists at `position`.
     ///
 
     public ObjectLayer addObjectToLevel(String levelId, String userId, Position position, PlacedObject placedObject) {
@@ -197,8 +197,7 @@ public class ObjectLayerService {
     /// @return the object layer with the removed object.
     /// @throws IllegalArgumentException if the position is invalid (i.e. x and/or y are out of bounds).
     /// @throws SecurityException if the user is not the creator of the level.
-    /// @throws IllegalStateException if the level is already published or if
-    /// the object layer map of the level is empty.
+    /// @throws IllegalStateException if the level is already published.
     /// @throws NoSuchElementException if no object exists at `pos`.
     ///
     public ObjectLayer removeObjectFromLevel(String levelId, String userId, Position position) {
@@ -229,7 +228,7 @@ public class ObjectLayerService {
         Level level = levelService.getLevelById(levelId);
 
         if (level.isPublished()) {
-            throw new IllegalStateException("Level " + levelId + " is already published. Cannot add object.");
+            throw new IllegalStateException("Level " + levelId + " is already published. Cannot modify the object layer.");
         }
 
         String creatorSwitchId = level.getCreatorSwitchId();
