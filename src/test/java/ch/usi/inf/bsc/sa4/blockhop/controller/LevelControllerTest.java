@@ -158,10 +158,10 @@ public class LevelControllerTest {
         }
 
         @Test
-        @DisplayName("Patch /levels/{id} should return 403 FORBIDDEN if level is published")
+        @DisplayName("Patch /levels/{id} should return 409 CONFLICT if level is published")
         void testPatchUpdateLevel403IllegalState() {
             UpdateLevelPropertiesDto dto = createTestUpdateLevelPropertiesDto("User1");
-            restTestClient.patch().uri("/levels/PublishedLevel").body(dto).exchange().expectStatus().isForbidden();
+            restTestClient.patch().uri("/levels/PublishedLevel").body(dto).exchange().expectStatus().isEqualTo(409);
         }
     }
 
@@ -237,9 +237,9 @@ public class LevelControllerTest {
         }
 
         @Test
-        @DisplayName("Post /levels/{id}/publish should return 403 FORBIDDEN if level is not publishable")
+        @DisplayName("Post /levels/{id}/publish should return 409 CONFLICT if level is not publishable")
         void testPostPublishLevel403IllegalState() {
-            restTestClient.post().uri(uriBuilder -> uriBuilder.path("/levels/NotPublishable/publish").queryParam("userId", "User1").build()).exchange().expectStatus().isForbidden();
+            restTestClient.post().uri(uriBuilder -> uriBuilder.path("/levels/NotPublishable/publish").queryParam("userId", "User1").build()).exchange().expectStatus().isEqualTo(409);
         }
     }
 
@@ -274,9 +274,9 @@ public class LevelControllerTest {
         }
 
         @Test
-        @DisplayName("Post /levels/{id}/unpublish should return 403 FORBIDDEN if level is not published")
+        @DisplayName("Post /levels/{id}/unpublish should return 409 CONFLICT if level is not published")
         void testPostUnpublishLevel403IllegalState() {
-            restTestClient.post().uri(uriBuilder -> uriBuilder.path("/levels/NotPublished/unpublish").queryParam("userId", "User1").build()).exchange().expectStatus().isForbidden();
+            restTestClient.post().uri(uriBuilder -> uriBuilder.path("/levels/NotPublished/unpublish").queryParam("userId", "User1").build()).exchange().expectStatus().isEqualTo(409);
         }
     }
 

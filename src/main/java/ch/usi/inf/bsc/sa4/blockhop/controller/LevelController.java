@@ -1,31 +1,18 @@
 package ch.usi.inf.bsc.sa4.blockhop.controller;
 
-import java.util.List;
-import java.util.NoSuchElementException;
-import java.util.stream.Collectors;
-
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PatchMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
-
-import ch.usi.inf.bsc.sa4.blockhop.controller.dto.ClearConditionDto;
-import ch.usi.inf.bsc.sa4.blockhop.controller.dto.CreateLevelDto;
-import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelDetailsDto;
-import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelPlayDto;
-import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelSummaryDto;
-import ch.usi.inf.bsc.sa4.blockhop.controller.dto.UpdateLevelPropertiesDto;
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.*;
 import ch.usi.inf.bsc.sa4.blockhop.model.ClearCondition;
 import ch.usi.inf.bsc.sa4.blockhop.model.ClearConditionType;
 import ch.usi.inf.bsc.sa4.blockhop.model.Level;
 import ch.usi.inf.bsc.sa4.blockhop.service.LevelService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.NoSuchElementException;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/levels")
@@ -108,11 +95,7 @@ public class LevelController {
     public ResponseEntity<CreateLevelDto> createLevel(@RequestBody CreateLevelDto level) {
 
         ClearCondition clearCondition;
-        try {
-            clearCondition = clearConditionFromDto(level.clearCondition());
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().build();
-        }
+        clearCondition = clearConditionFromDto(level.clearCondition());
 
         Level created = levelService.createLevel(
                 level.title(),
@@ -158,12 +141,8 @@ public class LevelController {
     /// - 404 Not Found if not
     @GetMapping("/{id}")
     public ResponseEntity<LevelDetailsDto> getLevel(@PathVariable String id) {
-        try {
-            Level level = levelService.getLevelById(id);
-            return ResponseEntity.ok(toDetails(level));
-        } catch (NoSuchElementException e) {
-            return ResponseEntity.notFound().build();
-        }
+        Level level = levelService.getLevelById(id);
+        return ResponseEntity.ok(toDetails(level));
     }
 
     /// Updates the properties of an existing unpublished level
@@ -183,7 +162,6 @@ public class LevelController {
     public ResponseEntity<LevelDetailsDto> updateLevel(
             @PathVariable String id,
             @RequestBody UpdateLevelPropertiesDto dto) {
-        try {
             Level success = levelService.updateLevelProperties(
                     id,
                     dto.userId(),
@@ -193,11 +171,6 @@ public class LevelController {
 
             return ResponseEntity.ok(toDetails(success));
 
-        } catch (NoSuchElementException e) {
-            return ResponseEntity.notFound().build();
-        } catch (SecurityException | IllegalStateException e) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
-        }
     }
 
     /// Duplicates an existing level for its creator.
@@ -212,15 +185,11 @@ public class LevelController {
     public ResponseEntity<LevelDetailsDto> duplicateLevel(
             @PathVariable String id,
             @RequestParam String userId) {
-        try {
+
             Level original = levelService.getLevelById(id);
             Level copy = levelService.duplicateOwnLevel(original, userId);
             return ResponseEntity.status(HttpStatus.CREATED).body(toDetails(copy));
-        } catch (NoSuchElementException e) {
-            return ResponseEntity.notFound().build();
-        } catch (SecurityException e) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
-        }
+
     }
 
     /// Publishes a level, making it visible to all players.
@@ -236,13 +205,9 @@ public class LevelController {
             @PathVariable String id,
             @RequestParam String userId) {
 
-            try {
-                levelService.publishLevel(id, userId);
-            } catch (IllegalStateException | SecurityException e) {
-                return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
-            } catch (NoSuchElementException e) {
-                return ResponseEntity.notFound().build();
-            }
+
+        levelService.publishLevel(id, userId);
+
             return ResponseEntity.ok().build();
     }
 
@@ -259,13 +224,9 @@ public class LevelController {
             @PathVariable String id,
             @RequestParam String userId) {
 
-        try {
-            levelService.unpublishLevel(id, userId);
-        } catch (NoSuchElementException e) {
-            return ResponseEntity.notFound().build();
-        } catch (SecurityException | IllegalStateException e) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
-        }
+
+        levelService.unpublishLevel(id, userId);
+
         return ResponseEntity.ok().build();
     }
 
@@ -285,8 +246,8 @@ public class LevelController {
             @PathVariable String id,
             @RequestParam String userId) {
 
-        try {
-            Level level = levelService.getLevelForPlay(id, userId)
+
+        Level level = levelService.getLevelForPlay(id, userId)
                     .orElseThrow(() -> {
                         try {
                             levelService.getLevelById(id);
@@ -302,11 +263,5 @@ public class LevelController {
                     toDto(level.getClearCondition()));
 
             return ResponseEntity.ok(dto);
-
-        } catch (NoSuchElementException e) {
-            return ResponseEntity.notFound().build();
-        } catch (SecurityException e) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
-        }
     }
 }
