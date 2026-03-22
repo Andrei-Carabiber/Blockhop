@@ -23,7 +23,7 @@ public class WorldLayerService {
 
     private static final int MAP_WIDTH = WorldLayer.WIDTH;
     private static final int MAP_HEIGHT = WorldLayer.HEIGHT;
-    static final Set<Integer> GROUND_GIDS = Set.of(
+    public static final Set<Integer> GROUND_GIDS = Set.of(
             1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,
             21,22,23,24,26,28,31,33,38,39,43,48,49,51,52,53,58,59
     );
