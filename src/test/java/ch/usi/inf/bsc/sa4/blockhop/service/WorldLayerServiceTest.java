@@ -2,7 +2,6 @@ package ch.usi.inf.bsc.sa4.blockhop.service;
 
 import ch.usi.inf.bsc.sa4.blockhop.model.*;
 import ch.usi.inf.bsc.sa4.blockhop.repository.LevelRepository;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -100,7 +99,6 @@ class WorldLayerServiceTest {
         void returnUpdatedNewWorldLayer() {
             WorldLayer world = new WorldLayer();
             Position pos = new Position(4, 4);
-            int gid = 9;
 
             WorldLayer updated = service.setTileAt(world, pos, 9);
 

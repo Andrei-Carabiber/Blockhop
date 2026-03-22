@@ -1,16 +1,10 @@
 package ch.usi.inf.bsc.sa4.blockhop.service;
 
-import ch.usi.inf.bsc.sa4.blockhop.controller.dto.WorldLayerDTO;
-import ch.usi.inf.bsc.sa4.blockhop.model.Attempt;
 import ch.usi.inf.bsc.sa4.blockhop.model.Level;
 import ch.usi.inf.bsc.sa4.blockhop.model.Position;
 import ch.usi.inf.bsc.sa4.blockhop.model.WorldLayer;
-import ch.usi.inf.bsc.sa4.blockhop.repository.AttemptRepository;
 import ch.usi.inf.bsc.sa4.blockhop.repository.LevelRepository;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
-import ch.usi.inf.bsc.sa4.blockhop.model.Level;
-import ch.usi.inf.bsc.sa4.blockhop.repository.LevelRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.NoSuchElementException;

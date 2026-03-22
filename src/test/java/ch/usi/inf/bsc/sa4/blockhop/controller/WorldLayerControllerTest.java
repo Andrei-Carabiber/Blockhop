@@ -2,10 +2,6 @@ package ch.usi.inf.bsc.sa4.blockhop.controller;
 
 
 import ch.usi.inf.bsc.sa4.blockhop.configuration.SecurityConfiguration;
-import ch.usi.inf.bsc.sa4.blockhop.controller.dto.*;
-import ch.usi.inf.bsc.sa4.blockhop.model.*;
-import ch.usi.inf.bsc.sa4.blockhop.service.LevelService;
-import ch.usi.inf.bsc.sa4.blockhop.exception.GlobalExceptionHandler;
 import ch.usi.inf.bsc.sa4.blockhop.model.Position;
 import ch.usi.inf.bsc.sa4.blockhop.model.WorldLayer;
 import ch.usi.inf.bsc.sa4.blockhop.service.WorldLayerService;
@@ -16,17 +12,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
-import org.springframework.core.ParameterizedTypeReference;
-import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.web.servlet.client.RestTestClient;
 import org.springframework.test.web.servlet.MockMvc;
 
-import java.util.List;
 import java.util.NoSuchElementException;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
