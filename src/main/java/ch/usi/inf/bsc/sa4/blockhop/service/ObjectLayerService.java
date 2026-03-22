@@ -149,6 +149,8 @@ public class ObjectLayerService {
         ObjectLayer updatedObjectLayer = addObject(level.getObjectLayer(), position, placedObject);
         level.setObjectLayer(updatedObjectLayer);
 
+        level.setNeedsRecompletionBeforePublish(true);
+
         levelRepository.save(level);
 
         return updatedObjectLayer;
@@ -202,6 +204,8 @@ public class ObjectLayerService {
 
         ObjectLayer updatedObjectLayer = removeObject(level.getObjectLayer(), position);
         level.setObjectLayer(updatedObjectLayer);
+
+        level.setNeedsRecompletionBeforePublish(true);
 
         levelRepository.save(level);
 
@@ -292,6 +296,8 @@ public class ObjectLayerService {
 
             ObjectLayer updatedLayer = updateObjectProperty(level.getObjectLayer(), pos, content);
             level.setObjectLayer(updatedLayer);
+
+            level.setNeedsRecompletionBeforePublish(true);
 
             levelRepository.save(level);
             return updatedLayer;
