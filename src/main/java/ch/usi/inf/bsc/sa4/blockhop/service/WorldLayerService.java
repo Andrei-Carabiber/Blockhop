@@ -174,18 +174,17 @@ public class WorldLayerService {
     ///               world layer (setting it to 0), updates the level with the
     ///               modified world layer, and persists the changes
     ///
-    /// @throws IllegalArgumentException if the level does not exist or if pos
-    ///              is invalid
-    /// @throws IllegalStateException if the user is not the creator of the
-    ///              level or if the level is published
+    /// @throws NoSuchElementException if the level does not exist
+    /// @throws IllegalArgumentException if pos is invalid
+    /// @throws SecurityException if the user is not the creator of the level
+    /// @throws IllegalStateException if the level is published
     public void clearWorldLayerTileForLevel(String levelId, Position pos, String userId) {
 
         Level level = levelRepository.findById(levelId)
-                .orElseThrow(() -> new IllegalArgumentException("Level not found"));
+                .orElseThrow(() -> new NoSuchElementException("Level not found"));
 
-        // correct field name from YOUR class
         if (!level.getCreatorSwitchId().equals(userId)) {
-            throw new IllegalStateException("Not the creator");
+            throw new SecurityException("Not the creator");
         }
 
         if (level.isPublished()) {
@@ -197,6 +196,7 @@ public class WorldLayerService {
         WorldLayer updated = clearTileAt(current, pos);
 
         level.setWorldLayer(updated);
+        level.setNeedsRecompletionBeforePublish(true);
 
         levelRepository.save(level);
     }
@@ -213,19 +213,17 @@ public class WorldLayerService {
     ///               userId is allowed to access the level (creator or published),
     ///               and returns the world layer of the level
     ///
-    /// @throws IllegalArgumentException if the level does not exist
-    /// @throws IllegalStateException if access is not allowed
+    /// @throws NoSuchElementException if the level does not exist
+    /// @throws SecurityException if access is not allowed
     public WorldLayer getWorldLayerForLevel(String levelId, String userId) {
 
         Level level = levelRepository.findById(levelId)
-                .orElseThrow(() -> new IllegalArgumentException("Level not found"));
+                .orElseThrow(() -> new NoSuchElementException("Level not found"));
 
-        // access rule: either creator OR published
         if (!level.isPublished() && !level.getCreatorSwitchId().equals(userId)) {
-            throw new IllegalStateException("Access denied");
+            throw new SecurityException("Access denied");
         }
-
-        // returns defensive copy (already handled inside Level)
+        
         return level.getWorldLayer();
     }
 }
