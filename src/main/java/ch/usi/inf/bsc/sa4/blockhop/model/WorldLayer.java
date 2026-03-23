@@ -1,7 +1,5 @@
 package ch.usi.inf.bsc.sa4.blockhop.model;
 
-import org.springframework.data.annotation.Id;
-
 import java.util.Arrays;
 import java.util.Objects;
 
