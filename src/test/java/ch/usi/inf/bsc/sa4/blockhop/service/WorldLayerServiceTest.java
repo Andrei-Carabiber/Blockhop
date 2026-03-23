@@ -308,7 +308,7 @@ class WorldLayerServiceTest {
             Mockito.when(levelRepository.findById("id"))
                     .thenReturn(java.util.Optional.of(level));
 
-            assertThrows(IllegalStateException.class, () ->
+            assertThrows(SecurityException.class, () ->
                     service.getWorldLayerForLevel("id", "otherUser"));
         }
 
@@ -332,6 +332,7 @@ class WorldLayerServiceTest {
             WorldLayer updated = level.getWorldLayer();
 
             assertEquals(0, updated.getTile(2, 2));
+            assertTrue(level.needsRecompletionBeforePublish());
             Mockito.verify(levelRepository).save(level);
         }
 
@@ -344,7 +345,7 @@ class WorldLayerServiceTest {
             Mockito.when(levelRepository.findById("id"))
                     .thenReturn(java.util.Optional.of(level));
 
-            assertThrows(IllegalStateException.class, () ->
+            assertThrows(SecurityException.class, () ->
                     service.clearWorldLayerTileForLevel("id", new Position(0, 0), "user"));
         }
 
