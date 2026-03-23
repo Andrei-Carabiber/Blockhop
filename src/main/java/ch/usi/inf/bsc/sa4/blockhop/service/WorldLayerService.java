@@ -107,8 +107,8 @@ public class WorldLayerService {
 
         level.setNeedsRecompletionBeforePublish(true);
         WorldLayer worldLayer = level.getWorldLayer();
-        worldLayer.setTile(pos.getX(), pos.getY(), gid);
-        level.setWorldLayer(worldLayer);
+
+        level.setWorldLayer(this.setTileAt(worldLayer,pos, gid));
 
         levelRepository.save(level);
 
