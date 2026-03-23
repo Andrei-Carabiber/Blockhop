@@ -145,7 +145,7 @@ public class UserControllerTest {
                     .andExpect(content().json("""
                         {
                           "switchId": "tommygel123",
-                          "username": "player1@example.com"
+                          "username": "67lol@lmao.com"
                         }
                         """));
 
