@@ -16,7 +16,6 @@ import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTe
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.core.ParameterizedTypeReference;
-import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.client.RestTestClient;
@@ -46,20 +45,16 @@ public class LevelControllerTest {
     private RestTestClient restTestClient;
 
     @Autowired
-    private WebApplicationContext wac; // inject this instead
+    private WebApplicationContext wac;
 
-    private RestTestClient otherUserClient; // User2
+    private RestTestClient otherUserClient;
 
+    // Create otherUserClient which is used for "forbidden" tests
     @BeforeEach
     void setUp() {
         when(levelService.getLevelStats(any(Level.class))).thenReturn(new LevelService.LevelStats(10, 5, 0.5));
 
-        MockMvc otherUserMockMvc = MockMvcBuilders.webAppContextSetup(wac)
-                .apply(springSecurity())
-                .defaultRequest(get("/")
-                        .with(csrf())
-                        .with(oauth2Login().attributes(attrs -> attrs.put("sub", "User2"))))
-                .build();
+        MockMvc otherUserMockMvc = MockMvcBuilders.webAppContextSetup(wac).apply(springSecurity()).defaultRequest(get("/").with(csrf()).with(oauth2Login().attributes(attrs -> attrs.put("sub", "User2")))).build();
 
         otherUserClient = RestTestClient.bindTo(otherUserMockMvc).build();
     }
@@ -80,18 +75,12 @@ public class LevelControllerTest {
     }
 
     /// Helper function
-    private UpdateLevelPropertiesDto createTestUpdateLevelPropertiesDto(String user) {
-        return new UpdateLevelPropertiesDto(user, "New Title", "New Description", new ClearConditionDto("NONE", 0));
+    private UpdateLevelPropertiesDto createTestUpdateLevelPropertiesDto() {
+        return new UpdateLevelPropertiesDto("New Title", "New Description", new ClearConditionDto("NONE", 0));
     }
 
-    @AutoConfigureRestTestClient
-    @Import({SecurityConfiguration.class, MockMvcDefaultsTestConfiguration.class})
-    class Owner {
-
-    }
     @Test
     @DisplayName("POST /levels should create a level with 201 CREATED")
-    @WithMockUser("User1")
     void testPostCreateLevel() {
         CreateLevelDto dto = new CreateLevelDto("Level1", "User1", "", new WorldLayer(), new ObjectLayer(), new ClearConditionDto("NONE", 0));
 
@@ -104,7 +93,6 @@ public class LevelControllerTest {
 
     @Test
     @DisplayName("POST /levels should return 400 bad request if clearCondition is invalid")
-    @WithMockUser("User1")
     void testPostCreateLevel400() {
         CreateLevelDto dto = new CreateLevelDto("Level1", "User1", "", new WorldLayer(), new ObjectLayer(), new ClearConditionDto("BAD EXAMPLE", -99999));
         restTestClient.post().uri("/levels").body(dto).exchange().expectStatus().isBadRequest();
@@ -112,18 +100,18 @@ public class LevelControllerTest {
 
     @Test
     @DisplayName("GET /levels should return all created levels with 200 OK")
-    @WithMockUser("User1")
+
     @SuppressWarnings("NullAway")
     void testGetPublishedLevels() {
         when(levelService.getPublishedLevels()).thenReturn(List.of(createTestLevel("Level1", "User1"), createTestLevel("Level2", "User1")));
         List<LevelSummaryDto> expected = List.of(new LevelSummaryDto(null, "Level1", "User1", 10, 5, 0.5, ""), new LevelSummaryDto(null, "Level2", "User1", 10, 5, 0.5, ""));
-        restTestClient.get().uri("/levels").exchange().expectStatus().isOk().expectBody(new ParameterizedTypeReference<List<LevelSummaryDto>>() {}).isEqualTo(expected);
+        restTestClient.get().uri("/levels").exchange().expectStatus().isOk().expectBody(new ParameterizedTypeReference<List<LevelSummaryDto>>() {
+        }).isEqualTo(expected);
         verify(levelService, times(1)).getPublishedLevels();
     }
 
     @Nested
     @DisplayName("When getting a level")
-    @WithMockUser("User1")
     class WhenGettingALevel {
         @Test
         @DisplayName("Get /levels/{id} should return the created level with that id with 200 OK")
@@ -146,7 +134,6 @@ public class LevelControllerTest {
 
     @Nested
     @DisplayName("When updating a level")
-    @WithMockUser("User1")
     class WhenUpdatingALevel {
 
         Level testLevel;
@@ -168,37 +155,34 @@ public class LevelControllerTest {
         @Test
         @DisplayName("Patch /levels/{id} should return 200 OK as expected ")
         void testPatchUpdateLevel200() {
-            UpdateLevelPropertiesDto dto = createTestUpdateLevelPropertiesDto("User1");
-            restTestClient.patch().uri("/levels/testLevel").body(dto).exchange().expectStatus().isOk().expectBody(LevelDetailsDto.class)
-                    .isEqualTo(new LevelDetailsDto(testLevel.getId(), testLevel.getTitle(), testLevel.getDescription(),
-                            testLevel.getCreatorSwitchId(), new WorldLayer(), new ObjectLayer(), 10, 5, 0.5, new ClearConditionDto("NONE", 0), testLevel.getThumbnailUrl()));
+            UpdateLevelPropertiesDto dto = createTestUpdateLevelPropertiesDto();
+            restTestClient.patch().uri("/levels/testLevel").body(dto).exchange().expectStatus().isOk().expectBody(LevelDetailsDto.class).isEqualTo(new LevelDetailsDto(testLevel.getId(), testLevel.getTitle(), testLevel.getDescription(), testLevel.getCreatorSwitchId(), new WorldLayer(), new ObjectLayer(), 10, 5, 0.5, new ClearConditionDto("NONE", 0), testLevel.getThumbnailUrl()));
         }
 
         @Test
         @DisplayName("Patch /levels/{id} should return 404 NOT FOUND if level does not exist")
         void testPatchUpdateLevel404() {
-            UpdateLevelPropertiesDto dto = createTestUpdateLevelPropertiesDto("User1");
+            UpdateLevelPropertiesDto dto = createTestUpdateLevelPropertiesDto();
             restTestClient.patch().uri("/levels/NoLevel").body(dto).exchange().expectStatus().isNotFound();
         }
 
         @Test
         @DisplayName("Patch /levels/{id} should return 403 FORBIDDEN if user is not creator")
         void testPatchUpdateLevel403Security() {
-            UpdateLevelPropertiesDto dto = createTestUpdateLevelPropertiesDto("NotCreator");
+            UpdateLevelPropertiesDto dto = createTestUpdateLevelPropertiesDto();
             restTestClient.patch().uri("/levels/ForbiddenLevel").body(dto).exchange().expectStatus().isForbidden();
         }
 
         @Test
         @DisplayName("Patch /levels/{id} should return 409 CONFLICT if level is published")
         void testPatchUpdateLevel403IllegalState() {
-            UpdateLevelPropertiesDto dto = createTestUpdateLevelPropertiesDto("User1");
+            UpdateLevelPropertiesDto dto = createTestUpdateLevelPropertiesDto();
             restTestClient.patch().uri("/levels/PublishedLevel").body(dto).exchange().expectStatus().isEqualTo(409);
         }
     }
 
     @Nested
     @DisplayName("When duplicating a level")
-    @WithMockUser("User1")
     class WhenDuplicatingALevel {
 
         Level testLevel;
@@ -219,8 +203,7 @@ public class LevelControllerTest {
         @Test
         @DisplayName("Post /levels/{id}/duplicate should return 201 Created ")
         void testPostDuplicateLevel201() {
-            restTestClient.post().uri("/levels/testLevel/duplicate").exchange().expectStatus().isCreated().expectBody(LevelDetailsDto.class)
-                    .isEqualTo(createTestLevelDetailsDto(duplicate));
+            restTestClient.post().uri("/levels/testLevel/duplicate").exchange().expectStatus().isCreated().expectBody(LevelDetailsDto.class).isEqualTo(createTestLevelDetailsDto(duplicate));
         }
 
         @Test
@@ -239,7 +222,6 @@ public class LevelControllerTest {
 
     @Nested
     @DisplayName("When publishing a level")
-    @WithMockUser("User1")
     class WhenPublishingALevel {
         @BeforeEach
         void setUp() {
@@ -276,7 +258,6 @@ public class LevelControllerTest {
 
     @Nested
     @DisplayName("When unpublishing a level")
-    @WithMockUser("User1")
     class WhenUnpublishingALevel {
         @BeforeEach
         void setUp() {
@@ -313,7 +294,6 @@ public class LevelControllerTest {
 
     @Nested
     @DisplayName("When getting a level for play")
-    @WithMockUser("User1")
     class WhenGettingALevelForPlay {
         @BeforeEach
         void setUp() {
@@ -328,8 +308,7 @@ public class LevelControllerTest {
         @Test
         @DisplayName("Get /levels/{id}/play should return 200 OK")
         void testGetLevelForPlay200() {
-            restTestClient.get().uri("/levels/testLevel/play").exchange().expectStatus().isOk()
-                    .expectBody(LevelPlayDto.class).isEqualTo(new LevelPlayDto(new WorldLayer(), new ObjectLayer(), new ClearConditionDto("NONE", 0)));
+            restTestClient.get().uri("/levels/testLevel/play").exchange().expectStatus().isOk().expectBody(LevelPlayDto.class).isEqualTo(new LevelPlayDto(new WorldLayer(), new ObjectLayer(), new ClearConditionDto("NONE", 0)));
         }
 
         @Test

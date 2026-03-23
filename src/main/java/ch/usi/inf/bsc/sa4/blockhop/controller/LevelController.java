@@ -73,7 +73,7 @@ public class LevelController {
     /// @return the corresponding ClearCondition object or the default if the dto was
     ///         invalid
     /// @throws IllegalArgumentException when dto is null or the Type is not a
-    ///                                                                                                                                     valid ClearConditionType
+    ///                                                                                                                                                                      valid ClearConditionType
     private ClearCondition clearConditionFromDto(ClearConditionDto dto) {
         if (dto == null || dto.type() == null) {
             throw new IllegalArgumentException("ClearCondition DTO is invalid");
@@ -89,7 +89,7 @@ public class LevelController {
     /// Creates a new level based on the provided details.
     ///
     /// @param level a CreateLevelDto containing the level's title, creator ID,
-    ///                                                     description, world layer, object layer, and clear condition
+    ///                                                                  description, world layer, object layer, and clear condition
     /// @return ResponseEntity containing a CreateLevelDto representing the newly
     ///         created level
     @PostMapping
@@ -150,10 +150,10 @@ public class LevelController {
     ///
     /// @param id  the unique ID of the level to update
     /// @param dto a UpdateLevelPropertiesDto containing:
-    ///                                  - userId: the ID of the user performing the update
-    ///                                  - newTitle: the new title for the level
-    ///                                  - newDescription: the new description for the level
-    ///                                  - newCondition: the new clear condition for the level
+    ///                                             - userId: the ID of the user performing the update
+    ///                                             - newTitle: the new title for the level
+    ///                                             - newDescription: the new description for the level
+    ///                                             - newCondition: the new clear condition for the level
     /// @return ResponseEntity with:
     /// - 200 OK and the updated LevelDetailsDto if the update succeeds
     /// - 403 Forbidden if the user is not the creator or the level is already
@@ -162,10 +162,11 @@ public class LevelController {
     @PatchMapping("/{id}")
     public ResponseEntity<LevelDetailsDto> updateLevel(
             @PathVariable String id,
-            @RequestBody UpdateLevelPropertiesDto dto) {
+            @RequestBody UpdateLevelPropertiesDto dto,
+            OAuth2AuthenticationToken authentication) {
         Level success = levelService.updateLevelProperties(
                 id,
-                dto.userId(),
+                authentication.getPrincipal().getName(),
                 dto.newTitle(),
                 dto.newDescription(),
                 clearConditionFromDto(dto.newCondition()));
@@ -176,7 +177,7 @@ public class LevelController {
 
     /// Duplicates an existing level for its creator.
     ///
-    /// @param id     the level's unique ID to duplicate
+    /// @param id             the level's unique ID to duplicate
     /// @param authentication the user requesting the copy
     /// @return ResponseEntity with:
     /// - 201 Created and LevelDetailsDto of the duplicated level if successful
