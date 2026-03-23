@@ -29,7 +29,7 @@ public class WorldLayerController {
         // Nicolo
         /// Updates the worldLayer of an existing unpublished level
         ///
-        /// @param levelID        the unique ID of the level to update
+        /// @param id        the unique ID of the level to update
         /// @param updateDTO      a {@link WorldTileUpdateDTO} containing:
         /// - gid: the gid of the tile to place
         /// - pos: the position where to place the new tile
@@ -44,18 +44,20 @@ public class WorldLayerController {
         ///   ground tile
         @PatchMapping("/levels/{id}/world-layer/tile")
         public ResponseEntity<WorldLayerDTO> updateTileInWorldLayer(
-                        @PathVariable String levelID,
+                        @PathVariable String id,
                         @RequestBody WorldTileUpdateDTO updateDTO,
                         OAuth2AuthenticationToken authentication) {
 
-                WorldLayer worldLayer = worldLayerService.updateWorldLayerTileForLevel(
-                                levelID,
-                                authentication.getPrincipal().getName(),
-                                updateDTO.pos(),
-                                updateDTO.gid());
+            WorldLayer worldLayer = worldLayerService.updateWorldLayerTileForLevel(
+                    id,
+                    authentication.getPrincipal().getName(),
+                    updateDTO.pos(),
+                    updateDTO.gid());
 
-                WorldLayerDTO worldLayerDTO = new WorldLayerDTO(worldLayer.getTiles());
-                return ResponseEntity.ok(worldLayerDTO);
+            WorldLayerDTO worldLayerDTO = new WorldLayerDTO(worldLayer.getTiles());
+            return ResponseEntity.ok(worldLayerDTO);
+
+
 
         }
 
