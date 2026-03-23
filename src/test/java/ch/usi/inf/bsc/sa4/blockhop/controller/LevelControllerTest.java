@@ -18,17 +18,25 @@ import org.springframework.context.annotation.Import;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.client.RestTestClient;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.web.context.WebApplicationContext;
 
 import java.util.List;
 import java.util.NoSuchElementException;
 
+import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.mockito.Mockito.*;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.oauth2Login;
+
 
 @WebMvcTest(LevelController.class)
 @DisplayName("The level controller")
 @AutoConfigureRestTestClient
-@Import({SecurityConfiguration.class, MockMvcDefaultsTestConfiguration.class})
+@Import({SecurityConfiguration.class, MockMvcAuthentificatedTestConfiguration.class})
 public class LevelControllerTest {
 
     @MockitoBean
@@ -37,8 +45,27 @@ public class LevelControllerTest {
     @Autowired
     private RestTestClient restTestClient;
 
+    @Autowired
+    private WebApplicationContext wac; // inject this instead
+
+    private RestTestClient otherUserClient; // User2
+
     @BeforeEach
     void setUp() {
+        when(levelService.getLevelStats(any(Level.class))).thenReturn(new LevelService.LevelStats(10, 5, 0.5));
+
+        MockMvc otherUserMockMvc = MockMvcBuilders.webAppContextSetup(wac)
+                .apply(springSecurity())
+                .defaultRequest(get("/")
+                        .with(csrf())
+                        .with(oauth2Login().attributes(attrs -> attrs.put("sub", "User2"))))
+                .build();
+
+        otherUserClient = RestTestClient.bindTo(otherUserMockMvc).build();
+    }
+
+    @BeforeEach
+    void setUp2() {
         when(levelService.getLevelStats(any(Level.class))).thenReturn(new LevelService.LevelStats(10, 5, 0.5));
     }
 
@@ -57,7 +84,11 @@ public class LevelControllerTest {
         return new UpdateLevelPropertiesDto(user, "New Title", "New Description", new ClearConditionDto("NONE", 0));
     }
 
+    @AutoConfigureRestTestClient
+    @Import({SecurityConfiguration.class, MockMvcDefaultsTestConfiguration.class})
+    class Owner {
 
+    }
     @Test
     @DisplayName("POST /levels should create a level with 201 CREATED")
     @WithMockUser("User1")
@@ -188,21 +219,21 @@ public class LevelControllerTest {
         @Test
         @DisplayName("Post /levels/{id}/duplicate should return 201 Created ")
         void testPostDuplicateLevel201() {
-            restTestClient.post().uri(uriBuilder -> uriBuilder.path("/levels/testLevel/duplicate").queryParam("userId", "User1").build()).exchange().expectStatus().isCreated().expectBody(LevelDetailsDto.class)
+            restTestClient.post().uri("/levels/testLevel/duplicate").exchange().expectStatus().isCreated().expectBody(LevelDetailsDto.class)
                     .isEqualTo(createTestLevelDetailsDto(duplicate));
         }
 
         @Test
         @DisplayName("Post /levels/{id}/duplicate should return 403 FORBIDDEN if user is not creator")
         void testPostDuplicateLevel403() {
-            restTestClient.post().uri(uriBuilder -> uriBuilder.path("/levels/testLevel/duplicate").queryParam("userId", "User2").build()).exchange().expectStatus().isForbidden();
+            otherUserClient.post().uri("/levels/testLevel/duplicate").exchange().expectStatus().isForbidden();
         }
 
 
         @Test
         @DisplayName("Post /levels/{id}/duplicate should return 404 NOT FOUND if level does not exist")
         void testPostDuplicateLevel404() {
-            restTestClient.post().uri(uriBuilder -> uriBuilder.path("/levels/NoLevel/duplicate").queryParam("userId", "User1").build()).exchange().expectStatus().isNotFound();
+            restTestClient.post().uri("/levels/NoLevel/duplicate").exchange().expectStatus().isNotFound();
         }
     }
 
@@ -214,32 +245,32 @@ public class LevelControllerTest {
         void setUp() {
             when(levelService.publishLevel(eq("testLevel"), eq("User1"))).thenReturn(createTestLevel("testLevel", "User1"));
             when(levelService.publishLevel(eq("NoLevel"), any())).thenThrow(new NoSuchElementException());
-            when(levelService.publishLevel(any(), eq("NotOwner"))).thenThrow(new SecurityException());
+            when(levelService.publishLevel(any(), eq("User2"))).thenThrow(new SecurityException());
             when(levelService.publishLevel(eq("NotPublishable"), eq("User1"))).thenThrow(new IllegalStateException());
         }
 
         @Test
         @DisplayName("Post /levels/{id}/publish should return 200 OK")
         void testPostPublishLevel200() {
-            restTestClient.post().uri(uriBuilder -> uriBuilder.path("/levels/testLevel/publish").queryParam("userId", "User1").build()).exchange().expectStatus().isOk();
+            restTestClient.post().uri("/levels/testLevel/publish").exchange().expectStatus().isOk();
         }
 
         @Test
         @DisplayName("Post /levels/{id}/publish should return 404 NOT FOUND if level does not exist")
         void testPostPublishLevel404() {
-            restTestClient.post().uri(uriBuilder -> uriBuilder.path("/levels/NoLevel/publish").queryParam("userId", "User1").build()).exchange().expectStatus().isNotFound();
+            restTestClient.post().uri("/levels/NoLevel/publish").exchange().expectStatus().isNotFound();
         }
 
         @Test
         @DisplayName("Post /levels/{id}/publish should return 403 FORBIDDEN if user is not owner")
         void testPostPublishLevel403Security() {
-            restTestClient.post().uri(uriBuilder -> uriBuilder.path("/levels/testLevel/publish").queryParam("userId", "NotOwner").build()).exchange().expectStatus().isForbidden();
+            otherUserClient.post().uri("/levels/testLevel/publish").exchange().expectStatus().isForbidden();
         }
 
         @Test
         @DisplayName("Post /levels/{id}/publish should return 409 CONFLICT if level is not publishable")
         void testPostPublishLevel403IllegalState() {
-            restTestClient.post().uri(uriBuilder -> uriBuilder.path("/levels/NotPublishable/publish").queryParam("userId", "User1").build()).exchange().expectStatus().isEqualTo(409);
+            restTestClient.post().uri("/levels/NotPublishable/publish").exchange().expectStatus().isEqualTo(409);
         }
     }
 
@@ -251,32 +282,32 @@ public class LevelControllerTest {
         void setUp() {
             when(levelService.unpublishLevel(eq("testLevel"), eq("User1"))).thenReturn(createTestLevel("testLevel", "User1"));
             when(levelService.unpublishLevel(eq("NoLevel"), any())).thenThrow(new NoSuchElementException());
-            when(levelService.unpublishLevel(any(), eq("NotOwner"))).thenThrow(new SecurityException());
+            when(levelService.unpublishLevel(any(), eq("User2"))).thenThrow(new SecurityException());
             when(levelService.unpublishLevel(eq("NotPublished"), eq("User1"))).thenThrow(new IllegalStateException());
         }
 
         @Test
         @DisplayName("Post /levels/{id}/unpublish should return 200 OK")
         void testPostUnpublishLevel200() {
-            restTestClient.post().uri(uriBuilder -> uriBuilder.path("/levels/testLevel/unpublish").queryParam("userId", "User1").build()).exchange().expectStatus().isOk();
+            restTestClient.post().uri("/levels/testLevel/unpublish").exchange().expectStatus().isOk();
         }
 
         @Test
         @DisplayName("Post /levels/{id}/unpublish should return 404 NOT FOUND if level does not exist")
         void testPostUnpublishLevel404() {
-            restTestClient.post().uri(uriBuilder -> uriBuilder.path("/levels/NoLevel/unpublish").queryParam("userId", "User1").build()).exchange().expectStatus().isNotFound();
+            restTestClient.post().uri("/levels/NoLevel/unpublish").exchange().expectStatus().isNotFound();
         }
 
         @Test
         @DisplayName("Post /levels/{id}/unpublish should return 403 FORBIDDEN if user is not owner")
         void testPostUnpublishLevel403Security() {
-            restTestClient.post().uri(uriBuilder -> uriBuilder.path("/levels/testLevel/unpublish").queryParam("userId", "NotOwner").build()).exchange().expectStatus().isForbidden();
+            otherUserClient.post().uri("/levels/testLevel/unpublish").exchange().expectStatus().isForbidden();
         }
 
         @Test
         @DisplayName("Post /levels/{id}/unpublish should return 409 CONFLICT if level is not published")
         void testPostUnpublishLevel403IllegalState() {
-            restTestClient.post().uri(uriBuilder -> uriBuilder.path("/levels/NotPublished/unpublish").queryParam("userId", "User1").build()).exchange().expectStatus().isEqualTo(409);
+            restTestClient.post().uri("/levels/NotPublished/unpublish").exchange().expectStatus().isEqualTo(409);
         }
     }
 
@@ -297,20 +328,20 @@ public class LevelControllerTest {
         @Test
         @DisplayName("Get /levels/{id}/play should return 200 OK")
         void testGetLevelForPlay200() {
-            restTestClient.get().uri(uriBuilder -> uriBuilder.path("/levels/testLevel/play").queryParam("userId", "User1").build()).exchange().expectStatus().isOk()
+            restTestClient.get().uri("/levels/testLevel/play").exchange().expectStatus().isOk()
                     .expectBody(LevelPlayDto.class).isEqualTo(new LevelPlayDto(new WorldLayer(), new ObjectLayer(), new ClearConditionDto("NONE", 0)));
         }
 
         @Test
         @DisplayName("Get /levels/{id}/play should return 403 FORBIDDEN if access denied")
         void testGetLevelForPlay403() {
-            restTestClient.get().uri(uriBuilder -> uriBuilder.path("/levels/ForbiddenLevel/play").queryParam("userId", "User2").build()).exchange().expectStatus().isForbidden();
+            restTestClient.get().uri("/levels/ForbiddenLevel/play").exchange().expectStatus().isForbidden();
         }
 
         @Test
         @DisplayName("Get /levels/{id}/play should return 404 NOT FOUND if level does not exist")
         void testGetLevelForPlay404() {
-            restTestClient.get().uri(uriBuilder -> uriBuilder.path("/levels/NoLevel/play").queryParam("userId", "User1").build()).exchange().expectStatus().isNotFound();
+            restTestClient.get().uri("/levels/NoLevel/play").exchange().expectStatus().isNotFound();
         }
     }
 }
