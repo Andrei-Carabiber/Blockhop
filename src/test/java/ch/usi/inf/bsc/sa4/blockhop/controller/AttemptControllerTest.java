@@ -3,6 +3,7 @@ package ch.usi.inf.bsc.sa4.blockhop.controller;
 import ch.usi.inf.bsc.sa4.blockhop.configuration.SecurityConfiguration;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.AttemptDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.CompleteAttemptDto;
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.AttemptProgressUpdateDto;
 import ch.usi.inf.bsc.sa4.blockhop.model.Attempt;
 import ch.usi.inf.bsc.sa4.blockhop.model.Level;
 import ch.usi.inf.bsc.sa4.blockhop.service.AttemptService;
@@ -85,6 +86,10 @@ class AttemptControllerTest {
                     assertEquals(userId, dto.userId());
                     assertEquals(levelId, dto.levelId());
                     assertFalse(dto.completed());
+                    assertEquals(0, dto.coinsCollected());
+                    assertEquals(0, dto.snailsKilled());
+                    assertEquals(0, dto.slimesKilled());
+                    assertEquals(0, dto.boxesBroken());
                 });
     }
 
@@ -133,7 +138,13 @@ class AttemptControllerTest {
                 .exchange()
                 .expectStatus().isOk()
                 .expectBody(AttemptDto.class)
-                .value(response -> assertTrue(response.completed()));
+                .value(response -> {
+                        assertTrue(response.completed());
+                        assertEquals(0, response.coinsCollected());
+                        assertEquals(0, response.snailsKilled());
+                        assertEquals(0, response.slimesKilled());
+                        assertEquals(0, response.boxesBroken());
+                });
     }
 
     @Test
@@ -187,5 +198,78 @@ class AttemptControllerTest {
                     assertFalse(list.get(0).completed());
                     assertTrue(list.get(1).completed());
                 });
+    }
+    
+    @Test
+    @DisplayName("PATCH /attempts/{id}/progress - Success (200 OK)")
+    @WithMockUser("user-123")
+    void testUpdateAttemptProgressSuccess() {
+        AttemptProgressUpdateDto dto = new AttemptProgressUpdateDto("COINS", 3);
+    
+        Attempt updatedAttempt = new Attempt(userId, levelId, startTime);
+        updatedAttempt.addCollectedCoins(3);
+    
+        when(attemptService.updateAttemptProgress(attemptId, "COINS", 3)).thenReturn(updatedAttempt);
+    
+        restTestClient.patch()
+                .uri(uriBuilder -> uriBuilder.path("/attempts/{id}/progress").build(attemptId))
+                .body(dto)
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody(AttemptDto.class)
+                .value(response -> {
+                    assertEquals(3, response.coinsCollected());
+                    assertEquals(0, response.snailsKilled());
+                    assertEquals(0, response.slimesKilled());
+                    assertEquals(0, response.boxesBroken());
+                });
+    }
+    
+    @Test
+    @DisplayName("PATCH /attempts/{id}/progress - Fails when Attempt Not Found (404 Not Found)")
+    @WithMockUser("user-123")
+    void testUpdateAttemptProgressNotFound() {
+        AttemptProgressUpdateDto dto = new AttemptProgressUpdateDto("COINS", 3);
+    
+        when(attemptService.updateAttemptProgress("missing", "COINS", 3))
+                .thenThrow(new NoSuchElementException("Attempt not found"));
+    
+        restTestClient.patch()
+                .uri(uriBuilder -> uriBuilder.path("/attempts/{id}/progress").build("missing"))
+                .body(dto)
+                .exchange()
+                .expectStatus().isNotFound();
+    }
+    
+    @Test
+    @DisplayName("PATCH /attempts/{id}/progress - Fails with Invalid Progress Type (400 Bad Request)")
+    @WithMockUser("user-123")
+    void testUpdateAttemptProgressInvalidType() {
+        AttemptProgressUpdateDto dto = new AttemptProgressUpdateDto("INVALID", 3);
+    
+        when(attemptService.updateAttemptProgress(attemptId, "INVALID", 3))
+                .thenThrow(new IllegalArgumentException("Invalid progress type"));
+    
+        restTestClient.patch()
+                .uri(uriBuilder -> uriBuilder.path("/attempts/{id}/progress").build(attemptId))
+                .body(dto)
+                .exchange()
+                .expectStatus().isBadRequest();
+    }
+    
+    @Test
+    @DisplayName("PATCH /attempts/{id}/progress - Fails when Attempt is Completed (409 Conflict)")
+    @WithMockUser("user-123")
+    void testUpdateAttemptProgressCompletedAttempt() {
+        AttemptProgressUpdateDto dto = new AttemptProgressUpdateDto("COINS", 3);
+    
+        when(attemptService.updateAttemptProgress(attemptId, "COINS", 3))
+                .thenThrow(new IllegalStateException("Cannot update progress of a completed attempt"));
+    
+        restTestClient.patch()
+                .uri(uriBuilder -> uriBuilder.path("/attempts/{id}/progress").build(attemptId))
+                .body(dto)
+                .exchange()
+                .expectStatus().isEqualTo(409);
     }
 }

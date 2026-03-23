@@ -2,6 +2,7 @@ package ch.usi.inf.bsc.sa4.blockhop.controller;
 
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.AttemptDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.CompleteAttemptDto;
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.AttemptProgressUpdateDto;
 import ch.usi.inf.bsc.sa4.blockhop.model.Attempt;
 import ch.usi.inf.bsc.sa4.blockhop.model.Level;
 import ch.usi.inf.bsc.sa4.blockhop.service.AttemptService;
@@ -44,7 +45,11 @@ public class AttemptController {
                 attempt.getLevelId(),
                 attempt.isCompleted(),
                 attempt.getStartedAt(),
-                attempt.getEndedAt()
+                attempt.getEndedAt(),
+                attempt.getCoinsCollected(),
+                attempt.getSnailsKilled(),
+                attempt.getSlimesKilled(),
+                attempt.getBoxesBroken()
         );
     }
 
@@ -101,4 +106,25 @@ public class AttemptController {
 
         return ResponseEntity.ok(dtos);
     }
+
+    /// Updates the progress of a specific attempt.
+    ///
+    /// @param id  the ID of the attempt to update
+    /// @param dto the DTO containing the progress type and amount to add
+    /// @spec.requires !id.isBlank()
+    /// @return a ResponseEntity containing the updated AttemptDto and an HTTP 200 OK status
+    @PatchMapping("/attempts/{id}/progress")
+    public ResponseEntity<AttemptDto> updateAttemptProgress(
+            @PathVariable("id") String id,
+            @RequestBody AttemptProgressUpdateDto dto) {
+
+    Attempt updatedAttempt = attemptService.updateAttemptProgress(
+            id,
+            dto.progressType(),
+            dto.amount()
+    );
+
+    return ResponseEntity.ok(toDto(updatedAttempt));
+}
+
 }

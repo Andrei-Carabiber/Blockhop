@@ -3,7 +3,6 @@ package ch.usi.inf.bsc.sa4.blockhop.repository;
 import ch.usi.inf.bsc.sa4.blockhop.model.Attempt;
 import org.springframework.data.mongodb.repository.MongoRepository;
 import org.springframework.data.mongodb.repository.Query;
-import org.springframework.data.domain.Sort;
 
 import java.time.LocalDateTime;
 import java.util.List;
