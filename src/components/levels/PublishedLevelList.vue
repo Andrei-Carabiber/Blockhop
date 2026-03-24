@@ -11,7 +11,7 @@
         <button @click="fetchLevels('popularity')">Top Popular</button>
       </div>
 
-      <div class="grid">
+      <div class="list">
         <PublishedLevelCard
             v-for="level in levels"
             :key="level.id"
@@ -37,7 +37,7 @@ export default {
     };
   },
   methods: {
-    async fetchLevels(sort) {
+    async fetchLevels() {
       this.loading = true;
       this.error = null;
       try {
@@ -60,4 +60,8 @@ export default {
 
 <style scoped>
 
+.list {
+  display: flex;
+  flex-direction: column;
+}
 </style>
