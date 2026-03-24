@@ -5,11 +5,11 @@
     <p>Created by: {{level.creatorId}}</p>
 
     <div>
-      <p>Clear Condition:</p> {{ level.clearCondition.type }}
+      <p>Clear Condition: {{ level.clearCondition.type }} </p>
     </div>
 
     <div>
-      <span>Plays: {{ level.stats?.playCount || 0 }}</span> |
+      <span>Players Played: {{ level.stats?.playCount || 0 }}</span> |
       <span>Clear Rate: {{ level.clearRate * 100}}%</span>
     </div>
 

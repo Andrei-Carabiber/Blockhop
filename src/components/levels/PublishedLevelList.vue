@@ -47,7 +47,7 @@ export default {
     },
     goToDetails(id) {
       this.$router.push({ name: 'about', query: { id } });
-    }
+    },
   },
   mounted() {
     this.fetchLevels();
