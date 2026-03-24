@@ -24,7 +24,7 @@
 </template>
 
 <script>
-import publishedLevelsApi from '@/services/publishedLevelsApi';
+import {getAllLevels} from '@/services/publishedLevelsApi';
 import PublishedLevelCard from './PublishedLevelCard.vue';
 
 export default {
@@ -41,7 +41,7 @@ export default {
       this.loading = true;
       this.error = null;
       try {
-        this.levels = await publishedLevelsApi.getAllLevels();
+        this.levels = await getAllLevels();
       } catch (err) {
         this.error = "Failed to load levels.";
       } finally {

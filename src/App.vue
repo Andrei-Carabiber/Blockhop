@@ -5,10 +5,8 @@ import HelloWorld from './components/HelloWorld.vue'
 
 <template>
   <header>
-    <img alt="Vue logo" class="logo" src="@/assets/logo.svg" width="125" height="125" />
-
     <div class="wrapper">
-      <HelloWorld msg="Our new application  " />
+      <HelloWorld msg="Blockhop" />
 
       <nav>
         <RouterLink to="/">Home</RouterLink>
@@ -27,11 +25,6 @@ import HelloWorld from './components/HelloWorld.vue'
 header {
   line-height: 1.5;
   max-height: 100vh;
-}
-
-.logo {
-  display: block;
-  margin: 0 auto 2rem;
 }
 
 nav {
@@ -64,10 +57,6 @@ nav a:first-of-type {
     display: flex;
     flex-direction: column;
     align-items: center;
-  }
-
-  .logo {
-    margin: 0 auto 2rem;
   }
 
   nav {
