@@ -4,4 +4,5 @@ public record UpdateLevelPropertiesDto(
         String newTitle,
         String newDescription,
         ClearConditionDto newCondition
-) {}
+) {
+}

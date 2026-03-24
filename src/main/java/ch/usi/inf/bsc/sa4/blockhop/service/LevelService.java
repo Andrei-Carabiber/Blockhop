@@ -85,9 +85,9 @@ public class LevelService {
     /// @param newDescription the new description for the level
     /// @param newCondition   the new clear condition for the level
     /// @return the updated level if successful
-    /// @throws IllegalStateException    if level is published
-    /// @throws SecurityException        if user is not the owner
-    /// @throws NoSuchElementException   if level is not found
+    /// @throws IllegalStateException  if level is published
+    /// @throws SecurityException      if user is not the owner
+    /// @throws NoSuchElementException if level is not found
     public Level updateLevelProperties(String id, String userId, String newTitle, String newDescription, ClearCondition newCondition) {
 
         Level level = this.getLevelById(id);
@@ -150,9 +150,9 @@ public class LevelService {
     /// @param levelId the ID of the level to publish
     /// @param userId  the ID of the user attempting to publish
     /// @return the level that was published
-    /// @throws NoSuchElementException   if the level does not exist
-    /// @throws SecurityException        if the user is not the owner of the level
-    /// @throws IllegalStateException    if the level is not publishable or if it is already published
+    /// @throws NoSuchElementException if the level does not exist
+    /// @throws SecurityException      if the user is not the owner of the level
+    /// @throws IllegalStateException  if the level is not publishable or if it is already published
     public Level publishLevel(String levelId, String userId) {
         Level level = levelRepository.findById(levelId).orElseThrow(() -> new NoSuchElementException("Level with ID " + levelId + " does not exist"));
 
@@ -177,9 +177,9 @@ public class LevelService {
     /// @param levelId the ID of the level to unpublish
     /// @param userId  the ID of the user attempting to unpublish
     /// @return the level that was unpublished
-    /// @throws NoSuchElementException   if the level does not exist
-    /// @throws SecurityException        if the user is not the owner of the level
-    /// @throws IllegalStateException    if the level is already not published
+    /// @throws NoSuchElementException if the level does not exist
+    /// @throws SecurityException      if the user is not the owner of the level
+    /// @throws IllegalStateException  if the level is already not published
     public Level unpublishLevel(String levelId, String userId) {
         Level level = levelRepository.findById(levelId).orElseThrow(() -> new NoSuchElementException("Level with ID " + levelId + " does not exist"));
 
