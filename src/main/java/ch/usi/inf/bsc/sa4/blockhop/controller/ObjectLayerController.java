@@ -4,6 +4,7 @@ import ch.usi.inf.bsc.sa4.blockhop.controller.dto.*;
 import ch.usi.inf.bsc.sa4.blockhop.model.*;
 import ch.usi.inf.bsc.sa4.blockhop.service.ObjectLayerService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -24,6 +25,7 @@ public class ObjectLayerController {
     /// @spec.effects changes the level 'ObjectLayer' by adding a new 'PlacedObject' at a specific position.
     /// @param id the level id.
     /// @param addObjectDto the dto object containing the data for placing the PlacedObject at the right position.
+    /// @param authentication the id of the user
     /// @return ResponseEntity with:
     /// - 200 OK and an ObjectLayerObjectDto for the frontend
     /// - 400 Bad Request if the coordinates are invalid
@@ -31,15 +33,19 @@ public class ObjectLayerController {
     /// - 409 Conflict if the level is already published or an object already exists at that position
     ///
     @PostMapping("/{id}/objects")
-    public ResponseEntity<ObjectLayerObjectDto> postObject(@PathVariable String id,
-                                                   @RequestBody AddObjectDto addObjectDto) {
+    public ResponseEntity<ObjectLayerObjectDto> postObject(
+        @PathVariable String id,
+        @RequestBody AddObjectDto addObjectDto,
+        OAuth2AuthenticationToken authentication) {
         Position pos = new Position(addObjectDto.x(), addObjectDto.y());
+
+        String userId = authentication.getPrincipal().getName();
 
         ObjectType objectType = addObjectDto.type();
 
         PlacedObject placedObject = new PlacedObject(objectType, ObjectType.NONE);
 
-        objectLayerService.addObjectToLevel(id, addObjectDto.userId(), pos, placedObject);
+        objectLayerService.addObjectToLevel(id, userId, pos, placedObject);
 
         ObjectLayerObjectDto objectLayerObjectDto = new ObjectLayerObjectDto(addObjectDto.x(),
                 addObjectDto.y(),
@@ -57,6 +63,7 @@ public class ObjectLayerController {
     /// @spec.effects changes the level 'ObjectLayer' by removing the 'PlacedObject' at the specific position.
     /// @param id the level id.
     /// @param removeObjectDto the dto object containing the data for removing the PlacedObject at the right position.
+    /// @param authentication the id of the user
     /// @return ResponseEntity with:
     /// - 200 OK and an ObjectLayerObjectDto for the frontend
     /// - 400 Bad Request if the coordinates are invalid
@@ -65,10 +72,15 @@ public class ObjectLayerController {
     /// - 409 Conflict if the level is already published
     ///
     @DeleteMapping("/{id}/objects")
-    public ResponseEntity<ObjectLayerObjectDto> deleteObject(@PathVariable String id, @RequestBody RemoveObjectDto removeObjectDto) {
+    public ResponseEntity<ObjectLayerObjectDto> deleteObject(
+        @PathVariable String id,
+        @RequestBody RemoveObjectDto removeObjectDto,
+        OAuth2AuthenticationToken authentication) {
         Position pos = new Position(removeObjectDto.x(), removeObjectDto.y());
 
-        objectLayerService.removeObjectFromLevel(id, removeObjectDto.userId(), pos);
+        String userId = authentication.getPrincipal().getName();
+
+        objectLayerService.removeObjectFromLevel(id, userId, pos);
 
         ObjectLayerObjectDto objectLayerObjectDto = new ObjectLayerObjectDto(
                 removeObjectDto.x(),
@@ -120,6 +132,7 @@ public class ObjectLayerController {
     /// @param id the id of the level.
     /// @param x the x coordinate.
     /// @param y the y coordinate.
+    /// @param authentication the id of the user
     /// @param dto the dto containing the user id and the new object content.
     /// @return ResponseEntity with:
     /// - 200 OK and the updated object data wrapped in a ObjectLayerObjectDto if the update succeeds.
@@ -130,14 +143,16 @@ public class ObjectLayerController {
     ///
     @PatchMapping("/{id}/objects/{x}/{y}")
     public ResponseEntity<ObjectLayerObjectDto> updateObjectProperty(
-            @PathVariable String id,
-            @PathVariable int x,
-            @PathVariable int y,
-            @RequestBody UpdateObjectPropertyDto dto) {
+        @PathVariable String id,
+        @PathVariable int x,
+        @PathVariable int y,
+        @RequestBody UpdateObjectPropertyDto dto,
+        OAuth2AuthenticationToken authentication) {
 
+        String userId = authentication.getPrincipal().getName();
         Position pos = new Position(x, y);
         ObjectType newContent = ObjectType.valueOf(dto.newContent());
-        objectLayerService.updateObjectPropertyForLevel(id, dto.userId(), pos, newContent);
+        objectLayerService.updateObjectPropertyForLevel(id, userId, pos, newContent);
         PlacedObject updatedObject = objectLayerService.getObjectAtForLevel(id, pos);
 
         ObjectLayerObjectDto objectLayerObjectDto = new ObjectLayerObjectDto(

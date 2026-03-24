@@ -5,7 +5,6 @@ import ch.usi.inf.bsc.sa4.blockhop.model.WorldLayer;
 
 public record CreateLevelDto(
     String title,
-    String creatorId,
     String description,
     WorldLayer worldLayer,
     ObjectLayer objectLayer,
