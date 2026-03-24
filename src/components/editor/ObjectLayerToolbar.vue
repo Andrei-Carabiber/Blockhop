@@ -1,0 +1,75 @@
+<script setup>
+
+const OBJECT_TYPES = [
+  "COIN_BRONZE",
+  "COIN_SILVER",
+  "COIN_GOLD",
+  "ENEMY_SLIME",
+  "ENEMY_SNAIL",
+  "DECORATION",
+  "BOX",
+  "KEY",
+  "EXIT",
+];
+
+defineProps({
+  selectedType: { type: String, default: "BOX" },
+});
+
+const emit = defineEmits(["update:selectedType"]);
+
+function select(t) {
+  emit("update:selectedType", t);
+}
+</script>
+
+<template>
+  <div class="object-layer-toolbar">
+    <span class="title">Objects</span>
+    <div class="buttons">
+      <button
+        v-for="object-tpe in OBJECT_TYPES"
+        :key="t"
+        type="button"
+        class="type-btn"
+        :class="{ active: selectedType === object-type }"
+        @click="select(t)"
+      >
+        {{ object-type }}
+      </button>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.object-layer-toolbar {
+  border: 1px solid #ccc;
+  padding: 0.5rem;
+  background: #fafafa;
+}
+.title {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.type-btn {
+  font-size: 0.75rem;
+  padding: 0.25rem 0.4rem;
+  cursor: pointer;
+  border: 1px solid #bbb;
+  background: #fff;
+}
+.type-btn:hover {
+  background: #eee;
+}
+.type-btn.active {
+  border-color: #333;
+  outline: 2px solid #333;
+  outline-offset: 1px;
+}
+</style>
