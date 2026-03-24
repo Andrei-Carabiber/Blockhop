@@ -7,9 +7,6 @@
     <div v-else-if="levels.length === 0">No levels published yet.</div>
 
     <div v-else>
-      <div>
-        <button @click="fetchLevels('popularity')">Top Popular</button>
-      </div>
 
       <div class="list">
         <PublishedLevelCard
