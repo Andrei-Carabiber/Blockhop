@@ -5,6 +5,4 @@ import java.time.LocalDateTime;
 public record CompleteAttemptDto(
         String levelId,
         LocalDateTime endedAt
-) {
-}
-
+) {}
