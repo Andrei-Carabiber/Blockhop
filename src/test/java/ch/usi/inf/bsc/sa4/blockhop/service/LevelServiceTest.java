@@ -13,7 +13,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.util.ReflectionTestUtils;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
@@ -58,8 +57,8 @@ class LevelServiceTest {
 
             when(levelRepository.findAllByPublishedTrue()).thenReturn(List.of(lowStatLevel, highStatLevel));
 
-            when(attemptRepository.countAttemptsByLevelInPeriod(lowStatLevel.getId(), LocalDateTime.MIN, LocalDateTime.MAX)).thenReturn(1L);
-            when(attemptRepository.countAttemptsByLevelInPeriod(highStatLevel.getId(), LocalDateTime.MIN, LocalDateTime.MAX)).thenReturn(99L);
+            when(attemptRepository.countAttemptsByLevelInPeriod(eq(lowStatLevel.getId()), any(), any())).thenReturn(1L);
+            when(attemptRepository.countAttemptsByLevelInPeriod(eq(highStatLevel.getId()), any(), any())).thenReturn(99L);
 
             List<Level> actual = levelService.getPublishedLevels();
 
@@ -80,10 +79,10 @@ class LevelServiceTest {
 
             when(levelRepository.findAllByPublishedTrue()).thenReturn(List.of(lowCompletionLevel, highCompletionLevel));
 
-            when(attemptRepository.countAttemptsByLevelInPeriod(lowCompletionLevel.getId(), LocalDateTime.MIN, LocalDateTime.MAX)).thenReturn(200L);
-            when(attemptRepository.countAttemptsByLevelInPeriod(highCompletionLevel.getId(), LocalDateTime.MIN, LocalDateTime.MAX)).thenReturn(100L);
-            when(attemptRepository.countCompletedAttemptsByLevelInPeriod(lowCompletionLevel.getId(), LocalDateTime.MIN, LocalDateTime.MAX)).thenReturn(10L);
-            when(attemptRepository.countCompletedAttemptsByLevelInPeriod(highCompletionLevel.getId(), LocalDateTime.MIN, LocalDateTime.MAX)).thenReturn(99L);
+            when(attemptRepository.countAttemptsByLevelInPeriod(eq(lowCompletionLevel.getId()), any(), any())).thenReturn(200L);
+            when(attemptRepository.countAttemptsByLevelInPeriod(eq(highCompletionLevel.getId()), any(), any())).thenReturn(100L);
+            when(attemptRepository.countCompletedAttemptsByLevelInPeriod(eq(lowCompletionLevel.getId()), any(), any())).thenReturn(10L);
+            when(attemptRepository.countCompletedAttemptsByLevelInPeriod(eq(highCompletionLevel.getId()), any(), any())).thenReturn(99L);
 
             List<Level> actual = levelService.getPublishedLevelsByCompletedAttempts();
 
@@ -313,8 +312,8 @@ class LevelServiceTest {
 
             ReflectionTestUtils.setField(level, "id", "1");
 
-            when(attemptRepository.countAttemptsByLevelInPeriod(level.getId(), LocalDateTime.MIN, LocalDateTime.MAX)).thenReturn(10L);
-            when(attemptRepository.countCompletedAttemptsByLevelInPeriod(level.getId(), LocalDateTime.MIN, LocalDateTime.MAX)).thenReturn(2L);
+            when(attemptRepository.countAttemptsByLevelInPeriod(eq(level.getId()), any(), any())).thenReturn(10L);
+            when(attemptRepository.countCompletedAttemptsByLevelInPeriod(eq(level.getId()), any(), any())).thenReturn(2L);
 
             LevelService.LevelStats stats = levelService.getLevelStats(level);
 
