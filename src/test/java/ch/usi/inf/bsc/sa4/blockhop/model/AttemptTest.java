@@ -101,6 +101,23 @@ public class AttemptTest {
                 () -> new Attempt(VALID_USER_ID, VALID_LEVEL_ID, false, START, Optional.of(END)));
     }
 
+    @Test
+    @DisplayName("constructors initialize all progress counters to zero")
+    public void constructorsInitializeProgressToZero() {
+
+        Attempt inProgress = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
+        Attempt completed = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, true, START, Optional.of(END));
+
+        assertEquals(0, inProgress.getCoinsCollected());
+        assertEquals(0, inProgress.getSnailsKilled());
+        assertEquals(0, inProgress.getSlimesKilled());
+        assertEquals(0, inProgress.getBoxesBroken());
+
+        assertEquals(0, completed.getCoinsCollected());
+        assertEquals(0, completed.getSnailsKilled());
+        assertEquals(0, completed.getSlimesKilled());
+        assertEquals(0, completed.getBoxesBroken());
+    }
 
     /* COMPLETE METHOD TESTS */
 
@@ -160,17 +177,41 @@ public class AttemptTest {
         assertTrue(result.contains(VALID_LEVEL_ID));
         assertTrue(result.contains(START.toString()));
         assertTrue(result.contains("in progress"));
+        assertTrue(result.contains("coinsCollected=0"));
+        assertTrue(result.contains("snailsKilled=0"));
+        assertTrue(result.contains("slimesKilled=0"));
+        assertTrue(result.contains("boxesBroken=0"));
     }
 
     @Test
     @DisplayName("toString() contains completed and endedAt for a completed attempt")
     public void toStringCompleted() {
         Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, true, START, Optional.of(END));
+        attempt.addCollectedCoins(2);
+        attempt.addKilledSnails(1);
+        attempt.addKilledSlimes(3);
+        attempt.addBrokenBoxes(4);
 
         String result = attempt.toString();
 
         assertTrue(result.contains("completed"));
         assertTrue(result.contains(END.toString()));
+        assertTrue(result.contains("coinsCollected=2"));
+        assertTrue(result.contains("snailsKilled=1"));
+        assertTrue(result.contains("slimesKilled=3"));
+        assertTrue(result.contains("boxesBroken=4"));
+        
+    }
+    
+    @Test
+    @DisplayName("equals() returns false when progress counters differ")
+    public void equalsReturnsFalseWhenProgressDiffers() {
+        Attempt first = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
+        Attempt second = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
+    
+        second.addKilledSlimes(1);
+    
+        assertNotEquals(first, second);
     }
 
     public static Stream<Arguments> equalsProvider() {
@@ -210,5 +251,81 @@ public class AttemptTest {
         if (attempt.equals(other)) {
             assertEquals(attempt.hashCode(), other.hashCode());
         }
+    }
+
+    /** MUTATORS */
+
+    @Test
+    @DisplayName("addCollectedCoins() increases collected coins")
+    public void addCollectedCoinsWorks() {
+        Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
+
+        attempt.addCollectedCoins(3);
+
+        assertEquals(3, attempt.getCoinsCollected());
+    }
+
+    @Test
+    @DisplayName("addKilledSnails() increases killed snails")
+    public void addKilledSnailsWorks() {
+
+        Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
+
+        attempt.addKilledSnails(4);
+
+        assertEquals(4, attempt.getSnailsKilled());
+    }
+
+    @Test
+    @DisplayName("addKilledSlimes() increases killed slimes")
+    public void addKilledSlimesWorks() {
+        Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
+
+        attempt.addKilledSlimes(2);
+
+        assertEquals(2, attempt.getSlimesKilled());
+    }
+
+    @Test
+    @DisplayName("addBrokenBoxes() increases broken boxes")
+    public void addBrokenBoxesWorks() {
+        Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
+
+        attempt.addBrokenBoxes(5);
+
+        assertEquals(5, attempt.getBoxesBroken());
+    }
+
+    @Test
+    @DisplayName("addCollectedCoins() throws when amount is negative")
+    public void addCollectedCoinsThrowsOnNegativeAmount() {
+        Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
+
+        assertThrows(IllegalArgumentException.class, () -> attempt.addCollectedCoins(-1));
+    }
+
+    @Test
+    @DisplayName("addKilledSnails() throws when amount is negative")
+    public void addKilledSnailsThrowsOnNegativeAmount() {
+        Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
+
+        assertThrows(IllegalArgumentException.class, () -> attempt.addKilledSnails(-1));
+    }
+
+    @Test
+    @DisplayName("addKilledSlimes() throws when amount is negative")
+    public void addKilledSlimesThrowsOnNegativeAmount() {
+        Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
+
+        assertThrows(IllegalArgumentException.class, () -> attempt.addKilledSlimes(-1));
+    }
+
+    @Test
+    @DisplayName("addBrokenBoxes() throws when amount is negative")
+    public void addBrokenBoxesThrowsOnNegativeAmount() {
+
+        Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
+
+        assertThrows(IllegalArgumentException.class, () -> attempt.addBrokenBoxes(-1));
     }
 }

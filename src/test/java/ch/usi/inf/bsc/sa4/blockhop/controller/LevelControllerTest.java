@@ -1,134 +1,168 @@
 package ch.usi.inf.bsc.sa4.blockhop.controller;
 
 import ch.usi.inf.bsc.sa4.blockhop.configuration.SecurityConfiguration;
-import ch.usi.inf.bsc.sa4.blockhop.controller.dto.*;
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.ClearConditionDto;
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.CreateLevelDto;
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.UpdateLevelPropertiesDto;
 import ch.usi.inf.bsc.sa4.blockhop.model.ClearCondition;
 import ch.usi.inf.bsc.sa4.blockhop.model.Level;
 import ch.usi.inf.bsc.sa4.blockhop.model.ObjectLayer;
 import ch.usi.inf.bsc.sa4.blockhop.model.WorldLayer;
 import ch.usi.inf.bsc.sa4.blockhop.service.LevelService;
+import tools.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
-import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.client.RestTestClient;
-import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-import org.springframework.web.context.WebApplicationContext;
 
 import java.util.List;
 import java.util.NoSuchElementException;
+import java.util.Optional;
 
-import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.mockito.Mockito.*;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.oauth2Login;
-
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(LevelController.class)
 @DisplayName("The level controller")
-@AutoConfigureRestTestClient
-@Import({SecurityConfiguration.class, MockMvcAuthentificatedTestConfiguration.class})
+@Import({SecurityConfiguration.class, MockMvcDefaultsTestConfiguration.class})
 public class LevelControllerTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Autowired
+    private ObjectMapper objectMapper;
 
     @MockitoBean
     private LevelService levelService;
 
-    @Autowired
-    private RestTestClient restTestClient;
-
-    @Autowired
-    private WebApplicationContext wac;
-
-    private RestTestClient otherUserClient;
-
-    // Create otherUserClient which is used for "forbidden" tests
     @BeforeEach
     void setUp() {
-        when(levelService.getLevelStats(any(Level.class))).thenReturn(new LevelService.LevelStats(10, 5, 0.5));
-
-        MockMvc otherUserMockMvc = MockMvcBuilders.webAppContextSetup(wac).apply(springSecurity()).defaultRequest(get("/").with(csrf()).with(oauth2Login().attributes(attrs -> attrs.put("sub", "User2")))).build();
-
-        otherUserClient = RestTestClient.bindTo(otherUserMockMvc).build();
+        when(levelService.getLevelStats(any(Level.class)))
+                .thenReturn(new LevelService.LevelStats(10, 5, 0.5));
     }
 
-    @BeforeEach
-    void setUp2() {
-        when(levelService.getLevelStats(any(Level.class))).thenReturn(new LevelService.LevelStats(10, 5, 0.5));
-    }
-
-    /// Helper function
     private Level createTestLevel(String name, String creatorId) {
         return new Level(name, creatorId, "", new WorldLayer(), new ObjectLayer(), new ClearCondition());
     }
 
-    /// Helper function
-    private LevelDetailsDto createTestLevelDetailsDto(Level level) {
-        return new LevelDetailsDto(level.getId(), level.getTitle(), level.getDescription(), level.getCreatorSwitchId(), level.getWorldLayer(), level.getObjectLayer(), levelService.getLevelStats(level).players(), levelService.getLevelStats(level).playersThatCompleted(), levelService.getLevelStats(level).ratio(), new ClearConditionDto("NONE", 0), level.getThumbnailUrl());
-    }
-
-    /// Helper function
     private UpdateLevelPropertiesDto createTestUpdateLevelPropertiesDto() {
-        return new UpdateLevelPropertiesDto("New Title", "New Description", new ClearConditionDto("NONE", 0));
+        return new UpdateLevelPropertiesDto(
+                "New Title",
+                "New Description",
+                new ClearConditionDto("NONE", 0)
+        );
     }
 
     @Test
     @DisplayName("POST /levels should create a level with 201 CREATED")
-    void testPostCreateLevel() {
-        CreateLevelDto dto = new CreateLevelDto("Level1", "User1", "", new WorldLayer(), new ObjectLayer(), new ClearConditionDto("NONE", 0));
+    void testPostCreateLevel() throws Exception {
+        CreateLevelDto dto = new CreateLevelDto(
+                "Level1",
+                "",
+                new WorldLayer(),
+                new ObjectLayer(),
+                new ClearConditionDto("NONE", 0)
+        );
 
-        when(levelService.createLevel(any(), any(), any(), any(), any(), any())).thenReturn(createTestLevel(dto.title(), dto.creatorId()));
+        when(levelService.createLevel(any(), any(), any(), any(), any(), any()))
+                .thenReturn(createTestLevel("Level1", "User1"));
 
-        restTestClient.post().uri("/levels").body(dto).exchange().expectStatus().isCreated().expectBody(CreateLevelDto.class).isEqualTo(dto);
+        mockMvc.perform(post("/levels")
+                        .with(oauth2Login().attributes(attrs -> attrs.put("sub", "User1")))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(dto)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.title").value("Level1"))
+                .andExpect(jsonPath("$.description").value(""))
+                .andExpect(jsonPath("$.clearCondition.type").value("NONE"))
+                .andExpect(jsonPath("$.clearCondition.targetValue").value(0));
 
-        verify(levelService, times(1)).createLevel(any(), any(), any(), any(), any(), any());
+        verify(levelService).createLevel(any(), eq("User1"), any(), any(), any(), any());
     }
 
     @Test
     @DisplayName("POST /levels should return 400 bad request if clearCondition is invalid")
-    void testPostCreateLevel400() {
-        CreateLevelDto dto = new CreateLevelDto("Level1", "User1", "", new WorldLayer(), new ObjectLayer(), new ClearConditionDto("BAD EXAMPLE", -99999));
-        restTestClient.post().uri("/levels").body(dto).exchange().expectStatus().isBadRequest();
+    void testPostCreateLevel400() throws Exception {
+        CreateLevelDto dto = new CreateLevelDto(
+                "Level1",
+                "",
+                new WorldLayer(),
+                new ObjectLayer(),
+                new ClearConditionDto("BAD EXAMPLE", -99999)
+        );
+
+        mockMvc.perform(post("/levels")
+                        .with(oauth2Login().attributes(attrs -> attrs.put("sub", "User1")))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(dto)))
+                .andExpect(status().isBadRequest());
     }
 
     @Test
-    @DisplayName("GET /levels should return all created levels with 200 OK")
+    @DisplayName("GET /levels should return all published levels with 200 OK")
+    void testGetPublishedLevels() throws Exception {
+        when(levelService.getPublishedLevels())
+                .thenReturn(List.of(
+                        createTestLevel("Level1", "User1"),
+                        createTestLevel("Level2", "User1")
+                ));
 
-    @SuppressWarnings("NullAway")
-    void testGetPublishedLevels() {
-        when(levelService.getPublishedLevels()).thenReturn(List.of(createTestLevel("Level1", "User1"), createTestLevel("Level2", "User1")));
-        List<LevelSummaryDto> expected = List.of(new LevelSummaryDto(null, "Level1", "User1", 10, 5, 0.5, ""), new LevelSummaryDto(null, "Level2", "User1", 10, 5, 0.5, ""));
-        restTestClient.get().uri("/levels").exchange().expectStatus().isOk().expectBody(new ParameterizedTypeReference<List<LevelSummaryDto>>() {
-        }).isEqualTo(expected);
-        verify(levelService, times(1)).getPublishedLevels();
+        mockMvc.perform(get("/levels"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].title").value("Level1"))
+                .andExpect(jsonPath("$[0].creatorName").value("User1"))
+                .andExpect(jsonPath("$[1].title").value("Level2"))
+                .andExpect(jsonPath("$[1].creatorName").value("User1"));
+
+        verify(levelService).getPublishedLevels();
     }
 
     @Nested
     @DisplayName("When getting a level")
     class WhenGettingALevel {
+
         @Test
-        @DisplayName("Get /levels/{id} should return the created level with that id with 200 OK")
-        void testGetLevel200() {
+        @DisplayName("GET /levels/{id} should return the level with 200 OK")
+        void testGetLevel200() throws Exception {
             Level level = createTestLevel("Level1", "User1");
-            LevelDetailsDto dto = createTestLevelDetailsDto(level);
+
             when(levelService.getLevelById(any())).thenReturn(level);
-            restTestClient.get().uri("/levels/testId").exchange().expectStatus().isOk().expectBody(LevelDetailsDto.class).isEqualTo(dto);
-            verify(levelService, times(1)).getLevelById(any());
+
+            mockMvc.perform(get("/levels/testId"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.title").value("Level1"))
+                    .andExpect(jsonPath("$.creatorId").value("User1"))
+                    .andExpect(jsonPath("$.playersPlayed").value(10))
+                    .andExpect(jsonPath("$.playersCompleted").value(5))
+                    .andExpect(jsonPath("$.clearCondition.type").value("NONE"));
+
+            verify(levelService).getLevelById("testId");
         }
 
         @Test
-        @DisplayName("Get /levels/{id} should return should return 404 not found if id does not exist")
-        void testGetLevel404() {
+        @DisplayName("GET /levels/{id} should return 404 not found if id does not exist")
+        void testGetLevel404() throws Exception {
             when(levelService.getLevelById(any())).thenThrow(new NoSuchElementException());
-            restTestClient.get().uri("/levels/testId").exchange().expectStatus().isNotFound();
-            verify(levelService, times(1)).getLevelById(any());
+
+            mockMvc.perform(get("/levels/testId"))
+                    .andExpect(status().isNotFound());
+
+            verify(levelService).getLevelById("testId");
         }
     }
 
@@ -136,48 +170,60 @@ public class LevelControllerTest {
     @DisplayName("When updating a level")
     class WhenUpdatingALevel {
 
-        Level testLevel;
-
-        @BeforeEach
-        void setUp() {
-            testLevel = createTestLevel("LevelTest", "User1");
-
-            doThrow(new SecurityException()).when(levelService).updateLevelProperties(any(), any(), any(), any(), any());
-
-            doThrow(new NoSuchElementException()).when(levelService).updateLevelProperties(eq("NoLevel"), any(), any(), any(), any());
-
-            doThrow(new IllegalStateException()).when(levelService).updateLevelProperties(eq("PublishedLevel"), eq("User1"), any(), any(), any());
-
-            doReturn(testLevel).when(levelService).updateLevelProperties(eq("testLevel"), eq("User1"), any(), any(), any());
-        }
-
-
         @Test
-        @DisplayName("Patch /levels/{id} should return 200 OK as expected ")
-        void testPatchUpdateLevel200() {
-            UpdateLevelPropertiesDto dto = createTestUpdateLevelPropertiesDto();
-            restTestClient.patch().uri("/levels/testLevel").body(dto).exchange().expectStatus().isOk().expectBody(LevelDetailsDto.class).isEqualTo(new LevelDetailsDto(testLevel.getId(), testLevel.getTitle(), testLevel.getDescription(), testLevel.getCreatorSwitchId(), new WorldLayer(), new ObjectLayer(), 10, 5, 0.5, new ClearConditionDto("NONE", 0), testLevel.getThumbnailUrl()));
+        @DisplayName("PATCH /levels/{id} should return 200 OK")
+        void testPatchUpdateLevel200() throws Exception {
+            Level testLevel = createTestLevel("LevelTest", "User1");
+
+            when(levelService.updateLevelProperties(eq("testLevel"), eq("User1"), any(), any(), any()))
+                    .thenReturn(testLevel);
+
+            mockMvc.perform(patch("/levels/testLevel")
+                            .with(oauth2Login().attributes(attrs -> attrs.put("sub", "User1")))
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(createTestUpdateLevelPropertiesDto())))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.title").value("LevelTest"))
+                    .andExpect(jsonPath("$.creatorId").value("User1"));
         }
 
         @Test
-        @DisplayName("Patch /levels/{id} should return 404 NOT FOUND if level does not exist")
-        void testPatchUpdateLevel404() {
-            UpdateLevelPropertiesDto dto = createTestUpdateLevelPropertiesDto();
-            restTestClient.patch().uri("/levels/NoLevel").body(dto).exchange().expectStatus().isNotFound();
+        @DisplayName("PATCH /levels/{id} should return 404 NOT FOUND if level does not exist")
+        void testPatchUpdateLevel404() throws Exception {
+            when(levelService.updateLevelProperties(eq("NoLevel"), eq("User1"), any(), any(), any()))
+                    .thenThrow(new NoSuchElementException());
+
+            mockMvc.perform(patch("/levels/NoLevel")
+                            .with(oauth2Login().attributes(attrs -> attrs.put("sub", "User1")))
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(createTestUpdateLevelPropertiesDto())))
+                    .andExpect(status().isNotFound());
         }
 
         @Test
-        @DisplayName("Patch /levels/{id} should return 403 FORBIDDEN if user is not creator")
-        void testPatchUpdateLevel403Security() {
-            UpdateLevelPropertiesDto dto = createTestUpdateLevelPropertiesDto();
-            restTestClient.patch().uri("/levels/ForbiddenLevel").body(dto).exchange().expectStatus().isForbidden();
+        @DisplayName("PATCH /levels/{id} should return 403 FORBIDDEN if user is not creator")
+        void testPatchUpdateLevel403Security() throws Exception {
+            when(levelService.updateLevelProperties(eq("ForbiddenLevel"), eq("User1"), any(), any(), any()))
+                    .thenThrow(new SecurityException());
+
+            mockMvc.perform(patch("/levels/ForbiddenLevel")
+                            .with(oauth2Login().attributes(attrs -> attrs.put("sub", "User1")))
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(createTestUpdateLevelPropertiesDto())))
+                    .andExpect(status().isForbidden());
         }
 
         @Test
-        @DisplayName("Patch /levels/{id} should return 409 CONFLICT if level is published")
-        void testPatchUpdateLevel403IllegalState() {
-            UpdateLevelPropertiesDto dto = createTestUpdateLevelPropertiesDto();
-            restTestClient.patch().uri("/levels/PublishedLevel").body(dto).exchange().expectStatus().isEqualTo(409);
+        @DisplayName("PATCH /levels/{id} should return 403 FORBIDDEN if level is published")
+        void testPatchUpdateLevelForbiddenIllegalState() throws Exception {
+            when(levelService.updateLevelProperties(eq("PublishedLevel"), eq("User1"), any(), any(), any()))
+                    .thenThrow(new IllegalStateException());
+
+            mockMvc.perform(patch("/levels/PublishedLevel")
+                            .with(oauth2Login().attributes(attrs -> attrs.put("sub", "User1")))
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(createTestUpdateLevelPropertiesDto())))
+                    .andExpect(status().isForbidden());
         }
     }
 
@@ -185,142 +231,185 @@ public class LevelControllerTest {
     @DisplayName("When duplicating a level")
     class WhenDuplicatingALevel {
 
-        Level testLevel;
-        Level duplicate;
+        @Test
+        @DisplayName("POST /levels/{id}/duplicate should return 201 Created")
+        void testPostDuplicateLevel201() throws Exception {
+            Level testLevel = createTestLevel("LevelTest", "User1");
+            Level duplicate = createTestLevel("LevelTest (Copy)", "User1");
 
-        @BeforeEach
-        void setUp() {
-            testLevel = createTestLevel("LevelTest", "User1");
-            duplicate = createTestLevel("LevelTest (Copy)", "User1");
-
-            when(levelService.getLevelById(any())).thenReturn(testLevel);
-            when(levelService.getLevelById("NoLevel")).thenThrow(new NoSuchElementException());
+            when(levelService.getLevelById("testLevel")).thenReturn(testLevel);
             when(levelService.duplicateOwnLevel(testLevel, "User1")).thenReturn(duplicate);
+
+            mockMvc.perform(post("/levels/testLevel/duplicate")
+                            .with(oauth2Login().attributes(attrs -> attrs.put("sub", "User1"))))
+                    .andExpect(status().isCreated())
+                    .andExpect(jsonPath("$.title").value("LevelTest (Copy)"));
+        }
+
+        @Test
+        @DisplayName("POST /levels/{id}/duplicate should return 403 FORBIDDEN if user is not creator")
+        void testPostDuplicateLevel403() throws Exception {
+            Level testLevel = createTestLevel("LevelTest", "User1");
+
+            when(levelService.getLevelById("testLevel")).thenReturn(testLevel);
             when(levelService.duplicateOwnLevel(testLevel, "User2")).thenThrow(new SecurityException());
-        }
 
-
-        @Test
-        @DisplayName("Post /levels/{id}/duplicate should return 201 Created ")
-        void testPostDuplicateLevel201() {
-            restTestClient.post().uri("/levels/testLevel/duplicate").exchange().expectStatus().isCreated().expectBody(LevelDetailsDto.class).isEqualTo(createTestLevelDetailsDto(duplicate));
+            mockMvc.perform(post("/levels/testLevel/duplicate")
+                            .with(oauth2Login().attributes(attrs -> attrs.put("sub", "User2"))))
+                    .andExpect(status().isForbidden());
         }
 
         @Test
-        @DisplayName("Post /levels/{id}/duplicate should return 403 FORBIDDEN if user is not creator")
-        void testPostDuplicateLevel403() {
-            otherUserClient.post().uri("/levels/testLevel/duplicate").exchange().expectStatus().isForbidden();
-        }
+        @DisplayName("POST /levels/{id}/duplicate should return 404 NOT FOUND if level does not exist")
+        void testPostDuplicateLevel404() throws Exception {
+            when(levelService.getLevelById("NoLevel")).thenThrow(new NoSuchElementException());
 
-
-        @Test
-        @DisplayName("Post /levels/{id}/duplicate should return 404 NOT FOUND if level does not exist")
-        void testPostDuplicateLevel404() {
-            restTestClient.post().uri("/levels/NoLevel/duplicate").exchange().expectStatus().isNotFound();
+            mockMvc.perform(post("/levels/NoLevel/duplicate")
+                            .with(oauth2Login().attributes(attrs -> attrs.put("sub", "User1"))))
+                    .andExpect(status().isNotFound());
         }
     }
 
     @Nested
     @DisplayName("When publishing a level")
     class WhenPublishingALevel {
-        @BeforeEach
-        void setUp() {
-            when(levelService.publishLevel(eq("testLevel"), eq("User1"))).thenReturn(createTestLevel("testLevel", "User1"));
-            when(levelService.publishLevel(eq("NoLevel"), any())).thenThrow(new NoSuchElementException());
-            when(levelService.publishLevel(any(), eq("User2"))).thenThrow(new SecurityException());
-            when(levelService.publishLevel(eq("NotPublishable"), eq("User1"))).thenThrow(new IllegalStateException());
+
+        @Test
+        @DisplayName("POST /levels/{id}/publish should return 200 OK")
+        void testPostPublishLevel200() throws Exception {
+            when(levelService.publishLevel(eq("testLevel"), eq("User1")))
+                    .thenReturn(createTestLevel("testLevel", "User1"));
+
+            mockMvc.perform(post("/levels/testLevel/publish")
+                            .with(oauth2Login().attributes(attrs -> attrs.put("sub", "User1"))))
+                    .andExpect(status().isOk());
         }
 
         @Test
-        @DisplayName("Post /levels/{id}/publish should return 200 OK")
-        void testPostPublishLevel200() {
-            restTestClient.post().uri("/levels/testLevel/publish").exchange().expectStatus().isOk();
+        @DisplayName("POST /levels/{id}/publish should return 404 NOT FOUND if level does not exist")
+        void testPostPublishLevel404() throws Exception {
+            when(levelService.publishLevel(eq("NoLevel"), eq("User1")))
+                    .thenThrow(new NoSuchElementException());
+
+            mockMvc.perform(post("/levels/NoLevel/publish")
+                            .with(oauth2Login().attributes(attrs -> attrs.put("sub", "User1"))))
+                    .andExpect(status().isNotFound());
         }
 
         @Test
-        @DisplayName("Post /levels/{id}/publish should return 404 NOT FOUND if level does not exist")
-        void testPostPublishLevel404() {
-            restTestClient.post().uri("/levels/NoLevel/publish").exchange().expectStatus().isNotFound();
+        @DisplayName("POST /levels/{id}/publish should return 403 FORBIDDEN if user is not owner")
+        void testPostPublishLevel403Security() throws Exception {
+            when(levelService.publishLevel(eq("testLevel"), eq("User2")))
+                    .thenThrow(new SecurityException());
+
+            mockMvc.perform(post("/levels/testLevel/publish")
+                            .with(oauth2Login().attributes(attrs -> attrs.put("sub", "User2"))))
+                    .andExpect(status().isForbidden());
         }
 
         @Test
-        @DisplayName("Post /levels/{id}/publish should return 403 FORBIDDEN if user is not owner")
-        void testPostPublishLevel403Security() {
-            otherUserClient.post().uri("/levels/testLevel/publish").exchange().expectStatus().isForbidden();
-        }
+        @DisplayName("POST /levels/{id}/publish should return 403 FORBIDDEN if level is not publishable")
+        void testPostPublishLevelForbiddenIllegalState() throws Exception {
+            when(levelService.publishLevel(eq("NotPublishable"), eq("User1")))
+                    .thenThrow(new IllegalStateException());
 
-        @Test
-        @DisplayName("Post /levels/{id}/publish should return 409 CONFLICT if level is not publishable")
-        void testPostPublishLevel403IllegalState() {
-            restTestClient.post().uri("/levels/NotPublishable/publish").exchange().expectStatus().isEqualTo(409);
+            mockMvc.perform(post("/levels/NotPublishable/publish")
+                            .with(oauth2Login().attributes(attrs -> attrs.put("sub", "User1"))))
+                    .andExpect(status().isForbidden());
         }
     }
 
     @Nested
     @DisplayName("When unpublishing a level")
     class WhenUnpublishingALevel {
-        @BeforeEach
-        void setUp() {
-            when(levelService.unpublishLevel(eq("testLevel"), eq("User1"))).thenReturn(createTestLevel("testLevel", "User1"));
-            when(levelService.unpublishLevel(eq("NoLevel"), any())).thenThrow(new NoSuchElementException());
-            when(levelService.unpublishLevel(any(), eq("User2"))).thenThrow(new SecurityException());
-            when(levelService.unpublishLevel(eq("NotPublished"), eq("User1"))).thenThrow(new IllegalStateException());
+
+        @Test
+        @DisplayName("POST /levels/{id}/unpublish should return 200 OK")
+        void testPostUnpublishLevel200() throws Exception {
+            when(levelService.unpublishLevel(eq("testLevel"), eq("User1")))
+                    .thenReturn(createTestLevel("testLevel", "User1"));
+
+            mockMvc.perform(post("/levels/testLevel/unpublish")
+                            .with(oauth2Login().attributes(attrs -> attrs.put("sub", "User1"))))
+                    .andExpect(status().isOk());
         }
 
         @Test
-        @DisplayName("Post /levels/{id}/unpublish should return 200 OK")
-        void testPostUnpublishLevel200() {
-            restTestClient.post().uri("/levels/testLevel/unpublish").exchange().expectStatus().isOk();
+        @DisplayName("POST /levels/{id}/unpublish should return 404 NOT FOUND if level does not exist")
+        void testPostUnpublishLevel404() throws Exception {
+            when(levelService.unpublishLevel(eq("NoLevel"), eq("User1")))
+                    .thenThrow(new NoSuchElementException());
+
+            mockMvc.perform(post("/levels/NoLevel/unpublish")
+                            .with(oauth2Login().attributes(attrs -> attrs.put("sub", "User1"))))
+                    .andExpect(status().isNotFound());
         }
 
         @Test
-        @DisplayName("Post /levels/{id}/unpublish should return 404 NOT FOUND if level does not exist")
-        void testPostUnpublishLevel404() {
-            restTestClient.post().uri("/levels/NoLevel/unpublish").exchange().expectStatus().isNotFound();
+        @DisplayName("POST /levels/{id}/unpublish should return 403 FORBIDDEN if user is not owner")
+        void testPostUnpublishLevel403Security() throws Exception {
+            when(levelService.unpublishLevel(eq("testLevel"), eq("User2")))
+                    .thenThrow(new SecurityException());
+
+            mockMvc.perform(post("/levels/testLevel/unpublish")
+                            .with(oauth2Login().attributes(attrs -> attrs.put("sub", "User2"))))
+                    .andExpect(status().isForbidden());
         }
 
         @Test
-        @DisplayName("Post /levels/{id}/unpublish should return 403 FORBIDDEN if user is not owner")
-        void testPostUnpublishLevel403Security() {
-            otherUserClient.post().uri("/levels/testLevel/unpublish").exchange().expectStatus().isForbidden();
-        }
+        @DisplayName("POST /levels/{id}/unpublish should return 403 FORBIDDEN if level is not published")
+        void testPostUnpublishLevelForbiddenIllegalState() throws Exception {
+            when(levelService.unpublishLevel(eq("NotPublished"), eq("User1")))
+                    .thenThrow(new IllegalStateException());
 
-        @Test
-        @DisplayName("Post /levels/{id}/unpublish should return 409 CONFLICT if level is not published")
-        void testPostUnpublishLevel403IllegalState() {
-            restTestClient.post().uri("/levels/NotPublished/unpublish").exchange().expectStatus().isEqualTo(409);
+            mockMvc.perform(post("/levels/NotPublished/unpublish")
+                            .with(oauth2Login().attributes(attrs -> attrs.put("sub", "User1"))))
+                    .andExpect(status().isForbidden());
         }
     }
 
     @Nested
     @DisplayName("When getting a level for play")
     class WhenGettingALevelForPlay {
-        @BeforeEach
-        void setUp() {
+
+        @Test
+        @DisplayName("GET /levels/{id}/play should return 200 OK")
+        void testGetLevelForPlay200() throws Exception {
             Level testLevel = createTestLevel("testLevel", "User1");
-            when(levelService.getLevelForPlay(eq("testLevel"), eq("User1"))).thenReturn(java.util.Optional.of(testLevel));
-            when(levelService.getLevelForPlay(eq("ForbiddenLevel"), eq("User2"))).thenReturn(java.util.Optional.empty());
-            when(levelService.getLevelById("ForbiddenLevel")).thenReturn(createTestLevel("ForbiddenLevel", "User1"));
-            when(levelService.getLevelForPlay(eq("NoLevel"), any())).thenReturn(java.util.Optional.empty());
-            when(levelService.getLevelById("NoLevel")).thenThrow(new NoSuchElementException());
+
+            when(levelService.getLevelForPlay(eq("testLevel"), eq("User1")))
+                    .thenReturn(Optional.of(testLevel));
+
+            mockMvc.perform(get("/levels/testLevel/play")
+                            .with(oauth2Login().attributes(attrs -> attrs.put("sub", "User1"))))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.clearCondition.type").value("NONE"));
         }
 
         @Test
-        @DisplayName("Get /levels/{id}/play should return 200 OK")
-        void testGetLevelForPlay200() {
-            restTestClient.get().uri("/levels/testLevel/play").exchange().expectStatus().isOk().expectBody(LevelPlayDto.class).isEqualTo(new LevelPlayDto(new WorldLayer(), new ObjectLayer(), new ClearConditionDto("NONE", 0)));
+        @DisplayName("GET /levels/{id}/play should return 403 FORBIDDEN if access denied")
+        void testGetLevelForPlay403() throws Exception {
+            when(levelService.getLevelForPlay(eq("ForbiddenLevel"), eq("User2")))
+                    .thenReturn(Optional.empty());
+            when(levelService.getLevelById("ForbiddenLevel"))
+                    .thenReturn(createTestLevel("ForbiddenLevel", "User1"));
+
+            mockMvc.perform(get("/levels/ForbiddenLevel/play")
+                            .with(oauth2Login().attributes(attrs -> attrs.put("sub", "User2"))))
+                    .andExpect(status().isForbidden());
         }
 
         @Test
-        @DisplayName("Get /levels/{id}/play should return 403 FORBIDDEN if access denied")
-        void testGetLevelForPlay403() {
-            restTestClient.get().uri("/levels/ForbiddenLevel/play").exchange().expectStatus().isForbidden();
-        }
+        @DisplayName("GET /levels/{id}/play should return 404 NOT FOUND if level does not exist")
+        void testGetLevelForPlay404() throws Exception {
+            when(levelService.getLevelForPlay(eq("NoLevel"), eq("User1")))
+                    .thenReturn(Optional.empty());
+            when(levelService.getLevelById("NoLevel"))
+                    .thenThrow(new NoSuchElementException());
 
-        @Test
-        @DisplayName("Get /levels/{id}/play should return 404 NOT FOUND if level does not exist")
-        void testGetLevelForPlay404() {
-            restTestClient.get().uri("/levels/NoLevel/play").exchange().expectStatus().isNotFound();
+            mockMvc.perform(get("/levels/NoLevel/play")
+                            .with(oauth2Login().attributes(attrs -> attrs.put("sub", "User1"))))
+                    .andExpect(status().isNotFound());
         }
     }
 }

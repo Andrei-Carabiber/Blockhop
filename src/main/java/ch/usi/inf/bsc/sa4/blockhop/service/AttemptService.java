@@ -127,14 +127,15 @@ public class AttemptService {
     ///
     public boolean matchesClearCondition(Attempt attempt, ClearCondition clearCondition) {
         ClearConditionType type = clearCondition.getType();
-
+        int targetValue = clearCondition.getValue();
+    
         return switch (type) {
             case NONE -> true;
-            case COLLECT_COINS,
-                 KILL_SNAILS,
-                 KILL_SLIMES,
-                 BREAK_BOXES,
-                 KILL_ENEMIES -> attempt.isCompleted();
+            case COLLECT_COINS -> attempt.getCoinsCollected() >= targetValue;
+            case BREAK_BOXES -> attempt.getBoxesBroken() >= targetValue;
+            case KILL_SNAILS -> attempt.getSnailsKilled() >= targetValue;
+            case KILL_SLIMES -> attempt.getSlimesKilled() >= targetValue;
+            case KILL_ENEMIES -> attempt.getSnailsKilled() + attempt.getSlimesKilled() >= targetValue;
         };
     }
 
@@ -151,5 +152,38 @@ public class AttemptService {
         if (!level.isPublished() && !userId.equals(level.getCreatorSwitchId())) {
             throw new IllegalArgumentException("Cannot attempt an unpublished level");
         }
+    }
+
+    /// Updates the progress counters of an in-progress attempt.
+    ///
+    /// @spec.requires nothing
+    /// @spec.modifies the attempt identified by attemptId
+    /// @spec.effects increments the requested progress counter by the given amount and persists the updated attempt
+    /// @param attemptId     the id of the attempt to update
+    /// @param progressType  the type of progress to update
+    /// @param amount        the amount to add
+    /// @return the updated attempt
+    /// @throws NoSuchElementException   if the attempt is not found
+    /// @throws IllegalStateException    if the attempt is already completed
+    /// @throws IllegalArgumentException if progressType is invalid or amount is negative
+    public Attempt updateAttemptProgress(String attemptId, String progressType, int amount) {
+        Attempt attempt = attemptRepository.findById(attemptId)
+            .orElseThrow(() -> new NoSuchElementException("Attempt not found"));
+            
+        if (attempt.isCompleted()) {
+            throw new IllegalStateException("Cannot update progress of a completed attempt");
+        }
+        
+        String normalizedType = progressType.trim().toUpperCase();
+
+        switch (normalizedType) {
+            case "COINS" -> attempt.addCollectedCoins(amount);
+            case "SNAILS" -> attempt.addKilledSnails(amount);
+            case "SLIMES" -> attempt.addKilledSlimes(amount);
+            case "BOXES" -> attempt.addBrokenBoxes(amount);
+            default -> throw new IllegalArgumentException("Invalid progress type");
+        }
+        
+        return attemptRepository.save(attempt);
     }
 }

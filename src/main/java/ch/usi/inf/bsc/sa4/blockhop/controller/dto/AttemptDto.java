@@ -9,5 +9,9 @@ public record AttemptDto(
         String levelId,
         boolean completed,
         LocalDateTime startedAt,
-        Optional<LocalDateTime> endedAt
+        Optional<LocalDateTime> endedAt,
+        int coinsCollected,
+        int snailsKilled,
+        int slimesKilled,
+        int boxesBroken
 ) {}

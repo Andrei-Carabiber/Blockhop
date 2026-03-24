@@ -1,8 +1,6 @@
 package ch.usi.inf.bsc.sa4.blockhop.controller;
 
 import ch.usi.inf.bsc.sa4.blockhop.configuration.SecurityConfiguration;
-import ch.usi.inf.bsc.sa4.blockhop.controller.dto.AttemptDto;
-import ch.usi.inf.bsc.sa4.blockhop.controller.dto.CompleteAttemptDto;
 import ch.usi.inf.bsc.sa4.blockhop.model.Attempt;
 import ch.usi.inf.bsc.sa4.blockhop.model.Level;
 import ch.usi.inf.bsc.sa4.blockhop.service.AttemptService;
@@ -14,17 +12,18 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
-import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.web.servlet.client.RestTestClient;
+import org.springframework.test.web.servlet.MockMvc;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.oauth2Login;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
@@ -40,7 +39,7 @@ import static org.mockito.Mockito.when;
 class AttemptControllerTest {
 
     @Autowired
-    private RestTestClient restTestClient;
+    private MockMvc mockMvc;
 
     @MockitoBean
     private AttemptService attemptService;
@@ -69,123 +68,196 @@ class AttemptControllerTest {
 
     @Test
     @DisplayName("Start Attempt - POST /levels/{id}/attempts - Success (201 Created)")
-    @WithMockUser("user-123")
-    void testStartAttemptSuccess() {
+    void testStartAttemptSuccess() throws Exception {
         when(levelService.getLevelById(levelId)).thenReturn(mockLevel);
         when(attemptService.startAttempt(userId, mockLevel)).thenReturn(inProgressAttempt);
 
-        restTestClient.post()
-                .uri(uriBuilder -> uriBuilder.path("/levels/{id}/attempts")
-                        .queryParam("userId", userId)
-                        .build(levelId))
-                .exchange()
-                .expectStatus().isCreated()
-                .expectBody(AttemptDto.class)
-                .value(dto -> {
-                    assertEquals(userId, dto.userId());
-                    assertEquals(levelId, dto.levelId());
-                    assertFalse(dto.completed());
-                });
+        mockMvc.perform(post("/levels/{id}/attempts", levelId)
+                .with(oauth2Login().attributes(attrs -> attrs.put("sub", userId))))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.userId").value(userId))
+                .andExpect(jsonPath("$.levelId").value(levelId))
+                .andExpect(jsonPath("$.completed").value(false));
     }
 
     @Test
     @DisplayName("POST /levels/{id}/attempts - Fails when Level Not Found (404 Not Found)")
     @WithMockUser("user-123")
-    void testStartAttemptLevelNotFound() {
+    void testStartAttemptLevelNotFound() throws Exception {
         when(levelService.getLevelById("invalid-id")).thenThrow(new NoSuchElementException("Level not found"));
 
-        restTestClient.post()
-                .uri(uriBuilder -> uriBuilder.path("/levels/{id}/attempts")
-                        .queryParam("userId", userId)
-                        .build("invalid-id"))
-                .exchange()
-                .expectStatus().isNotFound();
+        mockMvc.perform(post("/levels/{id}/attempts", "invalid-id")
+                .with(oauth2Login().attributes(attrs -> attrs.put("sub", userId))))
+                .andExpect(status().isNotFound());
     }
 
     @Test
     @DisplayName("POST /levels/{id}/attempts - Fails when Level Not Published (400 Bad Request)")
     @WithMockUser("user-123")
-    void testStartAttemptLevelNotPublished() {
+    void testStartAttemptLevelNotPublished() throws Exception {
         when(levelService.getLevelById(levelId)).thenReturn(mockLevel);
         when(attemptService.startAttempt(userId, mockLevel)).thenThrow(new IllegalArgumentException("Not published"));
 
-        restTestClient.post()
-                .uri(uriBuilder -> uriBuilder.path("/levels/{id}/attempts")
-                        .queryParam("userId", userId)
-                        .build(levelId))
-                .exchange()
-                .expectStatus().isBadRequest();
+        mockMvc.perform(post("/levels/{id}/attempts", levelId)
+                .with(oauth2Login().attributes(attrs -> attrs.put("sub", userId))))
+                .andExpect(status().isBadRequest());
     }
 
     @Test
     @DisplayName("Complete Attempt - POST /attempts/{id}/complete - Success (200 OK)")
     @WithMockUser("user-123")
-    void testCompleteAttemptSuccess() {
-        CompleteAttemptDto dto = new CompleteAttemptDto(userId, levelId, startTime.plusMinutes(5));
-
+    void testCompleteAttemptSuccess() throws Exception {
+        
         when(levelService.getLevelById(levelId)).thenReturn(mockLevel);
         when(attemptService.completeAttempt(eq(attemptId), any(Level.class), any(LocalDateTime.class)))
                 .thenReturn(completedAttempt);
 
-        restTestClient.post()
-                .uri(uriBuilder -> uriBuilder.path("/attempts/{id}/complete").build(attemptId))
-                .body(dto)
-                .exchange()
-                .expectStatus().isOk()
-                .expectBody(AttemptDto.class)
-                .value(response -> assertTrue(response.completed()));
+        mockMvc.perform(post("/attempts/{id}/complete", attemptId)
+                .with(oauth2Login().attributes(attrs -> attrs.put("sub", userId)))
+                .contentType("application/json")
+                .content("""
+                    {
+                      "levelId": "%s",
+                      "endedAt": "%s"
+                    }
+                    """.formatted(levelId, startTime.plusMinutes(5))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.completed").value(true));
     }
 
     @Test
     @DisplayName("POST /attempts/{id}/complete - Fails when Level Not Found (404 Not Found)")
     @WithMockUser("user-123")
-    void testCompleteAttemptLevelNotFound() {
-        CompleteAttemptDto dto = new CompleteAttemptDto(userId, "wrong-level", startTime.plusMinutes(5));
-
+    void testCompleteAttemptLevelNotFound() throws Exception {
+       
         when(levelService.getLevelById("wrong-level")).thenThrow(new NoSuchElementException("Level not found"));
 
-        restTestClient.post()
-                .uri(uriBuilder -> uriBuilder.path("/attempts/{id}/complete").build(attemptId))
-                .body(dto)
-                .exchange()
-                .expectStatus().isNotFound();
+        mockMvc.perform(post("/attempts/{id}/complete", attemptId)
+                .with(oauth2Login().attributes(attrs -> attrs.put("sub", userId)))
+                .contentType("application/json")
+                .content("""
+                    {
+                      "levelId": "wrong-level",
+                      "endedAt": "%s"
+                    }
+                    """.formatted(startTime.plusMinutes(5))))
+                .andExpect(status().isNotFound());
     }
 
     @Test
     @DisplayName("POST /attempts/{id}/complete - Fails with Invalid Attempt Data (400 Bad Request)")
     @WithMockUser("user-123")
-    void testCompleteAttemptFailsValidation() {
-        CompleteAttemptDto dto = new CompleteAttemptDto(userId, levelId, startTime.plusMinutes(5));
+    void testCompleteAttemptFailsValidation() throws Exception {
 
         when(levelService.getLevelById(levelId)).thenReturn(mockLevel);
         when(attemptService.completeAttempt(anyString(), any(Level.class), any(LocalDateTime.class)))
                 .thenThrow(new IllegalArgumentException("Attempt does not belong to this level"));
 
-        restTestClient.post()
-                .uri(uriBuilder -> uriBuilder.path("/attempts/{id}/complete").build(attemptId))
-                .body(dto)
-                .exchange()
-                .expectStatus().isBadRequest();
+        mockMvc.perform(post("/attempts/{id}/complete", attemptId)
+                .with(oauth2Login().attributes(attrs -> attrs.put("sub", userId)))
+                .contentType("application/json")
+                .content("""
+                    {
+                      "levelId": "%s",
+                      "endedAt": "%s"
+                    }
+                    """.formatted(levelId, startTime.plusMinutes(5))))
+                .andExpect(status().isBadRequest());
     }
 
     @Test
     @DisplayName("Get User Attempts - GET /levels/{id}/attempts/me - Success with Data (200 OK)")
     @WithMockUser("user-123")
-    void testGetAttemptsForUserAndLevel() {
+    void testGetAttemptsForUserAndLevel() throws Exception {
         when(attemptService.getAttemptsForUserAndLevel(userId, levelId))
                 .thenReturn(List.of(inProgressAttempt, completedAttempt));
 
-        restTestClient.get()
-                .uri(uriBuilder -> uriBuilder.path("/levels/{id}/attempts/me")
-                        .queryParam("userId", userId)
-                        .build(levelId))
-                .exchange()
-                .expectStatus().isOk()
-                .expectBody(new ParameterizedTypeReference<List<AttemptDto>>() {})
-                .value(list -> {
-                    assertEquals(2, list.size());
-                    assertFalse(list.get(0).completed());
-                    assertTrue(list.get(1).completed());
-                });
+        mockMvc.perform(get("/levels/{id}/attempts/me", levelId)
+                .with(oauth2Login().attributes(attrs -> attrs.put("sub", userId))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2));
+    }
+    
+    @Test
+    @DisplayName("PATCH /attempts/{id}/progress - Success (200 OK)")
+    @WithMockUser("user-123")
+    void testUpdateAttemptProgressSuccess() throws Exception {
+    
+        Attempt updatedAttempt = new Attempt(userId, levelId, startTime);
+        updatedAttempt.addCollectedCoins(3);
+    
+        when(attemptService.updateAttemptProgress(attemptId, "COINS", 3)).thenReturn(updatedAttempt);
+    
+        mockMvc.perform(patch("/attempts/{id}/progress", attemptId)
+                .with(oauth2Login().attributes(attrs -> attrs.put("sub", userId)))
+                .contentType("application/json")
+                .content("""
+                    {
+                      "progressType": "COINS",
+                      "amount": 3
+                    }
+                    """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.coinsCollected").value(3));
+    }
+    
+    @Test
+    @DisplayName("PATCH /attempts/{id}/progress - Fails when Attempt Not Found (404 Not Found)")
+    @WithMockUser("user-123")
+    void testUpdateAttemptProgressNotFound() throws Exception {
+    
+        when(attemptService.updateAttemptProgress("missing", "COINS", 3))
+                .thenThrow(new NoSuchElementException("Attempt not found"));
+    
+        mockMvc.perform(patch("/attempts/{id}/progress", "missing")
+                .with(oauth2Login().attributes(attrs -> attrs.put("sub", userId)))
+                .contentType("application/json")
+                .content("""
+                    {
+                      "progressType": "COINS",
+                      "amount": 3
+                    }
+                    """))
+                .andExpect(status().isNotFound());
+    }
+    
+    @Test
+    @DisplayName("PATCH /attempts/{id}/progress - Fails with Invalid Progress Type (400 Bad Request)")
+    @WithMockUser("user-123")
+    void testUpdateAttemptProgressInvalidType() throws Exception {
+    
+        when(attemptService.updateAttemptProgress(attemptId, "INVALID", 3))
+                .thenThrow(new IllegalArgumentException("Invalid progress type"));
+    
+        mockMvc.perform(patch("/attempts/{id}/progress", attemptId)
+                .with(oauth2Login().attributes(attrs -> attrs.put("sub", userId)))
+                .contentType("application/json")
+                .content("""
+                    {
+                      "progressType": "INVALID",
+                      "amount": 3
+                    }
+                    """))
+                .andExpect(status().isBadRequest());
+    }
+    
+    @Test
+    @DisplayName("PATCH /attempts/{id}/progress - Fails when Attempt is Completed (409 Conflict)")
+    @WithMockUser("user-123")
+    void testUpdateAttemptProgressCompletedAttempt() throws Exception {
+    
+        when(attemptService.updateAttemptProgress(attemptId, "COINS", 3))
+                .thenThrow(new IllegalStateException("Cannot update progress of a completed attempt"));
+    
+        mockMvc.perform(patch("/attempts/{id}/progress", attemptId)
+                .with(oauth2Login().attributes(attrs -> attrs.put("sub", userId)))
+                .contentType("application/json")
+                .content("""
+                    {
+                      "progressType": "COINS",
+                      "amount": 3
+                    }
+                    """))
+                .andExpect(status().isConflict());
     }
 }

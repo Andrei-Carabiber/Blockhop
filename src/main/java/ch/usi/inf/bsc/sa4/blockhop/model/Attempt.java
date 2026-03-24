@@ -17,6 +17,10 @@ public class Attempt {
     private boolean completed;
     private final LocalDateTime startedAt;
     private Optional<LocalDateTime> endedAt;
+    private int coinsCollected;
+    private int snailsKilled;
+    private int slimesKilled;
+    private int boxesBroken;
 
 
     /* CONSTRUCTORS */
@@ -45,6 +49,10 @@ public class Attempt {
         this.startedAt = startedAt;
         this.endedAt = validateEndedAt(endedAt, startedAt);
         this.completed = validateCompleted(completed, endedAt);
+        this.coinsCollected = 0;
+        this.snailsKilled = 0;
+        this.slimesKilled = 0;
+        this.boxesBroken = 0;
     }
 
     /// Creates a new in-progress Attempt with no end time.
@@ -78,6 +86,54 @@ public class Attempt {
         }
         this.endedAt = Optional.of(endedAt);
         this.completed = true;
+    }
+
+    /// Adds a given amount to the number of coins collected in this attempt.
+    ///
+    /// @spec.requires amount >= 0
+    /// @spec.modifies this
+    /// @spec.effects increases coinsCollected by the given amount
+    /// @param amount the number of coins to add
+    /// @throws IllegalArgumentException if amount is negative
+    public void addCollectedCoins(int amount) {
+        validateAmount(amount);
+        this.coinsCollected += amount;
+    }
+
+    /// Adds a given amount to the number of snails killed in this attempt.
+    ///
+    /// @spec.requires amount >= 0
+    /// @spec.modifies this
+    /// @spec.effects increases snailsKilled by the given amount
+    /// @param amount the number of snails to add
+    /// @throws IllegalArgumentException if amount is negative
+    public void addKilledSnails(int amount) {
+        validateAmount(amount);
+        this.snailsKilled += amount;
+    }
+    
+    /// Adds a given amount to the number of slimes killed in this attempt.
+    ///
+    /// @spec.requires amount >= 0
+    /// @spec.modifies this
+    /// @spec.effects increases slimesKilled by the given amount
+    /// @param amount the number of enemies to add
+    /// @throws IllegalArgumentException if amount is negative
+    public void addKilledSlimes(int amount) {
+        validateAmount(amount);
+        this.slimesKilled += amount;
+    }
+
+    /// Adds a given amount to the number of boxes broken in this attempt.
+    ///
+    /// @spec.requires amount >= 0
+    /// @spec.modifies this
+    /// @spec.effects increases boxesBroken by the given amount
+    /// @param amount the number of boxes to add
+    /// @throws IllegalArgumentException if amount is negative
+    public void addBrokenBoxes(int amount) {
+        validateAmount(amount);
+        this.boxesBroken += amount;
     }
 
 
@@ -149,6 +205,48 @@ public class Attempt {
         return endedAt;
     }
 
+    /// Returns the number of coins collected by the player
+    ///
+    /// @spec.requires nothing
+    /// @spec.modifies nothing
+    /// @spec.effects returns the number of coins collected by the player
+    /// @return the int of collected coins
+    ///
+    public int getCoinsCollected() {
+        return coinsCollected;
+    }
+
+    /// Returns the number of snails killed by the player
+    ///
+    /// @spec.requires nothing
+    /// @spec.modifies nothing
+    /// @spec.effects returns the number of snails killed by the player
+    /// @return the int of killed snails
+    ///
+    public int getSnailsKilled() {
+        return snailsKilled;
+    }
+    
+    /// Returns the number of slimes killed by the player
+    ///
+    /// @spec.requires nothing
+    /// @spec.modifies nothing
+    /// @spec.effects returns the number of slimes killed by the player
+    /// @return the int of killed slimes
+    ///
+    public int getSlimesKilled() {
+        return slimesKilled;
+    }
+    /// Returns the number of boxes broken by the player
+    ///
+    /// @spec.requires nothing
+    /// @spec.modifies nothing
+    /// @spec.effects returns the number of boxes broken by the player
+    /// @return the int of broken boxes
+    ///
+    public int getBoxesBroken() {
+        return boxesBroken;
+    }
 
     /* OVERRIDDEN METHODS */
 
@@ -157,7 +255,7 @@ public class Attempt {
     /// @spec.requires nothing
     /// @spec.modifies nothing
     /// @spec.effects returns a String representation of this attempt
-    /// @return a string containing the attempt id, userId, levelId, startedAt, and status
+    /// @return a string containing the attempt id, userId, levelId, startedAt, status, coinsCollected, slimesKilled, snailsKilled and boxesBroken
     ///
     @Override
     public String toString() {
@@ -168,6 +266,10 @@ public class Attempt {
                 + ", userId=" + userId
                 + ", levelId=" + levelId
                 + ", startedAt=" + startedAt
+                + ", coinsCollected=" + coinsCollected
+                + ", snailsKilled=" + snailsKilled
+                + ", slimesKilled=" + slimesKilled
+                + ", boxesBroken=" + boxesBroken
                 + ", " + status + "}";
     }
 
@@ -195,7 +297,11 @@ public class Attempt {
                 && Objects.equals(levelId, other.levelId)
                 && completed == other.completed
                 && Objects.equals(startedAt, other.startedAt)
-                && Objects.equals(endedAt, other.endedAt);
+                && Objects.equals(endedAt, other.endedAt)
+                && coinsCollected == other.coinsCollected
+                && snailsKilled == other.snailsKilled
+                && slimesKilled == other.slimesKilled
+                && boxesBroken == other.boxesBroken;
     }
 
     /// Returns a hash code based on the attempt id.
@@ -277,5 +383,11 @@ public class Attempt {
             throw new IllegalArgumentException("endedAt must be empty if completed is false");
         }
         return completed;
+    }
+
+    private static void validateAmount(int amount) {
+        if (amount < 0) {
+            throw new IllegalArgumentException("amount must be a positive value or zero");
+        }
     }
 }
