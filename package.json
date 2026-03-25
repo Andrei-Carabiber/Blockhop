@@ -9,6 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@heroicons/vue": "^2.2.0",
     "@tailwindcss/vite": "^4.2.2",
     "phaser": "^3.90.0",
     "pinia": "^3.0.1",
