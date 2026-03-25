@@ -1,6 +1,9 @@
 <script setup>
 import { RouterLink, RouterView } from 'vue-router'
 import { UserCircleIcon } from '@heroicons/vue/24/solid'
+import { useUsersStore } from '@/stores/users';
+
+const userStore = useUsersStore();
 </script>
 
 <template>
@@ -16,6 +19,7 @@ import { UserCircleIcon } from '@heroicons/vue/24/solid'
       <RouterLink class="text-sm/6 font-semibold text-gray-900" to="/editor">Editor</RouterLink>
       <RouterLink class="text-sm/6 font-semibold text-gray-900 flex items-center gap-2" to="/logout">
         <UserCircleIcon class="size-6 text-blue-500 user-circle" />
+        <!--TBD: Use getters from userStore to write username. -->
         <span>Username</span>
       </RouterLink>
     </nav>
