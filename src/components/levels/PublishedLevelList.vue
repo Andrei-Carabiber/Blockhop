@@ -1,5 +1,12 @@
 <template>
   <div>
+    <div class="sorting">
+      <label for="sort">Sort by:</label>
+      <select v-model="sortOption" @change="fetchLevels">
+        <option value="popularity">Popularity</option>
+        <option value="clear_rate">Clear Rate</option>
+      </select>
+    </div>
     <div v-if="loading">Loading levels...</div>
 
     <div v-else-if="error">{{ error }}</div>
@@ -30,7 +37,8 @@ export default {
     return {
       levels: [],
       loading: false,
-      error: null
+      error: null,
+      sortOption: 'popularity'
     };
   },
   methods: {
@@ -38,7 +46,7 @@ export default {
       this.loading = true;
       this.error = null;
       try {
-        this.levels = await getAllLevels();
+        this.levels = await getAllLevels(this.sortOption);
       } catch (err) {
         this.error = "Failed to load levels.";
       } finally {
