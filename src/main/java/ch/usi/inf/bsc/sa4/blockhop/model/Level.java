@@ -4,11 +4,14 @@ import java.util.Objects;
 
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.data.mongodb.core.mapping.FieldType;
+import org.springframework.data.mongodb.core.mapping.MongoId;
 
 @Document("levels")
 public class Level {
 
     @Id
+    @MongoId(FieldType.STRING)
     @SuppressWarnings("NullAway.Init")
     private String id;
     private String creatorSwitchId;

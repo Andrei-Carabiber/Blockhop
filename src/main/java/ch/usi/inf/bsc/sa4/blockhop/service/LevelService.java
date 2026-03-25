@@ -45,10 +45,11 @@ public class LevelService {
     /// @return list of published levels, sorted by number of attempts
     public List<Level> getPublishedLevels() {
         List<Level> published = levelRepository.findAllByPublishedTrue();
-
+        LocalDateTime startOfTime = LocalDateTime.of(2000, 1, 1, 0, 0);
+        LocalDateTime endOfTime = LocalDateTime.now();
         return published.stream().sorted((l1, l2) -> {
-            int stats1 = (int) attemptRepository.countAttemptsByLevelInPeriod(l1.getId(), LocalDateTime.MIN, LocalDateTime.MAX);
-            int stats2 = (int) attemptRepository.countAttemptsByLevelInPeriod(l2.getId(), LocalDateTime.MIN, LocalDateTime.MAX);
+            int stats1 = (int) attemptRepository.countAttemptsByLevelInPeriod(l1.getId(), startOfTime, endOfTime);
+            int stats2 = (int) attemptRepository.countAttemptsByLevelInPeriod(l2.getId(), startOfTime, endOfTime);
             return stats2 - stats1;
         }).toList();
     }
@@ -58,10 +59,12 @@ public class LevelService {
     /// @return list of published levels, sorted by number of completed attempts
     public List<Level> getPublishedLevelsByCompletedAttempts() {
         List<Level> published = levelRepository.findAllByPublishedTrue();
+        LocalDateTime startOfTime = LocalDateTime.of(2000, 1, 1, 0, 0);
+        LocalDateTime endOfTime = LocalDateTime.now();
 
         return published.stream().sorted((l1, l2) -> {
-            int stats1 = (int) attemptRepository.countCompletedAttemptsByLevelInPeriod(l1.getId(), LocalDateTime.MIN, LocalDateTime.MAX);
-            int stats2 = (int) attemptRepository.countCompletedAttemptsByLevelInPeriod(l2.getId(), LocalDateTime.MIN, LocalDateTime.MAX);
+            int stats1 = (int) attemptRepository.countCompletedAttemptsByLevelInPeriod(l1.getId(), startOfTime, endOfTime);
+            int stats2 = (int) attemptRepository.countCompletedAttemptsByLevelInPeriod(l2.getId(), startOfTime, endOfTime);
             return stats2 - stats1;
         }).toList();
     }
@@ -133,8 +136,11 @@ public class LevelService {
     /// @param level the level for which you want to get the statistics
     /// @return an object that has these 3 statistics
     public LevelStats getLevelStats(Level level) {
-        int players = (int) attemptRepository.countAttemptsByLevelInPeriod(level.getId(), LocalDateTime.MIN, LocalDateTime.MAX);
-        int playersThatCompleted = (int) attemptRepository.countCompletedAttemptsByLevelInPeriod(level.getId(), LocalDateTime.MIN, LocalDateTime.MAX);
+        LocalDateTime startOfTime = LocalDateTime.of(2000, 1, 1, 0, 0);
+        LocalDateTime endOfTime = LocalDateTime.now();
+
+        int players = (int) attemptRepository.countAttemptsByLevelInPeriod(level.getId(), startOfTime, endOfTime);
+        int playersThatCompleted = (int) attemptRepository.countCompletedAttemptsByLevelInPeriod(level.getId(), startOfTime, endOfTime);
         if (players == 0) {
             return new LevelStats(0, 0, 0);
         }
