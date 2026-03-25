@@ -13,7 +13,7 @@
       <span>Clear Rate: {{ level.clearRate * 100}}%</span>
     </div>
 
-    <RouterLink to="/play">Play Level</RouterLink>
+    <RouterLink :to="{ path: '/play', query: { id: level.id } }">Play Level</RouterLink>
   </div>
 </template>
 

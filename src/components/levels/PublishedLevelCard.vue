@@ -1,6 +1,6 @@
 <template>
   <div @click="$emit('select', level.id)" class="card">
-    <img v-if="level.thumbnailURL" :src="level.thumbnailURL" alt="Level thumbnail" />
+    <img v-if="level.thumbnailUrl" :src="level.thumbnailUrl" alt="Level thumbnail" />
 
     <div>
       <h3>{{ level.title }}</h3>
