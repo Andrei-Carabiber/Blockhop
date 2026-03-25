@@ -1,73 +1,56 @@
-const BACKEND_URL = "http://localhost:8080";
+const BACKEND_URL = import.meta.env.VITE_BACKEND_URL ?? "http://localhost:8080";
 
-async function parseResponse(response, defaultMessage){
-    if(!response.ok){
-        const error = new Error(defaultMessage);
-        error.status = response.status;
-        throw error;
-    }
-
-    return await response.json();
+async function parseResponse(response, defaultMessage) {
+  if(!response.ok) {
+    const text = await response.text();
+    const error = new Error(text || defaultMessage);
+    error.status = response.status;
+    throw error;
+  }
+  return response.json();
 }
 
-export default{
-    /**
-     * Fetches the object at a specific tile.
-     */
-    async getObjectAt(levelId, x, y){
-        const response = await fetch(`${BACKEND_URL}/levels/${levelId}/objects/${x}/${y}`);
-        return await parseResponse(response, "Failed to fetch object");
-    },
+const fetchOpts = {
+  credentials: "include",
+  headers: { "Content-Type": "application/json" },
+};
 
-    /**
-     * Adds a new object to the object layer.
-     */
-    async addObject(levelId, x, y, type, userId){
-        const response = await fetch(`${BACKEND_URL}/levels/${levelId}/objects`, {
-            method: "POST",
-            headers: {"Content-Type": "application/json"},
-            body: JSON.stringify({
-                x,
-                y,
-                type,
-                userId
-            })
-        });
+export default {
+  async getObjectAt(levelId, x, y) {
+    const response = await fetch(
+      `${BACKEND_URL}/levels/${levelId}/objects/${x}/${y}`,
+      { credentials: "include" },
+    );
+    return parseResponse(response, "Failed to fetch object");
+  },
 
-        return await parseResponse(response, "Failed to add object");
-    },
+  async addObject(levelId, x, y, type) {
+    const response = await fetch(`${BACKEND_URL}/levels/${levelId}/objects`, {
+      method: "POST",
+      ...fetchOpts,
+      body: JSON.stringify({ x, y, type }),
+    });
+    return parseResponse(response, "Failed to add object");
+  },
 
-    /** 
-     * Removes an object from the object layer.
-     */
-    async removeObject(levelId, x, y, objectType, userId){
-        const response = await fetch(`${BACKEND_URL}/levels/${levelId}/objects`, {
-            method: "DELETE",
-            headers: {"Content-Type": "application/json"},
-            body: JSON.stringify({
-                x,
-                y,
-                objectType,
-                userId
-            })
-        });
+  async removeObject(levelId, x, y, objectType) {
+    const response = await fetch(`${BACKEND_URL}/levels/${levelId}/objects`, {
+      method: "DELETE",
+      ...fetchOpts,
+      body: JSON.stringify({ x, y, objectType }),
+    });
+    return parseResponse(response, "Failed to remove object");
+  },
 
-        return await parseResponse(response, "Failed to remove object");
-    },
-
-    /** 
-     * Updates the content/property of an existing object.
-     */
-    async updateObjectProperty(levelId, x, y, userId, newContent){
-        const response = await fetch(`${BACKEND_URL}/levels/${levelId}/objects/${x}/${y}`, {
-            method: "PATCH",
-            headers: {"Content-Type": "application/json"},
-            body: JSON.stringify({
-                userId,
-                newContent
-            })
-        });
-
-        return await parseResponse(response, "Failed to update object property");
-    }
+  async updateObjectProperty(levelId, x, y, newContent) {
+    const response = await fetch(
+      `${BACKEND_URL}/levels/${levelId}/objects/${x}/${y}`,
+      {
+        method: "PATCH",
+        ...fetchOpts,
+        body: JSON.stringify({ newContent }),
+      },
+    );
+    return parseResponse(response, "Failed to update object property");
+  },
 };

@@ -1,5 +1,4 @@
 <script setup>
-
 const OBJECT_TYPES = [
   "COIN_BRONZE",
   "COIN_SILVER",
@@ -18,8 +17,8 @@ defineProps({
 
 const emit = defineEmits(["update:selectedType"]);
 
-function select(t) {
-  emit("update:selectedType", t);
+function select(objectType) {
+  emit("update:selectedType", objectType);
 }
 </script>
 
@@ -28,14 +27,14 @@ function select(t) {
     <span class="title">Objects</span>
     <div class="buttons">
       <button
-        v-for="object-tpe in OBJECT_TYPES"
-        :key="t"
+        v-for="objectType in OBJECT_TYPES"
+        :key="objectType"
         type="button"
         class="type-btn"
-        :class="{ active: selectedType === object-type }"
-        @click="select(t)"
+        :class="{ active: selectedType === objectType }"
+        @click="select(objectType)"
       >
-        {{ object-type }}
+        {{ objectType }}
       </button>
     </div>
   </div>
