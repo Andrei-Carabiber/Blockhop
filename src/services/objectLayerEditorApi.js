@@ -16,6 +16,9 @@ const fetchOpts = {
 };
 
 export default {
+  /** 
+   * Fetches the object at a specific tile.
+   */
   async getObjectAt(levelId, x, y) {
     const response = await fetch(
       `${BACKEND_URL}/levels/${levelId}/objects/${x}/${y}`,
@@ -24,6 +27,9 @@ export default {
     return parseResponse(response, "Failed to fetch object");
   },
 
+  /** 
+   * Adds a new object to the object layer.
+   */
   async addObject(levelId, x, y, type) {
     const response = await fetch(`${BACKEND_URL}/levels/${levelId}/objects`, {
       method: "POST",
@@ -33,6 +39,9 @@ export default {
     return parseResponse(response, "Failed to add object");
   },
 
+  /** 
+   * Removes an object from the object layer.
+   */
   async removeObject(levelId, x, y, objectType) {
     const response = await fetch(`${BACKEND_URL}/levels/${levelId}/objects`, {
       method: "DELETE",
@@ -42,6 +51,9 @@ export default {
     return parseResponse(response, "Failed to remove object");
   },
 
+  /** 
+   * Updates the content/property of an existing object.
+   */
   async updateObjectProperty(levelId, x, y, newContent) {
     const response = await fetch(
       `${BACKEND_URL}/levels/${levelId}/objects/${x}/${y}`,
