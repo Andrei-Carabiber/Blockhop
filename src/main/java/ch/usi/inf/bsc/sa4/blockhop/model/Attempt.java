@@ -6,11 +6,14 @@ import java.util.Optional;
 import org.jspecify.annotations.Nullable;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.data.mongodb.core.mapping.FieldType;
+import org.springframework.data.mongodb.core.mapping.MongoId;
 
 @Document("attempts")
 public class Attempt {
 
     @Id
+    @MongoId(FieldType.STRING)
     private final @Nullable String id;
     private final String userId;
     private final String levelId;

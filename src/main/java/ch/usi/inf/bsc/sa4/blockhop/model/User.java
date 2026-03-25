@@ -3,11 +3,14 @@ package ch.usi.inf.bsc.sa4.blockhop.model;
 import java.util.Objects;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.data.mongodb.core.mapping.FieldType;
+import org.springframework.data.mongodb.core.mapping.MongoId;
 
 @Document("users") // MongoDB collection name
 public class User {
 
     @Id
+    @MongoId(FieldType.STRING)
     private final String switchId;
     private String username;
 
