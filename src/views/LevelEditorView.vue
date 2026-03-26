@@ -7,8 +7,8 @@ import WorldLayerToolbar from '@/components/editor/WorldLayerToolbar.vue'
 // import ObjectPropertyPanel from '@/components/editor/ObjectPropertyPanel.vue'
 
 // Import APIs.
-// import WorldLayerApi from '@/services/worldLayerEditorApi.js'
-// import ObjectLayerApi from '@/services/objectLayerEditorApi.js'
+import WorldLayerApi from '@/services/worldLayerEditorApi.js'
+import ObjectLayerApi from '@/services/objectLayerEditorApi.js'
 
 export default {
   name: "LevelEditorView",
@@ -43,6 +43,7 @@ export default {
       this.selectedObject = null
     },
 
+    // Select an object to place.
     handleObjectSelection(object) {
       this.selectedObject = object
       this.selectedLayer = 1
