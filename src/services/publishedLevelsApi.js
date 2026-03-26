@@ -3,9 +3,9 @@ const BACKEND_URL = "http://localhost:8080";
 /**
  * Fetches all published levels
  */
-export async function getAllLevels() {
+export async function getAllLevels(sort=popularity) {
     try {
-        const res = await fetch(`${BACKEND_URL}/levels`);
+        const res = await fetch(`${BACKEND_URL}/levels?sort=${sort}`);
         if (!res.ok) throw new Error("Failed to fetch levels");
         return await res.json();
     } catch (error) {
