@@ -27,3 +27,17 @@ export async function getLevelById(levelId) {
         throw error;
     }
 }
+
+/**
+ * Fetches a level in playable format
+ */
+export async function getLevelPlayable(levelId) {
+    try {
+        const res = await fetch(`${BACKEND_URL}/levels/${levelId}/play`);
+        if (!res.ok) throw new Error("Level not found");
+        return await res.json();
+    } catch (error) {
+        console.error("Error in getLevelPlayable:", error);
+        throw error;
+    }
+}
