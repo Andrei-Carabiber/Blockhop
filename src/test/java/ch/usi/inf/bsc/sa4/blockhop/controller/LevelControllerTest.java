@@ -122,7 +122,8 @@ public class LevelControllerTest {
                         createTestLevel("Level2", "User1")
                 ));
 
-        mockMvc.perform(get("/levels"))
+        mockMvc.perform(get("/levels")
+                    .with(oauth2Login().attributes(attrs -> attrs.put("sub", "User1"))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].title").value("Level1"))
                 .andExpect(jsonPath("$[0].creatorName").value("User1"))
@@ -143,7 +144,8 @@ public class LevelControllerTest {
 
             when(levelService.getLevelById(any())).thenReturn(level);
 
-            mockMvc.perform(get("/levels/testId"))
+            mockMvc.perform(get("/levels/testId")
+                            .with(oauth2Login().attributes(attrs -> attrs.put("sub", "User2"))))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.title").value("Level1"))
                     .andExpect(jsonPath("$.creatorId").value("User1"))
@@ -159,7 +161,8 @@ public class LevelControllerTest {
         void testGetLevel404() throws Exception {
             when(levelService.getLevelById(any())).thenThrow(new NoSuchElementException());
 
-            mockMvc.perform(get("/levels/testId"))
+            mockMvc.perform(get("/levels/testId")
+                            .with(oauth2Login().attributes(attrs -> attrs.put("sub", "User2"))))
                     .andExpect(status().isNotFound());
 
             verify(levelService).getLevelById("testId");

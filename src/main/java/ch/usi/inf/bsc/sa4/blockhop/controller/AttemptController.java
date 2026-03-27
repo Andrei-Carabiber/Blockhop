@@ -50,7 +50,8 @@ public class AttemptController {
                 attempt.getCoinsCollected(),
                 attempt.getSnailsKilled(),
                 attempt.getSlimesKilled(),
-                attempt.getBoxesBroken()
+                attempt.getBoxesBroken(),
+                this.attemptService.isSuccessful(attempt, this.levelService.getLevelById(attempt.getLevelId()))
         );
     }
 
