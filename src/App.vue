@@ -1,30 +1,20 @@
 <script setup>
-import { RouterLink, RouterView } from 'vue-router'
-import HelloWorld from './components/HelloWorld.vue'
+import NavigationBar from './components/NavigationBar.vue';
 </script>
 
 <template>
-  <header>
-    <div class="wrapper">
-      <HelloWorld msg="Blockhop" />
-
-      <nav>
-        <RouterLink to="/">Home</RouterLink>
-        <RouterLink to="/about">About</RouterLink>
-        <RouterLink to="/users">users</RouterLink>
-        <RouterLink to="/add_user">Add_User</RouterLink>
-        <RouterLink to="/play">Play Level</RouterLink>
-      </nav>
-    </div>
-  </header>
-
-  <RouterView />
+  <NavigationBar/>
 </template>
 
 <style scoped>
 header {
   line-height: 1.5;
   max-height: 100vh;
+}
+
+.logo {
+  display: block;
+  margin: 0 auto 2rem;
 }
 
 nav {
@@ -57,6 +47,10 @@ nav a:first-of-type {
     display: flex;
     flex-direction: column;
     align-items: center;
+  }
+
+  .logo {
+    margin: 0 auto 2rem;
   }
 
   nav {
