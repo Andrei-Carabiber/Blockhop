@@ -1,18 +1,20 @@
 <template>
   <RouterLink to="/">Go back</RouterLink>
 
-  <div v-if="loading" class="status">Loading level details...</div>
+  <div class="flex justify-center items-center pt-12">
+    <div v-if="loading">Loading level details...</div>
 
-  <div v-else-if="error" class="status error">
-    {{ error }}
-  </div>
+    <div v-else-if="error">
+      {{ error }}
+    </div>
 
-  <div v-else-if="level">
-    <LevelDetailsPanel :level="level"/>
-  </div>
+    <div v-else-if="level" class="w-full max-w-4/5">
+      <LevelDetailsPanel :level="level"/>
+    </div>
 
-  <div v-else>
-    Something went wrong
+    <div v-else>
+      Something went wrong
+    </div>
   </div>
 
 </template>

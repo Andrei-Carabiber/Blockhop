@@ -1,19 +1,24 @@
 <template>
-  <div>
-    <h1>{{ level.title }}</h1>
-    <p>{{ level.description }}</p>
-    <p>Created by: {{level.creatorId}}</p>
+  <div class="w-full p-4 bg-gray-200 flex flex-col gap-4 rounded-lg shadow-md">
+    <div class="flex justify-between">
+      <h1 class="text-4xl">{{ level.title }}</h1>
+      <p>Created by: {{level.creatorId}}</p>
+    </div>
+    <p class="text-lg">{{ level.description }}</p>
+
 
     <div>
-      <p>Clear Condition: {{ level.clearCondition.type }} </p>
+      <p>Level Type: {{ level.clearCondition.type }} </p>
     </div>
 
-    <div>
-      <span>Players Played: {{ level.stats?.playCount || 0 }}</span> |
-      <span>Clear Rate: {{ level.clearRate * 100}}%</span>
-    </div>
+    <div class="flex justify-between items-center">
+      <div>
+        <span>Players Played: {{ level.stats?.playCount || 0 }}</span> |
+        <span>Clear Rate: {{ level.clearRate * 100}}%</span>
+      </div>
 
-    <RouterLink :to="{ path: '/play', query: { id: level.id } }">Play Level</RouterLink>
+      <RouterLink :to="{ path: '/play', query: { id: level.id } }" class="text-3xl p-1 rounded-lg shadow-md bg-gray-400">Play Level</RouterLink>
+    </div>
   </div>
 </template>
 

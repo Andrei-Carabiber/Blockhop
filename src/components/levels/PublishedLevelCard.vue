@@ -1,13 +1,17 @@
 <template>
-  <div @click="$emit('select', level.id)" class="card">
-    <img v-if="level.thumbnailUrl" :src="level.thumbnailUrl" alt="Level thumbnail" />
+  <div @click="$emit('select', level.id)"
+       class="cursor-pointer bg-gray-200 p-5 rounded-xl shadow-md">
+    <img v-if="level.thumbnailURL" :src="level.thumbnailURL" alt="Level thumbnail"/>
 
     <div>
-      <h3>{{ level.title }}</h3>
-      <p>Creator: {{ level.creatorName }}</p>
+      <div class="flex justify-between pb-4">
+        <h3 class="text-2xl font-medium">{{ level.title }}</h3>
+        <p>Creator: {{ level.creatorName }}</p>
+      </div>
 
-      <div>
-        <span>Players played: {{ level.playersPlayed }} Clear Rate: {{ level.clearRate }}% </span>
+      <div class="flex flex-col text-left">
+        <span>Players played: {{ level.playersPlayed }}</span>
+        <span>Clear Rate: {{ level.clearRate }}%</span>
       </div>
     </div>
   </div>
@@ -26,13 +30,5 @@ export default {
 </script>
 
 <style scoped>
-
-.card {
-  outline: #f2f2f2 solid 5px;
-}
-
-.card:hover {
-  cursor: pointer;
-}
 
 </style>
