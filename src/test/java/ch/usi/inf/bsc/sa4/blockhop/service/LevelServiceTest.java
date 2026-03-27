@@ -66,31 +66,6 @@ class LevelServiceTest {
             assertEquals("High", actual.get(0).getTitle());
             assertEquals("Low", actual.get(1).getTitle());
         }
-
-        @Test
-        @DisplayName("it should return all published levels sorted by completed attempts if asked")
-        void itShouldReturnSortedByCompletedPublishedLevels() {
-            Level lowCompletionLevel = new Level("Low", "U1", "D", new WorldLayer(), new ObjectLayer(), new ClearCondition());
-            Level highCompletionLevel = new Level("High", "U1", "D", new WorldLayer(), new ObjectLayer(), new ClearCondition());
-
-            //Mock IDs
-            ReflectionTestUtils.setField(lowCompletionLevel, "id", "1");
-            ReflectionTestUtils.setField(highCompletionLevel, "id", "2");
-
-            when(levelRepository.findAllByPublishedTrue()).thenReturn(List.of(lowCompletionLevel, highCompletionLevel));
-
-            when(attemptRepository.countAttemptsByLevelInPeriod(eq(lowCompletionLevel.getId()), any(), any())).thenReturn(200L);
-            when(attemptRepository.countAttemptsByLevelInPeriod(eq(highCompletionLevel.getId()), any(), any())).thenReturn(100L);
-            when(attemptRepository.countCompletedAttemptsByLevelInPeriod(eq(lowCompletionLevel.getId()), any(), any())).thenReturn(10L);
-            when(attemptRepository.countCompletedAttemptsByLevelInPeriod(eq(highCompletionLevel.getId()), any(), any())).thenReturn(99L);
-
-            List<Level> actual = levelService.getPublishedLevelsByCompletedAttempts();
-
-            assertEquals(2, actual.size());
-            assertEquals("High", actual.get(0).getTitle());
-            assertEquals("Low", actual.get(1).getTitle());
-
-        }
     }
 
     @DisplayName("When creating a level")

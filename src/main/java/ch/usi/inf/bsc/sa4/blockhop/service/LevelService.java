@@ -54,21 +54,6 @@ public class LevelService {
         }).toList();
     }
 
-    /// Get all published levels sorted by number of completed attempts
-    ///
-    /// @return list of published levels, sorted by number of completed attempts
-    public List<Level> getPublishedLevelsByCompletedAttempts() {
-        List<Level> published = levelRepository.findAllByPublishedTrue();
-        LocalDateTime startOfTime = LocalDateTime.of(2000, 1, 1, 0, 0);
-        LocalDateTime endOfTime = LocalDateTime.now();
-
-        return published.stream().sorted((l1, l2) -> {
-            int stats1 = (int) attemptRepository.countCompletedAttemptsByLevelInPeriod(l1.getId(), startOfTime, endOfTime);
-            int stats2 = (int) attemptRepository.countCompletedAttemptsByLevelInPeriod(l2.getId(), startOfTime, endOfTime);
-            return stats2 - stats1;
-        }).toList();
-    }
-
     /// Get the full details of a specific level by its ID.
     ///
     /// @param id the ID of the level
