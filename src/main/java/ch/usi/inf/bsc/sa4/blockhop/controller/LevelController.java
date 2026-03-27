@@ -1,20 +1,16 @@
 package ch.usi.inf.bsc.sa4.blockhop.controller;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.stream.Collectors;
 
+import ch.usi.inf.bsc.sa4.blockhop.model.*;
 import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PatchMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.ClearConditionDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.CreateLevelDto;
@@ -22,9 +18,6 @@ import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelDetailsDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelPlayDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelSummaryDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.UpdateLevelPropertiesDto;
-import ch.usi.inf.bsc.sa4.blockhop.model.ClearCondition;
-import ch.usi.inf.bsc.sa4.blockhop.model.ClearConditionType;
-import ch.usi.inf.bsc.sa4.blockhop.model.Level;
 import ch.usi.inf.bsc.sa4.blockhop.service.LevelService;
 
 
@@ -136,18 +129,34 @@ public class LevelController {
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
+    private Comparator<LevelSummaryDto> getComparator(LevelSortType sortBy, LevelOrderType order) {
+        Comparator<LevelSummaryDto> comparator;
+        switch (sortBy) {
+            case RATIO -> comparator = Comparator.comparing(LevelSummaryDto::clearRate);
+            default -> comparator = Comparator.comparing(LevelSummaryDto::playersPlayed);
+        }
+
+        return switch (order) {
+            case ASC -> comparator;
+            case DESC -> comparator.reversed();
+        };
+    }
+
     /// Gets all levels that have been published.
     ///
     /// @return ResponseEntity with:
     /// - 200 OK and a list of LevelSummaryDto for all published levels
     @GetMapping
-    public ResponseEntity<List<LevelSummaryDto>> getPublishedLevels() {
+    public ResponseEntity<List<LevelSummaryDto>> getPublishedLevels(@RequestParam(defaultValue = "ATTEMPTS") LevelSortType sortBy,
+                                                                    @RequestParam(defaultValue = "DESC") LevelOrderType order) {
         List<LevelSummaryDto> summaryList = levelService.getPublishedLevels().stream().map(level -> {
-                    LevelService.LevelStats stats = levelService.getLevelStats(level);
 
-                    return new LevelSummaryDto(level.getId(), level.getTitle(), level.getCreatorSwitchId(), stats.players(),
-                            stats.playersThatCompleted(), stats.ratio(), level.getThumbnailUrl());
-                })
+            LevelService.LevelStats stats = levelService.getLevelStats(level);
+
+            return new LevelSummaryDto(level.getId(), level.getTitle(), level.getCreatorSwitchId(), stats.players(),
+                    stats.playersThatCompleted(), stats.ratio(), level.getThumbnailUrl());
+            })
+                .sorted(getComparator(sortBy, order))
                 .collect(Collectors.toList());
 
         return ResponseEntity.ok(summaryList);

@@ -261,7 +261,8 @@ public class ObjectLayerControllerTest {
             when(objectLayerService.getObjectAtForLevel("level-1", position))
                     .thenReturn(object);
 
-            mockMvc.perform(get("/levels/level-1/objects/1/2"))
+            mockMvc.perform(get("/levels/level-1/objects/1/2")
+                        .with(oauth2Login().attributes(attrs -> attrs.put("sub", "User1"))))
                     .andExpect(status().isOk())
                     .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
                     .andExpect(jsonPath("$.type").value("BOX"))
@@ -276,7 +277,8 @@ public class ObjectLayerControllerTest {
             when(objectLayerService.getObjectAtForLevel("missing-level", position))
                     .thenThrow(new NoSuchElementException("Level not found."));
 
-            mockMvc.perform(get("/levels/missing-level/objects/1/2"))
+            mockMvc.perform(get("/levels/missing-level/objects/1/2")
+                        .with(oauth2Login().attributes(attrs -> attrs.put("sub", "User1"))))
                     .andExpect(status().isNotFound());
         }
 
@@ -288,14 +290,16 @@ public class ObjectLayerControllerTest {
             when(objectLayerService.getObjectAtForLevel("level-1", position))
                     .thenThrow(new NoSuchElementException("Object does not exist."));
 
-            mockMvc.perform(get("/levels/level-1/objects/1/2"))
+            mockMvc.perform(get("/levels/level-1/objects/1/2")
+                    .with(oauth2Login().attributes(attrs -> attrs.put("sub", "User1"))))
                     .andExpect(status().isNotFound());
         }
 
         @Test
         @DisplayName("should return 400 Bad Request for invalid coordinates")
         void testGetObjectAtInvalidCoordinates() throws Exception {
-            mockMvc.perform(get("/levels/level-1/objects/-1/2"))
+            mockMvc.perform(get("/levels/level-1/objects/-1/2")
+                    .with(oauth2Login().attributes(attrs -> attrs.put("sub", "User2"))))
                     .andExpect(status().isBadRequest());
         }
     }

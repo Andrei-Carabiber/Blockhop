@@ -13,5 +13,6 @@ public record AttemptDto(
         int coinsCollected,
         int snailsKilled,
         int slimesKilled,
-        int boxesBroken
+        int boxesBroken,
+        boolean metClearCondition
 ) {}
