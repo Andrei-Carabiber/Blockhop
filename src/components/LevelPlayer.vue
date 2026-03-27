@@ -6,7 +6,7 @@ import StartGame from './levelPlayer/main';
 const props = defineProps({
     width:  { type: Number, default: 1536 },
     height: { type: Number, default: 768 },
-    map:    { type: String, default: 'assets/map1.json' },
+    mapData:    { type: Object, required: true },
 });
 
 const emit = defineEmits(['current-active-scene']);
@@ -14,7 +14,7 @@ const emit = defineEmits(['current-active-scene']);
 let game = null;
 
 onMounted(() => {
-    game = StartGame('game-container', props.width, props.height, props.map);
+    game = StartGame('game-container', props.width, props.height, props.mapData);
 
     // Forward game events up to the parent as Vue emits.
     // Add more EventBus.on() calls here as new events are introduced.

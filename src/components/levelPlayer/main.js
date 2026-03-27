@@ -93,11 +93,20 @@ const state = {
   jumpKeyWasDown: false,
 };
 
-var gameMapJson = "assets/map1.json";
+var mapDataObj = null;
 
 function preload() {
-  // map made with Tiled in JSON format
-  this.load.tilemapTiledJSON("map", gameMapJson);
+
+  if (mapDataObj) {
+    this.cache.tilemap.add("map", {
+      format: Phaser.Tilemaps.Formats.TILED_JSON,
+      data: mapDataObj
+    });
+  }
+
+  else {
+    this.load.tilemapTiledJSON("map", "assets/map1.json");
+  }
 
   // background layers (4 vertically stacked images)
   this.load.image(
@@ -555,8 +564,8 @@ function update(time, delta) {
   }
 }
 
-const StartGame = (parent, width, height, mapJson) => {
-  if (mapJson) gameMapJson = mapJson;
+const StartGame = (parent, width, height, mapData) => {
+  if (mapData) mapDataObj = mapData;
   return new Phaser.Game({ ...config, parent, width, height });
 };
 
