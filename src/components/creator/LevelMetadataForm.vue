@@ -1,0 +1,121 @@
+<template>
+  <form @submit.prevent="$emit('save')">
+    <div class="form-group">
+      <label for="title">Title</label>
+      <input
+        id="title"
+        type="text"
+        :value="title"
+        @input="$emit('update:title', $event.target.value)"
+        placeholder="Level title"
+        required
+      />
+    </div>
+
+    <div class="form-group">
+      <label for="description">Description</label>
+      <textarea
+        id="description"
+        :value="description"
+        @input="$emit('update:description', $event.target.value)"
+        placeholder="Level description"
+        rows="3"
+      ></textarea>
+    </div>
+
+    <div class="form-group">
+      <label for="clearConditionType">Clear Condition</label>
+      <select
+        id="clearConditionType"
+        :value="clearCondition.type"
+        @change="$emit('update:clearCondition', { ...clearCondition, type: $event.target.value, value: $event.target.value === 'NONE' ? 0 : clearCondition.value })"
+      >
+        <option value="NONE">None</option>
+        <option value="COLLECT_COINS">Collect coins</option>
+        <option value="KILL_SLIMES">Kill slimes</option>
+        <option value="KILL_SNAILS">Kill snails</option>
+        <option value="KILL_ENEMIES">Kill enemies</option>
+        <option value="BREAK_BOXES">Break boxes</option>
+      </select>
+    </div>
+
+    <div v-if="clearCondition.type !== 'NONE'" class="form-group">
+      <label for="clearConditionValue">Target value</label>
+      <input
+        id="clearConditionValue"
+        type="number"
+        min="1"
+        :value="clearCondition.value"
+        @input="$emit('update:clearCondition', { ...clearCondition, value: parseInt($event.target.value) || 0 })"
+        required
+      />
+    </div>
+
+    <div class="form-actions">
+      <button type="submit">Save</button>
+      <button type="button" @click="$emit('cancel')">Cancel</button>
+    </div>
+  </form>
+</template>
+
+<script setup>
+defineProps({
+  title: {
+    type: String,
+    default: '',
+  },
+  description: {
+    type: String,
+    default: '',
+  },
+  clearCondition: {
+    type: Object,
+    default: () => ({ type: 'NONE', value: 0 }),
+  },
+})
+
+defineEmits(['update:title', 'update:description', 'update:clearCondition', 'save', 'cancel'])
+</script>
+
+<style scoped>
+.form-group {
+  margin-bottom: 1rem;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-weight: bold;
+}
+
+.form-group input,
+.form-group textarea,
+.form-group select {
+  width: 100%;
+  padding: 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  background: var(--color-background);
+  color: var(--color-text);
+}
+
+.form-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.form-actions button {
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  cursor: pointer;
+  background: var(--color-background);
+  color: var(--color-text);
+}
+
+.form-actions button[type="submit"] {
+  background: var(--color-text);
+  color: var(--color-background);
+}
+</style>
