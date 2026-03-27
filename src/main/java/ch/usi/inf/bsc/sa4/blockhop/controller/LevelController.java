@@ -133,7 +133,7 @@ public class LevelController {
         Comparator<LevelSummaryDto> comparator;
         switch (sortBy) {
             case RATIO -> comparator = Comparator.comparing(LevelSummaryDto::clearRate);
-            default -> comparator = Comparator.comparing(LevelSummaryDto::playersCompleted);
+            default -> comparator = Comparator.comparing(LevelSummaryDto::playersPlayed);
         }
 
         return switch (order) {
@@ -148,7 +148,7 @@ public class LevelController {
     /// - 200 OK and a list of LevelSummaryDto for all published levels
     @GetMapping
     public ResponseEntity<List<LevelSummaryDto>> getPublishedLevels(@RequestParam(defaultValue = "ATTEMPTS") LevelSortType sortBy,
-                                                                    @RequestParam(defaultValue = "ASC") LevelOrderType order) {
+                                                                    @RequestParam(defaultValue = "DESC") LevelOrderType order) {
         List<LevelSummaryDto> summaryList = levelService.getPublishedLevels().stream().map(level -> {
 
             LevelService.LevelStats stats = levelService.getLevelStats(level);
