@@ -1,12 +1,17 @@
 <template>
   <div>
     <div class="sorting">
-      <label for="sort">Sort by:</label>
+      <label for="sort">Sort by: </label>
       <select v-model="sortOption" @change="fetchLevels">
-        <option value="popularity">Popularity</option>
-        <option value="clear_rate">Clear Rate</option>
+        <option value="ATTEMPTS">Popularity</option>
+        <option value="RATIO">Clear Rate</option>
+      </select>
+      <select v-model="sortDirection" @change="fetchLevels">
+        <option :value=true>Desc</option>
+        <option :value=false>Asc</option>
       </select>
     </div>
+
     <div v-if="loading">Loading levels...</div>
 
     <div v-else-if="error">{{ error }}</div>
@@ -38,7 +43,8 @@ export default {
       levels: [],
       loading: false,
       error: null,
-      sortOption: 'popularity'
+      sortOption: 'ATTEMPTS',
+      sortDirection: true
     };
   },
   methods: {
@@ -46,7 +52,7 @@ export default {
       this.loading = true;
       this.error = null;
       try {
-        this.levels = await getAllLevels(this.sortOption);
+        this.levels = await getAllLevels(this.sortOption, this.sortDirection);
       } catch (err) {
         this.error = "Failed to load levels.";
       } finally {
@@ -68,5 +74,13 @@ export default {
 .list {
   display: flex;
   flex-direction: column;
+}
+
+.sorting {
+  margin-bottom: 25px;
+}
+
+select {
+  margin: 5px;
 }
 </style>

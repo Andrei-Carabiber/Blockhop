@@ -1,11 +1,16 @@
 import {request} from "@/services/apiClient.js";
 
 /**
- * Fetches all published levels
+ * Fetches all published levels with sorting and ordering
+ * @param {string} sort - Should match LevelSortType ('RATIO', 'ATTEMPTS')
+ * @param {boolean} desc - True for DESC, false for ASC
+ * @return {Promise<Array<Level>>} - A promise containing a list of levels
  */
-export async function getAllLevels(sort=popularity) {
+export async function getAllLevels(sort = "ATTEMPTS", desc = true) {
     try {
-        return await request(`/levels?sort=${sort}`);
+        const order = desc ? "DESC" : "ASC";
+
+        return await request(`/levels?sortBy=${sort}&order=${order}`);
     } catch (error) {
         console.error("Error in getAllLevels:", error);
         throw error;
