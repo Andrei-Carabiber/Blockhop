@@ -1,7 +1,7 @@
 import {request} from "@/services/apiClient.js";
 
 /**
- * Tells the backend a user started a level
+ * Tells the backend a user started a level and returns AttemptDto
  */
 export async function startAttempt(levelId) {
     return await request(`/levels/${levelId}/attempts`, {

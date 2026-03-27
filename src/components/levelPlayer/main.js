@@ -91,6 +91,7 @@ const state = {
   // jumpKeyWasDown lets us detect a *fresh* press (edge, not level).
   jumpHoldFrames: 0,
   jumpKeyWasDown: false,
+  deathEventFired: false,
 };
 
 var mapDataObj = null;
@@ -163,10 +164,12 @@ function create() {
   state.knockbackFrames = 0;
   state.jumpHoldFrames = 0;
   state.jumpKeyWasDown = false;
+  state.deathEventFired = false;
   completeLevel = null;
   enemies = [];
   shells = [];
   doors = [];
+
 
   map = this.make.tilemap({ key: "map" });
 
@@ -419,6 +422,8 @@ function create() {
   this.cameras.main.setZoom(this.cameras.main.height / map.heightInPixels);
   // make the camera follow the player
   this.cameras.main.startFollow(player);
+
+  EventBus.emit("LevelStarted");
 }
 
 function update(time, delta) {
@@ -476,6 +481,12 @@ function update(time, delta) {
 
   // During the death animation let physics run freely; skip all input logic.
   if (state.isDying) {
+
+    if (!state.deathEventFired) {
+      state.deathEventFired = true
+      EventBus.emit("Death")
+    }
+
     player.setAngularVelocity(0);
     player.setAngle(0);
     player.anims.play("idle", true);
@@ -560,6 +571,12 @@ function update(time, delta) {
 
   // ── Fall-off detection ────────────────────────────────────────────────
   if (!state.isDying && player.y > map.heightInPixels) {
+
+    if (!state.deathEventFired) {
+      state.deathEventFired = true
+      EventBus.emit("Death")
+    }
+
     resetGame(this, player, state, true); // fell off – skip death animation
   }
 }

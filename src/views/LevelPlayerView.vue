@@ -5,11 +5,14 @@ import LevelPlayer from '../components/LevelPlayer.vue';
 import {EventBus} from '../components/levelPlayer/EventBus';
 import {getLevelPlayable} from '../services/publishedLevelsApi';
 import translateLevelToTiledJSON from "@/utils/levelTranslator.js";
+import {completeAttempt, startAttempt} from "@/services/playSessionApi.js";
 
 const route = useRoute();
 const level = ref(null);
 const loading = ref(true);
 const error = ref(null);
+
+let attemptId = null;
 
 const onSceneReady = (scene) => {
   console.log('Scene ready:', scene.scene.key);
@@ -28,8 +31,30 @@ const onBoxDestroyed = (content) => {
   EventBus.emit('ClearConditionCompleted');
 };
 
-const onLevelCompleted = () => {
+//TODO: Make sure to tell attemptController if it attempt was successful or not (after backend updates)
+const onLevelCompleted = async () => {
   console.log('Level completed!');
+  if (attemptId) {
+    await completeAttempt(route.query.id, attemptId);
+  }
+};
+
+const onDeath = async () => {
+  console.log("Player died");
+  if (attemptId) {
+    await completeAttempt(route.query.id, attemptId);
+  }
+};
+
+const onStart = async () => {
+  console.log("Level started");
+  try {
+    const attemptData = await startAttempt(route.query.id);
+    attemptId = attemptData.id;
+    console.log("Saved Attempt ID:", attemptId);
+  } catch (err) {
+    console.error("Failed to start attempt tracking:", err);
+  }
 };
 
 onMounted(async () => {
@@ -37,6 +62,9 @@ onMounted(async () => {
   EventBus.on('EnemyKilled', onEnemyKilled);
   EventBus.on('BoxDestroyed', onBoxDestroyed);
   EventBus.on('LevelCompleted', onLevelCompleted);
+  EventBus.on('Death', onDeath);
+  EventBus.on('LevelStarted', onStart);
+
 
   const levelId = route.query.id;
 
@@ -48,9 +76,7 @@ onMounted(async () => {
 
   try {
     const rawLevel = await getLevelPlayable(levelId);
-    // Translate the backend level right after fetching it
     level.value = translateLevelToTiledJSON(rawLevel);
-    console.log('Translated Level data:', level.value);
   } catch (err) {
     error.value = 'Could not load level.';
     console.error('Fetch error:', err);
