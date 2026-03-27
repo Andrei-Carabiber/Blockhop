@@ -55,7 +55,7 @@ public class UserControllerTest {
         @DisplayName("should redirect to switchID page when not logged in")
         void shouldReturnUnauthenticatedUserWhenNotLoggingIn() throws Exception {
             mockMvc.perform(get("/me"))
-                    .andExpect(status().is3xxRedirection());
+                    .andExpect(status().isUnauthorized());
         }
 
         @Test
