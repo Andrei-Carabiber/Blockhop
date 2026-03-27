@@ -1,21 +1,19 @@
-const BACKEND_URL = "http://localhost:8080";
-
+import {request} from "@/services/apiClient.js";
 
 /**
  * Tells the backend a user started a level
  */
 export async function startAttempt(levelId) {
-    const response = await fetch(`${BACKEND_URL}/levels/${levelId}/attempts`, {
+    return await request(`/levels/${levelId}/attempts`, {
         method: 'POST'
     });
-    return await response.json();
 }
 
 /**
  * Tells the backend the level is finished
  */
 export async function completeAttempt(levelId, attemptId) {
-    const response = await fetch(`${BACKEND_URL}/attempts/${attemptId}/complete`, {
+    return await request(`/attempts/${attemptId}/complete`, {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({
@@ -23,5 +21,4 @@ export async function completeAttempt(levelId, attemptId) {
             endedAt: new Date().toISOString(),
         })
     });
-    return await response.json();
 }

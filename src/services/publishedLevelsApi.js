@@ -1,13 +1,11 @@
-const BACKEND_URL = "http://localhost:8080";
+import {request} from "@/services/apiClient.js";
 
 /**
  * Fetches all published levels
  */
 export async function getAllLevels(sort=popularity) {
     try {
-        const res = await fetch(`${BACKEND_URL}/levels?sort=${sort}`);
-        if (!res.ok) throw new Error("Failed to fetch levels");
-        return await res.json();
+        return await request(`/levels?sort=${sort}`);
     } catch (error) {
         console.error("Error in getAllLevels:", error);
         throw error;
@@ -19,9 +17,7 @@ export async function getAllLevels(sort=popularity) {
  */
 export async function getLevelById(levelId) {
     try {
-        const res = await fetch(`${BACKEND_URL}/levels/${levelId}`);
-        if (!res.ok) throw new Error("Level not found");
-        return await res.json();
+        return await request(`/levels/${levelId}`);
     } catch (error) {
         console.error("Error in getLevelById:", error);
         throw error;
@@ -33,9 +29,7 @@ export async function getLevelById(levelId) {
  */
 export async function getLevelPlayable(levelId) {
     try {
-        const res = await fetch(`${BACKEND_URL}/levels/${levelId}/play`);
-        if (!res.ok) throw new Error("Level not found");
-        return await res.json();
+        return await request(`/levels/${levelId}/play`);
     } catch (error) {
         console.error("Error in getLevelPlayable:", error);
         throw error;
