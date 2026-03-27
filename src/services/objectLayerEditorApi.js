@@ -1,13 +1,21 @@
 const BACKEND_URL = import.meta.env.VITE_BACKEND_URL ?? "http://localhost:8080";
 
-async function parseResponse(response, defaultMessage) {
-  if(!response.ok) {
-    const text = await response.text();
-    const error = new Error(text || defaultMessage);
+async function parseResponse(response, defaultMessage){
+  if(!response.ok){
+    let backendMessage = "";
+
+    try {
+      backendMessage = (await response.text()).trim();
+    } catch (error) {
+      backendMessage = "";
+    }
+
+    const error = new Error(backendMessage || defaultMessage);
     error.status = response.status;
     throw error;
   }
-  return response.json();
+
+  return await response.json();
 }
 
 const fetchOpts = {
@@ -16,6 +24,18 @@ const fetchOpts = {
 };
 
 export default {
+  /**
+   * Gets the object layer.
+   */
+
+  /**
+  async getObjectLayer(levelId) {
+    const response = await fetch(`${BACKEND_URL}/levels/${levelId}/objects`);
+    return await parseResponse(response, "Failed to fetch object layer");
+  },
+  */
+
+
   /** 
    * Fetches the object at a specific tile.
    */

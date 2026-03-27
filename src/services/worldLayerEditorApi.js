@@ -1,22 +1,27 @@
-const BACKEND_URL = "http://localhost:8080";
+const BACKEND_URL = import.meta.env.VITE_BACKEND_URL ?? "http://localhost:8080";
 
 async function parseResponse(response, defaultMessage){
-    if(!response.ok){
-        let backendMessage = "";
+  if(!response.ok){
+    let backendMessage = "";
 
-        try {
-            backendMessage = (await response.text()).trim();
-        } catch (error) {
-            backendMessage = "";
-        }
-
-        const error = new Error(backendMessage || defaultMessage);
-        error.status = response.status;
-        throw error;
+    try {
+      backendMessage = (await response.text()).trim();
+    } catch (error) {
+      backendMessage = "";
     }
 
-    return await response.json();
+    const error = new Error(backendMessage || defaultMessage);
+    error.status = response.status;
+    throw error;
+  }
+
+  return await response.json();
 }
+
+const fetchOpts = {
+  credentials: "include",
+  headers: {"Content-Type": "application/json"},
+};
 
 export default{
     /**
@@ -24,8 +29,11 @@ export default{
      */
 
     async getWorldLayer(levelId){
-        const response = await fetch(`${BACKEND_URL}/levels/${levelId}/world-layer`);
-        return await parseResponse(response, "Failed to fetch world layer");
+      const response = await fetch(
+        `${BACKEND_URL}/levels/${levelId}/world-layer`,
+        { credentials: "include" }
+      );
+      return await parseResponse(response, "Failed to fetch world layer");
     },
 
 
@@ -33,34 +41,28 @@ export default{
      * Updates the tile in the world layer.
      */
     async updateTileInWorldLayer(levelId, x, y, gid){
-        const response = await fetch(`${BACKEND_URL}/levels/${levelId}/world-layer/tile`, {
-            method: "PATCH",
-            headers: {"Content-Type": "application/json"},
-            body: JSON.stringify({
-                gid: gid,
-                pos: {
-                    x,
-                    y
-                }
-            })
-        });
+      const response = await fetch(`${BACKEND_URL}/levels/${levelId}/world-layer/tile`, {
+        method: "PATCH",
+        ...fetchOpts,
+        body: JSON.stringify({
+          gid: gid,
+          pos: { x, y }
+        })
+      });
 
-        return await parseResponse(response, "Failed to update the tile");
+      return await parseResponse(response, "Failed to update the tile");
     },
 
     /**
      * Removes a tile from the world layer.
      */
     async removeTileFromWorldLayer(levelId, x, y){
-        const response = await fetch(`${BACKEND_URL}/levels/${levelId}/world-layer/tile`, {
-            method: "DELETE",
-            headers: {"Content-Type": "application/json"},
-            body: JSON.stringify({
-                x,
-                y
-            })
-        });
+      const response = await fetch(`${BACKEND_URL}/levels/${levelId}/world-layer/tile`, {
+        method: "DELETE",
+        ...fetchOpts,
+        body: JSON.stringify({ x, y })
+      });
 
-        return await parseResponse(response, "Failed to remove the tile");
+      return await parseResponse(response, "Failed to remove the tile");
     }
 };

@@ -1,20 +1,8 @@
 <script>
 
-const BACKEND_URL = import.meta.env.VITE_BACKEND_URL ?? "http://localhost:8080";
-
 const WIDTH = 256;
 const HEIGHT = 14;
 const CELL = 6;
-
-async function parseJsonResponse(response, fallbackMessage) {
-  if(!response.ok) {
-    const text = await response.text();
-    const error = new Error(text || fallbackMessage);
-    error.status = response.status;
-    throw error;
-  }
-  return response.json();
-}
 
 function isValidTiles(grid) {
   if(!Array.isArray(grid) || grid.length !== HEIGHT) {
@@ -32,21 +20,24 @@ export default {
   name: "LevelEditorCanvas",
 
   props: {
-    levelId: { type: String, required: true },
-    /** int[14][256] tiles[y][x]. If absent or invalid shape, GET world-layer on mount. */
-    tiles: { type: Array },
+    tiles: { type: Array, required: true },
     selectedWorldGid: { type: Number, default: 1 },
-    mode: { type: String, default: "world" },
+    mode: { type: String, default: "world" }, // "world" or "object"
+
+    objects: { type: Array, default: () => [] },
+    selectedObject: { type: Object, default: () => ({}) },
   },
 
-  emits: ["update:tiles", "world-error"],
+  emits: [
+    "update:tiles", 
+    "remove-tile",
+    "add-object", 
+    "delete-object"],
 
   data() {
     return {
       canvasWidth: WIDTH * CELL,
-      canvasHeight: HEIGHT * CELL,
-      worldError: "",
-      loadingWorld: false,
+      canvasHeight: HEIGHT * CELL
     };
   },
 
@@ -54,16 +45,19 @@ export default {
     tiles: {
       deep: true,
       handler() {
-        this.$nextTick(this.drawWorldLayer);
+        this.$nextTick(this.drawCanvas);
       },
     },
-    levelId() {
-      this.ensureTilesLoaded();
+    objects: {
+      deep: true,
+      handler() {
+        this.$nextTick(this.drawCanvas);
+      },
     },
   },
 
   mounted() {
-    this.ensureTilesLoaded();
+    this.$nextTick(this.drawCanvas);
   },
 
   methods: {
@@ -77,7 +71,7 @@ export default {
       return typeof v === "number" ? v : 0;
     },
 
-    drawWorldLayer() {
+    drawCanvas() {
       const el = this.$refs.canvasRef;
       if (!el) {
         return;
@@ -89,6 +83,7 @@ export default {
 
       ctx.clearRect(0, 0, el.width, el.height);
 
+      // Draw the world layer.
       for (let y = 0; y < HEIGHT; y++) {
         for (let x = 0; x < WIDTH; x++) {
           const g = this.gidAt(x, y);
@@ -102,41 +97,31 @@ export default {
         }
       }
 
+      // Draw the object layer.
+      if (this.objects) {
+        for (const obj of Object.values(this.objects)) {
+          ctx.beginPath();
+          
+          ctx.arc(
+            obj.x * CELL + CELL / 2, 
+            obj.y * CELL + CELL / 2, 
+            CELL / 3, 
+            0, 
+            2 * Math.PI
+          );
+          ctx.fillStyle = obj.type === "coin" ? "gold" : "cyan";
+          ctx.fill();
+          ctx.strokeStyle = "#fff";
+          ctx.stroke();
+        }
+      }
+
       ctx.strokeStyle = "#333";
       ctx.lineWidth = 1;
       ctx.strokeRect(0, 0, WIDTH * CELL, HEIGHT * CELL);
     },
 
-    async ensureTilesLoaded() {
-      if (isValidTiles(this.tiles)) {
-        this.$nextTick(this.drawWorldLayer);
-        return;
-      }
-
-      this.loadingWorld = true;
-      this.worldError = "";
-      try {
-        const res = await fetch(
-          `${BACKEND_URL}/levels/${this.levelId}/world-layer`,
-          { credentials: "include" },
-        );
-        const dto = await parseJsonResponse(res, "Failed to load world layer");
-        this.$emit("update:tiles", dto.tiles);
-        this.$nextTick(this.drawWorldLayer);
-      } catch (e) {
-        this.worldError =
-          e instanceof Error ? e.message : "Failed to load world layer";
-        this.$emit("world-error", e);
-      } finally {
-        this.loadingWorld = false;
-      }
-    },
-
-    async onCanvasPointerDown(event) {
-      if (this.mode !== "world") {
-        return;
-      }
-
+    onCanvasPointerDown(event) {
       const el = this.$refs.canvasRef;
       if (!el) {
         return;
@@ -154,43 +139,20 @@ export default {
         return;
       }
 
-      this.worldError = "";
-      const authJsonFetch = {
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
-      };
-
-      try {
-        let dto;
-        if (this.selectedWorldGid === 0) {
-          const res = await fetch(
-            `${BACKEND_URL}/levels/${this.levelId}/world-layer/tile`,
-            {
-              method: "DELETE",
-              ...authJsonFetch,
-              body: JSON.stringify({ x: tx, y: ty }),
-            },
-          );
-          dto = await parseJsonResponse(res, "Failed to clear tile");
+      if (this.mode === "object") {
+        if (!this.selectedObject) {
+          this.$emit("delete-object", { x: tx, y: ty });
         } else {
-          const res = await fetch(
-            `${BACKEND_URL}/levels/${this.levelId}/world-layer/tile`,
-            {
-              method: "PATCH",
-              ...authJsonFetch,
-              body: JSON.stringify({
-                gid: this.selectedWorldGid,
-                pos: { x: tx, y: ty },
-              }),
-            },
-          );
-          dto = await parseJsonResponse(res, "Failed to update tile");
+          this.$emit("add-object", { x: tx, y: ty, object: this.selectedObject });
         }
-        this.$emit("update:tiles", dto.tiles);
-      } catch (e) {
-        this.worldError =
-          e instanceof Error ? e.message : "World layer request failed";
-        this.$emit("world-error", e);
+      }
+
+      if (this.mode === "world") {
+        if (this.selectedWorldGid === 0) {
+          this.$emit("remove-tile", { x: tx, y: ty });
+        } else {
+          this.$emit("update:tiles", {x: tx, y: ty, gid: this.selectedWorldGid});
+        }
       }
     },
   },
@@ -199,10 +161,6 @@ export default {
 
 <template>
   <div class="world-layer-editor">
-    <p v-if="loadingWorld" class="muted">Loading world layer…</p>
-    <p v-if="worldError !== ''" class="error" role="alert">
-      {{ worldError }}
-    </p>
     <div class="scroll">
       <canvas
         ref="canvasRef"
@@ -230,15 +188,5 @@ export default {
   display: block;
   cursor: crosshair;
   touch-action: none;
-}
-.error {
-  margin: 0;
-  font-size: 0.85rem;
-  color: #a00;
-}
-.muted {
-  margin: 0;
-  font-size: 0.85rem;
-  color: #666;
 }
 </style>
