@@ -105,7 +105,7 @@ public class AttemptServiceTest {
         when(attemptRepository.findById("attempt-1")).thenReturn(Optional.of(attempt));
         when(attemptRepository.save(any(Attempt.class))).thenAnswer(i -> i.getArgument(0));
 
-        Attempt result = attemptService.completeAttempt("attempt-1", publishedLevel, END);
+        Attempt result = attemptService.completeAttempt("attempt-1", publishedLevel, END, 0, 0, 0, 0);
 
         assertTrue(result.isCompleted());
         assertEquals(Optional.of(END), result.getEndedAt());
@@ -117,7 +117,7 @@ public class AttemptServiceTest {
         when(attemptRepository.findById("missing")).thenReturn(Optional.empty());
 
         assertThrows(NoSuchElementException.class,
-                () -> attemptService.completeAttempt("missing", publishedLevel, END));
+                () -> attemptService.completeAttempt("missing", publishedLevel, END, 0, 0, 0, 0));
     }
 
     @Test
@@ -127,47 +127,45 @@ public class AttemptServiceTest {
         when(attemptRepository.findById("attempt-1")).thenReturn(Optional.of(attempt));
 
         assertThrows(IllegalArgumentException.class,
-                () -> attemptService.completeAttempt("attempt-1", publishedLevel, END));
+                () -> attemptService.completeAttempt("attempt-1", publishedLevel, END, 0, 0, 0, 0));
     }
     
     @Test
     @DisplayName("completeAttempt() marks level as recompleted when creator completes successfully")
     public void completeAttemptCreatorSuccessfulMarksLevelAsRecompleted() {
         Attempt attempt = new Attempt(USER_ID, LEVEL_ID, START);
-        attempt.addKilledSlimes(3);
-    
+
         ClearCondition clearCondition = new ClearCondition(ClearConditionType.KILL_SLIMES, 3);
-    
+
         when(unpublishedLevelByCreator.getClearCondition()).thenReturn(clearCondition);
         when(attemptRepository.findById("attempt-1")).thenReturn(Optional.of(attempt));
         when(attemptRepository.save(any(Attempt.class))).thenAnswer(i -> i.getArgument(0));
-    
-        Attempt result = attemptService.completeAttempt("attempt-1", unpublishedLevelByCreator, END);
-    
+
+        Attempt result = attemptService.completeAttempt("attempt-1", unpublishedLevelByCreator, END, 0, 0, 3, 0);
+
         assertTrue(result.isCompleted());
         assertEquals(Optional.of(END), result.getEndedAt());
-    
+
         Mockito.verify(unpublishedLevelByCreator).setNeedsRecompletionBeforePublish(false);
         Mockito.verify(levelRepository).save(unpublishedLevelByCreator);
     }
-    
+
     @Test
     @DisplayName("completeAttempt() does not mark level as recompleted when creator does not satisfy clear condition")
     public void completeAttemptCreatorUnsuccessfulDoesNotMarkLevelAsRecompleted() {
         Attempt attempt = new Attempt(USER_ID, LEVEL_ID, START);
-        attempt.addKilledSlimes(2);
-    
+
         ClearCondition clearCondition = new ClearCondition(ClearConditionType.KILL_SLIMES, 3);
-    
+
         when(unpublishedLevelByCreator.getClearCondition()).thenReturn(clearCondition);
         when(attemptRepository.findById("attempt-1")).thenReturn(Optional.of(attempt));
         when(attemptRepository.save(any(Attempt.class))).thenAnswer(i -> i.getArgument(0));
-    
-        Attempt result = attemptService.completeAttempt("attempt-1", unpublishedLevelByCreator, END);
-    
+
+        Attempt result = attemptService.completeAttempt("attempt-1", unpublishedLevelByCreator, END, 0, 0, 2, 0);
+
         assertTrue(result.isCompleted());
         assertEquals(Optional.of(END), result.getEndedAt());
-    
+
         Mockito.verify(unpublishedLevelByCreator, Mockito.never()).setNeedsRecompletionBeforePublish(false);
         Mockito.verify(levelRepository, Mockito.never()).save(unpublishedLevelByCreator);
     }
@@ -339,92 +337,4 @@ public class AttemptServiceTest {
         assertDoesNotThrow(() -> attemptService.validateAttempt(USER_ID, unpublishedLevelByCreator));
     }
 
-    /* update */
-    
-    @Test
-    @DisplayName("updateAttemptProgress() updates coins and saves the attempt")
-    public void updateAttemptProgressCoins() {
-        Attempt attempt = new Attempt(USER_ID, LEVEL_ID, START);
-        when(attemptRepository.findById("attempt-1")).thenReturn(Optional.of(attempt));
-        when(attemptRepository.save(any(Attempt.class))).thenAnswer(i -> i.getArgument(0));
-    
-        Attempt updated = attemptService.updateAttemptProgress("attempt-1", "COINS", 3);
-    
-        assertEquals(3, updated.getCoinsCollected());
-    }
-    
-    @Test
-    @DisplayName("updateAttemptProgress() updates snails and saves the attempt")
-    public void updateAttemptProgressSnails() {
-        Attempt attempt = new Attempt(USER_ID, LEVEL_ID, START);
-        when(attemptRepository.findById("attempt-1")).thenReturn(Optional.of(attempt));
-        when(attemptRepository.save(any(Attempt.class))).thenAnswer(i -> i.getArgument(0));
-    
-        Attempt updated = attemptService.updateAttemptProgress("attempt-1", "SNAILS", 2);
-    
-        assertEquals(2, updated.getSnailsKilled());
-    }
-    
-    @Test
-    @DisplayName("updateAttemptProgress() updates slimes and saves the attempt")
-    public void updateAttemptProgressSlimes() {
-        Attempt attempt = new Attempt(USER_ID, LEVEL_ID, START);
-        when(attemptRepository.findById("attempt-1")).thenReturn(Optional.of(attempt));
-        when(attemptRepository.save(any(Attempt.class))).thenAnswer(i -> i.getArgument(0));
-    
-        Attempt updated = attemptService.updateAttemptProgress("attempt-1", "SLIMES", 4);
-    
-        assertEquals(4, updated.getSlimesKilled());
-    }
-    
-    @Test
-    @DisplayName("updateAttemptProgress() updates boxes and saves the attempt")
-    public void updateAttemptProgressBoxes() {
-        Attempt attempt = new Attempt(USER_ID, LEVEL_ID, START);
-        when(attemptRepository.findById("attempt-1")).thenReturn(Optional.of(attempt));
-        when(attemptRepository.save(any(Attempt.class))).thenAnswer(i -> i.getArgument(0));
-    
-        Attempt updated = attemptService.updateAttemptProgress("attempt-1", "BOXES", 1);
-    
-        assertEquals(1, updated.getBoxesBroken());
-    }
-    
-    @Test
-    @DisplayName("updateAttemptProgress() throws when attempt is not found")
-    public void updateAttemptProgressAttemptNotFound() {
-        when(attemptRepository.findById("missing")).thenReturn(Optional.empty());
-    
-        assertThrows(NoSuchElementException.class,
-                () -> attemptService.updateAttemptProgress("missing", "COINS", 1));
-    }
-    
-    @Test
-    @DisplayName("updateAttemptProgress() throws when attempt is already completed")
-    public void updateAttemptProgressCompletedAttempt() {
-        Attempt attempt = new Attempt(USER_ID, LEVEL_ID, true, START, Optional.of(END));
-        when(attemptRepository.findById("attempt-1")).thenReturn(Optional.of(attempt));
-    
-        assertThrows(IllegalStateException.class,
-                () -> attemptService.updateAttemptProgress("attempt-1", "COINS", 1));
-    }
-    
-    @Test
-    @DisplayName("updateAttemptProgress() throws when progressType is invalid")
-    public void updateAttemptProgressInvalidType() {
-        Attempt attempt = new Attempt(USER_ID, LEVEL_ID, START);
-        when(attemptRepository.findById("attempt-1")).thenReturn(Optional.of(attempt));
-    
-        assertThrows(IllegalArgumentException.class,
-                () -> attemptService.updateAttemptProgress("attempt-1", "INVALID", 1));
-    }
-    
-    @Test
-    @DisplayName("updateAttemptProgress() throws when amount is negative")
-    public void updateAttemptProgressNegativeAmount() {
-        Attempt attempt = new Attempt(USER_ID, LEVEL_ID, START);
-        when(attemptRepository.findById("attempt-1")).thenReturn(Optional.of(attempt));
-    
-        assertThrows(IllegalArgumentException.class,
-                () -> attemptService.updateAttemptProgress("attempt-1", "COINS", -1));
-    }    
 }

@@ -5,6 +5,7 @@ import java.util.Objects;
 import java.util.Optional;
 import org.jspecify.annotations.Nullable;
 import org.springframework.data.annotation.Id;
+import org.springframework.data.annotation.PersistenceCreator;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.FieldType;
 import org.springframework.data.mongodb.core.mapping.MongoId;
@@ -19,7 +20,7 @@ public class Attempt {
     private final String levelId;
     private boolean completed;
     private final LocalDateTime startedAt;
-    private Optional<LocalDateTime> endedAt;
+    private @Nullable LocalDateTime endedAt;
     private int coinsCollected;
     private int snailsKilled;
     private int slimesKilled;
@@ -50,12 +51,36 @@ public class Attempt {
         this.userId = validateUserId(userId);
         this.levelId = validateLevelId(levelId);
         this.startedAt = startedAt;
-        this.endedAt = validateEndedAt(endedAt, startedAt);
+        this.endedAt = validateEndedAt(endedAt, startedAt).orElse(null);
         this.completed = validateCompleted(completed, endedAt);
         this.coinsCollected = 0;
         this.snailsKilled = 0;
         this.slimesKilled = 0;
         this.boxesBroken = 0;
+    }
+
+    /// Creates a new Attempt with all fields, including an optional end time. (Used to rebuild object from MongoDB)
+    ///
+    /// @param id        the id of the attempt, must not be null
+    /// @param userId    the id of the user making the attempt, must not be blank
+    /// @param levelId   the id of the level being attempted, must not be blank
+    /// @param completed whether the attempt has been completed; if true, endedAt must be present
+    /// @param startedAt the time the attempt started
+    /// @param endedAt   an Optional containing the end time, or Optional.empty()
+    @PersistenceCreator
+    private Attempt(String id, String userId, String levelId, boolean completed,
+                    LocalDateTime startedAt, @Nullable LocalDateTime endedAt,
+                    int coinsCollected, int snailsKilled, int slimesKilled, int boxesBroken) {
+        this.id = id;
+        this.userId = userId;
+        this.levelId = levelId;
+        this.completed = completed;
+        this.startedAt = startedAt;
+        this.endedAt = endedAt;
+        this.coinsCollected = coinsCollected;
+        this.snailsKilled = snailsKilled;
+        this.slimesKilled = slimesKilled;
+        this.boxesBroken = boxesBroken;
     }
 
     /// Creates a new in-progress Attempt with no end time.
@@ -87,7 +112,7 @@ public class Attempt {
         if (!endedAt.isAfter(this.startedAt)) {
             throw new IllegalArgumentException("endedAt must be strictly after startedAt");
         }
-        this.endedAt = Optional.of(endedAt);
+        this.endedAt = endedAt;
         this.completed = true;
     }
 
@@ -205,7 +230,7 @@ public class Attempt {
     /// @return an Optional<LocalDateTime>
     ///
     public Optional<LocalDateTime> getEndedAt() {
-        return endedAt;
+        return Optional.ofNullable(endedAt);
     }
 
     /// Returns the number of coins collected by the player
@@ -263,7 +288,7 @@ public class Attempt {
     @Override
     public String toString() {
         String status = completed
-                ? "completed at " + endedAt.get()
+                ? "completed at " + endedAt
                 : "in progress";
         return "Attempt{id=" + id
                 + ", userId=" + userId
