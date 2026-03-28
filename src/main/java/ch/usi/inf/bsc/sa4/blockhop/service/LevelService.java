@@ -122,15 +122,17 @@ public class LevelService {
     /// @return an object that has these 3 statistics
     public LevelStats getLevelStats(Level level) {
         LocalDateTime startOfTime = LocalDateTime.of(2000, 1, 1, 0, 0);
-        LocalDateTime endOfTime = LocalDateTime.now();
+        LocalDateTime endOfTime = LocalDateTime.now(java.time.ZoneOffset.UTC);
 
-        int players = (int) attemptRepository.countAttemptsByLevelInPeriod(level.getId(), startOfTime, endOfTime);
-        int playersThatCompleted = (int) attemptRepository.countCompletedAttemptsByLevelInPeriod(level.getId(), startOfTime, endOfTime);
-        if (players == 0) {
+        Integer players = attemptRepository.countDistinctPlayersByLevelInPeriod(level.getId(), startOfTime, endOfTime);
+        Integer playersThatCompleted = attemptRepository.countDistinctPlayersCompletedByLevelInPeriod(level.getId(), startOfTime, endOfTime);
+        int playersCount = players != null ? players : 0;
+        int completedCount = playersThatCompleted != null ? playersThatCompleted : 0;
+        if (playersCount == 0) {
             return new LevelStats(0, 0, 0);
         }
-        double ratio = (double) playersThatCompleted / players;
-        return new LevelStats(players, playersThatCompleted, ratio);
+        double ratio = (double) completedCount / playersCount;
+        return new LevelStats(playersCount, completedCount, ratio);
     }
 
     public record LevelStats(int players, int playersThatCompleted, double ratio) {
