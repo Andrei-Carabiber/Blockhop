@@ -287,8 +287,8 @@ class LevelServiceTest {
 
             ReflectionTestUtils.setField(level, "id", "1");
 
-            when(attemptRepository.countAttemptsByLevelInPeriod(eq(level.getId()), any(), any())).thenReturn(10L);
-            when(attemptRepository.countCompletedAttemptsByLevelInPeriod(eq(level.getId()), any(), any())).thenReturn(2L);
+            when(attemptRepository.countDistinctPlayersByLevelInPeriod(eq(level.getId()), any(), any())).thenReturn(10);
+            when(attemptRepository.countDistinctPlayersCompletedByLevelInPeriod(eq(level.getId()), any(), any())).thenReturn(2);
 
             LevelService.LevelStats stats = levelService.getLevelStats(level);
 
