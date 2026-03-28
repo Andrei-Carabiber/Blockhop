@@ -4,5 +4,10 @@ import java.time.LocalDateTime;
 
 public record CompleteAttemptDto(
         String levelId,
-        LocalDateTime endedAt
+        LocalDateTime endedAt,
+        boolean reachedEndGate,
+        int coinsCollected,
+        int snailsKilled,
+        int slimesKilled,
+        int boxesBroken
 ) {}

@@ -19,7 +19,7 @@ public class Attempt {
     private final String levelId;
     private boolean completed;
     private final LocalDateTime startedAt;
-    private Optional<LocalDateTime> endedAt;
+    private @Nullable LocalDateTime endedAt;
     private int coinsCollected;
     private int snailsKilled;
     private int slimesKilled;
@@ -50,7 +50,7 @@ public class Attempt {
         this.userId = validateUserId(userId);
         this.levelId = validateLevelId(levelId);
         this.startedAt = startedAt;
-        this.endedAt = validateEndedAt(endedAt, startedAt);
+        this.endedAt = validateEndedAt(endedAt, startedAt).orElse(null);
         this.completed = validateCompleted(completed, endedAt);
         this.coinsCollected = 0;
         this.snailsKilled = 0;
@@ -87,7 +87,7 @@ public class Attempt {
         if (!endedAt.isAfter(this.startedAt)) {
             throw new IllegalArgumentException("endedAt must be strictly after startedAt");
         }
-        this.endedAt = Optional.of(endedAt);
+        this.endedAt = endedAt;
         this.completed = true;
     }
 
@@ -205,7 +205,7 @@ public class Attempt {
     /// @return an Optional<LocalDateTime>
     ///
     public Optional<LocalDateTime> getEndedAt() {
-        return endedAt;
+        return Optional.ofNullable(endedAt);
     }
 
     /// Returns the number of coins collected by the player
@@ -263,7 +263,7 @@ public class Attempt {
     @Override
     public String toString() {
         String status = completed
-                ? "completed at " + endedAt.get()
+                ? "completed at " + endedAt
                 : "in progress";
         return "Attempt{id=" + id
                 + ", userId=" + userId

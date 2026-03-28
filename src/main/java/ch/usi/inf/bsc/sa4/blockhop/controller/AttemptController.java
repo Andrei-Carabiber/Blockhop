@@ -2,7 +2,6 @@ package ch.usi.inf.bsc.sa4.blockhop.controller;
 
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.AttemptDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.CompleteAttemptDto;
-import ch.usi.inf.bsc.sa4.blockhop.controller.dto.AttemptProgressUpdateDto;
 import ch.usi.inf.bsc.sa4.blockhop.model.Attempt;
 import ch.usi.inf.bsc.sa4.blockhop.model.Level;
 import ch.usi.inf.bsc.sa4.blockhop.service.AttemptService;
@@ -40,6 +39,11 @@ public class AttemptController {
     /// @param attempt the domain model to map
     /// @return the corresponding Data Transfer Object (DTO) safely wrapping the data
     private AttemptDto toDto(Attempt attempt) {
+        return toDto(attempt, true);
+    }
+
+    private AttemptDto toDto(Attempt attempt, boolean reachedEndGate) {
+        Level level = this.levelService.getLevelById(attempt.getLevelId());
         return new AttemptDto(
                 Optional.ofNullable(attempt.getId()),
                 attempt.getUserId(),
@@ -51,7 +55,7 @@ public class AttemptController {
                 attempt.getSnailsKilled(),
                 attempt.getSlimesKilled(),
                 attempt.getBoxesBroken(),
-                this.attemptService.isSuccessful(attempt, this.levelService.getLevelById(attempt.getLevelId()))
+                reachedEndGate && this.attemptService.isSuccessful(attempt, level)
         );
     }
 
@@ -87,9 +91,10 @@ public class AttemptController {
         OAuth2AuthenticationToken authentication) {
 
         Level level = levelService.getLevelById(dto.levelId());
-        Attempt completedAttempt = attemptService.completeAttempt(id, level, dto.endedAt());
+        Attempt completedAttempt = attemptService.completeAttempt(id, level, dto.endedAt(),
+                dto.coinsCollected(), dto.snailsKilled(), dto.slimesKilled(), dto.boxesBroken());
 
-        return ResponseEntity.ok(toDto(completedAttempt));
+        return ResponseEntity.ok(toDto(completedAttempt, dto.reachedEndGate()));
     }
 
     /// Retrieves the current user's attempts for the specified level.
@@ -112,25 +117,5 @@ public class AttemptController {
 
         return ResponseEntity.ok(dtos);
     }
-
-    /// Updates the progress of a specific attempt.
-    ///
-    /// @param id  the ID of the attempt to update
-    /// @param dto the DTO containing the progress type and amount to add
-    /// @spec.requires !id.isBlank()
-    /// @return a ResponseEntity containing the updated AttemptDto and an HTTP 200 OK status
-    @PatchMapping("/attempts/{id}/progress")
-    public ResponseEntity<AttemptDto> updateAttemptProgress(
-            @PathVariable("id") String id,
-            @RequestBody AttemptProgressUpdateDto dto) {
-
-    Attempt updatedAttempt = attemptService.updateAttemptProgress(
-            id,
-            dto.progressType(),
-            dto.amount()
-    );
-
-    return ResponseEntity.ok(toDto(updatedAttempt));
-}
 
 }

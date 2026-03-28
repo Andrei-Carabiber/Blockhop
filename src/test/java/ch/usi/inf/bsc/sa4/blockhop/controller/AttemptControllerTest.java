@@ -25,6 +25,7 @@ import java.util.NoSuchElementException;
 import java.util.Optional;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
@@ -109,7 +110,8 @@ class AttemptControllerTest {
     void testCompleteAttemptSuccess() throws Exception {
         
         when(levelService.getLevelById(levelId)).thenReturn(mockLevel);
-        when(attemptService.completeAttempt(eq(attemptId), any(Level.class), any(LocalDateTime.class)))
+        when(attemptService.completeAttempt(eq(attemptId), any(Level.class), any(LocalDateTime.class),
+                anyInt(), anyInt(), anyInt(), anyInt()))
                 .thenReturn(completedAttempt);
 
         mockMvc.perform(post("/attempts/{id}/complete", attemptId)
@@ -118,7 +120,12 @@ class AttemptControllerTest {
                 .content("""
                     {
                       "levelId": "%s",
-                      "endedAt": "%s"
+                      "endedAt": "%s",
+                      "reachedEndGate": true,
+                      "coinsCollected": 0,
+                      "snailsKilled": 0,
+                      "slimesKilled": 0,
+                      "boxesBroken": 0
                     }
                     """.formatted(levelId, startTime.plusMinutes(5))))
                 .andExpect(status().isOk())
@@ -138,7 +145,12 @@ class AttemptControllerTest {
                 .content("""
                     {
                       "levelId": "wrong-level",
-                      "endedAt": "%s"
+                      "endedAt": "%s",
+                      "reachedEndGate": false,
+                      "coinsCollected": 0,
+                      "snailsKilled": 0,
+                      "slimesKilled": 0,
+                      "boxesBroken": 0
                     }
                     """.formatted(startTime.plusMinutes(5))))
                 .andExpect(status().isNotFound());
@@ -150,7 +162,8 @@ class AttemptControllerTest {
     void testCompleteAttemptFailsValidation() throws Exception {
 
         when(levelService.getLevelById(levelId)).thenReturn(mockLevel);
-        when(attemptService.completeAttempt(anyString(), any(Level.class), any(LocalDateTime.class)))
+        when(attemptService.completeAttempt(anyString(), any(Level.class), any(LocalDateTime.class),
+                anyInt(), anyInt(), anyInt(), anyInt()))
                 .thenThrow(new IllegalArgumentException("Attempt does not belong to this level"));
 
         mockMvc.perform(post("/attempts/{id}/complete", attemptId)
@@ -159,7 +172,12 @@ class AttemptControllerTest {
                 .content("""
                     {
                       "levelId": "%s",
-                      "endedAt": "%s"
+                      "endedAt": "%s",
+                      "reachedEndGate": false,
+                      "coinsCollected": 0,
+                      "snailsKilled": 0,
+                      "slimesKilled": 0,
+                      "boxesBroken": 0
                     }
                     """.formatted(levelId, startTime.plusMinutes(5))))
                 .andExpect(status().isBadRequest());
@@ -178,86 +196,4 @@ class AttemptControllerTest {
                 .andExpect(jsonPath("$.length()").value(2));
     }
     
-    @Test
-    @DisplayName("PATCH /attempts/{id}/progress - Success (200 OK)")
-    @WithMockUser("user-123")
-    void testUpdateAttemptProgressSuccess() throws Exception {
-    
-        Attempt updatedAttempt = new Attempt(userId, levelId, startTime);
-        updatedAttempt.addCollectedCoins(3);
-    
-        when(attemptService.updateAttemptProgress(attemptId, "COINS", 3)).thenReturn(updatedAttempt);
-    
-        mockMvc.perform(patch("/attempts/{id}/progress", attemptId)
-                .with(oauth2Login().attributes(attrs -> attrs.put("sub", userId)))
-                .contentType("application/json")
-                .content("""
-                    {
-                      "progressType": "COINS",
-                      "amount": 3
-                    }
-                    """))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.coinsCollected").value(3));
-    }
-    
-    @Test
-    @DisplayName("PATCH /attempts/{id}/progress - Fails when Attempt Not Found (404 Not Found)")
-    @WithMockUser("user-123")
-    void testUpdateAttemptProgressNotFound() throws Exception {
-    
-        when(attemptService.updateAttemptProgress("missing", "COINS", 3))
-                .thenThrow(new NoSuchElementException("Attempt not found"));
-    
-        mockMvc.perform(patch("/attempts/{id}/progress", "missing")
-                .with(oauth2Login().attributes(attrs -> attrs.put("sub", userId)))
-                .contentType("application/json")
-                .content("""
-                    {
-                      "progressType": "COINS",
-                      "amount": 3
-                    }
-                    """))
-                .andExpect(status().isNotFound());
-    }
-    
-    @Test
-    @DisplayName("PATCH /attempts/{id}/progress - Fails with Invalid Progress Type (400 Bad Request)")
-    @WithMockUser("user-123")
-    void testUpdateAttemptProgressInvalidType() throws Exception {
-    
-        when(attemptService.updateAttemptProgress(attemptId, "INVALID", 3))
-                .thenThrow(new IllegalArgumentException("Invalid progress type"));
-    
-        mockMvc.perform(patch("/attempts/{id}/progress", attemptId)
-                .with(oauth2Login().attributes(attrs -> attrs.put("sub", userId)))
-                .contentType("application/json")
-                .content("""
-                    {
-                      "progressType": "INVALID",
-                      "amount": 3
-                    }
-                    """))
-                .andExpect(status().isBadRequest());
-    }
-    
-    @Test
-    @DisplayName("PATCH /attempts/{id}/progress - Fails when Attempt is Completed (409 Conflict)")
-    @WithMockUser("user-123")
-    void testUpdateAttemptProgressCompletedAttempt() throws Exception {
-    
-        when(attemptService.updateAttemptProgress(attemptId, "COINS", 3))
-                .thenThrow(new IllegalStateException("Cannot update progress of a completed attempt"));
-    
-        mockMvc.perform(patch("/attempts/{id}/progress", attemptId)
-                .with(oauth2Login().attributes(attrs -> attrs.put("sub", userId)))
-                .contentType("application/json")
-                .content("""
-                    {
-                      "progressType": "COINS",
-                      "amount": 3
-                    }
-                    """))
-                .andExpect(status().isConflict());
-    }
 }
