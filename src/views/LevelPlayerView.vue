@@ -11,6 +11,7 @@ const route = useRoute();
 const level = ref(null);
 const loading = ref(true);
 const error = ref(null);
+const clearCondition = ref(null);
 
 let attemptId = null;
 let coins;
@@ -89,6 +90,7 @@ onMounted(async () => {
 
   try {
     const rawLevel = await getLevelPlayable(levelId);
+    clearCondition.value = rawLevel.clearCondition.type;
     level.value = translateLevelToTiledJSON(rawLevel);
   } catch (err) {
     error.value = 'Could not load level.';
@@ -105,6 +107,7 @@ onMounted(async () => {
     <div v-else-if="error">{{ error }}</div>
     <div v-else-if="level">
       <div>
+        <p>Clear Condition: {{clearCondition}}</p>
         <LevelPlayer
             @current-active-scene="onSceneReady"
             :width="1536"
