@@ -9,6 +9,7 @@ import ch.usi.inf.bsc.sa4.blockhop.repository.LevelRepository;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.NoSuchElementException;
 
@@ -39,7 +40,7 @@ public class AttemptService {
         if (!level.isPublished() && !userId.equals(level.getCreatorSwitchId())) {
             throw new IllegalArgumentException("Cannot attempt an unpublished level");
         }
-        Attempt attempt = new Attempt(userId, level.getId(), LocalDateTime.now());
+        Attempt attempt = new Attempt(userId, level.getId(), LocalDateTime.now(ZoneOffset.UTC));
         return attemptRepository.save(attempt);
     }
 

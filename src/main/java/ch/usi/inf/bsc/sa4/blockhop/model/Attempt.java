@@ -5,6 +5,7 @@ import java.util.Objects;
 import java.util.Optional;
 import org.jspecify.annotations.Nullable;
 import org.springframework.data.annotation.Id;
+import org.springframework.data.annotation.PersistenceCreator;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.FieldType;
 import org.springframework.data.mongodb.core.mapping.MongoId;
@@ -56,6 +57,30 @@ public class Attempt {
         this.snailsKilled = 0;
         this.slimesKilled = 0;
         this.boxesBroken = 0;
+    }
+
+    /// Creates a new Attempt with all fields, including an optional end time. (Used to rebuild object from MongoDB)
+    ///
+    /// @param id        the id of the attempt, must not be null
+    /// @param userId    the id of the user making the attempt, must not be blank
+    /// @param levelId   the id of the level being attempted, must not be blank
+    /// @param completed whether the attempt has been completed; if true, endedAt must be present
+    /// @param startedAt the time the attempt started
+    /// @param endedAt   an Optional containing the end time, or Optional.empty()
+    @PersistenceCreator
+    private Attempt(String id, String userId, String levelId, boolean completed,
+                    LocalDateTime startedAt, @Nullable LocalDateTime endedAt,
+                    int coinsCollected, int snailsKilled, int slimesKilled, int boxesBroken) {
+        this.id = id;
+        this.userId = userId;
+        this.levelId = levelId;
+        this.completed = completed;
+        this.startedAt = startedAt;
+        this.endedAt = endedAt;
+        this.coinsCollected = coinsCollected;
+        this.snailsKilled = snailsKilled;
+        this.slimesKilled = slimesKilled;
+        this.boxesBroken = boxesBroken;
     }
 
     /// Creates a new in-progress Attempt with no end time.
