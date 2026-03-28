@@ -1,6 +1,7 @@
 package ch.usi.inf.bsc.sa4.blockhop.repository;
 
 import ch.usi.inf.bsc.sa4.blockhop.model.Attempt;
+import org.springframework.data.mongodb.repository.Aggregation;
 import org.springframework.data.mongodb.repository.MongoRepository;
 import org.springframework.data.mongodb.repository.Query;
 
@@ -39,6 +40,38 @@ public interface AttemptRepository extends MongoRepository<Attempt, String> {
     long countCompletedAttemptsByLevelInPeriod(String levelId,
                                                LocalDateTime startedAt,
                                                LocalDateTime endedAt);
+
+    /// Counts the number of distinct users who attempted a specific level within a given time period.
+    ///
+    /// @param levelId   the id of the level
+    /// @param startedAt the start of the time period (inclusive)
+    /// @param endedAt   the end of the time period (inclusive)
+    /// @return the number of distinct users who attempted the level in the period
+    ///
+    @Aggregation(pipeline = {
+        "{ '$match': { 'levelId': ?0, 'startedAt': { '$gte': ?1, '$lte': ?2 } } }",
+        "{ '$group': { '_id': '$userId' } }",
+        "{ '$count': 'total' }"
+    })
+    Integer countDistinctPlayersByLevelInPeriod(String levelId,
+                                                LocalDateTime startedAt,
+                                                LocalDateTime endedAt);
+
+    /// Counts the number of distinct users who completed a specific level within a given time period.
+    ///
+    /// @param levelId   the id of the level
+    /// @param startedAt the start of the time period (inclusive)
+    /// @param endedAt   the end of the time period (inclusive)
+    /// @return the number of distinct users who completed the level in the period
+    ///
+    @Aggregation(pipeline = {
+        "{ '$match': { 'levelId': ?0, 'completed': true, 'startedAt': { '$gte': ?1, '$lte': ?2 } } }",
+        "{ '$group': { '_id': '$userId' } }",
+        "{ '$count': 'total' }"
+    })
+    Integer countDistinctPlayersCompletedByLevelInPeriod(String levelId,
+                                                         LocalDateTime startedAt,
+                                                         LocalDateTime endedAt);
 
     /// Retrieves all attempts of a specific user for a specific level.
     ///
