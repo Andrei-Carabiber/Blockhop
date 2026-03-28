@@ -13,6 +13,10 @@ const loading = ref(true);
 const error = ref(null);
 
 let attemptId = null;
+let coins;
+let snailsKilled;
+let slimesKilled;
+let boxesBroken;
 
 const onSceneReady = (scene) => {
   console.log('Scene ready:', scene.scene.key);
@@ -20,34 +24,43 @@ const onSceneReady = (scene) => {
 
 const onCoinCollected = (coinType) => {
   console.log('Coin collected:', coinType);
+  coins++;
 };
 
 const onEnemyKilled = (enemyType) => {
   console.log('Enemy killed:', enemyType);
+  if (enemyType === "Enemy_Slime_Normal") {
+    slimesKilled++;
+  } else if (enemyType === "Enemy_Snail") {
+    snailsKilled++;
+  }
 };
 
 const onBoxDestroyed = (content) => {
   console.log('Box destroyed:', content);
-  EventBus.emit('ClearConditionCompleted');
+  boxesBroken++;
 };
 
-//TODO: Make sure to tell attemptController if it attempt was successful or not (after backend updates)
 const onLevelCompleted = async () => {
   console.log('Level completed!');
   if (attemptId) {
-    await completeAttempt(route.query.id, attemptId);
+    await completeAttempt(route.query.id, attemptId, true, coins, snailsKilled, slimesKilled, boxesBroken);
   }
 };
 
 const onDeath = async () => {
   console.log("Player died");
   if (attemptId) {
-    await completeAttempt(route.query.id, attemptId);
+    await completeAttempt(route.query.id, attemptId, false, coins, snailsKilled, slimesKilled, boxesBroken);
   }
 };
 
 const onStart = async () => {
   console.log("Level started");
+  coins = 0;
+  snailsKilled = 0;
+  slimesKilled = 0;
+  boxesBroken = 0;
   try {
     const attemptData = await startAttempt(route.query.id);
     attemptId = attemptData.id;
@@ -96,7 +109,7 @@ onMounted(async () => {
             @current-active-scene="onSceneReady"
             :width="1536"
             :height="768"
-            :mapData="level" />
+            :mapData="level"/>
       </div>
     </div>
   </div>
