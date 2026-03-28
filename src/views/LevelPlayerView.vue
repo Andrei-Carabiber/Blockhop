@@ -1,5 +1,5 @@
 <script setup>
-import {ref, onMounted, onUnmounted} from 'vue';
+import {ref, onMounted} from 'vue';
 import {useRoute} from 'vue-router';
 import LevelPlayer from '../components/LevelPlayer.vue';
 import {EventBus} from '../components/levelPlayer/EventBus';
