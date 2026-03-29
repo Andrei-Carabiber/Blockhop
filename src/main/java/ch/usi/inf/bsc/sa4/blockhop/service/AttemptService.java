@@ -160,4 +160,28 @@ public class AttemptService {
         }
     }
 
+    /// Retrieves the number of levels played by given user.
+    ///
+    /// @spec.requires nothing
+    /// @spec.modifies nothing
+    /// @spec.effects returns all levels played by the given user
+    /// @param userId the id of the user
+    /// @return a list of attempts by the user on the level
+    ///
+    public int getLevelsPlayedByUserId(String userId) {
+        return attemptRepository.countDistinctLevelsByUserId(userId);
+    }
+
+    /// Retrieves the number of levels played by given user.
+    ///
+    /// @spec.requires nothing
+    /// @spec.modifies nothing
+    /// @spec.effects returns all levels played by the given user
+    /// @param userId the id of the user
+    /// @return a list of attempts by the user on the level
+    ///
+    public int getLevelsCompletedByUserId(String userId) {
+        return attemptRepository.countDistinctLevelsByUserIdAndCompletedTrue(userId);
+    }
+
 }

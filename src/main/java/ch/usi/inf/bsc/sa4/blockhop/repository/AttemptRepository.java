@@ -105,4 +105,25 @@ public interface AttemptRepository extends MongoRepository<Attempt, String> {
     /// @return a list of completed attempts by the user on the level
     ///
     List<Attempt> findAllByUserIdAndLevelIdAndCompletedTrue(String userId, String levelId);
+
+
+    /// Retrieves number of played levels, both unfinished and completed.
+    /// 
+    /// @spec.requires nothing
+    /// @spec.modifies nothing
+    /// @spec.effects returns all played levels matching the given userId
+    /// @param userId the id of the user
+    /// @return the number of played levels
+    /// 
+    Integer countDistinctLevelsByUserId(String userId);
+
+    /// Retrieves number of completed levels.
+    /// 
+    /// @spec.requires nothing
+    /// @spec.modifies nothing
+    /// @spec.effects returns all completed levels matching the given userId
+    /// @param userId the id of the user
+    /// @return the number of completed levels.
+    /// 
+    Integer countDistinctLevelsByUserIdAndCompletedTrue(String userId);
 }

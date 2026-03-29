@@ -31,12 +31,12 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-/// Unit tests for the AttemptController.
-/// Verifies HTTP endpoints for starting, completing, and retrieving attempts.
+/// Unit tests for the AttemptController. Verifies HTTP endpoints for starting,
+/// completing, and retrieving attempts.
 @WebMvcTest(AttemptController.class)
 @DisplayName("The attempt controller")
 @AutoConfigureRestTestClient
-@Import({SecurityConfiguration.class, MockMvcDefaultsTestConfiguration.class})
+@Import({ SecurityConfiguration.class, MockMvcDefaultsTestConfiguration.class })
 class AttemptControllerTest {
 
     @Autowired
@@ -108,7 +108,7 @@ class AttemptControllerTest {
     @DisplayName("Complete Attempt - POST /attempts/{id}/complete - Success (200 OK)")
     @WithMockUser("user-123")
     void testCompleteAttemptSuccess() throws Exception {
-        
+
         when(levelService.getLevelById(levelId)).thenReturn(mockLevel);
         when(attemptService.completeAttempt(eq(attemptId), any(Level.class), any(LocalDateTime.class),
                 anyInt(), anyInt(), anyInt(), anyInt()))
@@ -118,16 +118,16 @@ class AttemptControllerTest {
                 .with(oauth2Login().attributes(attrs -> attrs.put("sub", userId)))
                 .contentType("application/json")
                 .content("""
-                    {
-                      "levelId": "%s",
-                      "endedAt": "%s",
-                      "reachedEndGate": true,
-                      "coinsCollected": 0,
-                      "snailsKilled": 0,
-                      "slimesKilled": 0,
-                      "boxesBroken": 0
-                    }
-                    """.formatted(levelId, startTime.plusMinutes(5))))
+                        {
+                          "levelId": "%s",
+                          "endedAt": "%s",
+                          "reachedEndGate": true,
+                          "coinsCollected": 0,
+                          "snailsKilled": 0,
+                          "slimesKilled": 0,
+                          "boxesBroken": 0
+                        }
+                        """.formatted(levelId, startTime.plusMinutes(5))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.completed").value(true));
     }
@@ -136,23 +136,23 @@ class AttemptControllerTest {
     @DisplayName("POST /attempts/{id}/complete - Fails when Level Not Found (404 Not Found)")
     @WithMockUser("user-123")
     void testCompleteAttemptLevelNotFound() throws Exception {
-       
+
         when(levelService.getLevelById("wrong-level")).thenThrow(new NoSuchElementException("Level not found"));
 
         mockMvc.perform(post("/attempts/{id}/complete", attemptId)
                 .with(oauth2Login().attributes(attrs -> attrs.put("sub", userId)))
                 .contentType("application/json")
                 .content("""
-                    {
-                      "levelId": "wrong-level",
-                      "endedAt": "%s",
-                      "reachedEndGate": false,
-                      "coinsCollected": 0,
-                      "snailsKilled": 0,
-                      "slimesKilled": 0,
-                      "boxesBroken": 0
-                    }
-                    """.formatted(startTime.plusMinutes(5))))
+                        {
+                          "levelId": "wrong-level",
+                          "endedAt": "%s",
+                          "reachedEndGate": false,
+                          "coinsCollected": 0,
+                          "snailsKilled": 0,
+                          "slimesKilled": 0,
+                          "boxesBroken": 0
+                        }
+                        """.formatted(startTime.plusMinutes(5))))
                 .andExpect(status().isNotFound());
     }
 
@@ -170,16 +170,16 @@ class AttemptControllerTest {
                 .with(oauth2Login().attributes(attrs -> attrs.put("sub", userId)))
                 .contentType("application/json")
                 .content("""
-                    {
-                      "levelId": "%s",
-                      "endedAt": "%s",
-                      "reachedEndGate": false,
-                      "coinsCollected": 0,
-                      "snailsKilled": 0,
-                      "slimesKilled": 0,
-                      "boxesBroken": 0
-                    }
-                    """.formatted(levelId, startTime.plusMinutes(5))))
+                        {
+                          "levelId": "%s",
+                          "endedAt": "%s",
+                          "reachedEndGate": false,
+                          "coinsCollected": 0,
+                          "snailsKilled": 0,
+                          "slimesKilled": 0,
+                          "boxesBroken": 0
+                        }
+                        """.formatted(levelId, startTime.plusMinutes(5))))
                 .andExpect(status().isBadRequest());
     }
 
@@ -195,5 +195,24 @@ class AttemptControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(2));
     }
-    
+
+    @Test
+    @DisplayName("Get User Stats - GET /stats/me - Success with Data (200 OK)")
+    @WithMockUser("user-123")
+    void testGetStatsForUser() throws Exception {
+
+        int levelsPlayed = 3;
+        int levelsCompleted = 1;
+        when(attemptService.getLevelsPlayedByUserId(userId))
+                .thenReturn(levelsPlayed);
+        when(attemptService.getLevelsCompletedByUserId(userId))
+                .thenReturn(levelsCompleted);
+
+        mockMvc.perform(get("/stats/me")
+                .with(oauth2Login().attributes(attrs -> attrs.put("sub", userId))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.userId").value(userId))
+                .andExpect(jsonPath("$.levelsPlayed").value(levelsPlayed))
+                .andExpect(jsonPath("$.levelsCompleted").value(levelsCompleted));
+    }
 }
