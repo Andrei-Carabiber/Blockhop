@@ -337,4 +337,61 @@ public class AttemptServiceTest {
         assertDoesNotThrow(() -> attemptService.validateAttempt(USER_ID, unpublishedLevelByCreator));
     }
 
+    /* getLevelsPlayedByUserId */
+
+    @Test
+    @DisplayName("getLevelsPlayedByUserId() returns the count of distinct levels played by a user")
+    public void getLevelsPlayedByUserId() {
+        when(attemptRepository.countDistinctLevelsByUserId(USER_ID)).thenReturn(Optional.of(5));
+
+        int result = attemptService.getLevelsPlayedByUserId(USER_ID);
+
+        assertEquals(5, result);
+    }
+
+    @Test
+    @DisplayName("getLevelsPlayedByUserId() returns 0 when user has not played any levels")
+    public void getLevelsPlayedByUserIdNoLevels() {
+        when(attemptRepository.countDistinctLevelsByUserId(USER_ID)).thenReturn(Optional.empty());
+
+        int result = attemptService.getLevelsPlayedByUserId(USER_ID);
+
+        assertEquals(0, result);
+    }
+
+
+    /* getLevelsCompletedByUserId */
+
+    @Test
+    @DisplayName("getLevelsCompletedByUserId() returns the count of distinct levels completed by a user")
+    public void getLevelsCompletedByUserId() {
+        when(attemptRepository.countDistinctLevelsByUserIdAndCompletedTrue(USER_ID)).thenReturn(Optional.of(3));
+
+        int result = attemptService.getLevelsCompletedByUserId(USER_ID);
+
+        assertEquals(3, result);
+    }
+
+    @Test
+    @DisplayName("getLevelsCompletedByUserId() returns 0 when user has not completed any levels")
+    public void getLevelsCompletedByUserIdNoCompletions() {
+        when(attemptRepository.countDistinctLevelsByUserIdAndCompletedTrue(USER_ID)).thenReturn(Optional.empty());
+
+        int result = attemptService.getLevelsCompletedByUserId(USER_ID);
+
+        assertEquals(0, result);
+    }
+
+    @Test
+    @DisplayName("getLevelsCompletedByUserId() returns fewer than getLevelsPlayedByUserId() when not all attempts are successful")
+    public void getLevelsCompletedByUserIdLessThanPlayed() {
+        when(attemptRepository.countDistinctLevelsByUserId(USER_ID)).thenReturn(Optional.of(5));
+        when(attemptRepository.countDistinctLevelsByUserIdAndCompletedTrue(USER_ID)).thenReturn(Optional.of(2));
+
+        int levelsPlayed = attemptService.getLevelsPlayedByUserId(USER_ID);
+        int levelsCompleted = attemptService.getLevelsCompletedByUserId(USER_ID);
+
+        assertTrue(levelsCompleted < levelsPlayed);
+    }
+
 }

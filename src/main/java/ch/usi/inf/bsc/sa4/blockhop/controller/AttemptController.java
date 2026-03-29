@@ -2,6 +2,7 @@ package ch.usi.inf.bsc.sa4.blockhop.controller;
 
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.AttemptDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.CompleteAttemptDto;
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.UserStatsDto;
 import ch.usi.inf.bsc.sa4.blockhop.model.Attempt;
 import ch.usi.inf.bsc.sa4.blockhop.model.Level;
 import ch.usi.inf.bsc.sa4.blockhop.service.AttemptService;
@@ -118,4 +119,21 @@ public class AttemptController {
         return ResponseEntity.ok(dtos);
     }
 
+    /// Retrieves the current user's stats
+    ///
+    /// @param authentication the ID of the user whose stats are being requested
+    /// @return a ResponseEntity containing a UserStatsDto and an HTTP 200 OK status
+    @GetMapping("/stats/me")
+    public ResponseEntity<UserStatsDto> getStatsForUser(
+        OAuth2AuthenticationToken authentication
+    ) {
+        String userId = authentication.getPrincipal().getName();
+        
+        Integer levelsPlayed = attemptService.getLevelsPlayedByUserId(userId);
+        Integer levelsCompleted = attemptService.getLevelsCompletedByUserId(userId);
+
+        UserStatsDto dto = new UserStatsDto(userId, levelsPlayed, levelsCompleted);
+
+        return ResponseEntity.ok(dto);
+    }
 }
