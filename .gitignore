@@ -52,3 +52,4 @@ postman/
 node_modules/
 package-lock.json
 .yarn-integrity
+yarn.lock
