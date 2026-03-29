@@ -6,6 +6,7 @@ import ch.usi.inf.bsc.sa4.blockhop.controller.dto.RemoveObjectDto;
 import ch.usi.inf.bsc.sa4.blockhop.model.ObjectType;
 import ch.usi.inf.bsc.sa4.blockhop.model.PlacedObject;
 import ch.usi.inf.bsc.sa4.blockhop.model.Position;
+import ch.usi.inf.bsc.sa4.blockhop.model.ObjectLayer;
 import ch.usi.inf.bsc.sa4.blockhop.service.LevelService;
 import ch.usi.inf.bsc.sa4.blockhop.service.ObjectLayerService;
 import org.junit.jupiter.api.DisplayName;
@@ -249,8 +250,61 @@ public class ObjectLayerControllerTest {
     }
 
     @Nested
+    @DisplayName("GET /levels/{id}/objectlayer")
+    class GetMappingObjectLayer {
+
+        @Test
+        @DisplayName("should return 200 OK and the object layer when it exists")
+        void testGetObjectLayerSuccess() throws Exception {
+            ObjectLayer objectLayer = new ObjectLayer();
+
+            when(objectLayerService.getObjectLayerFromLevel("level-1", "user123"))
+                    .thenReturn(objectLayer);
+
+            mockMvc.perform(get("/levels/level-1/objectlayer")
+                        .with(oauth2Login().attributes(attrs -> attrs.put("sub", "user123"))))
+                    .andExpect(status().isOk())
+                    .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                    .andExpect(jsonPath("$.objects").isMap());
+        }
+
+        @Test
+        @DisplayName("should return 404 Not Found if the level does not exist")
+        void testGetObjectLayerLevelNotFound() throws Exception {
+            when(objectLayerService.getObjectLayerFromLevel("level-1", "user123"))
+                    .thenThrow(new NoSuchElementException("Level not found."));
+
+            mockMvc.perform(get("/levels/level-1/objectlayer")
+                        .with(oauth2Login().attributes(attrs -> attrs.put("sub", "user123"))))
+                    .andExpect(status().isNotFound());
+        }
+
+        @Test
+        @DisplayName("should return 403 Forbidden if the user is not the creator of the level")
+        void testGetObjectLayerForbidden() throws Exception {
+            when(objectLayerService.getObjectLayerFromLevel("level-1", "user123"))
+                    .thenThrow(SecurityException.class);
+            
+            mockMvc.perform(get("/levels/level-1/objectlayer")
+                        .with(oauth2Login().attributes(attrs -> attrs.put("sub", "user123"))))
+                    .andExpect(status().isForbidden());
+        }
+
+        @Test
+        @DisplayName("should return 409 Conflict if the level is already published")
+        void testGetObjectLayerConflict() throws Exception {
+            when(objectLayerService.getObjectLayerFromLevel("level-1", "user123"))
+                    .thenThrow(IllegalStateException.class);
+            
+            mockMvc.perform(get("/levels/level-1/objectlayer")
+                        .with(oauth2Login().attributes(attrs -> attrs.put("sub", "user123"))))
+                    .andExpect(status().isConflict());
+        }
+    }
+
+    @Nested
     @DisplayName("GET /levels/{id}/objects/{x}/{y}")
-    class GetMapping {
+    class GetMappingObjectLayerObjectAt {
 
         @Test
         @DisplayName("should return 200 OK and the object when it exists")
