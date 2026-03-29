@@ -1,10 +1,6 @@
 package ch.usi.inf.bsc.sa4.blockhop.service;
 
-import ch.usi.inf.bsc.sa4.blockhop.model.Level;
-import ch.usi.inf.bsc.sa4.blockhop.model.ObjectLayer;
-import ch.usi.inf.bsc.sa4.blockhop.model.ObjectType;
-import ch.usi.inf.bsc.sa4.blockhop.model.PlacedObject;
-import ch.usi.inf.bsc.sa4.blockhop.model.Position;
+import ch.usi.inf.bsc.sa4.blockhop.model.*;
 import ch.usi.inf.bsc.sa4.blockhop.repository.LevelRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -56,6 +52,33 @@ public class ObjectLayerService {
         }
 
         return objectLayer.getObjects().containsKey(pos);
+    }
+
+    /* GET OBJECT LAYER FROM LEVEL */
+
+    ///
+    /// Retrieves the object layer of a specific level.
+    /// @spec.requires nothing.
+    /// @spec.modifies nothing.
+    /// @spec.effects nothing.
+    /// @param levelId the id of the level
+    /// @param userId  the id of the requesting user
+    /// @throws NoSuchElementException if the level does not exist.
+    /// @throws IllegalStateException if the level is published.
+    /// @throws SecurityException if the user is not the creator of the level.
+    public ObjectLayer getObjectLayerFromLevel(String levelId, String userId) {
+
+        Level level = levelService.getLevelById(levelId);
+
+        if (level.isPublished()) {
+            throw new IllegalStateException("Level " + levelId + " is already published. Cannot modify the object layer.");
+        }
+
+        if (!level.getCreatorSwitchId().equals(userId)) {
+            throw new SecurityException("Access denied");
+        }
+
+        return level.getObjectLayer();
     }
 
     /* GET OBJECT AT */

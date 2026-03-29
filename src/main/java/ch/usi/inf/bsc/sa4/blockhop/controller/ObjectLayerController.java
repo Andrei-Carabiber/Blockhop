@@ -93,6 +93,26 @@ public class ObjectLayerController {
     }
 
     ///
+    /// Returns the object layer of the given level.
+    /// @spec.requires nothing.
+    /// @spec.modifies nothing.
+    /// @spec.effects Returns the object layer of the level identified by `id`.
+    /// @param id the id of the level.
+    /// @return ResponseEntity with:
+    /// - 200 OK and the object layer of the level
+    /// - 404 Not Found if the level does not exist
+    ///
+    @GetMapping("/{id}/objectlayer")
+    public ResponseEntity<ObjectLayerDto> getObjectLayer(@PathVariable String id, OAuth2AuthenticationToken authentication) {
+        String userId = authentication.getPrincipal().getName();
+        ObjectLayer objectLayer = objectLayerService.getObjectLayerFromLevel(id, userId);
+
+        ObjectLayerDto objectLayerDto = new ObjectLayerDto(objectLayer.getObjects());
+
+        return ResponseEntity.ok(objectLayerDto);
+    }
+
+    ///
     /// Returns the object at the given position in the specified level.
     /// @spec.requires nothing.
     /// @spec.modifies nothing.

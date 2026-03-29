@@ -98,6 +98,83 @@ public class ObjectLayerServiceTest {
     }
 
     @Nested
+    public class GetObjectLayerFromLevel {
+
+        @Test
+        @DisplayName("getObjectLayerFromLevel() should return the correct object layer")
+        public void testGetObjectLayerFromLevel() {
+            Level level = new Level(
+                    "Test level",
+                    "creator",
+                    "description",
+                    new WorldLayer(),
+                    new ObjectLayer(Map.of(
+                            new Position(1, 1), new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER),
+                            new Position(2, 2), new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD)
+                    )),
+                    new ClearCondition()
+            );
+            when(levelService.getLevelById("level-1")).thenReturn(level);
+
+            ObjectLayer result = objectLayerService.getObjectLayerFromLevel("level-1", "creator");
+            assertEquals(level.getObjectLayer(), result);
+        }
+
+        @Test
+        @DisplayName("getObjectLayerFromLevel() should throw a NoSuchElementException if the level does not exist")
+        public void testGetObjectLayerFromLevelWhenLevelDoesNotExist() {
+            when(levelService.getLevelById("level-1")).thenThrow(NoSuchElementException.class);
+
+            assertThrows(NoSuchElementException.class, () -> {
+                objectLayerService.getObjectLayerFromLevel("level-1", "creator");
+            });
+        }
+
+        @Test
+        @DisplayName("getObjectLayerFromLevel should throw an IllegalStateException if the level is published")
+        public void testGetObjectLayerFromLevelWhenLevelIsPublished() {
+            Level level = new Level(
+                    "Test level",
+                    "creator",
+                    "description",
+                    new WorldLayer(),
+                    new ObjectLayer(Map.of(
+                            new Position(1, 1), new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER),
+                            new Position(2, 2), new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD)
+                    )),
+                    new ClearCondition()
+            );
+            level.setPublished(true);
+            when(levelService.getLevelById("level-1")).thenReturn(level);
+
+            assertThrows(IllegalStateException.class, () -> {
+                objectLayerService.getObjectLayerFromLevel("level-1", "creator");
+            });
+        }
+
+        @Test
+        @DisplayName("getObjectLayerFromLevel should throw a SecurityException if the user is not the creator of the level")
+        public void testGetObjectLayerFromLevelWhenUserIsNotTheCreatorOfTheLevel() {
+            Level level = new Level(
+                    "Test level",
+                    "creator",
+                    "description",
+                    new WorldLayer(),
+                    new ObjectLayer(Map.of(
+                            new Position(1, 1), new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER),
+                            new Position(2, 2), new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD)
+                    )),
+                    new ClearCondition()
+            );
+            when(levelService.getLevelById("level-1")).thenReturn(level);
+
+            assertThrows(SecurityException.class, () -> {
+                objectLayerService.getObjectLayerFromLevel("level-1", "other-creator");
+            });
+        }
+    }
+
+    @Nested
     public class GetObjectAt {
 
         public static Stream<Arguments> objectLayerGetObjectAtTestProvider() {
