@@ -107,23 +107,35 @@ public interface AttemptRepository extends MongoRepository<Attempt, String> {
     List<Attempt> findAllByUserIdAndLevelIdAndCompletedTrue(String userId, String levelId);
 
 
-    /// Retrieves number of played levels, both unfinished and completed.
-    /// 
+    /// Counts the number of distinct levels played by a specific user.
+    ///
     /// @spec.requires nothing
     /// @spec.modifies nothing
-    /// @spec.effects returns all played levels matching the given userId
+    /// @spec.effects counts all distinct levelIds for attempts matching the given userId
     /// @param userId the id of the user
-    /// @return the number of played levels
-    /// 
-    Integer countDistinctLevelsByUserId(String userId);
+    /// @return an Optional containing the number of distinct levels played by the user,
+    ///         or empty if the user has no attempts
+    ///
+    @Aggregation(pipeline = {
+        "{ '$match': { 'userId': ?0 } }",
+        "{ '$group': { '_id': '$levelId' } }",
+        "{ '$count': 'total' }"
+    })
+    Optional<Integer> countDistinctLevelsByUserId(String userId);
 
-    /// Retrieves number of completed levels.
-    /// 
+    /// Counts the number of distinct levels completed by a specific user.
+    ///
     /// @spec.requires nothing
     /// @spec.modifies nothing
-    /// @spec.effects returns all completed levels matching the given userId
+    /// @spec.effects counts all distinct levelIds for completed attempts matching the given userId
     /// @param userId the id of the user
-    /// @return the number of completed levels.
-    /// 
-    Integer countDistinctLevelsByUserIdAndCompletedTrue(String userId);
+    /// @return an Optional containing the number of distinct levels completed by the user,
+    ///         or empty if the user has no completed attempts
+    ///
+    @Aggregation(pipeline = {
+        "{ '$match': { 'userId': ?0, 'completed': true } }",
+        "{ '$group': { '_id': '$levelId' } }",
+        "{ '$count': 'total' }"
+    })
+    Optional<Integer> countDistinctLevelsByUserIdAndCompletedTrue(String userId);
 }
