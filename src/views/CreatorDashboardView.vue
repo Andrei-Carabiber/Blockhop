@@ -59,12 +59,9 @@ onMounted(async () => {
 
 async function loadProfile() {
   try {
-    const res = await fetch('http://localhost:8080/myprofile', { credentials: 'include' })
-    if (res.ok) {
-      const profile = await res.json()
-      levelsPlayed.value = profile.levelsPlayed ?? 0
-      levelsCompleted.value = profile.levelsCompleted ?? 0
-    }
+    const stats = await creatorLevelsApi.getUserStats()
+    levelsPlayed.value = stats.levelsPlayed ?? 0
+    levelsCompleted.value = stats.levelsCompleted ?? 0
   } catch {
     // Stats not available yet
   }
