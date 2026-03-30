@@ -42,19 +42,9 @@ export const useUsersStore = defineStore('users', {
             }
         },
 
-          async logout() {
-            try {
-                await authApi.logout();
-            } catch (e) {
-                console.error("logout error:", e);
-            } finally {
-                
-                this.resetState();
-            }
-        },
-
 
         async mountView() {
+
             await this.fetchUser();
 
             if (this.isAuthenticated) {
@@ -65,7 +55,6 @@ export const useUsersStore = defineStore('users', {
 
          resetState() {
             this.user = null;
-            this.profile = null;
             this.isAuthenticated = false;
         }
 

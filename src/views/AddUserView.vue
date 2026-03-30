@@ -11,7 +11,9 @@
       <div v-if="isAuthenticated">
         <p><strong>Username:</strong> {{ user?.username }}</p>
 
-        <button @click="logout">Logout</button>
+        <form action="http://localhost:8080/logout" method="POST">
+          <button type="submit"  @click="logout">Logout</button>
+        </form>
       </div>
 
       <div v-else>
@@ -30,18 +32,15 @@ const store = useUsersStore();
 export default{
    name: "UserLoginView",
 
-  data() {
-   return {
-      loading: true,
-    };
-  },
-
   computed: {
     user() {
       return store.user;
     },
     isAuthenticated() {
       return store.isAuthenticated;
+    },
+    loading() {
+      return store.loading;
     }
   },
 
@@ -52,15 +51,14 @@ export default{
     },
 
     async logout() {
-      await store.logout()
+      store.resetState()
     },
 
   
   },
-  
+
   async mounted() {
     await store.mountView();
-    this.loading = false;
   }
 
 

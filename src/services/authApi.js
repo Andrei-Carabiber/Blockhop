@@ -40,11 +40,3 @@ export async function getMyProfile() {
     return await res.json();
 }
 
-
-// /logout
-export async function logout() {
-    const res = await getFetch(`${API_URL}/logout`, {
-        method: 'POST'
-    });
-
-}
