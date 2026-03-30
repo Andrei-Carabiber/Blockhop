@@ -2,6 +2,7 @@ package ch.usi.inf.bsc.sa4.blockhop.controller;
 
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.AuthenticatedUserDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.UserProfileDto;
+
 import ch.usi.inf.bsc.sa4.blockhop.service.UserService;
 
 import java.util.Optional;
@@ -76,4 +77,5 @@ public class UserController {
 
         return ResponseEntity.of(profile);
     }
+
 }

@@ -142,6 +142,30 @@ public class LevelController {
         };
     }
 
+    /// Gets all levels (published and unpublished) created by the authenticated user.
+    ///
+    /// @param authentication the OAuth2 authentication token
+    /// @return ResponseEntity with 200 OK and a list of LevelSummaryDto
+    @GetMapping("/my")
+    public ResponseEntity<List<LevelSummaryDto>> getMyLevels(OAuth2AuthenticationToken authentication) {
+        String userId = authentication.getPrincipal().getName();
+        List<LevelSummaryDto> levels = levelService.getLevelsCreatedByUser(userId).stream()
+                .map(level -> {
+                    LevelService.LevelStats stats = levelService.getLevelStats(level);
+                    return new LevelSummaryDto(
+                            level.getId(),
+                            level.getTitle(),
+                            level.getCreatorSwitchId(),
+                            level.isPublished(),
+                            stats.players(),
+                            stats.playersThatCompleted(),
+                            stats.ratio(),
+                            level.getThumbnailUrl());
+                })
+                .collect(Collectors.toList());
+        return ResponseEntity.ok(levels);
+    }
+
     /// Gets all levels that have been published.
     ///
     /// @return ResponseEntity with:
@@ -153,7 +177,7 @@ public class LevelController {
 
             LevelService.LevelStats stats = levelService.getLevelStats(level);
 
-            return new LevelSummaryDto(level.getId(), level.getTitle(), level.getCreatorSwitchId(), stats.players(),
+            return new LevelSummaryDto(level.getId(), level.getTitle(), level.getCreatorSwitchId(), level.isPublished(), stats.players(),
                     stats.playersThatCompleted(), stats.ratio(), level.getThumbnailUrl());
             })
                 .sorted(getComparator(sortBy, order))
