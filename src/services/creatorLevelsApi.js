@@ -27,9 +27,9 @@ export default {
    * @param {string} userId - the switch ID of the authenticated user
    * @returns {Promise<Array>} list of levels created by the user
    */
-  async getLevelsCreatedByUser(userId) {
+  async getLevelsCreatedByUser() {
     const response = await fetch(
-      `${BACKEND_URL}/levels?creatorSwitchId=${userId}`,
+      `${BACKEND_URL}/levels/my`,
       { credentials: "include" }
     );
     return parseResponse(response, "Failed to fetch created levels");
