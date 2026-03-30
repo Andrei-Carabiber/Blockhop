@@ -1,21 +1,14 @@
 import { defineStore } from 'pinia'
+import * as authApi from '@/services/authApi'
 
-export const useUsersStore = defineStore('users', {
+export const useUserStore = defineStore('user', {
     state: () => ({
-        users: [],
-      }),
+        user: null,
+        isAuthenticated: false
+    }),
+
     actions: {
-        async fetchUsers() {
-            const res = await fetch('http://localhost:8080/users')
-            this.users = await res.json()
-        },
-        async postUser(user) {
-            await fetch(
-                'http://localhost:8080/users', {
-                    method: "POST",
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify(user)
-                })
-        }
+
+       
     }
 })

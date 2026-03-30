@@ -1,44 +1,60 @@
 <template>
-    
-    <h1>Add New User</h1>
-    <div>
-      <input type="text" v-model="username" placeholder="User Name" />
-      <input type="password" v-model="password" placeholder="Password" />
-      <button @click="sendUser">Add User</button>
+  <div>
+    <h1>My Profile</h1>
+
+    <div v-if="loading">
+      <p>Loading...</p>
     </div>
+
+    <div v-else>
+
+      <div v-if="!isAuthenticated">
+        <p>You are not logged in.</p>
+        <button @click="login">Login</button>
+      </div>
+    </div>
+  </div>
 </template>
 
 <script>
-import { useUsersStore } from "@/stores/users";
-const store = useUsersStore();
 
-export default {
-  name: "AddUserView",
+import { useUserStore } from "@/stores/users";
+const store = useUserStore();
+
+export default{
+   name: "UserLoginView",
+
   data() {
     return {
-      username: "",
-      password: "",
+      loading: true
     };
   },
-  methods: {
-    validate() {
-      return (
-        this.username &&
-        this.password &&
-        this.username.length > 4 &&
-        this.password.length > 8
-      );
+
+  computed: {
+    user() {
+      return store.user;
+    },
+    isAuthenticated() {
+      return store.isAuthenticated;
+    }
+  },
+
+   methods: {
+    login() {
+      window.location.href =
+        "http://localhost:8080/oauth2/authorization/switch-edu-id";
     },
 
-    async sendUser() {
-      if (!this.validate()) {
-        alert("User name or password is not valid");
-        return;
-      }
-      await store.postUser({ name: this.username, password: this.password });
-      this.$router.push("/users");
+    async logout() {
+     
     },
+
+    async mounted() {
+      
+    }
   },
-};
+
+
+}
 </script>
 <style scoped></style>
