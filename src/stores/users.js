@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import * as authApi from '@/services/authApi'
 
-export const useUserStore = defineStore('user', {
+export const useUsersStore = defineStore('users', {
     state: () => ({
         user: null,
         isAuthenticated: false,

@@ -24,8 +24,8 @@
 
 <script>
 
-import { useUserStore } from "@/stores/users";
-const store = useUserStore();
+import { useUsersStore } from "@/stores/users";
+const store = useUsersStore();
 
 export default{
    name: "UserLoginView",
@@ -55,11 +55,13 @@ export default{
       await store.logout()
     },
 
-    async mounted() {
-      await store.mountView();
-      this.loading = false;
-    }
+  
   },
+  
+  async mounted() {
+    await store.mountView();
+    this.loading = false;
+  }
 
 
 }
