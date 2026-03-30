@@ -58,23 +58,24 @@
   </form>
 </template>
 
-<script setup>
-defineProps({
-  title: {
-    type: String,
-    default: '',
+<script>
+export default {
+  props: {
+    title: {
+      type: String,
+      default: '',
+    },
+    description: {
+      type: String,
+      default: '',
+    },
+    clearCondition: {
+      type: Object,
+      default: () => ({ type: 'NONE', value: 0 }),
+    },
   },
-  description: {
-    type: String,
-    default: '',
-  },
-  clearCondition: {
-    type: Object,
-    default: () => ({ type: 'NONE', value: 0 }),
-  },
-})
-
-defineEmits(['update:title', 'update:description', 'update:clearCondition', 'save', 'cancel'])
+  emits: ['update:title', 'update:description', 'update:clearCondition', 'save', 'cancel'],
+}
 </script>
 
 <style scoped>
