@@ -42,9 +42,19 @@ export const useUsersStore = defineStore('users', {
             }
         },
 
+          async logout() {
+            try {
+                await authApi.logout();
+            } catch (e) {
+                console.error("logout error:", e);
+            } finally {
+                
+                this.resetState();
+            }
+        },
+
 
         async mountView() {
-
             await this.fetchUser();
 
             if (this.isAuthenticated) {

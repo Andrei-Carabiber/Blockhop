@@ -10,10 +10,8 @@
       
       <div v-if="isAuthenticated">
         <p><strong>Username:</strong> {{ user?.username }}</p>
-
-        <form action="http://localhost:8080/logout" method="POST">
-          <button type="submit"  @click="logout">Logout</button>
-        </form>
+        <button type="submit"  @click="logout">Logout</button>
+        
       </div>
 
       <div v-else>
@@ -41,7 +39,7 @@ export default{
     },
     loading() {
       return store.loading;
-    }
+    },
   },
 
    methods: {
@@ -51,7 +49,8 @@ export default{
     },
 
     async logout() {
-      store.resetState()
+      await store.logout()
+      window.location.href = "/"; 
     },
 
   

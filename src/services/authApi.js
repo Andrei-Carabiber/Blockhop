@@ -10,6 +10,7 @@ async function getFetch(url, options = {}) {
         ...options
     });
 
+
     if (!res.ok) {
         throw new Error(`error in request ${res.status}`);
     }
@@ -40,3 +41,11 @@ export async function getMyProfile() {
     return await res.json();
 }
 
+
+// /logout
+export async function logout() {
+    await getFetch(`${API_URL}/logout`, {
+        method: 'POST'
+    });
+
+}
