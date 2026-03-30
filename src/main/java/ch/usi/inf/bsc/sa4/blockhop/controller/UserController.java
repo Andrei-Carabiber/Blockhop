@@ -2,6 +2,7 @@ package ch.usi.inf.bsc.sa4.blockhop.controller;
 
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.AuthenticatedUserDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.UserProfileDto;
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.UserStatsDto;
 import ch.usi.inf.bsc.sa4.blockhop.service.UserService;
 
 import java.util.Optional;
@@ -75,5 +76,22 @@ public class UserController {
         Optional<UserProfileDto> profile = userService.getUserProfile(switchId);
 
         return ResponseEntity.of(profile);
+    }
+
+     /// Retrieves gameplay statistics for the authenticated user.
+     ///
+     /// This endpoint returns the number of distinct levels the user has played
+     /// and the number of distinct levels the user has completed.
+     ///
+     /// @param authentication the OAuth2 authentication token containing user principal information
+     /// @return ResponseEntity containing the UserStatsDto with levelsPlayed and levelsCompleted
+     ///
+    @GetMapping("/stats/me")
+    public ResponseEntity<UserStatsDto> getUserStats(OAuth2AuthenticationToken authentication) {
+
+        String switchId = authentication.getPrincipal().getName();
+        UserStatsDto stats = userService.getUserStats(switchId);
+
+        return ResponseEntity.ok(stats);
     }
 }
