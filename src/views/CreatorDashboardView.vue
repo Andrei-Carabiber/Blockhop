@@ -37,80 +37,80 @@
   </div>
 </template>
 
-<script setup>
-import { ref, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
+<script>
 import CreatorLevelList from '@/components/creator/CreatorLevelList.vue'
 import creatorLevelsApi from '@/services/creatorLevelsApi'
 
-const router = useRouter()
-
-const levels = ref([])
-const loading = ref(true)
-const error = ref('')
-const actionError = ref('')
-const levelsPlayed = ref(0)
-const levelsCompleted = ref(0)
-
-onMounted(async () => {
-  await loadProfile()
-  await loadLevels()
-})
-
-async function loadProfile() {
-  try {
-    const stats = await creatorLevelsApi.getUserStats()
-    levelsPlayed.value = stats.levelsPlayed ?? 0
-    levelsCompleted.value = stats.levelsCompleted ?? 0
-  } catch {
-    // Stats not available yet
-  }
-}
-
-async function loadLevels() {
-  loading.value = true
-  error.value = ''
-  try {
-    levels.value = await creatorLevelsApi.getLevelsCreatedByUser('me')
-  } catch {
-    error.value = 'Failed to load levels.'
-  } finally {
-    loading.value = false
-  }
-}
-
-async function createNew() {
-  actionError.value = ''
-  try {
-    const newLevel = await creatorLevelsApi.createLevel('Untitled Level', '', { type: 'NONE', value: 0 })
-    router.push({ name: 'editMetadata', params: { id: newLevel.id } })
-  } catch {
-    actionError.value = 'Failed to create level.'
-  }
-}
-
-async function handlePublish(level) {
-  actionError.value = ''
-  try {
-    await creatorLevelsApi.publishLevel(level.id)
-    await loadLevels()
-  } catch {
-    actionError.value = 'Failed to publish level. Make sure you have completed it first.'
-  }
-}
-
-async function handleUnpublish(level) {
-  actionError.value = ''
-  try {
-    await creatorLevelsApi.unpublishLevel(level.id)
-    await loadLevels()
-  } catch {
-    actionError.value = 'Failed to unpublish level.'
-  }
-}
-
-function handleEdit(level) {
-  router.push({ name: 'editMetadata', params: { id: level.id } })
+export default {
+  components: {
+    CreatorLevelList,
+  },
+  data() {
+    return {
+      levels: [],
+      loading: true,
+      error: '',
+      actionError: '',
+      levelsPlayed: 0,
+      levelsCompleted: 0,
+    }
+  },
+  async mounted() {
+    await this.loadProfile()
+    await this.loadLevels()
+  },
+  methods: {
+    async loadProfile() {
+      try {
+        const stats = await creatorLevelsApi.getUserStats()
+        this.levelsPlayed = stats.levelsPlayed ?? 0
+        this.levelsCompleted = stats.levelsCompleted ?? 0
+      } catch {
+        // Stats not available yet
+      }
+    },
+    async loadLevels() {
+      this.loading = true
+      this.error = ''
+      try {
+        this.levels = await creatorLevelsApi.getLevelsCreatedByUser('me')
+      } catch {
+        this.error = 'Failed to load levels.'
+      } finally {
+        this.loading = false
+      }
+    },
+    async createNew() {
+      this.actionError = ''
+      try {
+        const newLevel = await creatorLevelsApi.createLevel('Untitled Level', '', { type: 'NONE', value: 0 })
+        this.$router.push({ name: 'editMetadata', params: { id: newLevel.id } })
+      } catch {
+        this.actionError = 'Failed to create level.'
+      }
+    },
+    async handlePublish(level) {
+      this.actionError = ''
+      try {
+        await creatorLevelsApi.publishLevel(level.id)
+        await this.loadLevels()
+      } catch {
+        this.actionError = 'Failed to publish level. Make sure you have completed it first.'
+      }
+    },
+    async handleUnpublish(level) {
+      this.actionError = ''
+      try {
+        await creatorLevelsApi.unpublishLevel(level.id)
+        await this.loadLevels()
+      } catch {
+        this.actionError = 'Failed to unpublish level.'
+      }
+    },
+    handleEdit(level) {
+      this.$router.push({ name: 'editMetadata', params: { id: level.id } })
+    },
+  },
 }
 </script>
 
