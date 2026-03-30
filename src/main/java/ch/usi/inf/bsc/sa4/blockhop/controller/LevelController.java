@@ -120,10 +120,8 @@ public class LevelController {
             clearCondition);
 
             CreateLevelDto response = new CreateLevelDto(
-                created.getId(),
                 created.getTitle(),
                 created.getDescription(),
-                created.isPublished(),
                 created.getWorldLayer(),
                 created.getObjectLayer(),
                 toDto(created.getClearCondition()));
@@ -147,19 +145,23 @@ public class LevelController {
     /// Gets all levels (published and unpublished) created by the authenticated user.
     ///
     /// @param authentication the OAuth2 authentication token
-    /// @return ResponseEntity with 200 OK and a list of CreatorLevelDto
+    /// @return ResponseEntity with 200 OK and a list of LevelSummaryDto
     @GetMapping("/my")
-    public ResponseEntity<List<CreateLevelDto>> getMyLevels(OAuth2AuthenticationToken authentication) {
+    public ResponseEntity<List<LevelSummaryDto>> getMyLevels(OAuth2AuthenticationToken authentication) {
         String userId = authentication.getPrincipal().getName();
-        List<CreateLevelDto> levels = levelService.getLevelsCreatedByUser(userId).stream()
-                .map(level -> new CreateLevelDto(
-                        level.getId(),
-                        level.getTitle(),
-                        level.getDescription(),
-                        level.isPublished(),
-                        level.getWorldLayer(),
-                        level.getObjectLayer(),
-                        toDto(level.getClearCondition())))
+        List<LevelSummaryDto> levels = levelService.getLevelsCreatedByUser(userId).stream()
+                .map(level -> {
+                    LevelService.LevelStats stats = levelService.getLevelStats(level);
+                    return new LevelSummaryDto(
+                            level.getId(),
+                            level.getTitle(),
+                            level.getCreatorSwitchId(),
+                            level.isPublished(),
+                            stats.players(),
+                            stats.playersThatCompleted(),
+                            stats.ratio(),
+                            level.getThumbnailUrl());
+                })
                 .collect(Collectors.toList());
         return ResponseEntity.ok(levels);
     }
@@ -175,7 +177,7 @@ public class LevelController {
 
             LevelService.LevelStats stats = levelService.getLevelStats(level);
 
-            return new LevelSummaryDto(level.getId(), level.getTitle(), level.getCreatorSwitchId(), stats.players(),
+            return new LevelSummaryDto(level.getId(), level.getTitle(), level.getCreatorSwitchId(), level.isPublished(), stats.players(),
                     stats.playersThatCompleted(), stats.ratio(), level.getThumbnailUrl());
             })
                 .sorted(getComparator(sortBy, order))

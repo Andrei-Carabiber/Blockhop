@@ -4,6 +4,7 @@ public record LevelSummaryDto(
     String id,
     String title,
     String creatorName,
+    boolean published,
     int playersPlayed,
     int playersCompleted,
     double clearRate,

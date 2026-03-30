@@ -72,10 +72,8 @@ public class LevelControllerTest {
     @DisplayName("POST /levels should create a level with 201 CREATED")
     void testPostCreateLevel() throws Exception {
         CreateLevelDto dto = new CreateLevelDto(
-                "",
                 "Level1",
                 "",
-                false,
                 new WorldLayer(),
                 new ObjectLayer(),
                 new ClearConditionDto("NONE", 0)
@@ -101,10 +99,8 @@ public class LevelControllerTest {
     @DisplayName("POST /levels should return 400 bad request if clearCondition is invalid")
     void testPostCreateLevel400() throws Exception {
         CreateLevelDto dto = new CreateLevelDto(
-                "",
                 "Level1",
                 "",
-                false,
                 new WorldLayer(),
                 new ObjectLayer(),
                 new ClearConditionDto("BAD EXAMPLE", -99999)
