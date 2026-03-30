@@ -1,0 +1,142 @@
+const BACKEND_URL = import.meta.env.VITE_BACKEND_URL ?? "http://localhost:8080";
+
+async function parseResponse(response, defaultMessage) {
+  if (!response.ok) {
+    let backendMessage = "";
+    try {
+      backendMessage = (await response.text()).trim();
+    } catch (error) {
+      backendMessage = "";
+    }
+    const error = new Error(backendMessage || defaultMessage);
+    error.status = response.status;
+    throw error;
+  }
+  return await response.json();
+}
+
+const fetchOpts = {
+  credentials: "include",
+  headers: { "Content-Type": "application/json" },
+};
+
+export default {
+  /**
+   * Fetches all levels created by the authenticated user.
+   *
+   * @param {string} userId - the switch ID of the authenticated user
+   * @returns {Promise<Array>} list of levels created by the user
+   */
+  async getLevelsCreatedByUser() {
+    const response = await fetch(
+      `${BACKEND_URL}/levels/my`,
+      { credentials: "include" }
+    );
+    return parseResponse(response, "Failed to fetch created levels");
+  },
+
+  /**
+   * Fetches a single level by its ID.
+   *
+   * @param {string} levelId - the ID of the level
+   * @returns {Promise<Object>} the level object
+   */
+  async getLevelById(levelId) {
+    const response = await fetch(
+      `${BACKEND_URL}/levels/${levelId}`,
+      { credentials: "include" }
+    );
+    return parseResponse(response, "Failed to fetch level");
+  },
+
+  /**
+   * Creates a new level with the given metadata.
+   *
+   * @param {string} title - the title of the level
+   * @param {string} description - the description of the level
+   * @param {Object} clearCondition - the clear condition object
+   * @returns {Promise<Object>} the newly created level
+   */
+  async createLevel(title, description, clearCondition) {
+    const response = await fetch(`${BACKEND_URL}/levels`, {
+      method: "POST",
+      ...fetchOpts,
+      body: JSON.stringify({ title, description, clearCondition }),
+    });
+    return parseResponse(response, "Failed to create level");
+  },
+
+  /**
+   * Updates the metadata of an existing level.
+   *
+   * @param {string} levelId - the ID of the level to update
+   * @param {string} title - the new title
+   * @param {string} description - the new description
+   * @param {Object} clearCondition - the new clear condition
+   * @returns {Promise<Object>} the updated level
+   */
+  async updateLevelProperties(levelId, title, description, clearCondition) {
+    const response = await fetch(`${BACKEND_URL}/levels/${levelId}`, {
+      method: "PATCH",
+      ...fetchOpts,
+      body: JSON.stringify({ title, description, clearCondition }),
+    });
+    return parseResponse(response, "Failed to update level");
+  },
+
+  /**
+   * Publishes a level, making it visible to all players.
+   *
+   * @param {string} levelId - the ID of the level to publish
+   * @returns {Promise<Object>} the updated level
+   */
+  async publishLevel(levelId) {
+    const response = await fetch(`${BACKEND_URL}/levels/${levelId}/publish`, {
+      method: "POST",
+      ...fetchOpts,
+    });
+    return parseResponse(response, "Failed to publish level");
+  },
+
+  /**
+   * Unpublishes a level, hiding it from players.
+   *
+   * @param {string} levelId - the ID of the level to unpublish
+   * @returns {Promise<Object>} the updated level
+   */
+  async unpublishLevel(levelId) {
+    const response = await fetch(`${BACKEND_URL}/levels/${levelId}/unpublish`, {
+      method: "POST",
+      ...fetchOpts,
+    });
+    return parseResponse(response, "Failed to unpublish level");
+  },
+
+  /**
+   * Duplicates an existing level owned by the authenticated user.
+   *
+   * @param {string} levelId - the ID of the level to duplicate
+   * @returns {Promise<Object>} the newly created duplicate level
+   */
+  async duplicateLevel(levelId) {
+    const response = await fetch(`${BACKEND_URL}/levels/${levelId}/duplicate`, {
+      method: "POST",
+      ...fetchOpts,
+    });
+    return parseResponse(response, "Failed to duplicate level");
+  },
+
+  /**
+   * Fetches basic stats for the authenticated user
+   * (number of levels played and completed).
+   *
+   * @returns {Promise<Object>} stats object with played and completed counts
+   */
+  async getUserStats() {
+    const response = await fetch(
+      `${BACKEND_URL}/stats/me`,
+      { credentials: "include" }
+    );
+    return parseResponse(response, "Failed to fetch user stats");
+  },
+};
