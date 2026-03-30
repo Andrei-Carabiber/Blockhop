@@ -120,8 +120,10 @@ public class LevelController {
             clearCondition);
 
             CreateLevelDto response = new CreateLevelDto(
+                created.getId(),
                 created.getTitle(),
                 created.getDescription(),
+                created.isPublished(),
                 created.getWorldLayer(),
                 created.getObjectLayer(),
                 toDto(created.getClearCondition()));
@@ -140,6 +142,26 @@ public class LevelController {
             case ASC -> comparator;
             case DESC -> comparator.reversed();
         };
+    }
+
+    /// Gets all levels (published and unpublished) created by the authenticated user.
+    ///
+    /// @param authentication the OAuth2 authentication token
+    /// @return ResponseEntity with 200 OK and a list of CreatorLevelDto
+    @GetMapping("/my")
+    public ResponseEntity<List<CreateLevelDto>> getMyLevels(OAuth2AuthenticationToken authentication) {
+        String userId = authentication.getPrincipal().getName();
+        List<CreateLevelDto> levels = levelService.getLevelsCreatedByUser(userId).stream()
+                .map(level -> new CreateLevelDto(
+                        level.getId(),
+                        level.getTitle(),
+                        level.getDescription(),
+                        level.isPublished(),
+                        level.getWorldLayer(),
+                        level.getObjectLayer(),
+                        toDto(level.getClearCondition())))
+                .collect(Collectors.toList());
+        return ResponseEntity.ok(levels);
     }
 
     /// Gets all levels that have been published.
