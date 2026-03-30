@@ -10,10 +10,6 @@ async function getFetch(url, options = {}) {
         ...options
     });
 
-    if (res.status === 401) {
-        return { unauthorized: true };
-    }
-
     if (!res.ok) {
         throw new Error(`error in request ${res.status}`);
     }
@@ -51,5 +47,4 @@ export async function logout() {
         method: 'POST'
     });
 
-    return true;
 }

@@ -19,12 +19,12 @@ export const useUserStore = defineStore('user', {
                     this.user = user;
                     this.isAuthenticated = true;
                 } else {
-                    this.resetAuthState();
+                    this.resetState();
                 }
 
             } catch (e) {
                 console.error("fetchUser error:", e);
-                this.resetAuthState();
+                this.resetState();
             } finally {
                 this.loading = false;
             }
@@ -42,8 +42,28 @@ export const useUserStore = defineStore('user', {
             }
         },
 
+          async logout() {
+            try {
+                await authApi.logout();
+            } catch (e) {
+                console.error("logout error:", e);
+            } finally {
+                
+                this.resetState();
+            }
+        },
 
-         resetAuthState() {
+
+        async mountView() {
+            await this.fetchUser();
+
+            if (this.isAuthenticated) {
+                await this.fetchProfile();
+            }
+        },
+
+
+         resetState() {
             this.user = null;
             this.profile = null;
             this.isAuthenticated = false;

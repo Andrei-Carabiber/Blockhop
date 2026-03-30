@@ -7,8 +7,14 @@
     </div>
 
     <div v-else>
+      
+      <div v-if="isAuthenticated">
+        <p><strong>Username:</strong> {{ user?.username }}</p>
 
-      <div v-if="!isAuthenticated">
+        <button @click="logout">Logout</button>
+      </div>
+
+      <div v-else>
         <p>You are not logged in.</p>
         <button @click="login">Login</button>
       </div>
@@ -25,8 +31,8 @@ export default{
    name: "UserLoginView",
 
   data() {
-    return {
-      loading: true
+   return {
+      loading: true,
     };
   },
 
@@ -46,11 +52,12 @@ export default{
     },
 
     async logout() {
-     
+      await store.logout()
     },
 
     async mounted() {
-      
+      await store.mountView();
+      this.loading = false;
     }
   },
 
