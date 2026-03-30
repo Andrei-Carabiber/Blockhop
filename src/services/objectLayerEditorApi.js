@@ -29,7 +29,7 @@ export default {
    */
 
   async getObjectLayer(levelId) {
-    const response = await fetch(`${BACKEND_URL}/levels/${levelId}/objects`, {credentials: "include"});
+    const response = await fetch(`${BACKEND_URL}/levels/${levelId}/objectlayer`, {credentials: "include"});
     return await parseResponse(response, "Failed to fetch object layer");
   },
 

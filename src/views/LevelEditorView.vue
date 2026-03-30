@@ -152,19 +152,6 @@ export default {
       }
     },
 
-    async handleObjectPropertyUpdate(object) {
-      try {
-        // Clean error messages.
-        this.errors = []
-        // Update the object in the object layer.
-        const response = await ObjectLayerApi.updateObject(this.levelId, object)
-        this.objects = response.objects;
-      } catch (error) {
-        console.log("Error updating object in object layer:", error);
-        this.errors.push("Error updating object in object layer: " + error.message);
-      }
-    },
-
     handleObjectEdit(object) {
       this.editingObject = { ...object };
       this.propertyPanelVisible = true;
