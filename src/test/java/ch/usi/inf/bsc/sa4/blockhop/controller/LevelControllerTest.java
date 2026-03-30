@@ -134,6 +134,46 @@ public class LevelControllerTest {
     }
 
     @Nested
+    @DisplayName("When getting my levels")
+    class WhenGettingMyLevels {
+
+        @Test
+        @DisplayName("GET /levels/my should return all levels created by the authenticated user with 200 OK")
+        void testGetMyLevels200() throws Exception {
+            when(levelService.getLevelsCreatedByUser("User1"))
+                    .thenReturn(List.of(
+                            createTestLevel("Level1", "User1"),
+                            createTestLevel("Level2", "User1")
+                    ));
+
+            mockMvc.perform(get("/levels/my")
+                            .with(oauth2Login().attributes(attrs -> attrs.put("sub", "User1"))))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$[0].title").value("Level1"))
+                    .andExpect(jsonPath("$[0].creatorName").value("User1"))
+                    .andExpect(jsonPath("$[1].title").value("Level2"))
+                    .andExpect(jsonPath("$[1].creatorName").value("User1"));
+
+            verify(levelService).getLevelsCreatedByUser("User1");
+        }
+
+        @Test
+        @DisplayName("GET /levels/my should return an empty list if the user has no levels")
+        void testGetMyLevelsEmpty() throws Exception {
+            when(levelService.getLevelsCreatedByUser("User1"))
+                    .thenReturn(List.of());
+
+            mockMvc.perform(get("/levels/my")
+                            .with(oauth2Login().attributes(attrs -> attrs.put("sub", "User1"))))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$").isArray())
+                    .andExpect(jsonPath("$").isEmpty());
+
+            verify(levelService).getLevelsCreatedByUser("User1");
+        }
+    }
+
+    @Nested
     @DisplayName("When getting a level")
     class WhenGettingALevel {
 
