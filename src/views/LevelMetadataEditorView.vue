@@ -18,53 +18,55 @@
   </div>
 </template>
 
-<script setup>
-import { ref, onMounted } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+<script>
 import LevelMetadataForm from '@/components/creator/LevelMetadataForm.vue'
 import creatorLevelsApi from '@/services/creatorLevelsApi'
 
-const route = useRoute()
-const router = useRouter()
-
-const loading = ref(true)
-const error = ref('')
-const saveError = ref('')
-
-const title = ref('')
-const description = ref('')
-const clearCondition = ref({ type: 'NONE', value: 0 })
-
-onMounted(async () => {
-  try {
-    const level = await creatorLevelsApi.getLevelById(route.params.id)
-    title.value = level.title || ''
-    description.value = level.description || ''
-    clearCondition.value = level.clearCondition || { type: 'NONE', value: 0 }
-  } catch (e) {
-    error.value = 'Failed to load level.'
-  } finally {
-    loading.value = false
-  }
-})
-
-async function saveLevel() {
-  saveError.value = ''
-  try {
-    await creatorLevelsApi.updateLevelProperties(
-      route.params.id,
-      title.value,
-      description.value,
-      clearCondition.value,
-    )
-    router.push({ name: 'dashboard' })
-  } catch (e) {
-    saveError.value = 'Failed to save level.'
-  }
-}
-
-function goBack() {
-  router.push({ name: 'dashboard' })
+export default {
+  components: {
+    LevelMetadataForm,
+  },
+  data() {
+    return {
+      loading: true,
+      error: '',
+      saveError: '',
+      title: '',
+      description: '',
+      clearCondition: { type: 'NONE', value: 0 },
+    }
+  },
+  async mounted() {
+    try {
+      const level = await creatorLevelsApi.getLevelById(this.$route.params.id)
+      this.title = level.title || ''
+      this.description = level.description || ''
+      this.clearCondition = level.clearCondition || { type: 'NONE', value: 0 }
+    } catch (e) {
+      this.error = 'Failed to load level.'
+    } finally {
+      this.loading = false
+    }
+  },
+  methods: {
+    async saveLevel() {
+      this.saveError = ''
+      try {
+        await creatorLevelsApi.updateLevelProperties(
+          this.$route.params.id,
+          this.title,
+          this.description,
+          this.clearCondition,
+        )
+        this.$router.push({ name: 'dashboard' })
+      } catch (e) {
+        this.saveError = 'Failed to save level.'
+      }
+    },
+    goBack() {
+      this.$router.push({ name: 'dashboard' })
+    },
+  },
 }
 </script>
 
