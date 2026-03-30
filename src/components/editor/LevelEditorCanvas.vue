@@ -2,7 +2,7 @@
 
 const WIDTH = 256;
 const HEIGHT = 14;
-const CELL = 6;
+const CELL = 16;
 
 function isValidTiles(grid) {
   if(!Array.isArray(grid) || grid.length !== HEIGHT) {
@@ -22,17 +22,18 @@ export default {
   props: {
     tiles: { type: Array, required: true },
     selectedWorldGid: { type: Number, default: 1 },
-    mode: { type: String, default: "world" }, // "world" or "object"
+    mode: { type: String, default: "WorldLayer" }, // "WorldLayer" or "ObjectLayer"
 
     objects: { type: Array, default: () => [] },
-    selectedObject: { type: Object, default: () => ({}) },
+    selectedObject: { type: String, default: "" },
   },
 
   emits: [
     "update:tiles", 
     "remove-tile",
     "add-object", 
-    "delete-object"],
+    "delete-object",
+    "edit-object"],
 
   data() {
     return {
@@ -45,30 +46,25 @@ export default {
     tiles: {
       deep: true,
       handler() {
-        this.$nextTick(this.drawCanvas);
+        this.drawCanvas();
       },
     },
     objects: {
       deep: true,
       handler() {
-        this.$nextTick(this.drawCanvas);
+        this.drawCanvas();
       },
     },
   },
 
   mounted() {
-    this.$nextTick(this.drawCanvas);
+    this.$nextTick(() => {this.drawCanvas()});
   },
 
   methods: {
     gidAt(x, y) {
-      const tiles = this.tiles;
-      if (!isValidTiles(tiles)) {
-        return 0;
-      }
-      const row = tiles[y];
-      const v = row[x];
-      return typeof v === "number" ? v : 0;
+      if (!isValidTiles(this.tiles)) return 0;
+      return this.tiles[y][x] || 0;
     },
 
     drawCanvas() {
@@ -81,6 +77,7 @@ export default {
         return;
       }
 
+      // Clear the canvas.
       ctx.clearRect(0, 0, el.width, el.height);
 
       // Draw the world layer.
@@ -94,12 +91,16 @@ export default {
             ctx.fillStyle = `rgb(${t}, ${120 + (g % 7) * 10}, ${90})`;
           }
           ctx.fillRect(x * CELL, y * CELL, CELL, CELL);
+
+          ctx.strokeStyle = "#333";
+          ctx.lineWidth = 0.5;
+          ctx.strokeRect(x * CELL, y * CELL, CELL, CELL);
         }
       }
 
       // Draw the object layer.
-      if (this.objects) {
-        for (const obj of Object.values(this.objects)) {
+      if (this.objects && this.objects.length > 0) {
+        for (const obj of this.objects) {
           ctx.beginPath();
           
           ctx.arc(
@@ -109,7 +110,7 @@ export default {
             0, 
             2 * Math.PI
           );
-          ctx.fillStyle = obj.type === "coin" ? "gold" : "cyan";
+          ctx.fillStyle = (obj.type && obj.type.includes("COIN")) ? "gold" : "cyan";
           ctx.fill();
           ctx.strokeStyle = "#fff";
           ctx.stroke();
@@ -130,32 +131,39 @@ export default {
       const rect = el.getBoundingClientRect();
       const scaleX = el.width / rect.width;
       const scaleY = el.height / rect.height;
+
       const px = (event.clientX - rect.left) * scaleX;
       const py = (event.clientY - rect.top) * scaleY;
 
       const tx = Math.floor(px / CELL);
       const ty = Math.floor(py / CELL);
+
       if (tx < 0 || tx >= WIDTH || ty < 0 || ty >= HEIGHT) {
         return;
       }
 
-      if (this.mode === "object") {
-        if (!this.selectedObject) {
-          this.$emit("delete-object", { x: tx, y: ty });
-        } else {
+      if (this.mode === "ObjectLayer") {
+        const existingObject = this.objects.find(o => o.x === tx && o.y === ty);
+
+        if (this.selectedObject === "ERASE") {
+          if (existingObject) this.$emit("delete-object", { x: tx, y: ty });
+        }
+        else if (this.selectedObject === "EDIT") {
+          if (existingObject) this.$emit("edit-object", existingObject);
+        }
+        else {
           this.$emit("add-object", { x: tx, y: ty, object: this.selectedObject });
         }
       }
-
-      if (this.mode === "world") {
+      else if (this.mode === "WorldLayer") {
         if (this.selectedWorldGid === 0) {
           this.$emit("remove-tile", { x: tx, y: ty });
         } else {
           this.$emit("update:tiles", {x: tx, y: ty, gid: this.selectedWorldGid});
         }
       }
-    },
-  },
+    }
+  }
 };
 </script>
 
@@ -182,7 +190,7 @@ export default {
 .scroll {
   overflow: auto;
   max-width: 100%;
-  border: 1px solid #ccc;
+  border: 2px solid #555;
 }
 .map-canvas {
   display: block;

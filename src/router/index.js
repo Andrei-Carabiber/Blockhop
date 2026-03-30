@@ -39,7 +39,7 @@ const router = createRouter({
        component: () => import('../views/LevelPlayerView.vue'),
     },
     {
-      path: '/edit',
+      path: '/edit/:levelId',
       name: 'Edit Level',
       component: () => import('../views/LevelEditorView.vue'),
     }

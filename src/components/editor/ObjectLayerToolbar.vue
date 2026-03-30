@@ -11,6 +11,8 @@ const OBJECT_TYPES = [
   "EXIT",
 ];
 
+const TOOLS = ["EDIT", "ERASE"];
+
 defineProps({
   selectedType: { type: String, default: "BOX" },
 });
@@ -24,6 +26,20 @@ function select(objectType) {
 
 <template>
   <div class="object-layer-toolbar">
+    <span class="title">Tools</span>
+    <div class="buttons">
+      <button
+        v-for="tool in TOOLS"
+        :key="tool"
+        type="button"
+        class="type-btn"
+        :class="{ active: selectedType === tool }"
+        @click="select(tool)"
+      >
+        {{ tool }}
+      </button>
+    </div>
+
     <span class="title">Objects</span>
     <div class="buttons">
       <button

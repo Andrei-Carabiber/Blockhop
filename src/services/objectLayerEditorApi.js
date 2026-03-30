@@ -28,21 +28,17 @@ export default {
    * Gets the object layer.
    */
 
-  /**
   async getObjectLayer(levelId) {
-    const response = await fetch(`${BACKEND_URL}/levels/${levelId}/objects`);
+    const response = await fetch(`${BACKEND_URL}/levels/${levelId}/objects`, {credentials: "include"});
     return await parseResponse(response, "Failed to fetch object layer");
   },
-  */
-
 
   /** 
    * Fetches the object at a specific tile.
    */
   async getObjectAt(levelId, x, y) {
     const response = await fetch(
-      `${BACKEND_URL}/levels/${levelId}/objects/${x}/${y}`,
-      { credentials: "include" },
+      `${BACKEND_URL}/levels/${levelId}/objects/${x}/${y}`, { credentials: "include" },
     );
     return parseResponse(response, "Failed to fetch object");
   },
