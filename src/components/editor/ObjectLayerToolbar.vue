@@ -1,4 +1,4 @@
-<script setup>
+<script>
 const OBJECT_TYPES = [
   "COIN_BRONZE",
   "COIN_SILVER",
@@ -11,15 +11,27 @@ const OBJECT_TYPES = [
   "EXIT",
 ];
 
-defineProps({
-  selectedType: { type: String, default: "BOX" },
-});
+export default {
+  name: "ObjectLayerToolbar",
 
-const emit = defineEmits(["update:selectedType"]);
+  props: {
+    selectedType: { type: String, default: "BOX" },
+  },
 
-function select(objectType) {
-  emit("update:selectedType", objectType);
-}
+  emits: ["update:selectedType"],
+
+  data() {
+    return {
+      objectTypes: OBJECT_TYPES,
+    };
+  },
+
+  methods: {
+    select(objectType) {
+      this.$emit("update:selectedType", objectType);
+    },
+  },
+};
 </script>
 
 <template>
@@ -27,7 +39,7 @@ function select(objectType) {
     <span class="title">Objects</span>
     <div class="buttons">
       <button
-        v-for="objectType in OBJECT_TYPES"
+        v-for="objectType in objectTypes"
         :key="objectType"
         type="button"
         class="type-btn"
