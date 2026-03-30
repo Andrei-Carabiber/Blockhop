@@ -1,4 +1,4 @@
-<script setup>
+<script>
 /**
  * CreatorLevelList
  *
@@ -6,16 +6,17 @@
  * Emits events for publish, unpublish, and edit actions.
  * Shows loading, empty, and error states.
  */
-defineProps({
-  /** Array of level objects to display */
-  levels: { type: Array, required: true },
-  /** Whether the list is currently loading */
-  loading: { type: Boolean, default: false },
-  /** Error message to display, or null if no error */
-  error: { type: String, default: null },
-});
-
-const emit = defineEmits(["publish", "unpublish", "edit"]);
+export default {
+  props: {
+    /** Array of level objects to display */
+    levels: { type: Array, required: true },
+    /** Whether the list is currently loading */
+    loading: { type: Boolean, default: false },
+    /** Error message to display, or null if no error */
+    error: { type: String, default: null },
+  },
+  emits: ['publish', 'unpublish', 'edit'],
+}
 </script>
 
 <template>
@@ -50,14 +51,14 @@ const emit = defineEmits(["publish", "unpublish", "edit"]);
         </div>
 
         <div class="level-actions">
-          <button type="button" class="btn" @click="emit('edit', level)">
+          <button type="button" class="btn" @click="$emit('edit', level)">
             Edit
           </button>
           <button
             v-if="!level.published"
             type="button"
             class="btn btn-publish"
-            @click="emit('publish', level)"
+            @click="$emit('publish', level)"
           >
             Publish
           </button>
@@ -65,7 +66,7 @@ const emit = defineEmits(["publish", "unpublish", "edit"]);
             v-else
             type="button"
             class="btn btn-unpublish"
-            @click="emit('unpublish', level)"
+            @click="$emit('unpublish', level)"
           >
             Unpublish
           </button>
