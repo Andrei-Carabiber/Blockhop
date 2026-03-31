@@ -5,7 +5,7 @@ export const useUsersStore = defineStore('users', {
     state: () => ({
         user: null,
         isAuthenticated: false,
-        loading: false
+        //loading: true
     }),
 
     actions: {
@@ -14,6 +14,7 @@ export const useUsersStore = defineStore('users', {
 
             try {
                 const user = await authApi.getAuthenticatedUser();
+                console.log("user result:", user);
 
                 if (user) {
                     this.user = user;
@@ -26,7 +27,7 @@ export const useUsersStore = defineStore('users', {
                 console.error("fetchUser error:", e);
                 this.resetState();
             } finally {
-                this.loading = false;
+                //this.loading = false;
             }
         },
 
@@ -44,28 +45,29 @@ export const useUsersStore = defineStore('users', {
 
           async logout() {
             try {
+                this.resetState();
                 await authApi.logout();
             } catch (e) {
                 console.error("logout error:", e);
-            } finally {
-                
-                this.resetState();
             }
+            
         },
 
 
-        async mountView() {
+        async initAuth() {
             await this.fetchUser();
 
-            if (this.isAuthenticated) {
-                await this.fetchProfile();
-            }
+            //to add when profile is implemented
+            // if (this.isAuthenticated) {
+            //     await this.fetchProfile();
+            // }
         },
 
 
          resetState() {
             this.user = null;
             this.isAuthenticated = false;
+            //this.loading = false; 
         }
 
        

@@ -1,13 +1,22 @@
 <script setup>
 import { RouterLink, RouterView } from 'vue-router'
 import { UserCircleIcon } from '@heroicons/vue/24/solid'
-import { useUsersStore } from '@/stores/users';
+import { useUsersStore } from "@/stores/users";
+import router from '@/router';
 
-const userStore = useUsersStore();
+const store = useUsersStore();
+
+async function logout() {
+
+  await store.logout(); 
+  router.push("/");
+  window.location.reload();
+}
+
 </script>
 
 <template>
-  <header>
+  <header v-if="store.isAuthenticated">
     <nav class="mx-auto flex max-w-7xl items-center justify-between p-6 lg:px-8" aria-label="Navigation Bar">
       <RouterLink class="text-sm/6 font-semibold text-gray-900" to="/">
         <div class="flex items-center gap-3">
@@ -17,11 +26,15 @@ const userStore = useUsersStore();
       </RouterLink>
       <RouterLink class="text-sm/6 font-semibold text-gray-900" to="/dashboard">Dashboard</RouterLink>
       <RouterLink class="text-sm/6 font-semibold text-gray-900" to="/editor">Editor</RouterLink>
-      <RouterLink class="text-sm/6 font-semibold text-gray-900 flex items-center gap-2" to="/logout">
-        <UserCircleIcon class="size-6 text-blue-500 user-circle" />
-        <!--TBD: Use getters from userStore to write username. -->
-        <span>Username</span>
+
+      <RouterLink class="text-sm/6 font-semibold text-gray-900" to="/">
+         <button class="flex items-center gap-2" @click="logout">
+        <UserCircleIcon class="size-6 text-blue-500" />
+        <span>Hello, {{ store.user?.username }}</span>
+      </button>
       </RouterLink>
+     
+     
     </nav>
   </header>
   <RouterView />
@@ -29,6 +42,6 @@ const userStore = useUsersStore();
 
 <script>
 export default {
-    name: "NavigationBar"
+    name: "NavigationBar",
 }
 </script>

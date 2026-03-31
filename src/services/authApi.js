@@ -10,6 +10,9 @@ async function getFetch(url, options = {}) {
         ...options
     });
 
+    if (res.status === 401) {
+        return res;
+    }
 
     if (!res.ok) {
         throw new Error(`error in request ${res.status}`);
