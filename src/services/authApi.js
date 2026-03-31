@@ -1,4 +1,4 @@
-const API_URL = 'http://localhost:8080';
+const API_URL = import.meta.env.VITE_BACKEND_URL ?? "http://localhost:8080";
 
 async function getFetch(url, options = {}) {
     const res = await fetch(url, {

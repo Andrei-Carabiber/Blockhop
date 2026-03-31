@@ -5,12 +5,12 @@ export const useUsersStore = defineStore('users', {
     state: () => ({
         user: null,
         isAuthenticated: false,
-        //loading: true
+       
     }),
 
     actions: {
          async fetchUser() {
-            this.loading = true;
+            
 
             try {
                 const user = await authApi.getAuthenticatedUser();
@@ -26,9 +26,7 @@ export const useUsersStore = defineStore('users', {
             } catch (e) {
                 console.error("fetchUser error:", e);
                 this.resetState();
-            } finally {
-                //this.loading = false;
-            }
+            } 
         },
 
 
@@ -67,7 +65,7 @@ export const useUsersStore = defineStore('users', {
          resetState() {
             this.user = null;
             this.isAuthenticated = false;
-            //this.loading = false; 
+        
         }
 
        
