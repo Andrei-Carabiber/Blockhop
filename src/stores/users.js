@@ -1,21 +1,63 @@
 import { defineStore } from 'pinia'
+import * as authApi from '@/services/authApi'
 
 export const useUsersStore = defineStore('users', {
     state: () => ({
-        users: [],
-      }),
+        user: null,
+        isAuthenticated: false,
+        error: null
+    }),
+
     actions: {
-        async fetchUsers() {
-            const res = await fetch('http://localhost:8080/users')
-            this.users = await res.json()
+         async fetchUser() {
+            this.error = null;
+            
+            try {
+                const user = await authApi.getAuthenticatedUser();
+                console.log("user result:", user);
+
+                if (user) {
+                    this.user = user;
+                    this.isAuthenticated = true;
+                } else {
+                    this.resetState();
+                }
+
+            } catch (e) {
+                console.error("fetchUser error:", e);
+                this.error = "Failed to fetch user.";
+                this.resetState();
+            } 
         },
-        async postUser(user) {
-            await fetch(
-                'http://localhost:8080/users', {
-                    method: "POST",
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify(user)
-                })
+
+
+        
+
+          async logout() {
+            this.error = null;
+            try {
+                this.resetState();
+                await authApi.logout();
+            } catch (e) {
+                console.error("logout error:", e);
+                this.error = "Failed to logout.";
+                console.log(this.error);
+            }
+            
+        },
+
+
+        async initAuth() {
+            this.error = null;
+            await this.fetchUser();
+        },
+
+
+         resetState() {
+            this.user = null;
+            this.isAuthenticated = false;
         }
+
+       
     }
 })

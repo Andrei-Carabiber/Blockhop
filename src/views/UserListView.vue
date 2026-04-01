@@ -21,12 +21,11 @@ export default {
     },
     data() {
         return {
-            users: [],
+            
         }
     },
     async mounted() {
-        await store.fetchUsers()
-        this.users = store.users
+        
     }
 }
 
