@@ -2,22 +2,30 @@
   <div class="login-container">
     <h1>Login
     </h1>
-    <button class="login-button" @click="login">Login</button>
+    <h2 v-if="usersStore.error"> {{ usersStore.error }}</h2>
+    <button v-else class="login-button" @click="login">Login</button>
   </div>
 </template>
 
 <script>
+import { useUsersStore } from '@/stores/users';
 
 
-export default{
-   name: "UserLoginView",
+export default {
+  name: "UserLoginView",
 
-   methods: {
+  setup() {
+    return {
+      usersStore: useUsersStore()
+    }
+  },
+
+  methods: {
     login() {
       window.location.href =
         "http://localhost:8080/oauth2/authorization/switch-edu-id";
     },
-  
+
   },
 
   async mounted() {
@@ -28,7 +36,6 @@ export default{
 }
 </script>
 <style scoped>
-
 .login-container {
   display: flex;
   flex-direction: column;
@@ -40,5 +47,4 @@ export default{
 .login-button {
   background-color: #c05d2c;
 }
-
 </style>

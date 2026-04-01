@@ -5,13 +5,13 @@ export const useUsersStore = defineStore('users', {
     state: () => ({
         user: null,
         isAuthenticated: false,
-       
+        error: null
     }),
 
     actions: {
          async fetchUser() {
+            this.error = null;
             
-
             try {
                 const user = await authApi.getAuthenticatedUser();
                 console.log("user result:", user);
@@ -25,6 +25,7 @@ export const useUsersStore = defineStore('users', {
 
             } catch (e) {
                 console.error("fetchUser error:", e);
+                this.error = "Failed to fetch user.";
                 this.resetState();
             } 
         },
@@ -33,17 +34,21 @@ export const useUsersStore = defineStore('users', {
         
 
           async logout() {
+            this.error = null;
             try {
                 this.resetState();
                 await authApi.logout();
             } catch (e) {
                 console.error("logout error:", e);
+                this.error = "Failed to logout.";
+                console.log(this.error);
             }
             
         },
 
 
         async initAuth() {
+            this.error = null;
             await this.fetchUser();
         },
 
@@ -51,7 +56,6 @@ export const useUsersStore = defineStore('users', {
          resetState() {
             this.user = null;
             this.isAuthenticated = false;
-        
         }
 
        
