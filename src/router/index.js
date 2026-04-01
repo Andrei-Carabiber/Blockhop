@@ -19,7 +19,7 @@ const router = createRouter({
     },
     {
       // Repurposed as level details page
-      path: '/about',
+      path: '/about/:id',
       name: 'about',
       // route level code-splitting
       // this generates a separate chunk (About.[hash].js) for this route
@@ -28,7 +28,7 @@ const router = createRouter({
     },
     {
       // Page hosting the playable level
-       path: '/play',
+       path: '/play/:id',
        name: 'play',
        component: () => import('../views/LevelPlayerView.vue'),
     },
