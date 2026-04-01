@@ -30,16 +30,7 @@ export const useUsersStore = defineStore('users', {
         },
 
 
-         async fetchProfile() {
-            if (!this.isAuthenticated) return;
-
-            try {
-                const profile = await authApi.getMyProfile();
-                this.profile = profile;
-            } catch (e) {
-                console.error("fetchProfile error:", e);
-            }
-        },
+        
 
           async logout() {
             try {
@@ -54,11 +45,6 @@ export const useUsersStore = defineStore('users', {
 
         async initAuth() {
             await this.fetchUser();
-
-            //to add when profile is implemented
-            // if (this.isAuthenticated) {
-            //     await this.fetchProfile();
-            // }
         },
 
 
