@@ -91,13 +91,23 @@ const state = {
   // jumpKeyWasDown lets us detect a *fresh* press (edge, not level).
   jumpHoldFrames: 0,
   jumpKeyWasDown: false,
+  deathEventFired: false,
 };
 
-var gameMapJson = "assets/map1.json";
+var mapDataObj = null;
 
 function preload() {
-  // map made with Tiled in JSON format
-  this.load.tilemapTiledJSON("map", gameMapJson);
+
+  if (mapDataObj) {
+    this.cache.tilemap.add("map", {
+      format: Phaser.Tilemaps.Formats.TILED_JSON,
+      data: mapDataObj
+    });
+  }
+
+  else {
+    this.load.tilemapTiledJSON("map", "assets/map1.json");
+  }
 
   // background layers (4 vertically stacked images)
   this.load.image(
@@ -154,10 +164,12 @@ function create() {
   state.knockbackFrames = 0;
   state.jumpHoldFrames = 0;
   state.jumpKeyWasDown = false;
+  state.deathEventFired = false;
   completeLevel = null;
   enemies = [];
   shells = [];
   doors = [];
+
 
   map = this.make.tilemap({ key: "map" });
 
@@ -410,6 +422,8 @@ function create() {
   this.cameras.main.setZoom(this.cameras.main.height / map.heightInPixels);
   // make the camera follow the player
   this.cameras.main.startFollow(player);
+
+  EventBus.emit("LevelStarted");
 }
 
 function update(time, delta) {
@@ -467,6 +481,12 @@ function update(time, delta) {
 
   // During the death animation let physics run freely; skip all input logic.
   if (state.isDying) {
+
+    if (!state.deathEventFired) {
+      state.deathEventFired = true
+      EventBus.emit("Death")
+    }
+
     player.setAngularVelocity(0);
     player.setAngle(0);
     player.anims.play("idle", true);
@@ -551,12 +571,18 @@ function update(time, delta) {
 
   // ── Fall-off detection ────────────────────────────────────────────────
   if (!state.isDying && player.y > map.heightInPixels) {
+
+    if (!state.deathEventFired) {
+      state.deathEventFired = true
+      EventBus.emit("Death")
+    }
+
     resetGame(this, player, state, true); // fell off – skip death animation
   }
 }
 
-const StartGame = (parent, width, height, mapJson) => {
-  if (mapJson) gameMapJson = mapJson;
+const StartGame = (parent, width, height, mapData) => {
+  if (mapData) mapDataObj = mapData;
   return new Phaser.Game({ ...config, parent, width, height });
 };
 
