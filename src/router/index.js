@@ -19,7 +19,7 @@ const router = createRouter({
     },
     {
       // Repurposed as level details page
-      path: '/about',
+      path: '/about/:id',
       name: 'about',
       // route level code-splitting
       // this generates a separate chunk (About.[hash].js) for this route
@@ -28,7 +28,7 @@ const router = createRouter({
     },
     {
       // Page hosting the playable level
-       path: '/play',
+       path: '/play/:id',
        name: 'play',
        component: () => import('../views/LevelPlayerView.vue'),
     },
@@ -36,27 +36,20 @@ const router = createRouter({
     {
       path: '/dashboard',
       name: 'dashboard',
-      component: () => import('../views/CreatorDashboardView.vue')
+      component: () => import('../views/CreatorDashboardView.vue'),
     },
+    // Page for editing level metadata
     {
-      // Page for editing level metadata
-      path: '/edit_metadata',
-      name: 'edit_metadata',
-      component: () => import('../views/LevelMetadataEditorView.vue')
+      path: '/edit_metadata/:id',
+      name: 'editMetadata',
+      component: () => import('../views/LevelMetadataEditorView.vue'),
     },
     // Level Editor
     {
-      path: '/editor',
+      path: '/editor/:levelId',
       name: 'editor',
-      component: () => import('../views/LevelEditorView.vue')
+      component: () => import('../views/LevelEditorView.vue'),
     },
-    
-    // TO DELETE
-    // {
-    //   path: '/users',
-    //   name: 'users',
-    //   component: () => import('../views/UserListView.vue'),
-    // }
   ],
 })
 
