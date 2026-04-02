@@ -57,7 +57,10 @@ public class SecurityConfiguration {
                 .logout(httpSecurityLogoutConfigurer ->
                         httpSecurityLogoutConfigurer
                         .deleteCookies("JSESSIONID")
-                        .logoutSuccessUrl("http://localhost:3000/"));
+                        .logoutSuccessHandler((request, response, authentication) -> {
+                            response.setStatus(HttpStatus.OK.value());
+                        })
+                );
         return http.build();
     }
 
