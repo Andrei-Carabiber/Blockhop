@@ -6,6 +6,7 @@ import java.util.NoSuchElementException;
 import java.util.stream.Collectors;
 
 import ch.usi.inf.bsc.sa4.blockhop.model.*;
+import ch.usi.inf.bsc.sa4.blockhop.repository.UserRepository;
 import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -28,10 +29,30 @@ import ch.usi.inf.bsc.sa4.blockhop.service.LevelService;
 public class LevelController {
 
     private final LevelService levelService;
+    private final UserRepository userRepository;
 
     @Autowired
-    public LevelController(LevelService levelService) {
+    public LevelController(LevelService levelService, UserRepository userRepository) {
         this.levelService = levelService;
+        this.userRepository = userRepository;
+    }
+
+    /// Resolves a human-readable display name from a creator's switchId.
+    /// Returns the portion of the username before '@' if it is an email address,
+    /// otherwise returns the full username. Falls back to the raw switchId if not found.
+    ///
+    /// @param creatorSwitchId the OAuth subject ID of the creator
+    /// @return a display-friendly name
+    private String resolveCreatorName(String creatorSwitchId) {
+        return userRepository.findById(creatorSwitchId)
+                .map(user -> {
+                    String username = user.getUsername();
+                    if (username != null && username.contains("@")) {
+                        return username.substring(0, username.indexOf('@'));
+                    }
+                    return username != null ? username : creatorSwitchId;
+                })
+                .orElse(creatorSwitchId);
     }
     /// Converts a ClearCondition model into its DTO representation.
     ///
@@ -117,15 +138,14 @@ public class LevelController {
             level.title(),
             userId,
             level.description(),
-            level.worldLayer(),
-            level.objectLayer(),
+            new WorldLayer(),
+            new ObjectLayer(),
             clearCondition);
 
             CreateLevelDto response = new CreateLevelDto(
+                created.getId(),
                 created.getTitle(),
                 created.getDescription(),
-                created.getWorldLayer(),
-                created.getObjectLayer(),
                 toDto(created.getClearCondition()));
 
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
@@ -157,7 +177,7 @@ public class LevelController {
                     return new LevelSummaryDto(
                             level.getId(),
                             level.getTitle(),
-                            level.getCreatorSwitchId(),
+                            resolveCreatorName(level.getCreatorSwitchId()),
                             level.isPublished(),
                             stats.players(),
                             stats.playersThatCompleted(),
@@ -179,7 +199,7 @@ public class LevelController {
 
             LevelService.LevelStats stats = levelService.getLevelStats(level);
 
-            return new LevelSummaryDto(level.getId(), level.getTitle(), level.getCreatorSwitchId(), level.isPublished(), stats.players(),
+            return new LevelSummaryDto(level.getId(), level.getTitle(), resolveCreatorName(level.getCreatorSwitchId()), level.isPublished(), stats.players(),
                     stats.playersThatCompleted(), stats.ratio(), level.getThumbnailUrl());
             })
                 .sorted(getComparator(sortBy, order))

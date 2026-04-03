@@ -8,6 +8,7 @@ import ch.usi.inf.bsc.sa4.blockhop.model.ClearCondition;
 import ch.usi.inf.bsc.sa4.blockhop.model.Level;
 import ch.usi.inf.bsc.sa4.blockhop.model.ObjectLayer;
 import ch.usi.inf.bsc.sa4.blockhop.model.WorldLayer;
+import ch.usi.inf.bsc.sa4.blockhop.repository.UserRepository;
 import ch.usi.inf.bsc.sa4.blockhop.service.LevelService;
 import tools.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
@@ -50,6 +51,9 @@ public class LevelControllerTest {
     @MockitoBean
     private LevelService levelService;
 
+    @MockitoBean
+    private UserRepository userRepository;
+
     @BeforeEach
     void setUp() {
         when(levelService.getLevelStats(any(Level.class)))
@@ -72,10 +76,9 @@ public class LevelControllerTest {
     @DisplayName("POST /levels should create a level with 201 CREATED")
     void testPostCreateLevel() throws Exception {
         CreateLevelDto dto = new CreateLevelDto(
+                null,
                 "Level1",
                 "",
-                new WorldLayer(),
-                new ObjectLayer(),
                 new ClearConditionDto("NONE", 0)
         );
 
@@ -99,10 +102,9 @@ public class LevelControllerTest {
     @DisplayName("POST /levels should return 400 bad request if clearCondition is invalid")
     void testPostCreateLevel400() throws Exception {
         CreateLevelDto dto = new CreateLevelDto(
+                null,
                 "Level1",
                 "",
-                new WorldLayer(),
-                new ObjectLayer(),
                 new ClearConditionDto("BAD EXAMPLE", -99999)
         );
 

@@ -138,4 +138,32 @@ public interface AttemptRepository extends MongoRepository<Attempt, String> {
         "{ '$count': 'total' }"
     })
     Optional<Integer> countDistinctLevelsByUserIdAndCompletedTrue(String userId);
+
+    /// Counts the number of distinct published levels played by a specific user.
+    /// Only levels whose IDs appear in the provided list are counted.
+    ///
+    /// @param userId     the id of the user
+    /// @param levelIds   the list of published level IDs to restrict the count to
+    /// @return an Optional containing the count, or empty if none
+    ///
+    @Aggregation(pipeline = {
+        "{ '$match': { 'userId': ?0, 'levelId': { '$in': ?1 } } }",
+        "{ '$group': { '_id': '$levelId' } }",
+        "{ '$count': 'total' }"
+    })
+    Optional<Integer> countDistinctLevelsByUserIdAndLevelIdIn(String userId, List<String> levelIds);
+
+    /// Counts the number of distinct published levels completed by a specific user.
+    /// Only levels whose IDs appear in the provided list are counted.
+    ///
+    /// @param userId     the id of the user
+    /// @param levelIds   the list of published level IDs to restrict the count to
+    /// @return an Optional containing the count, or empty if none
+    ///
+    @Aggregation(pipeline = {
+        "{ '$match': { 'userId': ?0, 'completed': true, 'levelId': { '$in': ?1 } } }",
+        "{ '$group': { '_id': '$levelId' } }",
+        "{ '$count': 'total' }"
+    })
+    Optional<Integer> countDistinctLevelsByUserIdAndCompletedTrueAndLevelIdIn(String userId, List<String> levelIds);
 }

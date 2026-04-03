@@ -265,7 +265,7 @@ public class ObjectLayerControllerTest {
                         .with(oauth2Login().attributes(attrs -> attrs.put("sub", "user123"))))
                     .andExpect(status().isOk())
                     .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
-                    .andExpect(jsonPath("$.objects").isMap());
+                    .andExpect(jsonPath("$.objects").isArray());
         }
 
         @Test
