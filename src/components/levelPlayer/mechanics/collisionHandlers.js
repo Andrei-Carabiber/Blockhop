@@ -165,7 +165,7 @@ export function setupCollisionHandlers(
       if (!isPlayerA && !isPlayerB) return;
       const playerBody = isPlayerA ? bodyA : bodyB;
       const otherBody = isPlayerA ? bodyB : bodyA;
-      if (!damageBodies.has(otherBody.id)) return;
+      if (!damageBodies.has(otherBody.id) && otherBody.label !== "Damage") return;
 
       // Stomp: player moving downward + mostly-vertical contact normal.
       // A predominantly horizontal normal (|nx| > 0.5) means a side hit → damage.

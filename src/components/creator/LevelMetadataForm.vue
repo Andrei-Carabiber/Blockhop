@@ -28,7 +28,7 @@
       <select
         id="clearConditionType"
         :value="clearCondition.type"
-        @change="$emit('update:clearCondition', { ...clearCondition, type: $event.target.value, value: $event.target.value === 'NONE' ? 0 : clearCondition.value })"
+        @change="$emit('update:clearCondition', { ...clearCondition, type: $event.target.value, targetValue: $event.target.value === 'NONE' ? 0 : clearCondition.targetValue })"
       >
         <option value="NONE">None</option>
         <option value="COLLECT_COINS">Collect coins</option>
@@ -45,8 +45,8 @@
         id="clearConditionValue"
         type="number"
         min="1"
-        :value="clearCondition.value"
-        @input="$emit('update:clearCondition', { ...clearCondition, value: parseInt($event.target.value) || 0 })"
+        :value="clearCondition.targetValue"
+        @input="$emit('update:clearCondition', { ...clearCondition, targetValue: parseInt($event.target.value) || 0 })"
         required
       />
     </div>
@@ -71,7 +71,7 @@ export default {
     },
     clearCondition: {
       type: Object,
-      default: () => ({ type: 'NONE', value: 0 }),
+      default: () => ({ type: 'NONE', targetValue: 0 }),
     },
   },
   emits: ['update:title', 'update:description', 'update:clearCondition', 'save', 'cancel'],

@@ -41,7 +41,7 @@ export default {
       this.loading = true;
       this.error = null;
 
-      const levelId = this.$route.query.id;
+      const levelId = this.$route.params.id;
 
       if (!levelId) {
         this.error = "No level ID provided.";

@@ -60,7 +60,7 @@ export default {
       }
     },
     goToDetails(id) {
-      this.$router.push({ name: 'about', query: { id } });
+      this.$router.push({ name: 'about', params: { id } });
     },
   },
   mounted() {

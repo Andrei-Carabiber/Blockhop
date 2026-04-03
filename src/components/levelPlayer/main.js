@@ -98,6 +98,8 @@ var mapDataObj = null;
 
 function preload() {
 
+  this.load.setBaseURL('/');
+
   if (mapDataObj) {
     this.cache.tilemap.add("map", {
       format: Phaser.Tilemaps.Formats.TILED_JSON,

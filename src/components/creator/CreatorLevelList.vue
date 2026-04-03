@@ -15,7 +15,7 @@ export default {
     /** Error message to display, or null if no error */
     error: { type: String, default: null },
   },
-  emits: ['publish', 'unpublish', 'edit'],
+  emits: ['publish', 'unpublish', 'edit', 'editLayout'],
 }
 </script>
 
@@ -52,7 +52,10 @@ export default {
 
         <div class="level-actions">
           <button type="button" class="btn" @click="$emit('edit', level)">
-            Edit
+            Edit Properties
+          </button>
+          <button type="button" class="btn btn-editor" @click="$emit('editLayout', level)">
+            Edit Layout
           </button>
           <button
             v-if="!level.published"
@@ -150,6 +153,15 @@ export default {
 
 .btn:hover {
   background: #eee;
+}
+
+.btn-editor {
+  border-color: #1a5fa8;
+  color: #1a5fa8;
+}
+
+.btn-editor:hover {
+  background: #e8f0fb;
 }
 
 .btn-publish {

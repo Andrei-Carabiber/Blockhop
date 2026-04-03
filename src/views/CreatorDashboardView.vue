@@ -28,6 +28,7 @@
           @publish="handlePublish"
           @unpublish="handleUnpublish"
           @edit="handleEdit"
+          @editLayout="handleEditLayout"
         />
       </template>
       <p v-else>No levels created yet.</p>
@@ -83,7 +84,7 @@ export default {
     async createNew() {
       this.actionError = ''
       try {
-        const newLevel = await creatorLevelsApi.createLevel('Untitled Level', '', { type: 'NONE', value: 0 })
+        const newLevel = await creatorLevelsApi.createLevel('Untitled Level', '', { type: 'NONE', targetValue: 0 })
         this.$router.push({ name: 'editMetadata', params: { id: newLevel.id } })
       } catch {
         this.actionError = 'Failed to create level.'
@@ -109,6 +110,9 @@ export default {
     },
     handleEdit(level) {
       this.$router.push({ name: 'editMetadata', params: { id: level.id } })
+    },
+    handleEditLayout(level) {
+      this.$router.push({ name: 'editor', params: { levelId: level.id } })
     },
   },
 }

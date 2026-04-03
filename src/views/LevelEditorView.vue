@@ -190,6 +190,7 @@ export default {
     <header>
       <h1>Level Editor</h1>
       <p> Current Mode: {{ mode }} | GID: {{ selectedWorldGid }} </p>
+      <button @click="$router.push({ name: 'play', params: { id: levelId } })">▶ Play</button>
     </header>
     
     <div class="error-box" v-for="error in errors" :key="error">

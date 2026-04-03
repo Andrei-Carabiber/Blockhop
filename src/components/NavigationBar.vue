@@ -25,7 +25,6 @@ async function logout() {
         </div>
       </RouterLink>
       <RouterLink class="text-sm/6 font-semibold text-gray-900" to="/dashboard">Dashboard</RouterLink>
-      <RouterLink class="text-sm/6 font-semibold text-gray-900" to="/editor">Editor</RouterLink>
 
       <RouterLink class="text-sm/6 font-semibold text-gray-900" to="/">
          <button class="flex items-center gap-2" @click="logout">

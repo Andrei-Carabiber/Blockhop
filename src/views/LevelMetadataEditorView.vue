@@ -33,7 +33,7 @@ export default {
       saveError: '',
       title: '',
       description: '',
-      clearCondition: { type: 'NONE', value: 0 },
+      clearCondition: { type: 'NONE', targetValue: 0 },
     }
   },
   async mounted() {
@@ -41,7 +41,7 @@ export default {
       const level = await creatorLevelsApi.getLevelById(this.$route.params.id)
       this.title = level.title || ''
       this.description = level.description || ''
-      this.clearCondition = level.clearCondition || { type: 'NONE', value: 0 }
+      this.clearCondition = level.clearCondition || { type: 'NONE', targetValue: 0 }
     } catch (e) {
       this.error = 'Failed to load level.'
     } finally {
