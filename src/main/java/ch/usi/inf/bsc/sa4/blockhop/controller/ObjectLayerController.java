@@ -7,6 +7,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/levels")
@@ -107,7 +110,15 @@ public class ObjectLayerController {
         String userId = authentication.getPrincipal().getName();
         ObjectLayer objectLayer = objectLayerService.getObjectLayerFromLevel(id, userId);
 
-        ObjectLayerDto objectLayerDto = new ObjectLayerDto(objectLayer.getObjects());
+        List<ObjectLayerObjectDto> objects = objectLayer.getObjects().entrySet().stream()
+            .map(e -> new ObjectLayerObjectDto(
+                e.getKey().getX(),
+                e.getKey().getY(),
+                e.getValue().getType(),
+                e.getValue().getContent()
+            ))
+            .collect(Collectors.toList());
+        ObjectLayerDto objectLayerDto = new ObjectLayerDto(objects);
 
         return ResponseEntity.ok(objectLayerDto);
     }

@@ -89,9 +89,11 @@ public class LevelService {
 
         level.setTitle(newTitle);
         level.setDescription(newDescription);
-        level.setClearCondition(newCondition);
-
-        return markLevelAsEditedAfterCompletion(level, userId);
+        if (!newCondition.equals(level.getClearCondition())) {
+            level.setClearCondition(newCondition);
+        }
+        levelRepository.save(level);
+        return level;
     }
 
     /// Get all levels created by a specific user.

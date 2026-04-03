@@ -2,6 +2,7 @@ package ch.usi.inf.bsc.sa4.blockhop.model;
 
 import java.util.Arrays;
 import java.util.Objects;
+import org.springframework.data.annotation.PersistenceCreator;
 
 public class WorldLayer {
 
@@ -12,13 +13,14 @@ public class WorldLayer {
    // private String id;
 
 
-    private final int[][] tiles;
+    private int[][] tiles;
 
     /// Creates an empty WorldLayer.
     ///
     /// @spec.requires nothing.
     /// @spec.effects Creates a new WorldLayer with tile grid that has dimensions
     ///               HEIGHT×WIDTH and every tile value is 0.
+    @PersistenceCreator
     public WorldLayer(/*String id*/) {
         //this.id = id;
         this.tiles = new int[HEIGHT][WIDTH];
@@ -56,15 +58,13 @@ public class WorldLayer {
     /// @spec.effects creates a new WorldLayer with the deep copy of the provided WorldLayer
     ///
     public WorldLayer(WorldLayer other) {
-    if (other != null && other.tiles != null) {
         this.tiles = new int[HEIGHT][WIDTH];
-        for (int y = 0; y < HEIGHT; y++) {
-            this.tiles[y] = Arrays.copyOf(other.tiles[y], WIDTH);
+        if (other != null && other.tiles != null) {
+            for (int y = 0; y < Math.min(other.tiles.length, HEIGHT); y++) {
+                this.tiles[y] = Arrays.copyOf(other.tiles[y], WIDTH);
+            }
         }
-    } else {
-        this.tiles = new int[HEIGHT][WIDTH];
     }
-}
 
     /// Returns a copy of the tiles grid
     /// 

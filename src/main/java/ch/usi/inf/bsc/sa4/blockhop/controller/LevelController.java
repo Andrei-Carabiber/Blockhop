@@ -17,6 +17,8 @@ import ch.usi.inf.bsc.sa4.blockhop.controller.dto.CreateLevelDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelDetailsDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelPlayDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelSummaryDto;
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.ObjectLayerDto;
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.ObjectLayerObjectDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.UpdateLevelPropertiesDto;
 import ch.usi.inf.bsc.sa4.blockhop.service.LevelService;
 
@@ -342,9 +344,17 @@ public class LevelController {
                                 }
                             });
         
+                    List<ObjectLayerObjectDto> objDtos = level.getObjectLayer().getObjects().entrySet().stream()
+                            .map(e -> new ObjectLayerObjectDto(
+                                    e.getKey().getX(),
+                                    e.getKey().getY(),
+                                    e.getValue().getType(),
+                                    e.getValue().getContent()))
+                            .collect(Collectors.toList());
+
                     LevelPlayDto dto = new LevelPlayDto(
                             level.getWorldLayer(),
-                            level.getObjectLayer(),
+                            new ObjectLayerDto(objDtos),
                             toDto(level.getClearCondition()));
         
                     return ResponseEntity.ok(dto);
