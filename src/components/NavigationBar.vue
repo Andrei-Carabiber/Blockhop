@@ -29,7 +29,7 @@ async function logout() {
       <RouterLink class="text-sm/6 font-semibold text-gray-900" to="/">
          <button class="flex items-center gap-2" @click="logout">
         <UserCircleIcon class="size-6 text-blue-500" />
-        <span>Hello, {{ store.user?.username }}</span>
+        <span>{{ store.user?.username }}</span>
       </button>
       </RouterLink>
      

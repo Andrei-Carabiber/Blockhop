@@ -1,9 +1,17 @@
 <template>
-  <div class="login-container">
-    <h1>Login
-    </h1>
-    <h2 v-if="usersStore.error"> {{ usersStore.error }}</h2>
-    <button v-else class="login-button" @click="login">Login</button>
+  <div class="home-container flex align-center justify-center justify-center w-screen">
+    <div class="blockhop-container flex items-center gap-3 bg-gray-800 w-2/5 h-screen px-5">
+      <img class="w-10 md:w-30" src="../assets/icon.png" alt="Blockhop Logo">
+      <h2 class="text-white text-2xl font-black md:text-4xl">Blockhop</h2>
+    </div>
+    <div class="login-container flex justify-center items-center align-items-center w-3/5 h-screen content-center">
+      <h2 v-if="usersStore.error"> {{ usersStore.error }}</h2>
+      <button v-else
+        class="text-title bg-gray-100 rounded px-5 py-2 flex gap-1 hover:bg-gray-200 ease-in duration-200"
+        @click="login">
+        <h3 class="font-medium">Login with <b>switch-eduID</b></h3>
+      </button>
+    </div>
   </div>
 </template>
 
@@ -35,16 +43,9 @@ export default {
 
 }
 </script>
-<style scoped>
-.login-container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-
-}
-
-.login-button {
-  background-color: #c05d2c;
+<style>
+body, #app {
+  margin: 0px;
+  padding: 0px;
 }
 </style>
