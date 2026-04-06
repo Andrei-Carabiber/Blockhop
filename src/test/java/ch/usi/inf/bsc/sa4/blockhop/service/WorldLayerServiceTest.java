@@ -20,7 +20,7 @@ import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-@SpringBootTest
+@SpringBootTest(classes = WorldLayerService.class)
 @DisplayName("The WorldLayer Service")
 class WorldLayerServiceTest {
 

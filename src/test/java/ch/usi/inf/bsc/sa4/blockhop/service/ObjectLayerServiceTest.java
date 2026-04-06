@@ -19,7 +19,7 @@ import java.util.stream.Stream;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-@SpringBootTest
+@SpringBootTest(classes = ObjectLayerService.class)
 @DisplayName("In the ObjectLayerService class")
 public class ObjectLayerServiceTest {
 
