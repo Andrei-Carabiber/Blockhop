@@ -40,7 +40,11 @@
 
 <script>
 import CreatorLevelList from '@/components/creator/CreatorLevelList.vue'
-import creatorLevelsApi from '@/services/creatorLevelsApi'
+import { generateThumbnail } from '@/components/levelPlayer/main';
+import creatorLevelsApi from '@/services/creatorLevelsApi';
+import { getLevelPlayable } from '@/services/publishedLevelsApi';
+import translateLevelToTiledJSON from '@/utils/levelTranslator';
+import { ref } from 'vue';
 
 export default {
   components: {
@@ -93,9 +97,16 @@ export default {
     async handlePublish(level) {
       this.actionError = ''
       try {
-        await creatorLevelsApi.publishLevel(level.id)
-        await this.loadLevels()
-      } catch {
+        const rawLevel = await getLevelPlayable(level.id);
+        const mapData = translateLevelToTiledJSON(rawLevel);
+
+        const blob = await generateThumbnail(1536, 768, mapData);
+        await creatorLevelsApi.uploadLevelThumbnail(level.id, blob);
+
+        await creatorLevelsApi.publishLevel(level.id);
+
+        await this.loadLevels();
+      } catch (error) {
         this.actionError = 'Failed to publish level. Make sure you have completed it first.'
       }
     },

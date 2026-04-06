@@ -4,6 +4,7 @@
       <h1 class="text-4xl">{{ level.title }}</h1>
       <p>Created by: {{level.creatorId}}</p>
     </div>
+    <img class="" v-if="level.thumbnailURL" :src="level.thumbnailURL" alt="Level thumbnail" />
     <p class="text-lg">{{ level.description }}</p>
 
 

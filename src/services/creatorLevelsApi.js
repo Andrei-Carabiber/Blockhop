@@ -85,6 +85,27 @@ export default {
     return parseResponse(response, "Failed to update level");
   },
 
+
+   /**
+   * Updates the metadata of an existing level.
+   *
+   * @param {string} levelId - the ID of the level to update
+   * @param {Object} blob - the thumbnail
+   * @returns {Promise<Object>} the updated level
+   */
+  async uploadLevelThumbnail(levelId, blob) {
+    const formData = new FormData();
+    formData.append('thumbnail', blob, 'level-thumbnail.png');
+
+    const response = await fetch(`${BACKEND_URL}/levels/${levelId}/thumbnail`, {
+      method: "POST",
+      credentials: "include",
+      body: formData
+    });
+
+    return parseResponse(response, "Failed to upload thumbnail");
+  },
+
   /**
    * Publishes a level, making it visible to all players.
    *
