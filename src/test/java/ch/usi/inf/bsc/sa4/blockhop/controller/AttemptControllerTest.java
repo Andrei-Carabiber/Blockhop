@@ -25,6 +25,7 @@ import java.util.NoSuchElementException;
 import java.util.Optional;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
@@ -111,7 +112,7 @@ class AttemptControllerTest {
 
         when(levelService.getLevelById(levelId)).thenReturn(mockLevel);
         when(attemptService.completeAttempt(eq(attemptId), any(Level.class), any(LocalDateTime.class),
-                anyInt(), anyInt(), anyInt(), anyInt()))
+                anyBoolean(), anyInt(), anyInt(), anyInt(), anyInt()))
                 .thenReturn(completedAttempt);
 
         mockMvc.perform(post("/attempts/{id}/complete", attemptId)
@@ -162,7 +163,7 @@ class AttemptControllerTest {
     void testCompleteAttemptFailsValidation() throws Exception {
 
         when(levelService.getLevelById(levelId)).thenReturn(mockLevel);
-        when(attemptService.completeAttempt(anyString(), any(Level.class), any(LocalDateTime.class),
+        when(attemptService.completeAttempt(anyString(), any(Level.class), any(LocalDateTime.class), anyBoolean(),
                 anyInt(), anyInt(), anyInt(), anyInt()))
                 .thenThrow(new IllegalArgumentException("Attempt does not belong to this level"));
 

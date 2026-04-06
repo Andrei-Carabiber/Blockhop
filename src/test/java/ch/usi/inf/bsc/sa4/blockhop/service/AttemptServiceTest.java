@@ -105,7 +105,7 @@ public class AttemptServiceTest {
         when(attemptRepository.findById("attempt-1")).thenReturn(Optional.of(attempt));
         when(attemptRepository.save(any(Attempt.class))).thenAnswer(i -> i.getArgument(0));
 
-        Attempt result = attemptService.completeAttempt("attempt-1", publishedLevel, END, 0, 0, 0, 0);
+        Attempt result = attemptService.completeAttempt("attempt-1", publishedLevel, END, true, 0, 0, 0, 0);
 
         assertTrue(result.isCompleted());
         assertEquals(Optional.of(END), result.getEndedAt());
@@ -117,7 +117,17 @@ public class AttemptServiceTest {
         when(attemptRepository.findById("missing")).thenReturn(Optional.empty());
 
         assertThrows(NoSuchElementException.class,
-                () -> attemptService.completeAttempt("missing", publishedLevel, END, 0, 0, 0, 0));
+                () -> attemptService.completeAttempt("missing", publishedLevel, END, true, 0, 0, 0, 0));
+    }
+
+     @Test
+    @DisplayName("completeAttempt() throws when gate has not been reached")
+    public void completeAttemptNotReachedEndGate() {
+        Attempt attempt = new Attempt(USER_ID, LEVEL_ID, START);
+        when(attemptRepository.findById("attempt-1")).thenReturn(Optional.of(attempt));
+        when(attemptRepository.save(any(Attempt.class))).thenAnswer(i -> i.getArgument(0));
+
+        assertThrows(IllegalStateException.class, () -> attemptService.completeAttempt("attempt-1", publishedLevel, END, false, 0, 0, 0, 0));
     }
 
     @Test
@@ -127,7 +137,7 @@ public class AttemptServiceTest {
         when(attemptRepository.findById("attempt-1")).thenReturn(Optional.of(attempt));
 
         assertThrows(IllegalArgumentException.class,
-                () -> attemptService.completeAttempt("attempt-1", publishedLevel, END, 0, 0, 0, 0));
+                () -> attemptService.completeAttempt("attempt-1", publishedLevel, END, true, 0, 0, 0, 0));
     }
     
     @Test
@@ -141,7 +151,7 @@ public class AttemptServiceTest {
         when(attemptRepository.findById("attempt-1")).thenReturn(Optional.of(attempt));
         when(attemptRepository.save(any(Attempt.class))).thenAnswer(i -> i.getArgument(0));
 
-        Attempt result = attemptService.completeAttempt("attempt-1", unpublishedLevelByCreator, END, 0, 0, 3, 0);
+        Attempt result = attemptService.completeAttempt("attempt-1", unpublishedLevelByCreator, END, true, 0, 0, 3, 0);
 
         assertTrue(result.isCompleted());
         assertEquals(Optional.of(END), result.getEndedAt());
@@ -161,7 +171,7 @@ public class AttemptServiceTest {
         when(attemptRepository.findById("attempt-1")).thenReturn(Optional.of(attempt));
         when(attemptRepository.save(any(Attempt.class))).thenAnswer(i -> i.getArgument(0));
 
-        Attempt result = attemptService.completeAttempt("attempt-1", unpublishedLevelByCreator, END, 0, 0, 2, 0);
+        Attempt result = attemptService.completeAttempt("attempt-1", unpublishedLevelByCreator, END, true, 0, 0, 2, 0);
 
         assertTrue(result.isCompleted());
         assertEquals(Optional.of(END), result.getEndedAt());

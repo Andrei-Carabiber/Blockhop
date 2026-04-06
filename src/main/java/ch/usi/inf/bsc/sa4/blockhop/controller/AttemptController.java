@@ -93,7 +93,7 @@ public class AttemptController {
 
         Level level = levelService.getLevelById(dto.levelId());
         Attempt completedAttempt = attemptService.completeAttempt(id, level, dto.endedAt(),
-                dto.coinsCollected(), dto.snailsKilled(), dto.slimesKilled(), dto.boxesBroken());
+                dto.reachedEndGate(), dto.coinsCollected(), dto.snailsKilled(), dto.slimesKilled(), dto.boxesBroken());
 
         return ResponseEntity.ok(toDto(completedAttempt, dto.reachedEndGate()));
     }
