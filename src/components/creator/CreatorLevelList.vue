@@ -51,16 +51,16 @@ export default {
         </div>
 
         <div class="level-actions">
-          <button type="button" class="btn" @click="$emit('edit', level)">
+          <button type="button" class="btn ease-in duration-200" @click="$emit('edit', level)">
             Edit Properties
           </button>
-          <button type="button" class="btn btn-editor" @click="$emit('editLayout', level)">
+          <button type="button" class="btn btn-editor ease-in duration-200" @click="$emit('editLayout', level)">
             Edit Layout
           </button>
           <button
             v-if="!level.published"
             type="button"
-            class="btn btn-publish"
+            class="btn btn-publish ease-in duration-200"
             @click="$emit('publish', level)"
           >
             Publish
@@ -68,7 +68,7 @@ export default {
           <button
             v-else
             type="button"
-            class="btn btn-unpublish"
+            class="btn btn-unpublish ease-in duration-200"
             @click="$emit('unpublish', level)"
           >
             Unpublish

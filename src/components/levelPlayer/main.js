@@ -602,7 +602,7 @@ function generateThumbnail(width, height, mapData) {
   return new Promise((resolve, reject) => {
     const game = new Phaser.Game({
       ...config,
-      parent: document.body,
+      parent: document.body.querySelector('#thumbnail'),
       width,
       height
     });

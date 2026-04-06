@@ -36,6 +36,8 @@
 
     <p v-if="actionError" class="error">{{ actionError }}</p>
   </div>
+
+  <div id="template hidden"></div>
 </template>
 
 <script>
@@ -182,4 +184,5 @@ export default {
 .error {
   color: red;
 }
+
 </style>
