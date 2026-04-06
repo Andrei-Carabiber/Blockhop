@@ -108,7 +108,7 @@ public class Attempt {
     /// @param endedAt the time the attempt was completed, must be strictly after startedAt
     /// @param reachedEndGate whether the user has reached the end gate
     /// @throws IllegalArgumentException if endedAt is not strictly after startedAt
-    /// @throws IllegateStateException if the user has not reached the end gate
+    /// @throws IllegalStateException if the user has not reached the end gate
     ///
     public void complete(LocalDateTime endedAt, boolean reachedEndGate) {
         if (!endedAt.isAfter(this.startedAt)) {

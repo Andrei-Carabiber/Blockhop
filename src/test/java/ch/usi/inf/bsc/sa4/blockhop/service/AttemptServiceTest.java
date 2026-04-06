@@ -120,7 +120,7 @@ public class AttemptServiceTest {
                 () -> attemptService.completeAttempt("missing", publishedLevel, END, true, 0, 0, 0, 0));
     }
 
-     @Test
+    @Test
     @DisplayName("completeAttempt() throws when gate has not been reached")
     public void completeAttemptNotReachedEndGate() {
         Attempt attempt = new Attempt(USER_ID, LEVEL_ID, START);
