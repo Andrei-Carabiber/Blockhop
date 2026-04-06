@@ -22,6 +22,7 @@ import ch.usi.inf.bsc.sa4.blockhop.controller.dto.ObjectLayerDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.ObjectLayerObjectDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.UpdateLevelPropertiesDto;
 import ch.usi.inf.bsc.sa4.blockhop.service.LevelService;
+import org.springframework.web.multipart.MultipartFile;
 
 
 @RestController
@@ -300,7 +301,6 @@ public class LevelController {
             @PathVariable String id,
             OAuth2AuthenticationToken authentication) {
 
-
             try {
                 String userId = authentication.getPrincipal().getName();
                 levelService.publishLevel(id, userId);
@@ -334,6 +334,32 @@ public class LevelController {
                     return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
                 }
                 return ResponseEntity.ok().build();
+    }
+
+    /// Uploads a thumbnail of a level
+    ///
+    /// @param id     the unique ID of the level for which the thumbnail is uploaded
+    /// @param thumbnail    the thumbnail of the level
+    /// @return ResponseEntity with:
+    /// - 200 OK if the thumbnail was successfully uploaded
+    /// - 403 Forbidden if the user is not the creator of the level, if level cannot be published,
+    ///                 or the level has already been published
+    /// - 404 Not Found if the level does not exist
+    @PostMapping("/{id}/thumbnail")
+    public ResponseEntity<Void> uploadThumbnail(
+            @PathVariable String id,
+            @RequestParam("thumbnail") MultipartFile thumbnail,
+            OAuth2AuthenticationToken authentication) {
+
+        try {
+            String userId = authentication.getPrincipal().getName();
+            levelService.uploadThumbnail(id, userId, thumbnail);
+        } catch (SecurityException | IllegalStateException e) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        } catch (NoSuchElementException e) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok().build();
     }
         
     /// Returns the play data for a level if the requesting user is authorized to

@@ -1,4 +1,8 @@
 spring:
+
+  config:
+    import: optional:file:.env[.properties]
+
   mongodb:
     uri: ${MONGODB_URI:mongodb://localhost:27017/Blockhop}
     
@@ -18,3 +22,8 @@ spring:
       resourceserver:
         jwt:
           issuer-uri: https://auth.dev.si.usi.ch/auth/realms/simurbs
+
+cloudinary:
+  cloud-name: ${CLOUDINARY_CLOUD_NAME}
+  api-key: ${CLOUDINARY_API_KEY}
+  api-secret: ${CLOUDINARY_API_SECRET}

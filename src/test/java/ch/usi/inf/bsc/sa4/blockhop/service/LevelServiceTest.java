@@ -3,6 +3,7 @@ package ch.usi.inf.bsc.sa4.blockhop.service;
 import ch.usi.inf.bsc.sa4.blockhop.model.*;
 import ch.usi.inf.bsc.sa4.blockhop.repository.AttemptRepository;
 import ch.usi.inf.bsc.sa4.blockhop.repository.LevelRepository;
+import com.cloudinary.Cloudinary;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -26,6 +27,9 @@ class LevelServiceTest {
 
     @Autowired
     private LevelService levelService;
+
+    @MockitoBean
+    private Cloudinary cloudinary;
 
     @MockitoBean
     private LevelRepository levelRepository;
@@ -305,16 +309,38 @@ class LevelServiceTest {
     class WhenPublishingALevel {
 
         @Test
-        @DisplayName("it should work correctly if the user is the creator and the level is completed")
-        void itShouldPublishTheLevelWithCorrectUserAndCompletion() {
+        @DisplayName("it should throw an exception if there's no thumbnail")
+        void itShouldThrowWhenThereIsNoThumbnail() {
             assertFalse(sampleLevel.isPublished());
             assertTrue(sampleLevel.needsRecompletionBeforePublish());
+            assertTrue(sampleLevel.getThumbnailUrl().isEmpty());
+            assertTrue(sampleLevel.getThumbnailPublicId().isEmpty());
             assertFalse(sampleLevel.isPublishable());
 
             String user = sampleLevel.getCreatorSwitchId();
             String levelId = sampleLevel.getId();
 
             sampleLevel.setNeedsRecompletionBeforePublish(false);
+
+            when(levelRepository.save(any(Level.class))).thenAnswer(invocation -> invocation.getArgument(0));
+            when(levelRepository.findById(any())).thenReturn(Optional.of(sampleLevel));
+            assertThrows(IllegalStateException.class, () -> levelService.publishLevel(levelId, user));
+        }
+
+        @Test
+        @DisplayName("it should work correctly if the user is the creator, the level is completed, and there's a thumbnail")
+        void itShouldPublishTheLevelWithCorrectUserAndCompletionAndThumbnail() {
+            sampleLevel.setThumbnailUrl("https://example.com/img.jpg");
+            sampleLevel.setThumbnailPublicId("abc123");
+            assertFalse(sampleLevel.isPublished());
+            assertFalse(sampleLevel.getThumbnailUrl().isEmpty());
+            assertFalse(sampleLevel.getThumbnailPublicId().isEmpty());
+
+            sampleLevel.setNeedsRecompletionBeforePublish(false);
+            assertTrue(sampleLevel.isPublishable());
+
+            String user = sampleLevel.getCreatorSwitchId();
+            String levelId = sampleLevel.getId();
 
             when(levelRepository.save(any(Level.class))).thenAnswer(invocation -> invocation.getArgument(0));
             when(levelRepository.findById(any())).thenReturn(Optional.of(sampleLevel));
@@ -423,6 +449,8 @@ class LevelServiceTest {
         @Test
         @DisplayName("Returns true if a level is publishable")
         void itReturnsTrueIfLevelIsPublishable() {
+            sampleLevel.setThumbnailUrl("http://example.com");
+            sampleLevel.setThumbnailPublicId("abc123");
             sampleLevel.setNeedsRecompletionBeforePublish(false);
             sampleLevel.setPublished(false);
             when(levelRepository.findById(any())).thenReturn(Optional.of(sampleLevel));
