@@ -3,11 +3,9 @@ import StartGame from "./main";
 /**
  * Generates a thumbnail image (Blob) from a Phaser scene.
  *
- * @param {object} config Base Phaser game config
  * @param {number} width Canvas width
  * @param {number} height Canvas height
  * @param {object} mapData Tilemap JSON data
- * @param {HTMLElement} parentEl DOM element to mount the game
  * @returns {Promise<Blob>}
  */
 export function generateThumbnail({
