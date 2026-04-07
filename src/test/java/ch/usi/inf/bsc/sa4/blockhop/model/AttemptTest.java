@@ -126,7 +126,7 @@ public class AttemptTest {
     public void completeValidEndedAt() {
         Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
 
-        attempt.complete(END);
+        attempt.complete(END, true);
 
         assertTrue(attempt.isCompleted());
         assertEquals(Optional.of(END), attempt.getEndedAt());
@@ -137,8 +137,16 @@ public class AttemptTest {
     public void completeBoundaryOneNanoAfterStart() {
         Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
 
-        assertDoesNotThrow(() -> attempt.complete(START.plusNanos(1)));
+        assertDoesNotThrow(() -> attempt.complete(START.plusNanos(1), true));
         assertTrue(attempt.isCompleted());
+    }
+
+    @Test
+    @DisplayName("complete() throws when user has not reached end gate")
+    public void completeThrowsWhenNotReachedEndGate() {
+        Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
+
+        assertThrows(IllegalStateException.class, () -> attempt.complete(END, false));
     }
 
     @Test
@@ -146,7 +154,7 @@ public class AttemptTest {
     public void completeThrowsOnEndedAtEqualToStartedAt() {
         Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
 
-        assertThrows(IllegalArgumentException.class, () -> attempt.complete(START));
+        assertThrows(IllegalArgumentException.class, () -> attempt.complete(START, true));
 
         assertFalse(attempt.isCompleted());
         assertTrue(attempt.getEndedAt().isEmpty());
@@ -157,7 +165,7 @@ public class AttemptTest {
     public void completeThrowsOnEndedAtBeforeStartedAt() {
         Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
 
-        assertThrows(IllegalArgumentException.class, () -> attempt.complete(START.minusMinutes(1)));
+        assertThrows(IllegalArgumentException.class, () -> attempt.complete(START.minusMinutes(1), true));
 
         assertFalse(attempt.isCompleted());
         assertTrue(attempt.getEndedAt().isEmpty());

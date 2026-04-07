@@ -6,22 +6,25 @@ import ch.usi.inf.bsc.sa4.blockhop.model.ObjectLayer;
 import ch.usi.inf.bsc.sa4.blockhop.model.WorldLayer;
 import ch.usi.inf.bsc.sa4.blockhop.repository.AttemptRepository;
 import ch.usi.inf.bsc.sa4.blockhop.repository.LevelRepository;
+import com.cloudinary.Cloudinary;
+import com.cloudinary.utils.ObjectUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDateTime;
-import java.util.List;
-import java.util.NoSuchElementException;
-import java.util.Optional;
+import java.util.*;
 
 @Service
 public class LevelService {
 
     private final LevelRepository levelRepository;
     private final AttemptRepository attemptRepository;
+    private final Cloudinary cloudinary;
 
     @Autowired
-    public LevelService(LevelRepository levelRepository, AttemptRepository attemptRepository) {
+    public LevelService(Cloudinary cloudinary, LevelRepository levelRepository, AttemptRepository attemptRepository) {
+        this.cloudinary = cloudinary;
         this.levelRepository = levelRepository;
         this.attemptRepository = attemptRepository;
     }
@@ -89,9 +92,11 @@ public class LevelService {
 
         level.setTitle(newTitle);
         level.setDescription(newDescription);
-        level.setClearCondition(newCondition);
-
-        return markLevelAsEditedAfterCompletion(level, userId);
+        if (!newCondition.equals(level.getClearCondition())) {
+            level.setClearCondition(newCondition);
+        }
+        levelRepository.save(level);
+        return level;
     }
 
     /// Get all levels created by a specific user.
@@ -145,7 +150,7 @@ public class LevelService {
     /// @return the level that was published
     /// @throws NoSuchElementException if the level does not exist
     /// @throws SecurityException      if the user is not the owner of the level
-    /// @throws IllegalStateException  if the level is not publishable or if it is already published
+    /// @throws IllegalStateException  if the level is not publishable or if it is already published or if it has no thumbnail
     public Level publishLevel(String levelId, String userId) {
         Level level = levelRepository.findById(levelId).orElseThrow(() -> new NoSuchElementException("Level with ID " + levelId + " does not exist"));
 
@@ -157,6 +162,9 @@ public class LevelService {
         }
         if (level.isPublished()) {
             throw new IllegalStateException("Level is already published");
+        }
+        if (level.getThumbnailUrl().isEmpty() || level.getThumbnailPublicId().isEmpty()) {
+            throw new IllegalStateException("Level has no thumbnail.");
         }
 
         level.setPublished(true);
@@ -184,6 +192,16 @@ public class LevelService {
         }
 
         level.setPublished(false);
+        if (!level.getThumbnailPublicId().isEmpty()) {
+            try {
+                cloudinary.uploader().destroy(level.getThumbnailPublicId(), ObjectUtils.emptyMap());
+                level.setThumbnailPublicId("");
+                level.setThumbnailUrl("");
+            } catch (Exception e) {
+                throw new RuntimeException("Failed to delete thumbnail.");
+            }
+        }
+
         levelRepository.save(level);
         return level;
     }
@@ -196,6 +214,61 @@ public class LevelService {
 
         return getLevelById(levelId).isPublishable();
     }
+
+    /// Uploads a thumbnail for a given level.
+    ///
+    /// @param levelId the ID of the level
+    /// @param userId  the ID of the user attempting to upload the thumbnail
+    /// @param thumbnail the blob of the thumbnail
+    /// @return the level for which the thumbnail was uploaded
+    /// @throws NoSuchElementException if the level does not exist
+    /// @throws SecurityException      if the user is not the owner of the level
+    /// @throws IllegalStateException  if the level is already published
+    public Level uploadThumbnail(String levelId, String userId, MultipartFile thumbnail) {
+        Level level = levelRepository.findById(levelId).orElseThrow(() -> new NoSuchElementException("Level with ID " + levelId + " does not exist"));
+
+        if (!level.getCreatorSwitchId().equals(userId)) {
+            System.out.println(10);
+            throw new SecurityException("User is not the owner");
+        }
+        if (level.isPublished()) {
+            System.out.println(123);
+            throw new IllegalStateException("Level is already published");
+        }
+
+        try {
+
+            if (!level.getThumbnailPublicId().isEmpty()) {
+                cloudinary.uploader().destroy(level.getThumbnailPublicId(), ObjectUtils.emptyMap());
+                level.setThumbnailPublicId("");
+                level.setThumbnailUrl("");
+            }
+
+            Map uploadResult = cloudinary.uploader().upload(
+                    thumbnail.getBytes(),
+                    ObjectUtils.emptyMap()
+            );
+
+            String thumbnailPublicId = Objects.requireNonNull(
+                    uploadResult.get("public_id"),
+                    "Missing public_id from Cloudinary"
+            ).toString();
+
+            String thumbnailUrl = Objects.requireNonNull(
+                    uploadResult.get("secure_url"),
+                    "Missing secure_url from Cloudinary"
+            ).toString();
+            level.setThumbnailUrl(thumbnailUrl);
+            level.setThumbnailPublicId(thumbnailPublicId);
+            levelRepository.save(level);
+
+        } catch (Exception e) {
+            throw new RuntimeException("Failed uploading the thumbnail.");
+        }
+
+        return level;
+    }
+
 
     /// Marks a level as edited, invalidating previous creator completions.
     ///

@@ -1,10 +1,11 @@
 package ch.usi.inf.bsc.sa4.blockhop.model;
 
 import java.util.*;
+import org.springframework.data.annotation.PersistenceCreator;
 
 public class ObjectLayer {
 
-    private final Map<Position, PlacedObject> objects;
+    private Map<Position, PlacedObject> objects;
 
 
     /* CONSTRUCTORS (or CREATORS) */
@@ -15,6 +16,7 @@ public class ObjectLayer {
     /// @spec.modifies this.
     /// @spec.effects assigns 'this.objects' to a new empty hash map.
     ///
+    @PersistenceCreator
     public ObjectLayer() {
 
         this.objects = new HashMap<>();

@@ -59,7 +59,7 @@ public class AttemptService {
     /// @throws NoSuchElementException   if the attempt is not found
     /// @throws IllegalArgumentException if the attempt does not belong to the given level
     ///
-    public Attempt completeAttempt(String attemptId, Level level, LocalDateTime endedAt,
+    public Attempt completeAttempt(String attemptId, Level level, LocalDateTime endedAt, boolean reachedEndGate,
                                     int coinsCollected, int snailsKilled, int slimesKilled, int boxesBroken) {
         Attempt attempt = attemptRepository.findById(attemptId)
                 .orElseThrow(() -> new NoSuchElementException("Attempt not found"));
@@ -72,7 +72,7 @@ public class AttemptService {
         attempt.addKilledSnails(snailsKilled);
         attempt.addKilledSlimes(slimesKilled);
         attempt.addBrokenBoxes(boxesBroken);
-        attempt.complete(endedAt);
+        attempt.complete(endedAt, reachedEndGate);
 
         if (attempt.getUserId().equals(level.getCreatorSwitchId()) && isSuccessful(attempt, level)) {
             level.setNeedsRecompletionBeforePublish(false);

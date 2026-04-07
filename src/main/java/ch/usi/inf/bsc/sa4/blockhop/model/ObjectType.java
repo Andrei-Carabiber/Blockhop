@@ -11,8 +11,11 @@ public enum ObjectType {
     ENEMY_SNAIL,
 
     DECORATION,
+    DECORATION_2,
+    DECORATION_3,
 
     BOX,
     KEY,
-    EXIT
+    EXIT,
+    SPAWN
 }

@@ -1,13 +1,17 @@
 package ch.usi.inf.bsc.sa4.blockhop.service;
+import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.AuthenticatedUserDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.UserProfileDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.UserStatsDto;
+import ch.usi.inf.bsc.sa4.blockhop.model.Level;
 import ch.usi.inf.bsc.sa4.blockhop.model.User;
 import ch.usi.inf.bsc.sa4.blockhop.repository.AttemptRepository;
+import ch.usi.inf.bsc.sa4.blockhop.repository.LevelRepository;
 import ch.usi.inf.bsc.sa4.blockhop.repository.UserRepository;
 
 @Service
@@ -15,10 +19,12 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final AttemptRepository attemptRepository;
+    private final LevelRepository levelRepository;
 
-    public UserService(UserRepository userRepository, AttemptRepository attemptRepository) {
+    public UserService(UserRepository userRepository, AttemptRepository attemptRepository, LevelRepository levelRepository) {
         this.userRepository = userRepository;
         this.attemptRepository = attemptRepository;
+        this.levelRepository = levelRepository;
     }
 
     /// Retrieves the authenticated user or creates a new user if it does not exist yet.
@@ -79,8 +85,10 @@ public class UserService {
     /// @return a UserStatsDto containing levelsPlayed and levelsCompleted
     ///
     public UserStatsDto getUserStats(String switchId) {
-        int levelsPlayed = attemptRepository.countDistinctLevelsByUserId(switchId).orElse(0);
-        int levelsCompleted = attemptRepository.countDistinctLevelsByUserIdAndCompletedTrue(switchId).orElse(0);
+        List<String> publishedIds = levelRepository.findAllByPublishedTrue()
+                .stream().map(Level::getId).collect(Collectors.toList());
+        int levelsPlayed = attemptRepository.countDistinctLevelsByUserIdAndLevelIdIn(switchId, publishedIds).orElse(0);
+        int levelsCompleted = attemptRepository.countDistinctLevelsByUserIdAndCompletedTrueAndLevelIdIn(switchId, publishedIds).orElse(0);
 
         return new UserStatsDto(switchId, levelsPlayed, levelsCompleted);
     }

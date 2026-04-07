@@ -22,6 +22,7 @@ public class Level {
     private ClearCondition clearCondition;
     private boolean published;
     private String thumbnailUrl;
+    private String thumbnailPublicId;
     private boolean needsRecompletionBeforePublish;
 
     /// Creates a new Level.
@@ -42,6 +43,7 @@ public class Level {
         this.objectLayer = new ObjectLayer(objectLayer);
         this.clearCondition = new ClearCondition(clearCondition);
         this.thumbnailUrl = "";
+        this.thumbnailPublicId = "";
         this.published = false;
         this.needsRecompletionBeforePublish = true;
     }
@@ -122,6 +124,13 @@ public class Level {
         return thumbnailUrl;
     }
 
+    /// Returns the thumbnail public ID of the level.
+    ///
+    /// @return the thumbnail public ID
+    public String getThumbnailPublicId() {
+        return thumbnailPublicId;
+    }
+
     /// Sets the title of the level. The level must be completed again before
     /// publishing.
     ///
@@ -180,6 +189,13 @@ public class Level {
         this.thumbnailUrl = thumbnailUrl;
     }
 
+    /// Sets the thumbnail public ID of the level.
+    ///
+    /// @param thumbnailPublicId the thumbnail URL of the level
+    public void setThumbnailPublicId(String thumbnailPublicId) {
+        this.thumbnailPublicId = thumbnailPublicId;
+    }
+
     /// Sets if the level is published or not.
     ///
     /// @param published published or not
@@ -193,11 +209,11 @@ public class Level {
     }
 
     /// Returns whether the level can be published. A level is publishable if it is
-    /// not already published and does not need recompletion.
+    /// not already published, does not need recompletion and has a thumbnail.
     ///
     /// @return true if the level is publishable, false otherwise
     public boolean isPublishable() {
-        return !published && !needsRecompletionBeforePublish;
+        return !published && !needsRecompletionBeforePublish && !thumbnailUrl.isEmpty() && !thumbnailPublicId.isEmpty();
     }
 
     /// Returns a string representation of the level.

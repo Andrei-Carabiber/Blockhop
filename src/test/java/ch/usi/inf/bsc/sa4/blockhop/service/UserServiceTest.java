@@ -4,6 +4,7 @@ import ch.usi.inf.bsc.sa4.blockhop.controller.dto.AuthenticatedUserDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.UserProfileDto;
 import ch.usi.inf.bsc.sa4.blockhop.model.User;
 import ch.usi.inf.bsc.sa4.blockhop.repository.AttemptRepository;
+import ch.usi.inf.bsc.sa4.blockhop.repository.LevelRepository;
 import ch.usi.inf.bsc.sa4.blockhop.repository.UserRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -19,7 +20,8 @@ class UserServiceTest {
 
     private final UserRepository userRepository = mock(UserRepository.class);
     private final AttemptRepository attemptRepository = mock(AttemptRepository.class);
-    private final UserService userService = new UserService(userRepository, attemptRepository);
+    private final LevelRepository levelRepository = mock(LevelRepository.class);
+    private final UserService userService = new UserService(userRepository, attemptRepository, levelRepository);
 
     @Nested
     @DisplayName("getOrCreateUserAfterLogin")

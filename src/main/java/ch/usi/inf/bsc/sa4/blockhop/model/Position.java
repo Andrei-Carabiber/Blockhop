@@ -1,4 +1,6 @@
 package ch.usi.inf.bsc.sa4.blockhop.model;
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.Objects;
 
 public class Position {
@@ -21,7 +23,8 @@ public class Position {
     /// @param x the x coordinate.
     /// @param y the y coordinate.
     /// @throws IllegalArgumentException if `x < 0` or `y < 0`.
-    public Position(int x, int y){
+    @JsonCreator
+    public Position(@JsonProperty("x") int x, @JsonProperty("y") int y){
         if(x < 0 || y < 0){
             throw new IllegalArgumentException("x and y can't be negative.");
         }

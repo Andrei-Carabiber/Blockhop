@@ -3,8 +3,10 @@ package ch.usi.inf.bsc.sa4.blockhop.controller;
 import ch.usi.inf.bsc.sa4.blockhop.configuration.SecurityConfiguration;
 import ch.usi.inf.bsc.sa4.blockhop.model.Attempt;
 import ch.usi.inf.bsc.sa4.blockhop.model.Level;
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.UserStatsDto;
 import ch.usi.inf.bsc.sa4.blockhop.service.AttemptService;
 import ch.usi.inf.bsc.sa4.blockhop.service.LevelService;
+import ch.usi.inf.bsc.sa4.blockhop.service.UserService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -25,6 +27,7 @@ import java.util.NoSuchElementException;
 import java.util.Optional;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
@@ -47,6 +50,9 @@ class AttemptControllerTest {
 
     @MockitoBean
     private LevelService levelService;
+
+    @MockitoBean
+    private UserService userService;
 
     private Attempt inProgressAttempt;
     private Attempt completedAttempt;
@@ -111,7 +117,7 @@ class AttemptControllerTest {
 
         when(levelService.getLevelById(levelId)).thenReturn(mockLevel);
         when(attemptService.completeAttempt(eq(attemptId), any(Level.class), any(LocalDateTime.class),
-                anyInt(), anyInt(), anyInt(), anyInt()))
+                anyBoolean(), anyInt(), anyInt(), anyInt(), anyInt()))
                 .thenReturn(completedAttempt);
 
         mockMvc.perform(post("/attempts/{id}/complete", attemptId)
@@ -162,7 +168,7 @@ class AttemptControllerTest {
     void testCompleteAttemptFailsValidation() throws Exception {
 
         when(levelService.getLevelById(levelId)).thenReturn(mockLevel);
-        when(attemptService.completeAttempt(anyString(), any(Level.class), any(LocalDateTime.class),
+        when(attemptService.completeAttempt(anyString(), any(Level.class), any(LocalDateTime.class), anyBoolean(),
                 anyInt(), anyInt(), anyInt(), anyInt()))
                 .thenThrow(new IllegalArgumentException("Attempt does not belong to this level"));
 
@@ -203,10 +209,8 @@ class AttemptControllerTest {
 
         int levelsPlayed = 3;
         int levelsCompleted = 1;
-        when(attemptService.getLevelsPlayedByUserId(userId))
-                .thenReturn(levelsPlayed);
-        when(attemptService.getLevelsCompletedByUserId(userId))
-                .thenReturn(levelsCompleted);
+        when(userService.getUserStats(userId))
+                .thenReturn(new UserStatsDto(userId, levelsPlayed, levelsCompleted));
 
         mockMvc.perform(get("/stats/me")
                 .with(oauth2Login().attributes(attrs -> attrs.put("sub", userId))))

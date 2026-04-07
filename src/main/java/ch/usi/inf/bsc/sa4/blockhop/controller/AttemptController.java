@@ -7,6 +7,7 @@ import ch.usi.inf.bsc.sa4.blockhop.model.Attempt;
 import ch.usi.inf.bsc.sa4.blockhop.model.Level;
 import ch.usi.inf.bsc.sa4.blockhop.service.AttemptService;
 import ch.usi.inf.bsc.sa4.blockhop.service.LevelService;
+import ch.usi.inf.bsc.sa4.blockhop.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -24,15 +25,18 @@ public class AttemptController {
 
     private final AttemptService attemptService;
     private final LevelService levelService;
+    private final UserService userService;
 
     /// Constructs a new AttemptController with the required services.
     ///
     /// @param attemptService the service handling attempt-related business logic
     /// @param levelService   the service handling level-related business logic
+    /// @param userService    the service handling user-related business logic
     @Autowired
-    public AttemptController(AttemptService attemptService, LevelService levelService) {
+    public AttemptController(AttemptService attemptService, LevelService levelService, UserService userService) {
         this.attemptService = attemptService;
         this.levelService = levelService;
+        this.userService = userService;
     }
 
     /// Helper method to map an Attempt domain model to an AttemptDto.
@@ -93,7 +97,7 @@ public class AttemptController {
 
         Level level = levelService.getLevelById(dto.levelId());
         Attempt completedAttempt = attemptService.completeAttempt(id, level, dto.endedAt(),
-                dto.coinsCollected(), dto.snailsKilled(), dto.slimesKilled(), dto.boxesBroken());
+                dto.reachedEndGate(), dto.coinsCollected(), dto.snailsKilled(), dto.slimesKilled(), dto.boxesBroken());
 
         return ResponseEntity.ok(toDto(completedAttempt, dto.reachedEndGate()));
     }
@@ -128,12 +132,7 @@ public class AttemptController {
         OAuth2AuthenticationToken authentication
     ) {
         String userId = authentication.getPrincipal().getName();
-        
-        Integer levelsPlayed = attemptService.getLevelsPlayedByUserId(userId);
-        Integer levelsCompleted = attemptService.getLevelsCompletedByUserId(userId);
 
-        UserStatsDto dto = new UserStatsDto(userId, levelsPlayed, levelsCompleted);
-
-        return ResponseEntity.ok(dto);
+        return ResponseEntity.ok(userService.getUserStats(userId));
     }
 }
