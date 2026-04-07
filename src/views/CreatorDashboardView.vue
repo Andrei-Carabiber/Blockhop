@@ -23,30 +23,22 @@
       <p v-else-if="error" class="error">{{ error }}</p>
 
       <template v-else-if="levels.length > 0">
-        <CreatorLevelList
-          :levels="levels"
-          @publish="handlePublish"
-          @unpublish="handleUnpublish"
-          @edit="handleEdit"
-          @editLayout="handleEditLayout"
-        />
+        <CreatorLevelList :levels="levels" @publish="handlePublish" @unpublish="handleUnpublish" @edit="handleEdit"
+          @editLayout="handleEditLayout" />
       </template>
       <p v-else>No levels created yet.</p>
     </section>
 
     <p v-if="actionError" class="error">{{ actionError }}</p>
   </div>
-
-  <div id="template hidden"></div>
 </template>
 
 <script>
 import CreatorLevelList from '@/components/creator/CreatorLevelList.vue'
-import { generateThumbnail } from '@/components/levelPlayer/main';
+import { generateThumbnail } from '@/components/levelPlayer/thumbnail';
 import creatorLevelsApi from '@/services/creatorLevelsApi';
 import { getLevelPlayable } from '@/services/publishedLevelsApi';
 import translateLevelToTiledJSON from '@/utils/levelTranslator';
-import { ref } from 'vue';
 
 export default {
   components: {
@@ -100,15 +92,21 @@ export default {
       this.actionError = ''
       try {
         const rawLevel = await getLevelPlayable(level.id);
+        console.log(level.id);
         const mapData = translateLevelToTiledJSON(rawLevel);
 
-        const blob = await generateThumbnail(1536, 768, mapData);
+        const blob = await generateThumbnail({
+          width: 1536,
+          height: 768,
+          mapData,
+        });
         await creatorLevelsApi.uploadLevelThumbnail(level.id, blob);
 
         await creatorLevelsApi.publishLevel(level.id);
 
         await this.loadLevels();
       } catch (error) {
+        console.error(error);
         this.actionError = 'Failed to publish level. Make sure you have completed it first.'
       }
     },
@@ -184,5 +182,4 @@ export default {
 .error {
   color: red;
 }
-
 </style>

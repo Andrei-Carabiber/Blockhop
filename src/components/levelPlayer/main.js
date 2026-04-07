@@ -337,9 +337,7 @@ function create() {
   // create the player sprite at the spawn point set by Start_Flag (or default)
   player = this.matter.add.sprite(spawn.x, spawn.y, "player");
 
-  if (isThumbnailMode) {
-    player.visible = false;
-  }
+  if (isThumbnailMode) player.visible = false;
 
   player.setDisplaySize(128, 128); // fit a 128x128 tile
   // No bounce – Mario lands cleanly with no rubber-ball rebound.
@@ -589,66 +587,10 @@ function update(time, delta) {
   }
 }
 
-const StartGame = (parent, width, height, mapData) => {
+const StartGame = (parent, width, height, mapData, isThumbnail) => {
   if (mapData) mapDataObj = mapData;
-  isThumbnailMode = false; 
+  isThumbnailMode = isThumbnail;
   return new Phaser.Game({ ...config, parent, width, height });
 };
 
-function generateThumbnail(width, height, mapData) {
-  if (mapData) mapDataObj = mapData;
-  isThumbnailMode = true; 
-
-  return new Promise((resolve, reject) => {
-    const game = new Phaser.Game({
-      ...config,
-      parent: document.body.querySelector('#thumbnail'),
-      width,
-      height
-    });
-
-    game.events.once('ready', () => {
-      const scene = game.scene.getScene('main');
-
-      if (!scene) {
-        reject(new Error('Scene failed to initialize'));
-        game.destroy(true);
-        return;
-      }
-
-      scene.events.once('create', () => {
-        
-        scene.time.delayedCall(0, () => {
-          requestAnimationFrame(() => {
-            requestAnimationFrame(() => {
-
-              scene.game.renderer.snapshot((image) => {
-                if (!image) {
-                  reject(new Error('Snapshot failed'));
-                  game.destroy(true);
-                  return;
-                }
-
-                // image (HTMLImageElement) => convert it to Blob
-                fetch(image.src)
-                  .then(res => res.blob())
-                  .then(blob => {
-                    game.destroy(true);
-                    resolve(blob);
-                  })
-                  .catch(err => {
-                    reject(err);
-                    game.destroy(true);
-                  });
-
-              });
-
-            });
-          });
-        });
-
-      });
-    });
-  });
-}
-export { StartGame as default, generateThumbnail };
+export default StartGame;
