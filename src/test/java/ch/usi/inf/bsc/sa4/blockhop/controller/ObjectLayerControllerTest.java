@@ -373,10 +373,7 @@ public class ObjectLayerControllerTest {
                     "creator-1",
                     position,
                     "COIN_GOLD"
-            )).thenReturn(null);
-
-            when(objectLayerService.getObjectAtForLevel("level-1", position))
-                    .thenReturn(updatedObject);
+            )).thenReturn(updatedObject);
 
             mockMvc.perform(patch("/levels/level-1/objects/1/2")
                             .with(oauth2Login().attributes(attrs -> attrs.put("sub", "creator-1")))

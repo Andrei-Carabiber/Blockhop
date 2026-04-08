@@ -826,14 +826,15 @@ public class ObjectLayerServiceTest {
 
             when(levelService.getLevelById("level-1")).thenReturn(level);
 
-            ObjectLayer updatedObjectLayer = objectLayerService.updateObjectPropertyForLevel(
+            PlacedObject updatedObject = objectLayerService.updateObjectPropertyForLevel(
                 "level-1",
                 "creator-1",
                 position,
                 "COIN_GOLD"
             );
 
-            assertNotEquals(objectLayer.getObjectAt(position), updatedObjectLayer.getObjectAt(position));
+            assertNotEquals(objectLayer.getObjectAt(position), updatedObject);
+            assertEquals(new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD), updatedObject);
             verify(levelRepository).save(level);
         }
 

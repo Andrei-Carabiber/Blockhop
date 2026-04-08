@@ -306,7 +306,7 @@ public class ObjectLayerService {
     /// @param userId the id of the user requesting the update.
     /// @param pos the position of the object to update.
     /// @param newContent the new content of the object as a string (must be a valid ObjectType name).
-    /// @return the updated object layer.
+    /// @return the updated placed object.
     /// @throws IllegalArgumentException if `pos` is outside the map boundaries,
     /// or if `newContent` is not a valid ObjectType name,
     /// or if the content is invalid for the object type.
@@ -314,7 +314,7 @@ public class ObjectLayerService {
     /// @throws IllegalStateException if the level is already published
     /// @throws SecurityException if the user is not the creator of the level;
     ///
-    public ObjectLayer updateObjectPropertyForLevel(final String levelId, final String userId,
+    public PlacedObject updateObjectPropertyForLevel(final String levelId, final String userId,
         final Position pos, final String newContent){
             ObjectType content;
             try{
@@ -331,6 +331,6 @@ public class ObjectLayerService {
             level.setNeedsRecompletionBeforePublish(true);
 
             levelRepository.save(level);
-            return updatedLayer;
+            return updatedLayer.getObjectAt(pos);
         }
 }
