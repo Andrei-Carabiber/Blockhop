@@ -181,8 +181,7 @@ public class ObjectLayerController {
 
         String userId = authentication.getPrincipal().getName();
         Position pos = new Position(x, y);
-        ObjectType newContent = ObjectType.valueOf(dto.newContent());
-        objectLayerService.updateObjectPropertyForLevel(id, userId, pos, newContent);
+        objectLayerService.updateObjectPropertyForLevel(id, userId, pos, dto.newContent());
         PlacedObject updatedObject = objectLayerService.getObjectAtForLevel(id, pos);
 
         ObjectLayerObjectDto objectLayerObjectDto = new ObjectLayerObjectDto(

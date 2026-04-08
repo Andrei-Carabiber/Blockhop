@@ -830,7 +830,7 @@ public class ObjectLayerServiceTest {
                 "level-1",
                 "creator-1",
                 position,
-                ObjectType.COIN_GOLD
+                "COIN_GOLD"
             );
 
             assertNotEquals(objectLayer.getObjectAt(position), updatedObjectLayer.getObjectAt(position));
@@ -857,7 +857,7 @@ public class ObjectLayerServiceTest {
                     "level-1",
                     "not-creator-1",
                     position,
-                    ObjectType.COIN_GOLD
+                    "COIN_GOLD"
             ));
         }
 
@@ -882,7 +882,7 @@ public class ObjectLayerServiceTest {
                     "level-1",
                     "creator-1",
                     position,
-                    ObjectType.COIN_GOLD
+                    "COIN_GOLD"
             ));
         }
 
@@ -897,7 +897,7 @@ public class ObjectLayerServiceTest {
                     "missing-level",
                     "creator-1",
                     new Position(1, 1),
-                    ObjectType.COIN_GOLD
+                    "COIN_GOLD"
                 )
             );
         }
@@ -922,7 +922,7 @@ public class ObjectLayerServiceTest {
                     "level-1",
                     "creator-1",
                     new Position(1, 1),
-                    ObjectType.COIN_GOLD
+                    "COIN_GOLD"
                 )
             );
         }
@@ -950,7 +950,7 @@ public class ObjectLayerServiceTest {
                     "level-1",
                     "creator-1",
                     position,
-                    ObjectType.KEY
+                    "KEY"
                 )
             );
         }
@@ -978,7 +978,35 @@ public class ObjectLayerServiceTest {
                     "level-1",
                     "creator-1",
                     new Position(256, 0),
-                    ObjectType.COIN_GOLD
+                    "COIN_GOLD"
+                )
+            );
+        }
+
+        @Test
+        @DisplayName("updateObjectPropertyForLevel() should throw an IllegalArgumentException for an unknown content string")
+        public void testUpdateObjectPropertyForLevelWithUnknownContentString(){
+            Position position = new Position(1, 1);
+            Level level = new Level(
+                "Test level",
+                "creator-1",
+                "description",
+                new WorldLayer(),
+                new ObjectLayer(Map.of(
+                    position, new PlacedObject(ObjectType.BOX, ObjectType.NONE)
+                )),
+                new ClearCondition()
+            );
+
+            when(levelService.getLevelById("level-1")).thenReturn(level);
+
+            assertThrows(
+                IllegalArgumentException.class,
+                () -> objectLayerService.updateObjectPropertyForLevel(
+                    "level-1",
+                    "creator-1",
+                    position,
+                    "NOT_A_VALID_TYPE"
                 )
             );
         }

@@ -305,16 +305,24 @@ public class ObjectLayerService {
     /// @param levelId the id of the level to update.
     /// @param userId the id of the user requesting the update.
     /// @param pos the position of the object to update.
-    /// @param content the new content of the object.
+    /// @param newContent the new content of the object as a string (must be a valid ObjectType name).
     /// @return the updated object layer.
-    /// @throws IllegalArgumentException if `pos` is outside the map boundaries.
-    /// or if `content` is invalid for the object type.
+    /// @throws IllegalArgumentException if `pos` is outside the map boundaries,
+    /// or if `newContent` is not a valid ObjectType name,
+    /// or if the content is invalid for the object type.
     /// @throws NoSuchElementException if the level does not exist or if no object exists at `pos`
     /// @throws IllegalStateException if the level is already published
     /// @throws SecurityException if the user is not the creator of the level;
     ///
     public ObjectLayer updateObjectPropertyForLevel(final String levelId, final String userId,
-        final Position pos, final ObjectType content){
+        final Position pos, final String newContent){
+            ObjectType content;
+            try{
+                content = ObjectType.valueOf(newContent);
+            } catch(IllegalArgumentException e){
+                throw new IllegalArgumentException("Invalid object content: " + newContent);
+            }
+
             Level level = checkAndGetLevel(levelId, userId);
 
             ObjectLayer updatedLayer = updateObjectProperty(level.getObjectLayer(), pos, content);

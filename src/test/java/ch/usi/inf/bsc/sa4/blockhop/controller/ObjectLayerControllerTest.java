@@ -372,7 +372,7 @@ public class ObjectLayerControllerTest {
                     "level-1",
                     "creator-1",
                     position,
-                    ObjectType.COIN_GOLD
+                    "COIN_GOLD"
             )).thenReturn(null);
 
             when(objectLayerService.getObjectAtForLevel("level-1", position))
@@ -409,6 +409,15 @@ public class ObjectLayerControllerTest {
         @Test
         @DisplayName("should return 400 Bad Request for invalid object type value")
         void testUpdateObjectPropertyInvalidEnumValue() throws Exception {
+            Position position = new Position(1, 2);
+
+            when(objectLayerService.updateObjectPropertyForLevel(
+                "level-1",
+                "creator-1",
+                position,
+                "NOT_A_VALID_TYPE"
+            )).thenThrow(new IllegalArgumentException("Invalid object content: NOT_A_VALID_TYPE"));
+
             mockMvc.perform(patch("/levels/level-1/objects/1/2")
                             .with(oauth2Login().attributes(attrs -> attrs.put("sub", "creator-1")))
                             .contentType(MediaType.APPLICATION_JSON)
@@ -429,7 +438,7 @@ public class ObjectLayerControllerTest {
                     "level-1",
                     "creator-1",
                     position,
-                    ObjectType.COIN_GOLD
+                    "COIN_GOLD"
             )).thenThrow(new IllegalArgumentException("Invalid content"));
 
             mockMvc.perform(patch("/levels/level-1/objects/1/2")
@@ -452,7 +461,7 @@ public class ObjectLayerControllerTest {
                     "level-1",
                     "not-creator-1",
                     position,
-                    ObjectType.COIN_GOLD
+                    "COIN_GOLD"
             )).thenThrow(new SecurityException(""));
 
             mockMvc.perform(patch("/levels/level-1/objects/1/2")
@@ -475,7 +484,7 @@ public class ObjectLayerControllerTest {
                     "level-1",
                     "creator-1",
                     position,
-                    ObjectType.COIN_GOLD
+                    "COIN_GOLD"
             )).thenThrow(new NoSuchElementException("Not found"));
 
             mockMvc.perform(patch("/levels/level-1/objects/1/2")
@@ -498,7 +507,7 @@ public class ObjectLayerControllerTest {
                     "level-1",
                     "creator-1",
                     position,
-                    ObjectType.COIN_GOLD
+                    "COIN_GOLD"
             )).thenThrow(new IllegalStateException("Level already published"));
 
             mockMvc.perform(patch("/levels/level-1/objects/1/2")
