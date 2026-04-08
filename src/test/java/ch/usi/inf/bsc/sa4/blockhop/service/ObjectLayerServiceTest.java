@@ -451,7 +451,6 @@ public class ObjectLayerServiceTest {
 
             when(levelService.getLevelById("level-1")).thenReturn(level);
 
-            Position position = new Position(1, 1);
             PlacedObject placedObject = new PlacedObject(ObjectType.BOX, ObjectType.NONE);
             assertThrows(IllegalStateException.class, () -> objectLayerService.addObjectToLevel(
                     "level-1",
@@ -477,7 +476,6 @@ public class ObjectLayerServiceTest {
 
             when(levelService.getLevelById("level-1")).thenReturn(level);
 
-            Position position = new Position(1, 1);
             PlacedObject placedObject = new PlacedObject(ObjectType.BOX, ObjectType.NONE);
             assertThrows(SecurityException.class, () -> objectLayerService.addObjectToLevel(
                     "level-1",
@@ -841,16 +839,18 @@ public class ObjectLayerServiceTest {
 
             when(levelService.getLevelById("level-1")).thenReturn(level);
 
-            ObjectLayer updatedObjectLayer = objectLayerService.updateObjectPropertyForLevel(
+            PlacedObject updatedObject = objectLayerService.updateObjectPropertyForLevel(
                     "level-1",
                     "creator-1",
                     1,
                     1,
-                    ObjectType.COIN_GOLD
+                    "COIN_GOLD"
             );
 
-            assertNotEquals(objectLayer.getObjectAt(position), updatedObjectLayer.getObjectAt(position));
+            assertNotEquals(objectLayer.getObjectAt(position), updatedObject);
+            assertEquals(new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD), updatedObject);
             verify(levelRepository).save(level);
+
         }
 
         @Test
@@ -874,7 +874,7 @@ public class ObjectLayerServiceTest {
                     "not-creator-1",
                     1,
                     1,
-                    ObjectType.COIN_GOLD
+                    "COIN_GOLD"
             ));
         }
 
@@ -900,7 +900,7 @@ public class ObjectLayerServiceTest {
                     "creator-1",
                     1,
                     1,
-                    ObjectType.COIN_GOLD
+                    "COIN_GOLD"
             ));
         }
 
@@ -911,13 +911,13 @@ public class ObjectLayerServiceTest {
 
             assertThrows(
                     NoSuchElementException.class,
-                    () -> objectLayerService.updateObjectPropertyForLevel(
-                            "missing-level",
-                            "creator-1",
-                            1,
-                            1,
-                            ObjectType.COIN_GOLD
-                    )
+                () -> objectLayerService.updateObjectPropertyForLevel(
+                        "missing-level",
+                        "creator-1",
+                        1,
+                        1,
+                        "COIN_GOLD"
+                )
             );
         }
 
@@ -937,13 +937,13 @@ public class ObjectLayerServiceTest {
 
             assertThrows(
                     NoSuchElementException.class,
-                    () -> objectLayerService.updateObjectPropertyForLevel(
-                            "level-1",
-                            "creator-1",
-                            1,
-                            1,
-                            ObjectType.COIN_GOLD
-                    )
+                () -> objectLayerService.updateObjectPropertyForLevel(
+                        "level-1",
+                        "creator-1",
+                        1,
+                        1,
+                        "COIN_GOLD"
+                )
             );
         }
 
@@ -965,14 +965,14 @@ public class ObjectLayerServiceTest {
             when(levelService.getLevelById("level-1")).thenReturn(level);
 
             assertThrows(
-                    IllegalArgumentException.class,
-                    () -> objectLayerService.updateObjectPropertyForLevel(
-                            "level-1",
-                            "creator-1",
-                            1,
-                            1,
-                            ObjectType.KEY
-                    )
+                IllegalArgumentException.class,
+                () -> objectLayerService.updateObjectPropertyForLevel(
+                        "level-1",
+                        "creator-1",
+                        1,
+                        1,
+                        "KEY"
+                )
             );
         }
 
@@ -1000,7 +1000,36 @@ public class ObjectLayerServiceTest {
                         "creator-1",
                         256,
                         0,
-                        ObjectType.COIN_GOLD
+                        "COIN_GOLD"
+                )
+            );
+        }
+
+        @Test
+        @DisplayName("updateObjectPropertyForLevel() should throw an IllegalArgumentException for an unknown content string")
+        public void testUpdateObjectPropertyForLevelWithUnknownContentString(){
+            Position position = new Position(1, 1);
+            Level level = new Level(
+                "Test level",
+                "creator-1",
+                "description",
+                new WorldLayer(),
+                new ObjectLayer(Map.of(
+                    position, new PlacedObject(ObjectType.BOX, ObjectType.NONE)
+                )),
+                new ClearCondition()
+            );
+
+            when(levelService.getLevelById("level-1")).thenReturn(level);
+
+            assertThrows(
+                IllegalArgumentException.class,
+                () -> objectLayerService.updateObjectPropertyForLevel(
+                    "level-1",
+                    "creator-1",
+                    1,
+                    1,
+                    "NOT_A_VALID_TYPE"
                 )
             );
         }

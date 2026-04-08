@@ -177,9 +177,8 @@ public class ObjectLayerController {
         OAuth2AuthenticationToken authentication) {
 
         String userId = authentication.getPrincipal().getName();
-        ObjectType newContent = ObjectType.valueOf(dto.newContent());
-        objectLayerService.updateObjectPropertyForLevel(id, userId, x, y, newContent);
-        PlacedObject updatedObject = objectLayerService.getObjectAtForLevel(id, x, y);
+        objectLayerService.updateObjectPropertyForLevel(id, userId, x, y, dto.newContent());
+        PlacedObject updatedObject = objectLayerService.updateObjectPropertyForLevel(id, userId, x, y, dto.newContent());
 
         ObjectLayerObjectDto objectLayerObjectDto = new ObjectLayerObjectDto(
                 x,
