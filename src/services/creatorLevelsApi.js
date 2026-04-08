@@ -12,7 +12,8 @@ async function parseResponse(response, defaultMessage) {
     error.status = response.status;
     throw error;
   }
-  return await response.json();
+  const text = await response.text();
+  return text ? JSON.parse(text) : null;
 }
 
 const fetchOpts = {
@@ -79,9 +80,30 @@ export default {
     const response = await fetch(`${BACKEND_URL}/levels/${levelId}`, {
       method: "PATCH",
       ...fetchOpts,
-      body: JSON.stringify({ title, description, clearCondition }),
+      body: JSON.stringify({ newTitle: title, newDescription: description, newCondition: clearCondition }),
     });
     return parseResponse(response, "Failed to update level");
+  },
+
+
+   /**
+   * Updates the metadata of an existing level.
+   *
+   * @param {string} levelId - the ID of the level to update
+   * @param {Object} blob - the thumbnail
+   * @returns {Promise<Object>} the updated level
+   */
+  async uploadLevelThumbnail(levelId, blob) {
+    const formData = new FormData();
+    formData.append('thumbnail', blob, 'level-thumbnail.png');
+
+    const response = await fetch(`${BACKEND_URL}/levels/${levelId}/thumbnail`, {
+      method: "POST",
+      credentials: "include",
+      body: formData
+    });
+
+    return parseResponse(response, "Failed to upload thumbnail");
   },
 
   /**

@@ -8,8 +8,48 @@ export default function translateLevelToTiledJSON(backendLevel) {
     const width = tiles2D[0].length;
     const flatData = tiles2D.flat();
 
-    const rawObjects = backendLevel.objectLayer.objects || {};
-    const objectsArray = Object.values(rawObjects);
+    const rawObjects = backendLevel.objectLayer.objects || [];
+    const TILE_SIZE = 128;
+    // Maps backend ObjectType → tile GID (tile id + firstgid=1)
+    // Tile IDs come from the tileset defined below in this file.
+    const GID_MAP = {
+        SPAWN:        69,  // Start_Flag     (tile id 68)
+        COIN_BRONZE:  129, // Item_Coin_Bronze (tile id 128)
+        COIN_SILVER:  119, // Item_Coin_Silver (tile id 118)
+        COIN_GOLD:    109, // Item_Coin_Gold   (tile id 108)
+        ENEMY_SLIME:  91,  // Enemy_Slime_Normal (tile id 90)
+        ENEMY_SNAIL:  92,  // Enemy_Snail      (tile id 91)
+        DECORATION:   67,  // Decoration       (tile id 66)
+        DECORATION_2: 77,  // Decoration       (tile id 76)
+        DECORATION_3: 87,  // Decoration       (tile id 86)
+        BOX:          42,  // Box              (tile id 41)
+        EXIT:         116, // Door_Closed      (tile id 115)
+    };
+    const CONTENT_TYPE_MAP = {
+        COIN_BRONZE: 'Item_Coin_Bronze',
+        COIN_SILVER: 'Item_Coin_Silver',
+        COIN_GOLD:   'Item_Coin_Gold',
+    };
+    const objectsArray = rawObjects.map((obj, idx) => {
+        const gid = GID_MAP[obj.type];
+        if (gid === undefined) return null;
+        const tiledObj = {
+            id: idx + 1,
+            name: '',
+            type: '',
+            gid,
+            x: obj.x * TILE_SIZE,
+            y: (obj.y + 1) * TILE_SIZE,
+            width: TILE_SIZE,
+            height: TILE_SIZE,
+            rotation: 0,
+            visible: true,
+        };
+        if (obj.content && obj.content !== 'NONE' && CONTENT_TYPE_MAP[obj.content]) {
+            tiledObj.properties = [{ name: 'Content', type: 'string', value: CONTENT_TYPE_MAP[obj.content] }];
+        }
+        return tiledObj;
+    }).filter(o => o !== null);
 
     return {
         "backgroundcolor": "#000000",

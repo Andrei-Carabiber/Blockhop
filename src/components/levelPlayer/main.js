@@ -74,6 +74,7 @@ var enemies = []; // active enemy sprites
 var shells = []; // active shell sprites
 var doors = []; // door image pairs { bottom, top, x, y, tileSize }
 var damageBodies; // Set of body.id values that deal damage to the player
+var isThumbnailMode = false;
 
 // All mutable boolean / numeric game-state flags live here so they can be
 // passed by reference to extracted mechanics functions.
@@ -97,6 +98,8 @@ const state = {
 var mapDataObj = null;
 
 function preload() {
+
+  this.load.setBaseURL('/');
 
   if (mapDataObj) {
     this.cache.tilemap.add("map", {
@@ -333,6 +336,9 @@ function create() {
 
   // create the player sprite at the spawn point set by Start_Flag (or default)
   player = this.matter.add.sprite(spawn.x, spawn.y, "player");
+
+  if (isThumbnailMode) player.visible = false;
+
   player.setDisplaySize(128, 128); // fit a 128x128 tile
   // No bounce – Mario lands cleanly with no rubber-ball rebound.
   player.setBounce(0);
@@ -581,8 +587,9 @@ function update(time, delta) {
   }
 }
 
-const StartGame = (parent, width, height, mapData) => {
+const StartGame = (parent, width, height, mapData, isThumbnail) => {
   if (mapData) mapDataObj = mapData;
+  isThumbnailMode = isThumbnail;
   return new Phaser.Game({ ...config, parent, width, height });
 };
 

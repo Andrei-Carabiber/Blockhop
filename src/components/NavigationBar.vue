@@ -21,16 +21,15 @@ async function logout() {
       <RouterLink class="text-sm/6 font-semibold text-gray-900" to="/">
         <div class="flex items-center gap-3">
             <img class="h-8 w-auto" src="../assets/icon.png" alt="Blockhop Logo" />
-            <span class="self-center text-xl text-heading font-semibold whitespace-nowrap">Blockhop</span>
+            <span class="self-center text-xl text-heading font-semibold whitespace-nowrap hidden sm:flex">Blockhop</span>
         </div>
       </RouterLink>
       <RouterLink class="text-sm/6 font-semibold text-gray-900" to="/dashboard">Dashboard</RouterLink>
-      <RouterLink class="text-sm/6 font-semibold text-gray-900" to="/editor">Editor</RouterLink>
 
       <RouterLink class="text-sm/6 font-semibold text-gray-900" to="/">
          <button class="flex items-center gap-2" @click="logout">
         <UserCircleIcon class="size-6 text-blue-500" />
-        <span>Hello, {{ store.user?.username }}</span>
+        <span class="hidden md:flex">{{ store.user?.username }}</span>
       </button>
       </RouterLink>
      

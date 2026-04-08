@@ -23,12 +23,8 @@
       <p v-else-if="error" class="error">{{ error }}</p>
 
       <template v-else-if="levels.length > 0">
-        <CreatorLevelList
-          :levels="levels"
-          @publish="handlePublish"
-          @unpublish="handleUnpublish"
-          @edit="handleEdit"
-        />
+        <CreatorLevelList :levels="levels" @publish="handlePublish" @unpublish="handleUnpublish" @edit="handleEdit"
+          @editLayout="handleEditLayout" />
       </template>
       <p v-else>No levels created yet.</p>
     </section>
@@ -39,7 +35,10 @@
 
 <script>
 import CreatorLevelList from '@/components/creator/CreatorLevelList.vue'
-import creatorLevelsApi from '@/services/creatorLevelsApi'
+import { generateThumbnail } from '@/components/levelPlayer/thumbnail';
+import creatorLevelsApi from '@/services/creatorLevelsApi';
+import { getLevelPlayable } from '@/services/publishedLevelsApi';
+import translateLevelToTiledJSON from '@/utils/levelTranslator';
 
 export default {
   components: {
@@ -83,7 +82,7 @@ export default {
     async createNew() {
       this.actionError = ''
       try {
-        const newLevel = await creatorLevelsApi.createLevel('Untitled Level', '', { type: 'NONE', value: 0 })
+        const newLevel = await creatorLevelsApi.createLevel('Untitled Level', '', { type: 'NONE', targetValue: 0 })
         this.$router.push({ name: 'editMetadata', params: { id: newLevel.id } })
       } catch {
         this.actionError = 'Failed to create level.'
@@ -92,9 +91,22 @@ export default {
     async handlePublish(level) {
       this.actionError = ''
       try {
-        await creatorLevelsApi.publishLevel(level.id)
-        await this.loadLevels()
-      } catch {
+        const rawLevel = await getLevelPlayable(level.id);
+        console.log(level.id);
+        const mapData = translateLevelToTiledJSON(rawLevel);
+
+        const blob = await generateThumbnail({
+          width: 1536,
+          height: 768,
+          mapData,
+        });
+        await creatorLevelsApi.uploadLevelThumbnail(level.id, blob);
+
+        await creatorLevelsApi.publishLevel(level.id);
+
+        await this.loadLevels();
+      } catch (error) {
+        console.error(error);
         this.actionError = 'Failed to publish level. Make sure you have completed it first.'
       }
     },
@@ -109,6 +121,9 @@ export default {
     },
     handleEdit(level) {
       this.$router.push({ name: 'editMetadata', params: { id: level.id } })
+    },
+    handleEditLayout(level) {
+      this.$router.push({ name: 'editor', params: { levelId: level.id } })
     },
   },
 }

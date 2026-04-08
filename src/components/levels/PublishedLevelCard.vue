@@ -1,7 +1,6 @@
 <template>
-  <div @click="$emit('select', level.id)"
-       class="cursor-pointer bg-gray-200 p-5 rounded-xl shadow-md">
-    <img v-if="level.thumbnailUrl" :src="level.thumbnailUrl" alt="Level thumbnail"/>
+  <div @click="$emit('select', level.id)" class="cursor-pointer bg-gray-200 p-5 rounded-xl shadow-md">
+    <img class="h-50" v-if="level.thumbnailUrl" :src="level.thumbnailUrl" alt="Level thumbnail" />
 
     <div>
       <div class="flex justify-between pb-4">
@@ -29,6 +28,4 @@ export default {
 }
 </script>
 
-<style scoped>
-
-</style>
+<style scoped></style>

@@ -152,6 +152,7 @@ export default {
           if (existingObject) this.$emit("edit-object", existingObject);
         }
         else {
+          if (this.gidAt(tx, ty) !== 0) return;
           this.$emit("add-object", { x: tx, y: ty, object: this.selectedObject });
         }
       }

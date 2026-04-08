@@ -14,7 +14,7 @@ const emit = defineEmits(['current-active-scene']);
 let game = null;
 
 onMounted(() => {
-    game = StartGame('game-container', props.width, props.height, props.mapData);
+    game = StartGame('game-container', props.width, props.height, props.mapData, false);
 
     // Forward game events up to the parent as Vue emits.
     // Add more EventBus.on() calls here as new events are introduced.

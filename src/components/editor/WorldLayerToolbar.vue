@@ -8,8 +8,26 @@ export default {
   data() {
     return {
       availableTiles: [
-        { gid: 0, name: "erase" },
-        { gid: 1, name: "ground" }
+        { gid: 0,  name: "erase" },
+        { gid: 1,  name: "ground 1" },
+        { gid: 2,  name: "ground 2" },
+        { gid: 3,  name: "ground 3" },
+        { gid: 4,  name: "ground 4" },
+        { gid: 5,  name: "ground 5" },
+        { gid: 6,  name: "ground 6" },
+        { gid: 7,  name: "ground 7" },
+        { gid: 11, name: "ground 8" },
+        { gid: 12, name: "ground 9" },
+        { gid: 13, name: "ground 10" },
+        { gid: 14, name: "ground 11" },
+        { gid: 15, name: "ground 12" },
+        { gid: 16, name: "ground 13" },
+        { gid: 33, name: "ground 14" },
+        { gid: 51, name: "ground 15" },
+        { gid: 52, name: "ground 16" },
+        { gid: 53, name: "ground 17" },
+        { gid: 10, name: "semisolid" },
+        { gid: 61, name: "damage" }
       ]
     }
   },

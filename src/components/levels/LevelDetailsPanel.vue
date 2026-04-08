@@ -4,6 +4,7 @@
       <h1 class="text-4xl">{{ level.title }}</h1>
       <p>Created by: {{level.creatorId}}</p>
     </div>
+    <img class="" v-if="level.thumbnailURL" :src="level.thumbnailURL" alt="Level thumbnail" />
     <p class="text-lg">{{ level.description }}</p>
 
 
@@ -17,7 +18,7 @@
         <span>Clear Rate: {{ (level.clearRate * 100).toFixed(1)}}%</span>
       </div>
 
-      <RouterLink :to="{ path: '/play', query: { id: level.id } }" class="text-3xl p-1 rounded-lg shadow-md bg-gray-400">Play Level</RouterLink>
+      <RouterLink :to="{ name: 'play', params: { id: level.id } }" class="text-3xl p-1 rounded-lg shadow-md bg-gray-400">Play Level</RouterLink>
     </div>
   </div>
 </template>

@@ -20,7 +20,7 @@
 
     <div v-else>
 
-      <div class="list">
+      <div class="list gap-3">
         <PublishedLevelCard
             v-for="level in levels"
             :key="level.id"
@@ -60,7 +60,7 @@ export default {
       }
     },
     goToDetails(id) {
-      this.$router.push({ name: 'about', query: { id } });
+      this.$router.push({ name: 'about', params: { id } });
     },
   },
   mounted() {
