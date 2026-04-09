@@ -167,7 +167,7 @@ public class ObjectLayerService {
     /// @param userId the user ID.
     /// @param x the x coordinate where to place the object.
     /// @param y the y coordinate where to place the object.
-    /// @param placedObject the PlacedObject to be placed.
+    /// @param type the ObjectType of the PlacedObject to be placed.
     /// @throws IllegalArgumentException if the position is invalid (i.e. x and/or y are out of bounds).
     /// @throws SecurityException if the user is not the creator of the level.
     /// @throws IllegalStateException if the level is already published or an object already exists at `position`.
