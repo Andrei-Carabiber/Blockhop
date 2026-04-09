@@ -55,9 +55,7 @@ public class ObjectLayerControllerTest {
             String levelId = "level-1";
             AddObjectDto addObjectDto = new AddObjectDto(1, 1, ObjectType.BOX);
 
-            PlacedObject placedObject = new PlacedObject(addObjectDto.type(), ObjectType.NONE);
-
-            when(objectLayerService.addObjectToLevel(levelId, "user123", addObjectDto.x(), addObjectDto.y(), placedObject))
+            when(objectLayerService.addObjectToLevel(levelId, "user123", addObjectDto.x(), addObjectDto.y(), addObjectDto.type()))
                     .thenReturn(null);
 
             mockMvc.perform(post("/levels/{id}/objects", levelId)
@@ -82,9 +80,7 @@ public class ObjectLayerControllerTest {
         @DisplayName("should return 400 Bad Request if the coordinates are invalid")
         void testAddObjectAtBadRequest() throws Exception {
             String levelId = "level-1";
-            PlacedObject placedObject = new PlacedObject(ObjectType.BOX, ObjectType.NONE);
-
-            when(objectLayerService.addObjectToLevel(levelId, "user123", 300, 1, placedObject))
+            when(objectLayerService.addObjectToLevel(levelId, "user123", 300, 1, ObjectType.BOX))
                     .thenThrow(IllegalArgumentException.class);
 
             mockMvc.perform(post("/levels/{id}/objects", levelId)
@@ -104,9 +100,7 @@ public class ObjectLayerControllerTest {
         @DisplayName("should return 403 Forbidden if the user is not the creator of the level")
         void testAddObjectAtForbidden() throws Exception {
             String levelId = "level-1";
-            PlacedObject placedObject = new PlacedObject(ObjectType.BOX, ObjectType.NONE);
-
-            when(objectLayerService.addObjectToLevel(levelId, "user123", 1, 1, placedObject))
+            when(objectLayerService.addObjectToLevel(levelId, "user123", 1, 1, ObjectType.BOX))
                     .thenThrow(SecurityException.class);
 
             mockMvc.perform(post("/levels/{id}/objects", levelId)
@@ -126,9 +120,7 @@ public class ObjectLayerControllerTest {
         @DisplayName("should return 409 Conflict if the level is already published or if an object already exists at pos")
         void testAddObjectAtConflict() throws Exception {
             String levelId = "level-1";
-            PlacedObject placedObject = new PlacedObject(ObjectType.BOX, ObjectType.NONE);
-
-            when(objectLayerService.addObjectToLevel(levelId, "user123", 1, 1, placedObject))
+            when(objectLayerService.addObjectToLevel(levelId, "user123", 1, 1, ObjectType.BOX))
                     .thenThrow(IllegalStateException.class);
 
             mockMvc.perform(post("/levels/{id}/objects", levelId)

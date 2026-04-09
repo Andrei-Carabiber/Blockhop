@@ -44,9 +44,7 @@ public class ObjectLayerController {
 
         ObjectType objectType = addObjectDto.type();
 
-        PlacedObject placedObject = new PlacedObject(objectType, ObjectType.NONE);
-
-        objectLayerService.addObjectToLevel(id, userId, addObjectDto.x(), addObjectDto.y(), placedObject);
+        objectLayerService.addObjectToLevel(id, userId, addObjectDto.x(), addObjectDto.y(), objectType);
 
         ObjectLayerObjectDto objectLayerObjectDto = new ObjectLayerObjectDto(addObjectDto.x(),
                 addObjectDto.y(),

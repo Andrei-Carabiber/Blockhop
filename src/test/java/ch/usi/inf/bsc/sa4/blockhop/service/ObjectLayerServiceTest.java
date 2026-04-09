@@ -425,11 +425,11 @@ public class ObjectLayerServiceTest {
             when(levelService.getLevelById("level-1")).thenReturn(level);
 
             Position position = new Position(1, 1);
-            PlacedObject placedObject = new PlacedObject(ObjectType.BOX, ObjectType.NONE);
 
-            ObjectLayer updatedObjectLayer = objectLayerService.addObjectToLevel("level-1", "creator", 1, 1, placedObject);
+            ObjectType expectedContent = ObjectType.BOX;
+            ObjectLayer updatedObjectLayer = objectLayerService.addObjectToLevel("level-1", "creator", 1, 1, expectedContent);
             assertNotEquals(updatedObjectLayer, oldObjectLayer);
-            assertEquals(placedObject, updatedObjectLayer.getObjectAt(position));
+            assertEquals(expectedContent, updatedObjectLayer.getObjectAt(position).getType());
             assertEquals(updatedObjectLayer, level.getObjectLayer());
 
             verify(levelRepository).save(level);
@@ -451,13 +451,12 @@ public class ObjectLayerServiceTest {
 
             when(levelService.getLevelById("level-1")).thenReturn(level);
 
-            PlacedObject placedObject = new PlacedObject(ObjectType.BOX, ObjectType.NONE);
             assertThrows(IllegalStateException.class, () -> objectLayerService.addObjectToLevel(
                     "level-1",
                     "creator",
                     1,
                     1,
-                    placedObject
+                    ObjectType.BOX
             ));
             verify(levelRepository, never()).save(any());
         }
@@ -476,13 +475,12 @@ public class ObjectLayerServiceTest {
 
             when(levelService.getLevelById("level-1")).thenReturn(level);
 
-            PlacedObject placedObject = new PlacedObject(ObjectType.BOX, ObjectType.NONE);
             assertThrows(SecurityException.class, () -> objectLayerService.addObjectToLevel(
                     "level-1",
                     "not-creator",
                     1,
                     1,
-                    placedObject
+                    ObjectType.BOX
             ));
             verify(levelRepository, never()).save(any());
         }
@@ -512,13 +510,12 @@ public class ObjectLayerServiceTest {
 
             when(levelService.getLevelById("level-1")).thenReturn(level);
 
-            PlacedObject placedObject = new PlacedObject(ObjectType.BOX, ObjectType.NONE);
             assertThrows(IllegalArgumentException.class, () -> objectLayerService.addObjectToLevel(
                     "level-1",
                     "creator",
                     x,
                     y,
-                    placedObject
+                    ObjectType.BOX
             ));
 
             verify(levelRepository, never()).save(any());
@@ -534,7 +531,7 @@ public class ObjectLayerServiceTest {
                     "creator",
                     0,
                     0,
-                    new PlacedObject(ObjectType.BOX, ObjectType.NONE)
+                    ObjectType.BOX
             ));
         }
     }

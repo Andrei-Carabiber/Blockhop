@@ -173,8 +173,9 @@ public class ObjectLayerService {
     /// @throws IllegalStateException if the level is already published or an object already exists at `position`.
     ///
 
-    public ObjectLayer addObjectToLevel(String levelId, String userId, int x, int y, PlacedObject placedObject) {
+    public ObjectLayer addObjectToLevel(String levelId, String userId, int x, int y, ObjectType type) {
         Level level = checkAndGetLevel(levelId, userId);
+        PlacedObject placedObject = new PlacedObject(type, ObjectType.NONE);
         ObjectLayer updatedObjectLayer = addObject(level.getObjectLayer(), x, y, placedObject);
         level.setObjectLayer(updatedObjectLayer);
 
