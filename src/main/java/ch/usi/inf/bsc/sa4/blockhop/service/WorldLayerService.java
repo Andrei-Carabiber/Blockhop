@@ -7,6 +7,8 @@ import ch.usi.inf.bsc.sa4.blockhop.repository.LevelRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.WorldTileDeleteDTO;
+
 import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.Set;
@@ -158,7 +160,7 @@ public class WorldLayerService {
     /// Clears a tile in the world layer of a specific level.
     ///
     /// @param levelId the id of the level
-    /// @param pos     the position of the tile to clear
+    /// @param dto     a DTO containing the x and y coordinates of the tile to clear
     /// @param userId  the id of the user requesting the operation
     ///
     /// @spec.requires levelId, pos, and userId are not null
@@ -168,15 +170,15 @@ public class WorldLayerService {
     ///
     /// @spec.effects retrieves the level identified by levelId, verifies that the
     ///               userId matches the creator of the level, verifies that the
-    ///               level is not published, clears the tile at position pos in the
-    ///               world layer (setting it to 0), updates the level with the
+    ///               level is not published, clears the tile at the coordinates provided
+    ///               by dto in the world layer (setting it to 0), updates the level with the
     ///               modified world layer, and persists the changes
     ///
     /// @throws NoSuchElementException if the level does not exist
-    /// @throws IllegalArgumentException if pos is invalid
+    /// @throws IllegalArgumentException if the coordinates in dto are invalid
     /// @throws SecurityException if the user is not the creator of the level
     /// @throws IllegalStateException if the level is published
-    public void clearWorldLayerTileForLevel(String levelId, Position pos, String userId) {
+    public void clearWorldLayerTileForLevel(String levelId, WorldTileDeleteDTO dto, String userId) {
 
         Level level = levelRepository.findById(levelId)
                 .orElseThrow(() -> new NoSuchElementException("Level not found"));
@@ -188,6 +190,12 @@ public class WorldLayerService {
         if (level.isPublished()) {
             throw new IllegalStateException("Cannot edit published level");
         }
+
+        Position pos = new Position(dto.getX(), dto.getY());
+        if (!validateCoordinates(pos)) {
+            throw new IllegalArgumentException("Invalid coordinates");
+        }
+
 
         WorldLayer current = level.getWorldLayer();
 

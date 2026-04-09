@@ -1,5 +1,6 @@
 package ch.usi.inf.bsc.sa4.blockhop.service;
 
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.WorldTileDeleteDTO;
 import ch.usi.inf.bsc.sa4.blockhop.model.*;
 import ch.usi.inf.bsc.sa4.blockhop.repository.LevelRepository;
 import org.junit.jupiter.api.DisplayName;
@@ -327,7 +328,7 @@ class WorldLayerServiceTest {
             Mockito.when(levelRepository.findById("id"))
                     .thenReturn(java.util.Optional.of(level));
 
-            service.clearWorldLayerTileForLevel("id", new Position(2, 2), "user");
+            service.clearWorldLayerTileForLevel("id", new WorldTileDeleteDTO(2, 2), "user");
 
             WorldLayer updated = level.getWorldLayer();
 
@@ -346,7 +347,7 @@ class WorldLayerServiceTest {
                     .thenReturn(java.util.Optional.of(level));
 
             assertThrows(SecurityException.class, () ->
-                    service.clearWorldLayerTileForLevel("id", new Position(0, 0), "user"));
+                    service.clearWorldLayerTileForLevel("id", new WorldTileDeleteDTO(0, 0), "user"));
         }
 
         @Test
@@ -360,7 +361,7 @@ class WorldLayerServiceTest {
                     .thenReturn(java.util.Optional.of(level));
 
             assertThrows(IllegalStateException.class, () ->
-                    service.clearWorldLayerTileForLevel("id", new Position(0, 0), "user"));
+                    service.clearWorldLayerTileForLevel("id", new WorldTileDeleteDTO(0, 0), "user"));
         }
     }
 

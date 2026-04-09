@@ -91,7 +91,7 @@ public class WorldLayerController {
         /// Clears a tile in the world layer of an existing unpublished level.
         ///
         /// @param id             the unique ID of the level
-        ///@param dto             the coordinates of the tile to delete
+        /// @param dto            the coordinates of the tile to delete
         /// @param authentication the authentication token used to identify the
         ///                       requesting user
         ///
@@ -107,12 +107,11 @@ public class WorldLayerController {
                         @RequestBody WorldTileDeleteDTO dto,
                         OAuth2AuthenticationToken authentication) {
 
-                Position pos = new Position(dto.getX(), dto.getY());
                 String username = authentication.getPrincipal().getName();
 
                 worldLayerService.clearWorldLayerTileForLevel(
                                 id,
-                                pos,
+                                dto,
                                 username);
 
                 WorldLayer worldLayer = worldLayerService.getWorldLayerForLevel(

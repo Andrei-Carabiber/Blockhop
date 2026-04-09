@@ -2,6 +2,7 @@ package ch.usi.inf.bsc.sa4.blockhop.controller;
 
 
 import ch.usi.inf.bsc.sa4.blockhop.configuration.SecurityConfiguration;
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.WorldTileDeleteDTO;
 import ch.usi.inf.bsc.sa4.blockhop.model.Position;
 import ch.usi.inf.bsc.sa4.blockhop.model.WorldLayer;
 import ch.usi.inf.bsc.sa4.blockhop.service.WorldLayerService;
@@ -224,7 +225,10 @@ public class WorldLayerControllerTest {
         void testDeleteWorldLayerTile200() throws Exception {
             WorldLayer updatedWorldLayer = new WorldLayer();
 
-            doNothing().when(worldLayerService).clearWorldLayerTileForLevel(eq(LEVEL_ID), any(Position.class), eq(USER_ID));
+            doNothing().when(worldLayerService).clearWorldLayerTileForLevel(
+                    eq(LEVEL_ID),
+                    any(WorldTileDeleteDTO.class),
+                    eq(USER_ID));
             when(worldLayerService.getWorldLayerForLevel(LEVEL_ID, USER_ID)).thenReturn(updatedWorldLayer);
 
             mockMvc.perform(delete("/levels/{id}/world-layer/tile", LEVEL_ID)
@@ -240,14 +244,17 @@ public class WorldLayerControllerTest {
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.tiles[5][4]").value(0));
 
-            verify(worldLayerService).clearWorldLayerTileForLevel(eq(LEVEL_ID), any(Position.class), eq(USER_ID));
+            verify(worldLayerService).clearWorldLayerTileForLevel(
+                    eq(LEVEL_ID),
+                    any(WorldTileDeleteDTO.class),
+                    eq(USER_ID));
             verify(worldLayerService).getWorldLayerForLevel(LEVEL_ID, USER_ID);
         }
 
         @Test
         @DisplayName("DELETE /levels/{id}/world-layer/tile should return 403 FORBIDDEN when user is not creator")
         void testDeleteWorldLayerTile403() throws Exception {
-            doThrow(new SecurityException()).when(worldLayerService).clearWorldLayerTileForLevel(eq(LEVEL_ID), any(Position.class), eq(USER_ID));
+            doThrow(new SecurityException()).when(worldLayerService).clearWorldLayerTileForLevel(eq(LEVEL_ID), any(WorldTileDeleteDTO.class), eq(USER_ID));
 
             mockMvc.perform(delete("/levels/{id}/world-layer/tile", LEVEL_ID)
                             .with(csrf())
@@ -261,12 +268,12 @@ public class WorldLayerControllerTest {
                                     """))
                     .andExpect(status().isForbidden());
 
-            verify(worldLayerService).clearWorldLayerTileForLevel(eq(LEVEL_ID), any(Position.class), eq(USER_ID));
+            verify(worldLayerService).clearWorldLayerTileForLevel(eq(LEVEL_ID), any(WorldTileDeleteDTO.class), eq(USER_ID));
         }
 
         @Test
         void testDeleteWorldLayerTile400() throws Exception {
-            doThrow(new IllegalArgumentException()).when(worldLayerService).clearWorldLayerTileForLevel(eq(LEVEL_ID), any(Position.class), eq(USER_ID));
+            doThrow(new IllegalArgumentException()).when(worldLayerService).clearWorldLayerTileForLevel(eq(LEVEL_ID), any(WorldTileDeleteDTO.class), eq(USER_ID));
 
             mockMvc.perform(delete("/levels/{id}/world-layer/tile", LEVEL_ID)
                             .with(csrf())
@@ -280,7 +287,7 @@ public class WorldLayerControllerTest {
                                     """))
                     .andExpect(status().isBadRequest());
 
-            verify(worldLayerService).clearWorldLayerTileForLevel(eq(LEVEL_ID), any(Position.class), eq(USER_ID));
+            verify(worldLayerService).clearWorldLayerTileForLevel(eq(LEVEL_ID),any(WorldTileDeleteDTO.class), eq(USER_ID));
         }
     }
 

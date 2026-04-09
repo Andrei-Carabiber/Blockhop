@@ -12,13 +12,18 @@ public class WorldTileDeleteDTO {
     private int y;
 
 
-    /// Default constructor.
+    /// Constructor with specific coordinates.
     ///
-    /// @spec.requires nothing
+    /// @param x the x-coordinate of the tile
+    /// @param y the y-coordinate of the tile
+    /// @spec.requires x and y are integers
     /// @spec.modifies this
-    /// @spec.effects creates an empty DTO with default coordinates (0,0)
+    /// @spec.effects effects initializes the DTO with the given coordinates
     ///
-    public WorldTileDeleteDTO() {}
+    public WorldTileDeleteDTO(int x, int y) {
+        this.x = x;
+        this.y = y;
+    }
 
     /// Returns the x coordinate.
     ///
@@ -27,6 +32,7 @@ public class WorldTileDeleteDTO {
     /// @spec.effects returns the x coordinate of the tile to delete
     /// @return the x coordinate
     ///
+
     public int getX() {
         return x;
     }
