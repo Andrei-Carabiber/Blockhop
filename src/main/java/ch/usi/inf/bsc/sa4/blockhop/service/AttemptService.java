@@ -52,9 +52,14 @@ public class AttemptService {
     /// @spec.modifies the attempt with the given id, and possibly the level's recompletion flag
     /// @spec.effects sets the attempt as completed, persists it, and updates and persists the level's
     ///               needsRecompletionBeforePublish flag if the creator completed it successfully
-    /// @param attemptId the id of the attempt to complete
-    /// @param level     the level associated with the attempt
-    /// @param endedAt   the time the attempt was completed
+    /// @param attemptId      the id of the attempt to complete
+    /// @param level          the level associated with the attempt
+    /// @param endedAt        the time the attempt was completed
+    /// @param reachedEndGate whether the player reached the end gate
+    /// @param coinsCollected the number of coins collected
+    /// @param snailsKilled   the number of snails killed
+    /// @param slimesKilled   the number of slimes killed
+    /// @param boxesBroken    the number of boxes broken
     /// @return the updated attempt
     /// @throws NoSuchElementException   if the attempt is not found
     /// @throws IllegalArgumentException if the attempt does not belong to the given level
@@ -109,7 +114,23 @@ public class AttemptService {
         return !level.needsRecompletionBeforePublish();
     }
 
-    /// Determines whether an attempt is successful.
+    /// Determines whether an attempt is successful by fetching the associated level
+    /// from the repository. This avoids controllers orchestrating level lookups.
+    ///
+    /// @spec.requires nothing
+    /// @spec.modifies nothing
+    /// @spec.effects returns true if the attempt is completed and satisfies the level's clear condition
+    /// @param attempt the attempt to evaluate
+    /// @return true if the attempt is completed and matches the level's clear condition, false otherwise
+    /// @throws NoSuchElementException if the level associated with the attempt is not found
+    ///
+    public boolean isSuccessful(Attempt attempt) {
+        Level level = levelRepository.findById(attempt.getLevelId())
+                .orElseThrow(() -> new NoSuchElementException("Level not found"));
+        return isSuccessful(attempt, level);
+    }
+
+    /// Determines whether an attempt is successful against a given level.
     ///
     /// @spec.requires nothing
     /// @spec.modifies nothing
@@ -134,7 +155,7 @@ public class AttemptService {
     public boolean matchesClearCondition(Attempt attempt, ClearCondition clearCondition) {
         ClearConditionType type = clearCondition.getType();
         int targetValue = clearCondition.getValue();
-    
+
         return switch (type) {
             case NONE -> true;
             case COLLECT_COINS -> attempt.getCoinsCollected() >= targetValue;
@@ -183,5 +204,4 @@ public class AttemptService {
     public int getLevelsCompletedByUserId(String userId) {
         return attemptRepository.countDistinctLevelsByUserIdAndCompletedTrue(userId).orElse(0);
     }
-
 }

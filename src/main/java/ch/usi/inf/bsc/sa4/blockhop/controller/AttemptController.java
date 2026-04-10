@@ -15,7 +15,6 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 /// REST controller for managing level attempts.
@@ -40,17 +39,26 @@ public class AttemptController {
     }
 
     /// Helper method to map an Attempt domain model to an AttemptDto.
+    /// The isSuccessful check is delegated to AttemptService to keep
+    /// domain logic out of the controller.
     ///
     /// @param attempt the domain model to map
-    /// @return the corresponding Data Transfer Object (DTO) safely wrapping the data
+    /// @return the corresponding Data Transfer Object (DTO)
+    ///
     private AttemptDto toDto(Attempt attempt) {
         return toDto(attempt, true);
     }
 
+    /// Helper method to map an Attempt domain model to an AttemptDto,
+    /// with an explicit reachedEndGate flag.
+    ///
+    /// @param attempt        the domain model to map
+    /// @param reachedEndGate whether the player reached the end gate
+    /// @return the corresponding Data Transfer Object (DTO)
+    ///
     private AttemptDto toDto(Attempt attempt, boolean reachedEndGate) {
-        Level level = this.levelService.getLevelById(attempt.getLevelId());
         return new AttemptDto(
-                Optional.ofNullable(attempt.getId()),
+                java.util.Optional.ofNullable(attempt.getId()),
                 attempt.getUserId(),
                 attempt.getLevelId(),
                 attempt.isCompleted(),
@@ -60,23 +68,22 @@ public class AttemptController {
                 attempt.getSnailsKilled(),
                 attempt.getSlimesKilled(),
                 attempt.getBoxesBroken(),
-                reachedEndGate && this.attemptService.isSuccessful(attempt, level)
+                reachedEndGate && attemptService.isSuccessful(attempt)
         );
     }
 
     /// Starts a new attempt for the specified level.
     ///
-    /// @param id     the ID of the level to attempt
-    /// @param authentication the ID of the user starting the attempt
-    /// @spec.requires !id.isBlank() && !userId.isBlank()
+    /// @param id             the ID of the level to attempt
+    /// @param authentication the OAuth2 authentication token
     /// @return a ResponseEntity containing the created AttemptDto and an HTTP 201 Created status
+    ///
     @PostMapping("/levels/{id}/attempts")
     public ResponseEntity<AttemptDto> startAttempt(
         @PathVariable("id") String id,
         OAuth2AuthenticationToken authentication) {
 
         String userId = authentication.getPrincipal().getName();
-
         Level level = levelService.getLevelById(id);
         Attempt attempt = attemptService.startAttempt(userId, level);
 
@@ -85,10 +92,11 @@ public class AttemptController {
 
     /// Completes a specific attempt.
     ///
-    /// @param id  the ID of the attempt to complete
-    /// @param dto the DTO containing the completion details (e.g., the level ID and end time)
-    /// @spec.requires !id.isBlank()
+    /// @param id             the ID of the attempt to complete
+    /// @param dto            the DTO containing the completion details
+    /// @param authentication the OAuth2 authentication token
     /// @return a ResponseEntity containing the completed AttemptDto and an HTTP 200 OK status
+    ///
     @PostMapping("/attempts/{id}/complete")
     public ResponseEntity<AttemptDto> completeAttempt(
         @PathVariable("id") String id,
@@ -104,10 +112,10 @@ public class AttemptController {
 
     /// Retrieves the current user's attempts for the specified level.
     ///
-    /// @param id     the ID of the level
-    /// @param authentication the ID of the user whose attempts are being requested
-    /// @spec.requires !id.isBlank() && !userId.isBlank()
+    /// @param id             the ID of the level
+    /// @param authentication the OAuth2 authentication token
     /// @return a ResponseEntity containing a list of AttemptDto and an HTTP 200 OK status
+    ///
     @GetMapping("/levels/{id}/attempts/me")
     public ResponseEntity<List<AttemptDto>> getAttemptsForUserAndLevel(
         @PathVariable("id") String id,
@@ -123,16 +131,16 @@ public class AttemptController {
         return ResponseEntity.ok(dtos);
     }
 
-    /// Retrieves the current user's stats
+    /// Retrieves the current user's stats.
     ///
-    /// @param authentication the ID of the user whose stats are being requested
+    /// @param authentication the OAuth2 authentication token
     /// @return a ResponseEntity containing a UserStatsDto and an HTTP 200 OK status
+    ///
     @GetMapping("/stats/me")
     public ResponseEntity<UserStatsDto> getStatsForUser(
-        OAuth2AuthenticationToken authentication
-    ) {
-        String userId = authentication.getPrincipal().getName();
+        OAuth2AuthenticationToken authentication) {
 
+        String userId = authentication.getPrincipal().getName();
         return ResponseEntity.ok(userService.getUserStats(userId));
     }
 }
