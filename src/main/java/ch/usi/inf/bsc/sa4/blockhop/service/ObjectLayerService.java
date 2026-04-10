@@ -43,10 +43,12 @@ public class ObjectLayerService {
     /// @spec.modifies nothing.
     /// @spec.effects Returns `true` if `objectLayer` contains an object at `pos`, `false` otherwise.
     /// @param objectLayer the object layer to inspect.
-    /// @param pos the position to check.
-    /// @return `true` if an object exists at `pos`, `false` otherwise.
-    /// @throws IllegalArgumentException if `pos` is outside the map boundaries.
-    public boolean existsObjectAt(final ObjectLayer objectLayer, final Position pos) {
+    /// @param x the x coordinate to check.
+    /// @param y the y coordinate to check.
+    /// @return `true` if an object exists at `(x, y)`, `false` otherwise.
+    /// @throws IllegalArgumentException if `(x, y)` is outside the map boundaries.
+    public boolean existsObjectAt(final ObjectLayer objectLayer, final int x, final int y) {
+        Position pos = new Position(x, y);
         if (!validateCoordinates(pos)) {
             throw new IllegalArgumentException("Position " + pos + " is outside the map boundaries.");
         }
@@ -88,11 +90,13 @@ public class ObjectLayerService {
     /// @spec.modifies nothing.
     /// @spec.effects Returns a defensive copy of the object stored at `pos` in `objectLayer`.
     /// @param objectLayer the object layer to inspect.
-    /// @param pos the position of the object to retrieve.
-    /// @return a copy of the object stored at `pos`.
-    /// @throws IllegalArgumentException if `pos` is outside the map boundaries.
-    /// @throws NoSuchElementException no object exists at `pos`.
-    public PlacedObject getObjectAt(final ObjectLayer objectLayer, final Position pos){
+    /// @param x the x coordinate of the object to retrieve.
+    /// @param y the y coordinate of the object to retrieve.
+    /// @return a copy of the object stored at position `(x, y)`.
+    /// @throws IllegalArgumentException if `(x, y)` is outside the map boundaries.
+    /// @throws NoSuchElementException no object exists at `(x, y)`.
+    public PlacedObject getObjectAt(final ObjectLayer objectLayer, final int x, final int y){
+        Position pos = new Position(x, y);
         if(!validateCoordinates(pos)){
             throw new IllegalArgumentException("Position " + pos + " is outside the map boundaries.");
         }
@@ -112,15 +116,15 @@ public class ObjectLayerService {
     /// @spec.effects Returns a defensive copy of the object stored at position `pos` in the object layer of the level
     /// identified by `levelId`.
     /// @param levelId the id of the level.
-    /// @param pos the position of the object to retrieve.
-    /// @return a copy of the object stored at `pos` in the given level.
+    /// @param x the x coordinate of the object to retrieve.
+    /// @param y the y coordinate of the object to retrieve.
+    /// @return a copy of the object stored at position `(x, y)` in the given level.
     /// @throws NoSuchElementException if the level does not exist
-    /// or if no object exists at `pos`.
-    /// @throws IllegalArgumentException if `pos` is outside the map boundaries.
-    public PlacedObject getObjectAtForLevel(final String levelId, final Position pos){
+    /// or if no object exists at position `(x, y)`.
+    /// @throws IllegalArgumentException if `(x, y)` is outside the map boundaries.
+    public PlacedObject getObjectAtForLevel(final String levelId, final int x, final int y){
         Level level = levelService.getLevelById(levelId);
-
-        return getObjectAt(level.getObjectLayer(), pos);
+        return getObjectAt(level.getObjectLayer(), x, y);
     }
 
     /* ADD OBJECT */
@@ -130,12 +134,14 @@ public class ObjectLayerService {
     /// @spec.modifies nothing.
     /// @spec.effects Returns a new `ObjectLayer` equal to `objectLayer`, except that it also contains `object` at position `pos`.
     /// @param objectLayer the original object layer.
-    /// @param pos the position where the object must be added.
+    /// @param x the x coordinate where the object must be added.
+    /// @param y the y coordinate where the object must be added.
     /// @param object the object to add.
     /// @return a new object layer containing the added object.
-    /// @throws IllegalArgumentException if `pos` is outside the map boundaries.
-    /// @throws IllegalStateException if an object already exists at `pos`.
-    public ObjectLayer addObject(final ObjectLayer objectLayer, final Position pos, final PlacedObject object) {
+    /// @throws IllegalArgumentException if `(x, y)` is outside the map boundaries.
+    /// @throws IllegalStateException if an object already exists at position `(x, y)`.
+    public ObjectLayer addObject(final ObjectLayer objectLayer, final int x, final int y, final PlacedObject object) {
+        Position pos = new Position(x, y);
         if (!validateCoordinates(pos)) {
             throw new IllegalArgumentException("Position " + pos + " is outside the map boundaries.");
         }
@@ -159,17 +165,18 @@ public class ObjectLayerService {
     /// @spec.effects changes the level 'ObjectLayer' by adding a new 'PlacedObject' at a specific position.
     /// @param levelId the level ID.
     /// @param userId the user ID.
-    /// @param position the position of the placed object.
-    /// @param placedObject the PlacedObject to be placed.
+    /// @param x the x coordinate where to place the object.
+    /// @param y the y coordinate where to place the object.
+    /// @param type the ObjectType of the PlacedObject to be placed.
     /// @throws IllegalArgumentException if the position is invalid (i.e. x and/or y are out of bounds).
     /// @throws SecurityException if the user is not the creator of the level.
     /// @throws IllegalStateException if the level is already published or an object already exists at `position`.
     ///
 
-    public ObjectLayer addObjectToLevel(String levelId, String userId, Position position, PlacedObject placedObject) {
+    public ObjectLayer addObjectToLevel(String levelId, String userId, int x, int y, ObjectType type) {
         Level level = checkAndGetLevel(levelId, userId);
-
-        ObjectLayer updatedObjectLayer = addObject(level.getObjectLayer(), position, placedObject);
+        PlacedObject placedObject = new PlacedObject(type, ObjectType.NONE);
+        ObjectLayer updatedObjectLayer = addObject(level.getObjectLayer(), x, y, placedObject);
         level.setObjectLayer(updatedObjectLayer);
 
         level.setNeedsRecompletionBeforePublish(true);
@@ -187,12 +194,14 @@ public class ObjectLayerService {
     /// @spec.modifies nothing.
     /// @spec.effects Returns a new `ObjectLayer` equal to `objectLayer`, except that the object at `pos` has been removed.
     /// @param objectLayer the original object layer.
-    /// @param pos the position of the object to remove.
-    /// @return a new object layer without the object at `pos`.
-    /// @throws IllegalArgumentException if `pos` is outside the map boundaries.
-    /// @throws NoSuchElementException if no object exists at `pos`.
+    /// @param x the x coordinate of the object to remove.
+    /// @param y the y coordinate of the object to remove.
+    /// @return a new object layer without the object at position `(x, y)`.
+    /// @throws IllegalArgumentException if `(x, y)` is outside the map boundaries.
+    /// @throws NoSuchElementException if no object exists at position `(x, y)`.
     ///
-    public ObjectLayer removeObject(final ObjectLayer objectLayer, final Position pos) {
+    public ObjectLayer removeObject(final ObjectLayer objectLayer, final int x, final int y) {
+        Position pos = new Position(x, y);
         if (!validateCoordinates(pos)) {
             throw new IllegalArgumentException("Position " + pos + " is outside the map boundaries.");
         }
@@ -215,17 +224,17 @@ public class ObjectLayerService {
     /// @spec.effects changes the level 'ObjectLayer' by removing the 'PlacedObject' at the specific position.
     /// @param levelId the level ID.
     /// @param userId the user ID.
-    /// @param position the position of the placed object.
+    /// @param x the x coordinate of the placed object.
+    /// @param y the y coordinate of the placed object.
     /// @return the object layer with the removed object.
     /// @throws IllegalArgumentException if the position is invalid (i.e. x and/or y are out of bounds).
     /// @throws SecurityException if the user is not the creator of the level.
     /// @throws IllegalStateException if the level is already published.
-    /// @throws NoSuchElementException if no object exists at `pos`.
+    /// @throws NoSuchElementException if no object exists at position `(x, y)`.
     ///
-    public ObjectLayer removeObjectFromLevel(String levelId, String userId, Position position) {
+    public ObjectLayer removeObjectFromLevel(String levelId, String userId, int x, int y) {
         Level level = checkAndGetLevel(levelId, userId);
-
-        ObjectLayer updatedObjectLayer = removeObject(level.getObjectLayer(), position);
+        ObjectLayer updatedObjectLayer = removeObject(level.getObjectLayer(), x, y);
         level.setObjectLayer(updatedObjectLayer);
 
         level.setNeedsRecompletionBeforePublish(true);
@@ -269,16 +278,18 @@ public class ObjectLayerService {
     /// Returns a new object layer with the content of the object at the given position updated.
     /// @spec.requires nothing.
     /// @spec.modifies nothing.
-    /// @spec.effects Returns a new `ObjectLayer` equal to `objectLayer`, 
+    /// @spec.effects Returns a new `ObjectLayer` equal to `objectLayer`,
     /// except that the object at `pos` has updated content `content`.
     /// @param objectLayer the original object layer.
-    /// @param pos the position of the object to update.
+    /// @param x the x coordinate of the object to update.
+    /// @param y the y coordinate of the object to update.
     /// @param content the new content of the object.
     /// @return a new object layer containing the updated object.
-    /// @throws IllegalArgumentException if `pos` is outside the map boundaries or
+    /// @throws IllegalArgumentException if `(x, y)` is outside the map boundaries or
     /// if `content` is invalid for that object type.
-    /// @throws NoSuchElementException if no object exists at `pos`.
-    public ObjectLayer updateObjectProperty(final ObjectLayer objectLayer, final Position pos, final ObjectType content) {
+    /// @throws NoSuchElementException if no object exists at position `(x, y)`.
+    public ObjectLayer updateObjectProperty(final ObjectLayer objectLayer, final int x, final int y, final ObjectType content) {
+        Position pos = new Position(x, y);
         if (!validateCoordinates(pos)) {
             throw new IllegalArgumentException("Position " + pos + " is outside the map boundaries.");
         }
@@ -304,25 +315,35 @@ public class ObjectLayerService {
     /// updates the object property at position `pos`, saves the updated level and returns the updated object layer.
     /// @param levelId the id of the level to update.
     /// @param userId the id of the user requesting the update.
-    /// @param pos the position of the object to update.
-    /// @param content the new content of the object.
-    /// @return the updated object layer.
-    /// @throws IllegalArgumentException if `pos` is outside the map boundaries.
-    /// or if `content` is invalid for the object type.
+    /// @param x the x coordinate of the object to update.
+    /// @param y the y coordinate of the object to update.
+    /// @param newContent the new content of the object as a string (must be a valid ObjectType name).
+    /// @return the updated placed object.
+    /// @throws IllegalArgumentException if `(x, y)` is outside the map boundaries,
+    /// or if `newContent` is not a valid ObjectType name,
+    /// or if the content is invalid for the object type.
     /// @throws NoSuchElementException if the level does not exist or if no object exists at `pos`
     /// @throws IllegalStateException if the level is already published
     /// @throws SecurityException if the user is not the creator of the level;
     ///
-    public ObjectLayer updateObjectPropertyForLevel(final String levelId, final String userId,
-        final Position pos, final ObjectType content){
-            Level level = checkAndGetLevel(levelId, userId);
+    public PlacedObject updateObjectPropertyForLevel(final String levelId, final String userId,
+                                                    final int x, final int y, final String newContent){
+            ObjectType content;
+            try{
+                content = ObjectType.valueOf(newContent);
+            } catch(IllegalArgumentException e){
+                throw new IllegalArgumentException("Invalid object content: " + newContent);
+            }
 
-            ObjectLayer updatedLayer = updateObjectProperty(level.getObjectLayer(), pos, content);
-            level.setObjectLayer(updatedLayer);
+        Level level = checkAndGetLevel(levelId, userId);
+        ObjectLayer updatedLayer = updateObjectProperty(level.getObjectLayer(), x, y, content);
+        level.setObjectLayer(updatedLayer);
 
-            level.setNeedsRecompletionBeforePublish(true);
+        level.setNeedsRecompletionBeforePublish(true);
 
-            levelRepository.save(level);
-            return updatedLayer;
-        }
+        levelRepository.save(level);
+
+        Position position = new Position(x,y);
+        return updatedLayer.getObjectAt(position);
+    }
 }

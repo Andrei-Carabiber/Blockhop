@@ -36,18 +36,15 @@ public class ObjectLayerController {
     ///
     @PostMapping("/{id}/objects")
     public ResponseEntity<ObjectLayerObjectDto> postObject(
-        @PathVariable String id,
-        @RequestBody AddObjectDto addObjectDto,
-        OAuth2AuthenticationToken authentication) {
-        Position pos = new Position(addObjectDto.x(), addObjectDto.y());
+            @PathVariable String id,
+            @RequestBody AddObjectDto addObjectDto,
+            OAuth2AuthenticationToken authentication) {
 
         String userId = authentication.getPrincipal().getName();
 
         ObjectType objectType = addObjectDto.type();
 
-        PlacedObject placedObject = new PlacedObject(objectType, ObjectType.NONE);
-
-        objectLayerService.addObjectToLevel(id, userId, pos, placedObject);
+        objectLayerService.addObjectToLevel(id, userId, addObjectDto.x(), addObjectDto.y(), objectType);
 
         ObjectLayerObjectDto objectLayerObjectDto = new ObjectLayerObjectDto(addObjectDto.x(),
                 addObjectDto.y(),
@@ -75,14 +72,13 @@ public class ObjectLayerController {
     ///
     @DeleteMapping("/{id}/objects")
     public ResponseEntity<ObjectLayerObjectDto> deleteObject(
-        @PathVariable String id,
-        @RequestBody RemoveObjectDto removeObjectDto,
-        OAuth2AuthenticationToken authentication) {
-        Position pos = new Position(removeObjectDto.x(), removeObjectDto.y());
+            @PathVariable String id,
+            @RequestBody RemoveObjectDto removeObjectDto,
+            OAuth2AuthenticationToken authentication) {
 
         String userId = authentication.getPrincipal().getName();
 
-        objectLayerService.removeObjectFromLevel(id, userId, pos);
+        objectLayerService.removeObjectFromLevel(id, userId, removeObjectDto.x(), removeObjectDto.y());
 
         ObjectLayerObjectDto objectLayerObjectDto = new ObjectLayerObjectDto(
                 removeObjectDto.x(),
@@ -138,9 +134,8 @@ public class ObjectLayerController {
     ///
     @GetMapping("/{id}/objects/{x}/{y}")
     public ResponseEntity<ObjectLayerObjectDto> getObjectAt(@PathVariable String id, @PathVariable int x, @PathVariable int y){
-        Position pos = new Position(x, y);
 
-        PlacedObject object = objectLayerService.getObjectAtForLevel(id, pos);
+        PlacedObject object = objectLayerService.getObjectAtForLevel(id, x, y);
 
         ObjectLayerObjectDto objectLayerObjectDto = new ObjectLayerObjectDto(
                 x,
@@ -180,10 +175,8 @@ public class ObjectLayerController {
         OAuth2AuthenticationToken authentication) {
 
         String userId = authentication.getPrincipal().getName();
-        Position pos = new Position(x, y);
-        ObjectType newContent = ObjectType.valueOf(dto.newContent());
-        objectLayerService.updateObjectPropertyForLevel(id, userId, pos, newContent);
-        PlacedObject updatedObject = objectLayerService.getObjectAtForLevel(id, pos);
+        objectLayerService.updateObjectPropertyForLevel(id, userId, x, y, dto.newContent());
+        PlacedObject updatedObject = objectLayerService.updateObjectPropertyForLevel(id, userId, x, y, dto.newContent());
 
         ObjectLayerObjectDto objectLayerObjectDto = new ObjectLayerObjectDto(
                 x,
