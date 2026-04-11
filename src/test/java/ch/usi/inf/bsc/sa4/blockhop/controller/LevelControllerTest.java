@@ -24,7 +24,6 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.List;
 import java.util.NoSuchElementException;
-import java.util.Optional;
 
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.verify;
@@ -278,7 +277,7 @@ public class LevelControllerTest {
                             .with(oauth2Login().attributes(attrs -> attrs.put("sub", "User1")))
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(objectMapper.writeValueAsString(createTestUpdateLevelPropertiesDto())))
-                    .andExpect(status().isForbidden());
+                    .andExpect(status().isConflict());
         }
     }
 
@@ -370,7 +369,7 @@ public class LevelControllerTest {
 
             mockMvc.perform(post("/levels/NotPublishable/publish")
                             .with(oauth2Login().attributes(attrs -> attrs.put("sub", "User1"))))
-                    .andExpect(status().isForbidden());
+                    .andExpect(status().isConflict());
         }
     }
 
@@ -419,7 +418,7 @@ public class LevelControllerTest {
 
             mockMvc.perform(post("/levels/NotPublished/unpublish")
                             .with(oauth2Login().attributes(attrs -> attrs.put("sub", "User1"))))
-                    .andExpect(status().isForbidden());
+                    .andExpect(status().isConflict());
         }
     }
 
@@ -433,7 +432,7 @@ public class LevelControllerTest {
             Level testLevel = createTestLevel("testLevel", "User1");
 
             when(levelService.getLevelForPlay(eq("testLevel"), eq("User1")))
-                    .thenReturn(Optional.of(testLevel));
+                    .thenReturn(testLevel);
 
             mockMvc.perform(get("/levels/testLevel/play")
                             .with(oauth2Login().attributes(attrs -> attrs.put("sub", "User1"))))
@@ -445,7 +444,7 @@ public class LevelControllerTest {
         @DisplayName("GET /levels/{id}/play should return 403 FORBIDDEN if access denied")
         void testGetLevelForPlay403() throws Exception {
             when(levelService.getLevelForPlay(eq("ForbiddenLevel"), eq("User2")))
-                    .thenReturn(Optional.empty());
+                    .thenThrow(new SecurityException());
             when(levelService.getLevelById("ForbiddenLevel"))
                     .thenReturn(createTestLevel("ForbiddenLevel", "User1"));
 
@@ -458,7 +457,7 @@ public class LevelControllerTest {
         @DisplayName("GET /levels/{id}/play should return 404 NOT FOUND if level does not exist")
         void testGetLevelForPlay404() throws Exception {
             when(levelService.getLevelForPlay(eq("NoLevel"), eq("User1")))
-                    .thenReturn(Optional.empty());
+                    .thenThrow(new NoSuchElementException());
             when(levelService.getLevelById("NoLevel"))
                     .thenThrow(new NoSuchElementException());
 

@@ -362,11 +362,18 @@ public class LevelService {
     ///
     /// @param levelId the unique identifier of the level to retrieve
     /// @param userId  the unique identifier of the user requesting access
-    /// @return an Optional containing the Level if it exists and is accessible;
-    ///         otherwise, an empty Optional
-    public Optional<Level> getLevelForPlay(String levelId, String userId) {
-        Optional<Level> levelOpt = levelRepository.findById(levelId);
+    /// @return The level is published or the user trying to play it is the creator
+    /// @throws NoSuchElementException if the level does not exist
+    /// @throws SecurityException      if the user is not authorized to access the level
+    public Level getLevelForPlay(String levelId, String userId) {
+        Level level = levelRepository.findById(levelId).orElseThrow(
+                () -> new NoSuchElementException("Level with ID " + levelId + " does not exist")
+        );
 
-        return levelOpt.filter(level -> level.isPublished() || level.getCreatorSwitchId().equals(userId));
+        if (!level.isPublished() && !level.getCreatorSwitchId().equals(userId)) {
+            throw new SecurityException("You do not have permission to play this unpublished level");
+        }
+
+        return level;
     }
 }

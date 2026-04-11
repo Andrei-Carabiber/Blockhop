@@ -568,27 +568,24 @@ class LevelServiceTest {
             sampleLevel.setPublished(true);
             sampleLevel.setNeedsRecompletionBeforePublish(false);
             when(levelRepository.findById(any())).thenReturn(Optional.of(sampleLevel));
-            Optional<Level> result = levelService.getLevelForPlay(sampleLevel.getId(), sampleLevel.getCreatorSwitchId() + "Not owner");
-            assertTrue(result.isPresent());
-            assertEquals(sampleLevel, result.get());
+            Level result = levelService.getLevelForPlay(sampleLevel.getId(), sampleLevel.getCreatorSwitchId() + "Not owner");
+            assertEquals(sampleLevel, result);
         }
 
         @Test
-        @DisplayName("it should return an empty optional when the level is not published and user is not owner")
-        void itReturnsAnEmptyOptionalWhenLevelIsNotPublished() {
+        @DisplayName("it should throw SecurityException when the level is not published and user is not owner")
+        void itThrowsSecurityExceptionWhenLevelIsNotPublished() {
             sampleLevel.setPublished(false);
             sampleLevel.setNeedsRecompletionBeforePublish(false);
             when(levelRepository.findById(any())).thenReturn(Optional.of(sampleLevel));
-            Optional<Level> result = levelService.getLevelForPlay(sampleLevel.getId(), sampleLevel.getCreatorSwitchId() + "Not owner");
-            assertTrue(result.isEmpty());
+            assertThrows(SecurityException.class, () -> levelService.getLevelForPlay(sampleLevel.getId(), sampleLevel.getCreatorSwitchId() + "Not owner"));
         }
 
         @Test
         @DisplayName("it should return an empty optional when level does not exist")
-        void itReturnsAnEmptyOptionalWhenLevelDoesNotExist() {
+        void itThrowsNoSuchElementExceptionWhenLevelDoesNotExist() {
             when(levelRepository.findById(any())).thenReturn(Optional.empty());
-            Optional<Level> result = levelService.getLevelForPlay(sampleLevel.getId(), sampleLevel.getCreatorSwitchId());
-            assertTrue(result.isEmpty());
+            assertThrows(NoSuchElementException.class, () -> levelService.getLevelForPlay(sampleLevel.getId(), sampleLevel.getCreatorSwitchId()));
         }
 
         @Test
@@ -597,9 +594,8 @@ class LevelServiceTest {
             sampleLevel.setPublished(false);
             sampleLevel.setNeedsRecompletionBeforePublish(true);
             when(levelRepository.findById(any())).thenReturn(Optional.of(sampleLevel));
-            Optional<Level> result = levelService.getLevelForPlay(sampleLevel.getId(), sampleLevel.getCreatorSwitchId());
-            assertTrue(result.isPresent());
-            assertEquals(result.get(), sampleLevel);
+            Level result = levelService.getLevelForPlay(sampleLevel.getId(), sampleLevel.getCreatorSwitchId());
+            assertEquals(result, sampleLevel);
         }
 
         @Test
@@ -608,9 +604,8 @@ class LevelServiceTest {
             sampleLevel.setPublished(true);
             sampleLevel.setNeedsRecompletionBeforePublish(false);
             when(levelRepository.findById(any())).thenReturn(Optional.of(sampleLevel));
-            Optional<Level> result = levelService.getLevelForPlay(sampleLevel.getId(), sampleLevel.getCreatorSwitchId());
-            assertTrue(result.isPresent());
-            assertEquals(sampleLevel, result.get());
+            Level result = levelService.getLevelForPlay(sampleLevel.getId(), sampleLevel.getCreatorSwitchId());
+            assertEquals(sampleLevel, result);
         }
     }
 

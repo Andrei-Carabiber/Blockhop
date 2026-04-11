@@ -2,7 +2,6 @@ package ch.usi.inf.bsc.sa4.blockhop.controller;
 
 import java.util.Comparator;
 import java.util.List;
-import java.util.NoSuchElementException;
 import java.util.stream.Collectors;
 
 import ch.usi.inf.bsc.sa4.blockhop.model.*;
@@ -100,7 +99,7 @@ public class LevelController {
     /// Creates a new level based on the provided details.
     ///
     /// @param level a CreateLevelDto containing the level's title, creator ID (authentication),
-    ///                                        description, world layer, object layer, and clear condition
+    ///                                                                                                         description, world layer, object layer, and clear condition
     /// @return ResponseEntity containing a CreateLevelDto representing the newly
     ///         created level
     @PostMapping
@@ -193,22 +192,18 @@ public class LevelController {
     /// - 404 Not Found if not
     @GetMapping("/{id}")
     public ResponseEntity<LevelDetailsDto> getLevel(@PathVariable String id) {
-        try {
-            Level level = levelService.getLevelById(id);
-            return ResponseEntity.ok(toDetails(level));
-        } catch (NoSuchElementException e) {
-            return ResponseEntity.notFound().build();
-        }
+        Level level = levelService.getLevelById(id);
+        return ResponseEntity.ok(toDetails(level));
     }
 
     /// Updates the properties of an existing unpublished level
     ///
     /// @param id  the unique ID of the level to update
     /// @param dto a UpdateLevelPropertiesDto containing:
-    ///                       - authentication: the ID of the user performing the update
-    ///                       - newTitle: the new title for the level
-    ///                       - newDescription: the new description for the level
-    ///                       - newCondition: the new clear condition for the level
+    ///                                                                              - authentication: the ID of the user performing the update
+    ///                                                                              - newTitle: the new title for the level
+    ///                                                                              - newDescription: the new description for the level
+    ///                                                                              - newCondition: the new clear condition for the level
     /// @return ResponseEntity with:
     /// - 200 OK and the updated LevelDetailsDto if the update succeeds
     /// - 403 Forbidden if the user is not the creator or the level is already
@@ -222,22 +217,15 @@ public class LevelController {
 
         String userId = authentication.getPrincipal().getName();
 
-        try {
-            Level success = levelService.updateLevelProperties(
-                    id,
-                    userId,
-                    dto.newTitle(),
-                    dto.newDescription(),
-                    dto.newCondition().type(),
-                    dto.newCondition().targetValue());
+        Level success = levelService.updateLevelProperties(
+                id,
+                userId,
+                dto.newTitle(),
+                dto.newDescription(),
+                dto.newCondition().type(),
+                dto.newCondition().targetValue());
 
-            return ResponseEntity.ok(toDetails(success));
-
-        } catch (NoSuchElementException e) {
-            return ResponseEntity.notFound().build();
-        } catch (SecurityException | IllegalStateException e) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
-        }
+        return ResponseEntity.ok(toDetails(success));
     }
 
     /// Duplicates an existing level for its creator.
@@ -253,16 +241,10 @@ public class LevelController {
             @PathVariable String id,
             OAuth2AuthenticationToken authentication) {
 
-        try {
-            String userId = authentication.getPrincipal().getName();
-            Level original = levelService.getLevelById(id);
-            Level copy = levelService.duplicateOwnLevel(original, userId);
-            return ResponseEntity.status(HttpStatus.CREATED).body(toDetails(copy));
-        } catch (NoSuchElementException e) {
-            return ResponseEntity.notFound().build();
-        } catch (SecurityException e) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
-        }
+        String userId = authentication.getPrincipal().getName();
+        Level original = levelService.getLevelById(id);
+        Level copy = levelService.duplicateOwnLevel(original, userId);
+        return ResponseEntity.status(HttpStatus.CREATED).body(toDetails(copy));
     }
 
     /// Publishes a level, making it visible to all players.
@@ -278,14 +260,9 @@ public class LevelController {
             @PathVariable String id,
             OAuth2AuthenticationToken authentication) {
 
-        try {
-            String userId = authentication.getPrincipal().getName();
-            levelService.publishLevel(id, userId);
-        } catch (IllegalStateException | SecurityException e) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
-        } catch (NoSuchElementException e) {
-            return ResponseEntity.notFound().build();
-        }
+
+        String userId = authentication.getPrincipal().getName();
+        levelService.publishLevel(id, userId);
         return ResponseEntity.ok().build();
     }
 
@@ -302,14 +279,9 @@ public class LevelController {
             @PathVariable String id,
             OAuth2AuthenticationToken authentication) {
 
-        try {
-            String userId = authentication.getPrincipal().getName();
-            levelService.unpublishLevel(id, userId);
-        } catch (NoSuchElementException e) {
-            return ResponseEntity.notFound().build();
-        } catch (SecurityException | IllegalStateException e) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
-        }
+
+        String userId = authentication.getPrincipal().getName();
+        levelService.unpublishLevel(id, userId);
         return ResponseEntity.ok().build();
     }
 
@@ -328,14 +300,10 @@ public class LevelController {
             @RequestParam("thumbnail") MultipartFile thumbnail,
             OAuth2AuthenticationToken authentication) {
 
-        try {
-            String userId = authentication.getPrincipal().getName();
-            levelService.uploadThumbnail(id, userId, thumbnail);
-        } catch (SecurityException | IllegalStateException e) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
-        } catch (NoSuchElementException e) {
-            return ResponseEntity.notFound().build();
-        }
+
+        String userId = authentication.getPrincipal().getName();
+        levelService.uploadThumbnail(id, userId, thumbnail);
+
         return ResponseEntity.ok().build();
     }
 
@@ -355,17 +323,8 @@ public class LevelController {
             @PathVariable String id,
             OAuth2AuthenticationToken authentication) {
 
-        try {
             String userId = authentication.getPrincipal().getName();
-            Level level = levelService.getLevelForPlay(id, userId)
-                    .orElseThrow(() -> {
-                        try {
-                            levelService.getLevelById(id);
-                            return new SecurityException("Level not accessible");
-                        } catch (NoSuchElementException e) {
-                            return new NoSuchElementException("Level not found");
-                        }
-                    });
+            Level level = levelService.getLevelForPlay(id, userId);
 
             List<ObjectLayerObjectDto> objDtos = level.getObjectLayer().getObjects().entrySet().stream()
                     .map(e -> new ObjectLayerObjectDto(
@@ -381,11 +340,5 @@ public class LevelController {
                     clearConditionToClearConditionDTO(level.getClearCondition()));
 
             return ResponseEntity.ok(dto);
-
-        } catch (NoSuchElementException e) {
-            return ResponseEntity.notFound().build();
-        } catch (SecurityException e) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
-        }
     }
 }
