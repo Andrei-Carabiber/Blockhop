@@ -92,6 +92,25 @@ class LevelServiceTest {
             assertEquals(levelToSave, created);
         }
 
+        @Test
+        @DisplayName("it should save and return the new level when giving clearCondition by valid params")
+        void itShouldSaveAndReturnWhenGivingParams(){
+            WorldLayer worldLayer = new WorldLayer();
+            ObjectLayer objectLayer = new ObjectLayer();
+            Level levelToSave = new Level("Title", "User1", "Description", worldLayer, objectLayer, new ClearCondition(ClearConditionType.KILL_ENEMIES, 1));
+            when(levelRepository.save(any(Level.class))).thenReturn(levelToSave);
+            Level created = levelService.createLevel("Title", "User1", "Description", worldLayer, objectLayer, "KILL_ENEMIES", 1);
+            verify(levelRepository).save(any(Level.class));
+            assertEquals(levelToSave, created);
+        }
+
+        @Test
+        @DisplayName("it should throw an exception when giving invalid clearCondition params")
+        void itShouldThrowExceptionWhenGivingInvalidParams() {
+            WorldLayer worldLayer = new WorldLayer();
+            ObjectLayer objectLayer = new ObjectLayer();
+            assertThrows(IllegalArgumentException.class, () -> levelService.createLevel("Title", "User1", "Description", worldLayer, objectLayer, "INVALID", 1));
+        }
     }
 
     @DisplayName("When getting a level by id")
@@ -189,6 +208,35 @@ class LevelServiceTest {
             assertThrows(NoSuchElementException.class, () -> levelService.updateLevelProperties(id, userId, "Title", "Desc", new ClearCondition()));
         }
 
+        @Test
+        @DisplayName("Should work as intended if if level is unpublished, user is not the owner and the clearCondition params are valid")
+        void itShouldWorkAsExpectedWhenParamsAreValid() {
+            String id = "level-123";
+            String userId = "User1";
+            String newTitle = "New Title";
+            String newDescription = "New Description";
+
+            when(levelRepository.save(any(Level.class))).thenReturn(sampleLevel);
+
+            Level updated = levelService.updateLevelProperties(id, userId, newTitle, newDescription, "KILL_ENEMIES", 1);
+
+            assertEquals(updated, sampleLevel);
+            assertEquals(newTitle, sampleLevel.getTitle());
+            assertEquals(newDescription, sampleLevel.getDescription());
+            assertEquals(new ClearCondition(ClearConditionType.KILL_ENEMIES, 1), updated.getClearCondition());
+            verify(levelRepository).save(sampleLevel);
+        }
+
+
+        @Test
+        @DisplayName("Should throw when clear Condition params are invalid")
+        void itShouldThrowWhenParamsAreInvalid() {
+            String id = "level-123";
+            String userId = "User1";
+            String newTitle = "New Title";
+            String newDescription = "New Description";
+            assertThrows(IllegalArgumentException.class, () -> levelService.updateLevelProperties(id, userId, newTitle, newDescription, "INVALID", 1));
+        }
 
     }
 
