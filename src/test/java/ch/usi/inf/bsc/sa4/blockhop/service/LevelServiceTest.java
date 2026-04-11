@@ -59,12 +59,10 @@ class LevelServiceTest {
             ReflectionTestUtils.setField(lowStatLevel, "id", "1");
             ReflectionTestUtils.setField(highStatLevel, "id", "2");
 
-            when(levelRepository.findAllByPublishedTrue()).thenReturn(List.of(lowStatLevel, highStatLevel));
+            when(levelRepository.getLevelsSortedByAttempts())
+                    .thenReturn(List.of(highStatLevel, lowStatLevel));
 
-            when(attemptRepository.countAttemptsByLevelInPeriod(eq(lowStatLevel.getId()), any(), any())).thenReturn(1L);
-            when(attemptRepository.countAttemptsByLevelInPeriod(eq(highStatLevel.getId()), any(), any())).thenReturn(99L);
-
-            List<Level> actual = levelService.getPublishedLevels();
+            List<Level> actual = levelService.getPublishedLevels(LevelSortType.ATTEMPTS, LevelOrderType.DESC);
 
             assertEquals(2, actual.size());
             assertEquals("High", actual.get(0).getTitle());

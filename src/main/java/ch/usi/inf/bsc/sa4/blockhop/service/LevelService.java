@@ -44,6 +44,7 @@ public class LevelService {
         }
     }
 
+
     /// Create a new level.
     ///
     /// @param title          the level title
@@ -77,16 +78,25 @@ public class LevelService {
 
     /// Get all published levels sorted by number of attempts
     ///
+    /// @param sortBy get levels sorted by a criteria
+    /// @param order  sort order (asc or desc)
+    ///
     /// @return list of published levels, sorted by number of attempts
-    public List<Level> getPublishedLevels() {
-        List<Level> published = levelRepository.findAllByPublishedTrue();
-        LocalDateTime startOfTime = LocalDateTime.of(2000, 1, 1, 0, 0);
-        LocalDateTime endOfTime = LocalDateTime.now();
-        return published.stream().sorted((l1, l2) -> {
-            int stats1 = (int) attemptRepository.countAttemptsByLevelInPeriod(l1.getId(), startOfTime, endOfTime);
-            int stats2 = (int) attemptRepository.countAttemptsByLevelInPeriod(l2.getId(), startOfTime, endOfTime);
-            return stats2 - stats1;
-        }).toList();
+    public List<Level> getPublishedLevels(LevelSortType sortBy, LevelOrderType order) {
+        List<Level> levels;
+
+        levels = switch (sortBy) {
+            case RATIO -> levelRepository.getLevelsSortedByRatio();
+            default -> levelRepository.getLevelsSortedByAttempts();
+        };
+
+        List<Level> mutableLevels = new ArrayList<>(levels);
+
+        if (order == LevelOrderType.ASC) {
+            Collections.reverse(mutableLevels);
+        }
+
+        return mutableLevels;
     }
 
     /// Get the full details of a specific level by its ID.

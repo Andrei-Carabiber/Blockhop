@@ -4,10 +4,7 @@ import ch.usi.inf.bsc.sa4.blockhop.configuration.SecurityConfiguration;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.ClearConditionDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.CreateLevelDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.UpdateLevelPropertiesDto;
-import ch.usi.inf.bsc.sa4.blockhop.model.ClearCondition;
-import ch.usi.inf.bsc.sa4.blockhop.model.Level;
-import ch.usi.inf.bsc.sa4.blockhop.model.ObjectLayer;
-import ch.usi.inf.bsc.sa4.blockhop.model.WorldLayer;
+import ch.usi.inf.bsc.sa4.blockhop.model.*;
 import ch.usi.inf.bsc.sa4.blockhop.repository.UserRepository;
 import ch.usi.inf.bsc.sa4.blockhop.service.LevelService;
 import tools.jackson.databind.ObjectMapper;
@@ -127,7 +124,7 @@ public class LevelControllerTest {
     @Test
     @DisplayName("GET /levels should return all published levels with 200 OK")
     void testGetPublishedLevels() throws Exception {
-        when(levelService.getPublishedLevels())
+        when(levelService.getPublishedLevels(LevelSortType.ATTEMPTS, LevelOrderType.DESC))
                 .thenReturn(List.of(
                         createTestLevel("Level1", "User1"),
                         createTestLevel("Level2", "User1")
@@ -141,7 +138,7 @@ public class LevelControllerTest {
                 .andExpect(jsonPath("$[1].title").value("Level2"))
                 .andExpect(jsonPath("$[1].creatorName").value("User1"));
 
-        verify(levelService).getPublishedLevels();
+        verify(levelService).getPublishedLevels(LevelSortType.ATTEMPTS, LevelOrderType.DESC);
     }
 
     @Nested

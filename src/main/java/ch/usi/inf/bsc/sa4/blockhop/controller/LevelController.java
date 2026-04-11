@@ -1,6 +1,5 @@
 package ch.usi.inf.bsc.sa4.blockhop.controller;
 
-import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -127,19 +126,6 @@ public class LevelController {
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
-    private Comparator<LevelSummaryDto> getComparator(LevelSortType sortBy, LevelOrderType order) {
-        Comparator<LevelSummaryDto> comparator;
-        switch (sortBy) {
-            case RATIO -> comparator = Comparator.comparing(LevelSummaryDto::clearRate);
-            default -> comparator = Comparator.comparing(LevelSummaryDto::playersPlayed);
-        }
-
-        return switch (order) {
-            case ASC -> comparator;
-            case DESC -> comparator.reversed();
-        };
-    }
-
     /// Gets all levels (published and unpublished) created by the authenticated user.
     ///
     /// @param authentication the OAuth2 authentication token
@@ -171,14 +157,20 @@ public class LevelController {
     @GetMapping
     public ResponseEntity<List<LevelSummaryDto>> getPublishedLevels(@RequestParam(defaultValue = "ATTEMPTS") LevelSortType sortBy,
                                                                     @RequestParam(defaultValue = "DESC") LevelOrderType order) {
-        List<LevelSummaryDto> summaryList = levelService.getPublishedLevels().stream().map(level -> {
+        List<LevelSummaryDto> summaryList = levelService.getPublishedLevels(sortBy, order).stream().map(level -> {
 
                     LevelService.LevelStats stats = levelService.getLevelStats(level);
 
-                    return new LevelSummaryDto(level.getId(), level.getTitle(), resolveCreatorName(level.getCreatorSwitchId()), level.isPublished(), stats.players(),
-                            stats.playersThatCompleted(), stats.ratio(), level.getThumbnailUrl());
+                    return new LevelSummaryDto(
+                            level.getId(),
+                            level.getTitle(),
+                            resolveCreatorName(level.getCreatorSwitchId()),
+                            level.isPublished(),
+                            stats.players(),
+                            stats.playersThatCompleted(),
+                            stats.ratio(),
+                            level.getThumbnailUrl());
                 })
-                .sorted(getComparator(sortBy, order))
                 .collect(Collectors.toList());
 
         return ResponseEntity.ok(summaryList);
