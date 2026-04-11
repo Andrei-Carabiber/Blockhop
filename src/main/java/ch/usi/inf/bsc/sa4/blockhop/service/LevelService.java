@@ -76,6 +76,21 @@ public class LevelService {
         return levelRepository.save(level);
     }
 
+    /// Create a new level (used from LevelController)
+    ///
+    /// @param title                     the level title
+    /// @param creatorId                 the id of the creator
+    /// @param description               the level description
+    /// @param clearConditionType        the type of the clear condition
+    /// @param clearConditionTargetValue the target value of the clear condition
+    /// @return the newly created Level
+    /// @throws IllegalArgumentException when the clearConditionType is not a valid ClearConditionType
+    public Level createLevel(String title, String creatorId, String description, String clearConditionType, int clearConditionTargetValue) {
+        ClearCondition clearCondition = clearConditionFromParams(clearConditionType, clearConditionTargetValue);
+        Level level = new Level(title, creatorId, description, new WorldLayer(), new ObjectLayer(), clearCondition);
+        return levelRepository.save(level);
+    }
+
     /// Get all published levels sorted by number of attempts
     ///
     /// @param sortBy get levels sorted by a criteria

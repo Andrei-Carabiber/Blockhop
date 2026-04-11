@@ -77,7 +77,7 @@ public class LevelControllerTest {
                 new ClearConditionDto("NONE", 0)
         );
 
-        when(levelService.createLevel(any(), any(), any(), any(), any(), anyString(), anyInt()))
+        when(levelService.createLevel(any(), any(), any(), anyString(), anyInt()))
                 .thenReturn(createTestLevel("Level1", "User1"));
 
         mockMvc.perform(post("/levels")
@@ -94,8 +94,6 @@ public class LevelControllerTest {
                 eq("Level1"),
                 eq("User1"),
                 eq(""),
-                any(WorldLayer.class),
-                any(ObjectLayer.class),
                 eq("NONE"),
                 eq(0));
     }
@@ -111,7 +109,7 @@ public class LevelControllerTest {
         );
 
         when(levelService
-                .createLevel(any(), any(), any(), any(), any(), anyString(), anyInt()))
+                .createLevel(any(), any(), any(), anyString(), anyInt()))
                 .thenThrow(new IllegalArgumentException());
 
         mockMvc.perform(post("/levels")

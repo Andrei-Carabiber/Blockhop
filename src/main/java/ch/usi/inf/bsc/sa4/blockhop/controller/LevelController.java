@@ -112,8 +112,6 @@ public class LevelController {
                 level.title(),
                 userId,
                 level.description(),
-                new WorldLayer(),
-                new ObjectLayer(),
                 level.clearCondition().type(),
                 level.clearCondition().targetValue());
 

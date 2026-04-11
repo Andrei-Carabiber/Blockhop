@@ -92,7 +92,7 @@ class LevelServiceTest {
 
         @Test
         @DisplayName("it should save and return the new level when giving clearCondition by valid params")
-        void itShouldSaveAndReturnWhenGivingParams(){
+        void itShouldSaveAndReturnWhenGivingParams() {
             WorldLayer worldLayer = new WorldLayer();
             ObjectLayer objectLayer = new ObjectLayer();
             Level levelToSave = new Level("Title", "User1", "Description", worldLayer, objectLayer, new ClearCondition(ClearConditionType.KILL_ENEMIES, 1));
@@ -108,6 +108,21 @@ class LevelServiceTest {
             WorldLayer worldLayer = new WorldLayer();
             ObjectLayer objectLayer = new ObjectLayer();
             assertThrows(IllegalArgumentException.class, () -> levelService.createLevel("Title", "User1", "Description", worldLayer, objectLayer, "INVALID", 1));
+        }
+
+        @Test
+        @DisplayName("It should return the level when called without worldLayer and ObjectLayer")
+        void itShouldReturnTheLevelWhenCalledWithoutWorldLayerAndObjectLayer() {
+            when(levelRepository.save(any(Level.class))).thenAnswer(invocation -> invocation.getArgument(0));
+            Level level = levelService.createLevel("Title", "User1", "Description", "KILL_ENEMIES", 1);
+            verify(levelRepository).save(any(Level.class));
+            assertEquals(level, new Level("Title", "User1", "Description", new WorldLayer(), new ObjectLayer(), new ClearCondition(ClearConditionType.KILL_ENEMIES, 1)));
+        }
+
+        @Test
+        @DisplayName("It should throw an exception when called without worldLayer and ObjectLayer and invalid ClearCondition Types")
+        void itShouldThrowExceptionWhenCalledWithoutWorldLayerAndObjectLayerAndInvalidClearConditionValues() {
+            assertThrows(IllegalArgumentException.class, () -> levelService.createLevel("Title", "User1", "Description", "INVALID", 1));
         }
     }
 
@@ -606,7 +621,6 @@ class LevelServiceTest {
             assertEquals(sampleLevel, result);
         }
     }
-
 
 
 }
