@@ -225,11 +225,10 @@ public class WorldLayerControllerTest {
         void testDeleteWorldLayerTile200() throws Exception {
             WorldLayer updatedWorldLayer = new WorldLayer();
 
-            doNothing().when(worldLayerService).clearWorldLayerTileForLevel(
+            when(worldLayerService.clearWorldLayerTileForLevel(
                     eq(LEVEL_ID),
                     any(WorldTileDeleteDTO.class),
-                    eq(USER_ID));
-            when(worldLayerService.getWorldLayerForLevel(LEVEL_ID, USER_ID)).thenReturn(updatedWorldLayer);
+                    eq(USER_ID))).thenReturn(updatedWorldLayer);
 
             mockMvc.perform(delete("/levels/{id}/world-layer/tile", LEVEL_ID)
                             .with(csrf())
@@ -248,7 +247,7 @@ public class WorldLayerControllerTest {
                     eq(LEVEL_ID),
                     any(WorldTileDeleteDTO.class),
                     eq(USER_ID));
-            verify(worldLayerService).getWorldLayerForLevel(LEVEL_ID, USER_ID);
+
         }
 
         @Test
