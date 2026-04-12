@@ -1,35 +1,45 @@
-<script setup>
-import { onMounted, onUnmounted } from 'vue';
+<script>
 import { EventBus } from './levelPlayer/EventBus';
 import StartGame from './levelPlayer/main';
 
-const props = defineProps({
-    width:  { type: Number, default: 1536 },
-    height: { type: Number, default: 768 },
-    mapData:    { type: Object, required: true },
-});
-
-const emit = defineEmits(['current-active-scene']);
-
 let game = null;
 
-onMounted(() => {
-    game = StartGame('game-container', props.width, props.height, props.mapData, false);
+export default {
+  name: 'LevelPlayer',
 
-    // Forward game events up to the parent as Vue emits.
-    // Add more EventBus.on() calls here as new events are introduced.
-    EventBus.on('current-scene-ready', (scene) => emit('current-active-scene', scene));
-});
+  props: {
+    width: { type: Number, default: 1536 },
+    height: { type: Number, default: 768 },
+    mapData: { type: Object, required: true },
+  },
 
-onUnmounted(() => {
+  emits: ['current-active-scene'],
+
+  mounted() {
+    game = StartGame(
+      'game-container',
+      this.width,
+      this.height,
+      this.mapData,
+      false
+    );
+
+    EventBus.on('current-scene-ready', (scene) => {
+      this.$emit('current-active-scene', scene);
+    });
+  },
+
+  unmounted() {
     EventBus.removeAllListeners();
+
     if (game) {
-        game.destroy(true);
-        game = null;
+      game.destroy(true);
+      game = null;
     }
-});
+  },
+};
 </script>
 
 <template>
-    <div id="game-container"></div>
+  <div id="game-container"></div>
 </template>
