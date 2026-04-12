@@ -109,13 +109,9 @@ public class WorldLayerController {
 
                 String username = authentication.getPrincipal().getName();
 
-                worldLayerService.clearWorldLayerTileForLevel(
+                WorldLayer worldLayer = worldLayerService.clearWorldLayerTileForLevel(
                                 id,
                                 dto,
-                                username);
-
-                WorldLayer worldLayer = worldLayerService.getWorldLayerForLevel(
-                                id,
                                 username);
 
                 WorldLayerDTO worldLayerDTO = new WorldLayerDTO(worldLayer.getTiles());

@@ -178,7 +178,7 @@ public class WorldLayerService {
     /// @throws IllegalArgumentException if the coordinates in dto are invalid
     /// @throws SecurityException if the user is not the creator of the level
     /// @throws IllegalStateException if the level is published
-    public void clearWorldLayerTileForLevel(String levelId, WorldTileDeleteDTO dto, String userId) {
+    public WorldLayer clearWorldLayerTileForLevel(String levelId, WorldTileDeleteDTO dto, String userId) {
 
         Level level = levelRepository.findById(levelId)
                 .orElseThrow(() -> new NoSuchElementException("Level not found"));
@@ -205,6 +205,7 @@ public class WorldLayerService {
         level.setNeedsRecompletionBeforePublish(true);
 
         levelRepository.save(level);
+        return updated;
     }
 
     /// Retrieves the world layer of a specific level.
