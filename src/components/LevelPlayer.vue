@@ -28,9 +28,7 @@ export default {
       false
     );
 
-    EventBus.on('current-scene-ready', (scene) => {
-      this.$emit('current-active-scene', scene);
-    });
+    EventBus.on('current-scene-ready', this.onCurrentSceneReady);
   },
 
   unmounted() {
@@ -40,6 +38,12 @@ export default {
       this.game.destroy(true);
       this.game = null;
     }
+  },
+
+  methods: {
+    onCurrentSceneReady(scene) {
+      this.$emit('current-active-scene', scene);
+    },
   },
 };
 </script>
