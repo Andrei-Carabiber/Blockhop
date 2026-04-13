@@ -2,8 +2,6 @@
 import { EventBus } from './levelPlayer/EventBus';
 import StartGame from './levelPlayer/main';
 
-let game = null;
-
 export default {
   name: 'LevelPlayer',
 
@@ -15,8 +13,14 @@ export default {
 
   emits: ['current-active-scene'],
 
+  data() {
+    return {
+      game: null,
+    };
+  },
+
   mounted() {
-    game = StartGame(
+    this.game = StartGame(
       'game-container',
       this.width,
       this.height,
@@ -32,9 +36,9 @@ export default {
   unmounted() {
     EventBus.removeAllListeners();
 
-    if (game) {
-      game.destroy(true);
-      game = null;
+    if (this.game) {
+      this.game.destroy(true);
+      this.game = null;
     }
   },
 };
