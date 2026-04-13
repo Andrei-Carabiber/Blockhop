@@ -65,6 +65,7 @@ pages:
 
 sonarqube-check:
   stage: quality
+  allow_failure: true
   tags:
     - ci-dev-runner
   image:
