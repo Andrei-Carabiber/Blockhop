@@ -11,10 +11,7 @@ const gameScaleHeight = 0.8;
 const width = window.innerWidth * gameScaleWidth;
 const height = window.innerHeight * gameScaleHeight;
 
-  methods: {
-    onSceneReady(scene) {
-      console.log('Scene ready:', scene.scene.key);
-    },
+const COIN_VALUES = { 'Item_Coin_Bronze': 5, 'Item_Coin_Silver': 25, 'Item_Coin_Gold': 100 };
 
 export default {
   components: {
