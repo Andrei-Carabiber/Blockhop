@@ -1,6 +1,7 @@
 package ch.usi.inf.bsc.sa4.blockhop.controller;
 
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.WorldLayerDTO;
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.WorldTileDeleteDTO;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.WorldTileUpdateDTO;
 import ch.usi.inf.bsc.sa4.blockhop.model.Position;
 import ch.usi.inf.bsc.sa4.blockhop.model.WorldLayer;
@@ -90,7 +91,7 @@ public class WorldLayerController {
         /// Clears a tile in the world layer of an existing unpublished level.
         ///
         /// @param id             the unique ID of the level
-        /// @param pos            the position of the tile to clear
+        /// @param dto            the coordinates of the tile to delete
         /// @param authentication the authentication token used to identify the
         ///                       requesting user
         ///
@@ -103,20 +104,18 @@ public class WorldLayerController {
         @DeleteMapping("/levels/{id}/world-layer/tile")
         public ResponseEntity<WorldLayerDTO> clearTileInWorldLayer(
                         @PathVariable String id,
-                        @RequestBody Position pos,
+                        @RequestBody WorldTileDeleteDTO dto,
                         OAuth2AuthenticationToken authentication) {
 
-                worldLayerService.clearWorldLayerTileForLevel(
+                String username = authentication.getPrincipal().getName();
+
+                WorldLayer worldLayer = worldLayerService.clearWorldLayerTileForLevel(
                                 id,
-                                pos,
-                                authentication.getPrincipal().getName());
+                                dto,
+                                username);
 
-                WorldLayer worldLayer = worldLayerService.getWorldLayerForLevel(
-                                id,
-                                authentication.getPrincipal().getName());
+                WorldLayerDTO worldLayerDTO = new WorldLayerDTO(worldLayer.getTiles());
 
-                WorldLayerDTO dto = new WorldLayerDTO(worldLayer.getTiles());
-
-                return ResponseEntity.ok(dto);
+                return ResponseEntity.ok(worldLayerDTO);
         }
 }
