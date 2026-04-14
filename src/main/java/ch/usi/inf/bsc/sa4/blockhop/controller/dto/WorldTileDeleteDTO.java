@@ -11,6 +11,15 @@ public class WorldTileDeleteDTO {
     private int x;
     private int y;
 
+    /// Default constructor.
+    ///
+    /// @spec.requires nothing
+    /// @spec.modifies this
+    /// @spec.effects initializes the DTO with default values
+    ///
+    public WorldTileDeleteDTO() {
+    }
+
 
     /// Constructor with specific coordinates.
     ///
