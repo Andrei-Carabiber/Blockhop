@@ -102,7 +102,7 @@ export default {
     EventBus.on('BoxDestroyed', this.onBoxDestroyed);
     EventBus.on('LevelCompleted', this.onLevelCompleted);
     EventBus.on('Death', this.onDeath);
-    EventBus.on('LevelStarted', this.onStart);d
+    EventBus.on('LevelStarted', this.onStart);
 
     const levelId = this.$route.query.id;
 
