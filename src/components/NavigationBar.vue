@@ -13,17 +13,17 @@
 
       <div class="relative">
         <button
-          class="cursor-pointer text-title rounded px-5 py-2 flex gap-1 hover:bg-sky-100 focus:bg-sky-200 ease-in duration-200 flex items-center gap-2"
-          @focus="showDropdown = true"
-          @blur="showDropdown = false">
+          class="cursor-pointer text-title rounded px-5 py-2 flex gap-1 hover:bg-sky-100 ease-in duration-200 flex items-center gap-2"
+          @mousedown="showDropdown = showDropdown ? false : true">
           <UserCircleIcon class="size-6 text-blue-500" />
           <span class="hidden md:flex">{{ username }}</span>
         </button>
 
-        <div v-if="showDropdown" class="absolute right-0 mt-2 w-30 md:w-48 bg-white rounded-lg shadow-lg">
+        <div v-show="showDropdown" class="absolute right-0 mt-2 w-30 md:w-48 bg-white rounded-lg shadow-lg">
           <button
             class="w-full cursor-pointer text-left px-4 py-2 text-sm hover:bg-gray-100 rounded-lg ease-in duration-200"
-            @mousedown.prevent="logout">
+            @mouseleave="showDropdown = showDropdown ? false : true"
+            @click="logout">
             Logout
           </button>
         </div>
