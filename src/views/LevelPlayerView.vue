@@ -74,7 +74,7 @@ const onBoxDestroyed = (content) => {
 const onLevelCompleted = async () => {
   console.log('Level completed!');
   if (attemptId) {
-    await completeAttempt(route.params.id, attemptId, true, coins.value, snailsKilled, slimesKilled, boxesBroken);
+    await completeAttempt(route.params.id, attemptId, true, coins.value, snailsKilled.value, slimesKilled.value, boxesBroken.value);
   }
 };
 
