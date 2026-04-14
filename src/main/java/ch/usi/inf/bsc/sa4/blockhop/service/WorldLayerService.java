@@ -26,7 +26,6 @@ public class WorldLayerService {
     );
     private final LevelRepository levelRepository;
 
-
     @Autowired
     public WorldLayerService(LevelRepository levelRepository) {
         this.levelRepository = levelRepository;
@@ -223,9 +222,13 @@ public class WorldLayerService {
     /// @throws NoSuchElementException if the level does not exist
     /// @throws SecurityException if access is not allowed
     public WorldLayer getWorldLayerForLevel(String levelId, String userId) {
-
+  
         Level level = levelRepository.findById(levelId)
                 .orElseThrow(() -> new NoSuchElementException("Level not found"));
+        
+        if (level.isPublished()) {
+            throw new IllegalStateException("Level " + levelId + " is already published. Cannot modify the world layer.");
+        }
 
         if (!level.isPublished() && !level.getCreatorSwitchId().equals(userId)) {
             throw new SecurityException("Access denied");
