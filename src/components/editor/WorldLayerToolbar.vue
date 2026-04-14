@@ -42,7 +42,7 @@ export default {
 
 <template>
  <div class="world-layer-toolbar">
-    <h3> World Layer </h3>
+    <h3 class="font-semibold"> World Layer </h3>
     <div class="tiles-buttons">
       <button
         v-for="tile in availableTiles"

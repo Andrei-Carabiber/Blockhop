@@ -1,6 +1,8 @@
 <template>
   <div @click="$emit('select', level.id)" class="cursor-pointer bg-gray-100 p-5 rounded-xl hover:shadow-lg ease-in duration-200">
-    <img class="max-h-100 overflow-x-auto rounded-lg" v-if="level.thumbnailUrl" :src="level.thumbnailUrl" alt="Level thumbnail" />
+    <div class="flex justify-center">
+      <img class="max-h-70 rounded-lg" v-if="level.thumbnailUrl" :src="level.thumbnailUrl" alt="Level thumbnail" />
+    </div>
     <div>
       <div class="flex justify-between pb-4">
         <h3 class="text-2xl font-bold">{{ level.title }}</h3>

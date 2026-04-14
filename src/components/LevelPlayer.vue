@@ -1,35 +1,52 @@
+
+
+<script>
+
+const gameScaleWidth = 0.9;
+const gameScaleHeight = 0.8;
+export default {
+  props: {
+    width:  { type: Number, default: () => window.innerWidth * gameScaleWidth },
+    height: { type: Number, default: () => window.innerHeight * gameScaleHeight },
+    mapData: { type: Object, required: true },
+  }
+}
+</script>
+
 <script setup>
 import { onMounted, onUnmounted } from 'vue';
 import { EventBus } from './levelPlayer/EventBus';
 import StartGame from './levelPlayer/main';
 
-const props = defineProps({
-    width:  { type: Number, default: 1536 },
-    height: { type: Number, default: 768 },
-    mapData:    { type: Object, required: true },
-});
-
+const gameScaleWidth = 0.9;
+const gameScaleHeight = 0.8;
+const props = defineProps();  // inherited from the Options block above
 const emit = defineEmits(['current-active-scene']);
 
 let game = null;
 
 onMounted(() => {
-    game = StartGame('game-container', props.width, props.height, props.mapData, false);
-
-    // Forward game events up to the parent as Vue emits.
-    // Add more EventBus.on() calls here as new events are introduced.
-    EventBus.on('current-scene-ready', (scene) => emit('current-active-scene', scene));
+  game = StartGame('game-container', props.width, props.height, props.mapData, false);
+  window.addEventListener('resize', handleResize);
+  EventBus.on('current-scene-ready', (scene) => emit('current-active-scene', scene));
 });
 
 onUnmounted(() => {
-    EventBus.removeAllListeners();
-    if (game) {
-        game.destroy(true);
-        game = null;
-    }
+  window.removeEventListener('resize', handleResize);
+  EventBus.removeAllListeners();
+  if (game) {
+    game.destroy(true);
+    game = null;
+  }
 });
+
+const handleResize = () => {
+  if (game) {
+    game.scale.resize(window.innerWidth * gameScaleWidth, window.innerHeight * gameScaleHeight);
+  }
+};
 </script>
 
 <template>
-    <div id="game-container"></div>
+  <div id="game-container"></div>
 </template>

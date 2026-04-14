@@ -15,6 +15,12 @@ const clearCondition = ref(null);
 let clearConditionTarget = 0;
 let clearConditionMet = false;
 
+const gameScaleWidth = 0.9;
+const gameScaleHeight = 0.8;
+
+const width = window.innerWidth * gameScaleWidth;
+const height = window.innerHeight * gameScaleHeight;
+
 let attemptId = null;
 const coins = ref(0);
 let snailsKilled;
@@ -133,11 +139,11 @@ onMounted(async () => {
     <div v-else-if="error">{{ error }}</div>
     <div v-else-if="level">
       <div>
-        <p>Clear Condition: {{clearCondition}} | Coins: {{ coins }}</p>
+        <p class="text-center">Clear Condition: {{clearCondition}} | Coins: {{ coins }}</p>
         <LevelPlayer
             @current-active-scene="onSceneReady"
-            :width="1536"
-            :height="768"
+            :width=width
+            :height=height
             :mapData="level"/>
       </div>
     </div>
