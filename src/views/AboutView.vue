@@ -1,5 +1,8 @@
 <template>
-  <RouterLink to="/">Go back</RouterLink>
+  <RouterLink class="w-fit text-title bg-gray-100 rounded px-5 py-2 hover:bg-gray-200 flex gap-1 ease-in duration-200" to="/">
+    <ArrowLeftIcon class="size-6"></ArrowLeftIcon>
+    Go back
+  </RouterLink>
 
   <div class="flex justify-center items-center pt-12">
     <div v-if="loading">Loading level details...</div>
@@ -21,13 +24,15 @@
 
 <script>
 
+import { ArrowLeftIcon } from '@heroicons/vue/24/solid'
 import {getLevelById} from '@/services/publishedLevelsApi';
 import LevelDetailsPanel from '@/components/levels/LevelDetailsPanel.vue';
 
 export default {
   name: 'AboutView',
   components: {
-    LevelDetailsPanel
+    LevelDetailsPanel,
+    ArrowLeftIcon
   },
   data() {
     return {

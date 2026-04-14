@@ -7,10 +7,10 @@
             <span class="self-center text-xl text-heading font-semibold whitespace-nowrap hidden sm:flex">Blockhop</span>
         </div>
       </RouterLink>
-      <RouterLink class="text-sm/6 font-semibold text-gray-900" to="/dashboard">Dashboard</RouterLink>
+      <RouterLink class="text-sm/6 font-semibold text-gray-900 bg-gray-100 rounded px-5 py-2 flex gap-1 hover:bg-gray-200 ease-in duration-200" to="/dashboard">Dashboard</RouterLink>
 
       <RouterLink class="text-sm/6 font-semibold text-gray-900" to="/">
-         <button class="flex items-center gap-2" @click="logout">
+         <button class="text-title rounded px-5 py-2 flex gap-1 hover:bg-sky-100 ease-in duration-200 flex items-center gap-2" @click="logout">
         <UserCircleIcon class="size-6 text-blue-500" />
         <span class="hidden md:flex">{{ username }}</span>
       </button>

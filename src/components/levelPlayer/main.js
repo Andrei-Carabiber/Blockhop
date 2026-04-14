@@ -306,16 +306,22 @@ function create() {
     }
   });
 
-  // create repeating background layers (4 vertically stacked, each 1/4 height)
-  // TileSprite tiles the SOURCE texture, so we use regular images scaled to fit
   var mapWidth = map.widthInPixels;
   var gameHeight = map.heightInPixels;
-  var sliceH = gameHeight / 4;
 
-  createBgRow(this, 0, "bg_layer1", -4, mapWidth, sliceH);
-  createBgRow(this, sliceH, "bg_layer2", -3, mapWidth, sliceH);
-  createBgRow(this, sliceH * 2, "bg_layer3", -2, mapWidth, sliceH);
-  createBgRow(this, sliceH * 3, "bg_layer4", -1, mapWidth, sliceH);
+  if (!isThumbnailMode) {
+    // create repeating background layers (4 vertically stacked, each 1/4 height)
+    // TileSprite tiles the SOURCE texture, so we use regular images scaled to fit
+    var sliceH = gameHeight / 4;
+
+    createBgRow(this, 0, "bg_layer1", -4, mapWidth, sliceH);
+    createBgRow(this, sliceH, "bg_layer2", -3, mapWidth, sliceH);
+    createBgRow(this, sliceH * 2, "bg_layer3", -2, mapWidth, sliceH);
+    createBgRow(this, sliceH * 3, "bg_layer4", -1, mapWidth, sliceH);
+  }
+  else {
+    createBgRow(this, 0, "bg_layer1", -4, mapWidth, gameHeight);
+  }
 
   // set the boundaries of our game world
   this.matter.world.setBounds(

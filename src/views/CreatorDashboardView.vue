@@ -1,6 +1,6 @@
 <template>
   <div class="dashboard">
-    <h1>My Dashboard</h1>
+    <h1 class="font-semibold">My Dashboard</h1>
 
     <section class="stats">
       <div class="stat-item">
@@ -15,8 +15,8 @@
 
     <section class="created-levels">
       <div class="section-header">
-        <h2>My Levels</h2>
-        <button @click="createNew">New Level</button>
+        <h2 class="font-semibold">My Levels</h2>
+        <button class="text-title bg-gray-100 rounded px-5 py-2 flex gap-1 hover:bg-gray-200 ease-in duration-200" @click="createNew">New Level</button>
       </div>
 
       <p v-if="loading">Loading...</p>
@@ -168,15 +168,6 @@ export default {
   justify-content: space-between;
   align-items: center;
   margin-bottom: 1rem;
-}
-
-.section-header button {
-  padding: 0.5rem 1rem;
-  border: 1px solid var(--color-border);
-  border-radius: 4px;
-  cursor: pointer;
-  background: var(--color-text);
-  color: var(--color-background);
 }
 
 .error {
