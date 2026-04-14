@@ -51,7 +51,11 @@ export default {
         </div>
 
         <div class="level-actions">
-          <button type="button" class="btn cursor-pointer ease-in duration-200" @click="$emit('edit', level)">
+          <button v-if="!level.published" type="button" class="btn cursor-pointer ease-in duration-200" @click="$emit('edit', level)">
+            Edit Properties
+          </button>
+
+          <button v-else disabled type="button" class="btn cursor-not-allowed btn bg-gray-200" @click="$emit('edit', level)">
             Edit Properties
           </button>
 
