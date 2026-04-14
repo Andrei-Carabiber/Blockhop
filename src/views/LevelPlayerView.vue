@@ -1,5 +1,5 @@
 <script setup>
-import {ref, onMounted} from 'vue';
+import {ref, onMounted, computed} from 'vue';
 import {useRoute} from 'vue-router';
 import LevelPlayer from '../components/LevelPlayer.vue';
 import {EventBus} from '../components/levelPlayer/EventBus';
@@ -23,9 +23,9 @@ const height = window.innerHeight * gameScaleHeight;
 
 let attemptId = null;
 const coins = ref(0);
-let snailsKilled;
-let slimesKilled;
-let boxesBroken;
+const snailsKilled = ref(0);
+const slimesKilled = ref(0);
+const boxesBroken = ref(0);
 
 const onSceneReady = (scene) => {
   console.log('Scene ready:', scene.scene.key);
@@ -39,10 +39,10 @@ const checkClearCondition = () => {
   let met = false;
   if (type === 'NONE')                met = true;
   else if (type === 'COLLECT_COINS')  met = coins.value >= clearConditionTarget;
-  else if (type === 'KILL_SNAILS')    met = snailsKilled >= clearConditionTarget;
-  else if (type === 'KILL_SLIMES')    met = slimesKilled >= clearConditionTarget;
-  else if (type === 'KILL_ENEMIES')   met = (snailsKilled + slimesKilled) >= clearConditionTarget;
-  else if (type === 'BREAK_BOXES')    met = boxesBroken >= clearConditionTarget;
+  else if (type === 'KILL_SNAILS')    met = snailsKilled.value >= clearConditionTarget;
+  else if (type === 'KILL_SLIMES')    met = slimesKilledsnailsKilled.value >= clearConditionTarget;
+  else if (type === 'KILL_ENEMIES')   met = (snailsKilled.value + slimesKilled.value) >= clearConditionTarget;
+  else if (type === 'BREAK_BOXES')    met = boxesBroken.value >= clearConditionTarget;
   if (met) {
     clearConditionMet = true;
     EventBus.emit('ClearConditionCompleted');
@@ -58,16 +58,16 @@ const onCoinCollected = (coinType) => {
 const onEnemyKilled = (enemyType) => {
   console.log('Enemy killed:', enemyType);
   if (enemyType === "Enemy_Slime_Normal") {
-    slimesKilled++;
+    slimesKilled.value++;
   } else if (enemyType === "Enemy_Snail") {
-    snailsKilled++;
+    snailsKilled.value++;
   }
   checkClearCondition();
 };
 
 const onBoxDestroyed = (content) => {
   console.log('Box destroyed:', content);
-  boxesBroken++;
+  boxesBroken.value++;
   checkClearCondition();
 };
 
@@ -88,9 +88,9 @@ const onDeath = async () => {
 const onStart = async () => {
   console.log("Level started");
   coins.value = 0;
-  snailsKilled = 0;
-  slimesKilled = 0;
-  boxesBroken = 0;
+  snailsKilled.value = 0;
+  slimesKilled.value = 0;
+  boxesBroken.value = 0;
   clearConditionMet = false;
   checkClearCondition(); // handles NONE immediately
   try {
@@ -102,6 +102,17 @@ const onStart = async () => {
   }
 };
 
+const clearConditionCurrentStatus = computed(() => {
+  const type = clearCondition.value;
+
+  if (type === 'NONE')                return "No clear condition.";
+  else if (type === 'COLLECT_COINS')  return `Coins: ${coins.value} / ${clearConditionTarget}`;
+  else if (type === 'KILL_SNAILS')    return `Snails killed: ${snailsKilled.value} / ${clearConditionTarget}`;
+  else if (type === 'KILL_SLIMES')    return `Slimes killed: ${slimesKilled.value} / ${clearConditionTarget}`;
+  else if (type === 'KILL_ENEMIES')   return `Enemies killed: ${snailsKilled.value + slimesKilled.value} / ${clearConditionTarget}`;
+  else if (type === 'BREAK_BOXES')    return `Boxes broken: ${boxesBroken.value} / ${clearConditionTarget}`;
+});
+
 onMounted(async () => {
   EventBus.on('CoinCollected', onCoinCollected);
   EventBus.on('EnemyKilled', onEnemyKilled);
@@ -109,7 +120,6 @@ onMounted(async () => {
   EventBus.on('LevelCompleted', onLevelCompleted);
   EventBus.on('Death', onDeath);
   EventBus.on('LevelStarted', onStart);
-
 
   const levelId = route.params.id;
 
@@ -139,7 +149,7 @@ onMounted(async () => {
     <div v-else-if="error">{{ error }}</div>
     <div v-else-if="level">
       <div>
-        <p class="text-center">Clear Condition: {{clearCondition}} | Coins: {{ coins }}</p>
+        <p class="text-center">Clear Condition: {{clearCondition}} | {{ clearConditionCurrentStatus }}</p>
         <LevelPlayer
             @current-active-scene="onSceneReady"
             :width=width
