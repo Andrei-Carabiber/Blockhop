@@ -1,49 +1,61 @@
-
-
 <script>
-
-const gameScaleWidth = 0.9;
-const gameScaleHeight = 0.8;
-export default {
-  props: {
-    width:  { type: Number, default: () => window.innerWidth * gameScaleWidth },
-    height: { type: Number, default: () => window.innerHeight * gameScaleHeight },
-    mapData: { type: Object, required: true },
-  }
-}
-</script>
-
-<script setup>
-import { onMounted, onUnmounted } from 'vue';
 import { EventBus } from './levelPlayer/EventBus';
 import StartGame from './levelPlayer/main';
 
 const gameScaleWidth = 0.9;
 const gameScaleHeight = 0.8;
-const props = defineProps();  // inherited from the Options block above
-const emit = defineEmits(['current-active-scene']);
 
-let game = null;
 
-onMounted(() => {
-  game = StartGame('game-container', props.width, props.height, props.mapData, false);
-  window.addEventListener('resize', handleResize);
-  EventBus.on('current-scene-ready', (scene) => emit('current-active-scene', scene));
-});
+export default {
+  name: 'LevelPlayer',
 
-onUnmounted(() => {
-  window.removeEventListener('resize', handleResize);
-  EventBus.removeAllListeners();
-  if (game) {
-    game.destroy(true);
-    game = null;
-  }
-});
+  props: {
+    width:  { type: Number, default: () => window.innerWidth * gameScaleWidth },
+    height: { type: Number, default: () => window.innerHeight * gameScaleHeight },
+    mapData: { type: Object, required: true },
+  },
 
-const handleResize = () => {
-  if (game) {
-    game.scale.resize(window.innerWidth * gameScaleWidth, window.innerHeight * gameScaleHeight);
-  }
+  emits: ['current-active-scene'],
+
+  data() {
+    return {
+      game: null,
+    };
+  },
+
+  mounted() {
+    this.game = StartGame(
+      'game-container',
+      this.width,
+      this.height,
+      this.mapData,
+      false
+    );
+
+    window.addEventListener('resize', this.handleResize);
+    EventBus.on('current-scene-ready', this.onCurrentSceneReady);
+  },
+
+  unmounted() {
+    window.removeEventListener('resize', this.handleResize);
+    EventBus.removeAllListeners();
+
+    if (this.game) {
+      this.game.destroy(true);
+      this.game = null;
+    }
+  },
+
+  methods: {
+    onCurrentSceneReady(scene) {
+      this.$emit('current-active-scene', scene);
+    },
+    handleResize() {
+      if (this.game) {
+        this.game.scale.resize(window.innerWidth * gameScaleWidth, window.innerHeight * gameScaleHeight);
+      }
+    }
+  },
 };
 </script>
 
