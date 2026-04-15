@@ -67,10 +67,19 @@ export default {
             Edit Layout
           </button>
           <button
-            v-if="!level.published"
+            v-if="!level.published && level.completedByCreator"
             type="button"
             class="btn cursor-pointer btn-publish ease-in duration-200"
             @click="$emit('publish', level)"
+          >
+            Publish
+          </button>
+          <button
+            v-else-if="!level.published && !level.completedByCreator"
+            type="button"
+            disabled
+            class="btn cursor-not-allowed bg-gray-200"
+            title="Complete the level first to unlock publishing"
           >
             Publish
           </button>

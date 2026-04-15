@@ -244,6 +244,10 @@ function create() {
     if (state.isLevelComplete) return;
     state.isLevelComplete = true;
 
+    // Notify Vue immediately so the attempt is recorded even if the user
+    // navigates away before the door animation finishes.
+    EventBus.emit("LevelCompleted");
+
     // Freeze enemies and shells.
     for (const e of enemies) e.setVelocity(0, 0);
     for (const s of shells) {
@@ -280,7 +284,6 @@ function create() {
           ease: "Quad.easeIn",
           onComplete: () => {
             this.cameras.main.flash(500, 255, 255, 255);
-            this.time.delayedCall(400, () => EventBus.emit("LevelCompleted"));
           },
         });
       },

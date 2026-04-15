@@ -11,7 +11,7 @@
 
       <div class="flex flex-col text-left">
         <span><b>Players played</b>: {{ level.playersPlayed }}</span>
-        <span><b>Clear Rate</b>: {{ (level.clearRate * 100).toFixed(1) }}%</span>
+        <span><b>Clear Rate</b>: {{ level.playersPlayed === 0 ? 'N/A' : (level.clearRate * 100).toFixed(1) + '%' }}</span>
       </div>
     </div>
   </div>
