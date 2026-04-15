@@ -27,18 +27,17 @@ Spring Boot REST API for the BlockHop platformer level editor and player.
 
 ## Configuration
 
-Create `.env` (not committed) with:
+Create a `.env` file in the backend root (not committed) with the following properties:
 
 ```properties
-spring.data.mongodb.uri=mongodb://localhost:27017/blockhop
+MONGODB_URI=mongodb://localhost:27017/blockhop
 
-spring.security.oauth2.client.registration.github.client-id=YOUR_CLIENT_ID
-spring.security.oauth2.client.registration.github.client-secret=YOUR_CLIENT_SECRET
-
-cloudinary.cloud-name=YOUR_CLOUD_NAME
-cloudinary.api-key=YOUR_API_KEY
-cloudinary.api-secret=YOUR_API_SECRET
+CLOUDINARY_CLOUD_NAME=YOUR_CLOUD_NAME
+CLOUDINARY_API_KEY=YOUR_API_KEY
+CLOUDINARY_API_SECRET=YOUR_API_SECRET
 ```
+
+This file is imported by `application.yml` via `spring.config.import` and treated as a `.properties` file.
 
 Then run with the `local` profile active:
 
