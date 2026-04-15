@@ -13,15 +13,15 @@ import org.springframework.context.annotation.Import;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.oauth2Login;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 import java.time.LocalDateTime;
 import java.util.*;
 
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.oauth2Login;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 
 ///
@@ -147,20 +147,21 @@ class AttemptControllerTest {
                 anyBoolean(), anyInt(), anyInt(), anyInt(), anyInt()))
                 .thenReturn(completedAttempt);
 
+        String endTime = START_TIME.plusMinutes(5).toString();
+        String body = "{"
+                + "\"levelId\":\"" + LEVEL_ID + "\","
+                + "\"endedAt\":\"" + endTime + "\","
+                + "\"reachedEndGate\":true,"
+                + "\"coinsCollected\":0,"
+                + "\"snailsKilled\":0,"
+                + "\"slimesKilled\":0,"
+                + "\"boxesBroken\":0"
+                + "}";
+
         mockMvc.perform(post("/attempts/{id}/complete", ATTEMPT_ID)
                         .with(oauth2Login().attributes(attrs -> attrs.put("sub", USER_ID)))
                         .contentType("application/json")
-                        .content("""
-                        {
-                          "levelId": "%s",
-                          "endedAt": "%s",
-                          "reachedEndGate": true,
-                          "coinsCollected": 0,
-                          "snailsKilled": 0,
-                          "slimesKilled": 0,
-                          "boxesBroken": 0
-                        }
-                        """.formatted(LEVEL_ID, START_TIME.plusMinutes(5))))
+                        .content(body))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.completed").value(Boolean.TRUE));
     }
@@ -172,20 +173,21 @@ class AttemptControllerTest {
 
         when(levelService.getLevelById("wrong-level")).thenThrow(new NoSuchElementException("Level not found"));
 
+        String endTime = START_TIME.plusMinutes(5).toString();
+        String body = "{"
+                + "\"levelId\":\"wrong-level\","
+                + "\"endedAt\":\"" + endTime + "\","
+                + "\"reachedEndGate\":false,"
+                + "\"coinsCollected\":0,"
+                + "\"snailsKilled\":0,"
+                + "\"slimesKilled\":0,"
+                + "\"boxesBroken\":0"
+                + "}";
+
         mockMvc.perform(post("/attempts/{id}/complete", ATTEMPT_ID)
                         .with(oauth2Login().attributes(attrs -> attrs.put("sub", USER_ID)))
                         .contentType("application/json")
-                        .content("""
-                        {
-                          "levelId": "wrong-level",
-                          "endedAt": "%s",
-                          "reachedEndGate": false,
-                          "coinsCollected": 0,
-                          "snailsKilled": 0,
-                          "slimesKilled": 0,
-                          "boxesBroken": 0
-                        }
-                        """.formatted(START_TIME.plusMinutes(5))))
+                        .content(body))
                 .andExpect(status().isNotFound());
     }
 
@@ -199,21 +201,22 @@ class AttemptControllerTest {
                 anyInt(), anyInt(), anyInt(), anyInt()))
                 .thenThrow(new IllegalArgumentException("Attempt does not belong to this level"));
 
+        String endTime = START_TIME.plusMinutes(5).toString();
+        String body = "{"
+                + "\"levelId\":\"" + LEVEL_ID + "\","
+                + "\"endedAt\":\"" + endTime + "\","
+                + "\"reachedEndGate\":false,"
+                + "\"coinsCollected\":0,"
+                + "\"snailsKilled\":0,"
+                + "\"slimesKilled\":0,"
+                + "\"boxesBroken\":0"
+                + "}";
+
         mockMvc.perform(post("/attempts/{id}/complete", ATTEMPT_ID)
-                        .with(oauth2Login().attributes(attrs -> attrs.put("sub", USER_ID)))
-                        .contentType("application/json")
-                        .content("""
-                        {
-                          "levelId": "%s",
-                          "endedAt": "%s",
-                          "reachedEndGate": false,
-                          "coinsCollected": 0,
-                          "snailsKilled": 0,
-                          "slimesKilled": 0,
-                          "boxesBroken": 0
-                        }
-                        """.formatted(LEVEL_ID, START_TIME.plusMinutes(5))))
-                .andExpect(status().isBadRequest());
+                .with(oauth2Login().attributes(attrs -> attrs.put("sub", USER_ID)))
+                .contentType("application/json")
+                .content(body))                .
+                andExpect(status().isBadRequest());
     }
 
     @Test
