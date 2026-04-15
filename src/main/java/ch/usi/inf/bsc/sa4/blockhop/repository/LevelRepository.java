@@ -39,7 +39,7 @@ public interface LevelRepository extends MongoRepository<Level, String> {
     @Aggregation(pipeline = {
             "{ $match: { 'published': true } }",
             "{ $lookup: { from: 'attempts', localField: '_id', foreignField: 'levelId', as: 'attempts' } }",
-            "{ $addFields: { attemptCount: { $size: '$attempts' } } }",
+            "{ $addFields: { attemptCount: { $size: { $setUnion: '$attempts.userId' } } } }",
             "{ $sort: { attemptCount: -1 } }"
     })
     List<Level> getLevelsSortedByAttempts();
