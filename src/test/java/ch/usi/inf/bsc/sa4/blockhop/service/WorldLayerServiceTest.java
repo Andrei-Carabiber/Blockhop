@@ -285,7 +285,7 @@ class WorldLayerServiceTest {
         }
 
         @Test
-        @DisplayName("getWorldLayerForLevel returns layer if published")
+        @DisplayName("getWorldLayerForLevel does not return layer if published")
         void getWorldLayerPublished() {
 
             Level level = createLevel("owner");
@@ -294,9 +294,7 @@ class WorldLayerServiceTest {
             Mockito.when(levelRepository.findById("id"))
                     .thenReturn(java.util.Optional.of(level));
 
-            WorldLayer result = service.getWorldLayerForLevel("id", "otherUser");
-
-            assertNotNull(result);
+            assertThrows(IllegalStateException.class, () -> service.getWorldLayerForLevel("id", "otherUser"));
         }
 
         @Test
