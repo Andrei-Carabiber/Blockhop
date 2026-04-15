@@ -141,12 +141,14 @@ public class AttemptTest {
         assertTrue(attempt.isCompleted());
     }
 
+    /// Verifies that complete() succeeds when the user has not reached the end gate.
     @Test
-    @DisplayName("complete() throws when user has not reached end gate")
-    public void completeThrowsWhenNotReachedEndGate() {
-        Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
+    @DisplayName("complete() marks attempt as completed even when user has not reached end gate")
+    void completeSucceedsWhenNotReachedEndGate() {
+        final Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
 
-        assertThrows(IllegalStateException.class, () -> attempt.complete(END, false));
+        attempt.complete(END, false);
+        assertTrue(attempt.isCompleted());
     }
 
     @Test

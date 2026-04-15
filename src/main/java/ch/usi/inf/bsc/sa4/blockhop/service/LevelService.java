@@ -218,7 +218,9 @@ public class LevelService {
     /// @param level the level for which you want to get the statistics
     /// @return an object that has these 3 statistics
     public LevelStats getLevelStats(Level level) {
-        LocalDateTime startOfTime = LocalDateTime.of(2000, 1, 1, 0, 0);
+        LocalDateTime startOfTime = level.getLastPublishedAt() != null
+                ? level.getLastPublishedAt()
+                : LocalDateTime.of(2000, 1, 1, 0, 0);
         LocalDateTime endOfTime = LocalDateTime.now(java.time.ZoneOffset.UTC);
 
         Integer players = attemptRepository.countDistinctPlayersByLevelInPeriod(level.getId(), startOfTime, endOfTime);
@@ -260,6 +262,7 @@ public class LevelService {
         }
 
         level.setPublished(true);
+        level.setLastPublishedAt(LocalDateTime.now(java.time.ZoneOffset.UTC));
         levelRepository.save(level);
         return level;
     }

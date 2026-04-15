@@ -1,7 +1,9 @@
 package ch.usi.inf.bsc.sa4.blockhop.model;
 
+import java.time.LocalDateTime;
 import java.util.Objects;
 
+import org.jspecify.annotations.Nullable;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.FieldType;
@@ -24,6 +26,7 @@ public class Level {
     private String thumbnailUrl;
     private String thumbnailPublicId;
     private boolean needsRecompletionBeforePublish;
+    private @Nullable LocalDateTime lastPublishedAt;
 
     /// Creates a new Level.
     ///
@@ -46,6 +49,7 @@ public class Level {
         this.thumbnailPublicId = "";
         this.published = false;
         this.needsRecompletionBeforePublish = true;
+        this.lastPublishedAt = null;
     }
 
     /// Returns the id of the level.
@@ -206,6 +210,20 @@ public class Level {
     /// Set if the level needs to be recompleted before being able to publish it
     public void setNeedsRecompletionBeforePublish(boolean needsRecompletionBeforePublish) {
         this.needsRecompletionBeforePublish = needsRecompletionBeforePublish;
+    }
+
+    /// Returns the timestamp of the last time this level was published.
+    ///
+    /// @return the last published timestamp, or null if never published
+    public @Nullable LocalDateTime getLastPublishedAt() {
+        return lastPublishedAt;
+    }
+
+    /// Sets the timestamp of the last time this level was published.
+    ///
+    /// @param lastPublishedAt the timestamp to set
+    public void setLastPublishedAt(LocalDateTime lastPublishedAt) {
+        this.lastPublishedAt = lastPublishedAt;
     }
 
     /// Returns whether the level can be published. A level is publishable if it is

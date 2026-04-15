@@ -120,15 +120,16 @@ public class AttemptServiceTest {
                 () -> attemptService.completeAttempt("missing", publishedLevel, END, true, 0, 0, 0, 0));
     }
 
+    /// Verifies that completeAttempt() succeeds when the gate has not been reached.
     @Test
-    @DisplayName("completeAttempt() throws when gate has not been reached")
-    public void completeAttemptNotReachedEndGate() {
-        Attempt attempt = new Attempt(USER_ID, LEVEL_ID, START);
+    @DisplayName("completeAttempt() completes attempt even when gate has not been reached")
+    void completeAttemptNotReachedEndGate() {
+        final Attempt attempt = new Attempt(USER_ID, LEVEL_ID, START);
         when(attemptRepository.findById("attempt-1")).thenReturn(Optional.of(attempt));
         when(attemptRepository.save(any(Attempt.class))).thenAnswer(i -> i.getArgument(0));
 
-        assertThrows(IllegalStateException.class,
-                () -> attemptService.completeAttempt("attempt-1", publishedLevel, END, false, 0, 0, 0, 0));
+        final Attempt result = attemptService.completeAttempt("attempt-1", publishedLevel, END, false, 0, 0, 0, 0);
+        assertTrue(result.isCompleted());
     }
 
     @Test

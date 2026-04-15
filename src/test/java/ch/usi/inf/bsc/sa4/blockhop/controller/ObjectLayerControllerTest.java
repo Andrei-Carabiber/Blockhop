@@ -5,7 +5,6 @@ import ch.usi.inf.bsc.sa4.blockhop.controller.dto.AddObjectDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.RemoveObjectDto;
 import ch.usi.inf.bsc.sa4.blockhop.model.ObjectType;
 import ch.usi.inf.bsc.sa4.blockhop.model.PlacedObject;
-import ch.usi.inf.bsc.sa4.blockhop.model.Position;
 import ch.usi.inf.bsc.sa4.blockhop.model.ObjectLayer;
 import ch.usi.inf.bsc.sa4.blockhop.service.LevelService;
 import ch.usi.inf.bsc.sa4.blockhop.service.ObjectLayerService;
