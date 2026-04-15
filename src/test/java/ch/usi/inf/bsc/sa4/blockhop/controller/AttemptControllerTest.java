@@ -74,7 +74,7 @@ class AttemptControllerTest {
         when(mockLevel.getId()).thenReturn(LEVEL_ID);
 
         inProgressAttempt = new Attempt(USER_ID, LEVEL_ID, START_TIME);
-        completedAttempt = new Attempt(USER_ID, LEVEL_ID, true, START_TIME, Optional.of(START_TIME.plusMinutes(5)));
+        completedAttempt = new Attempt(USER_ID, LEVEL_ID, Boolean.TRUE, START_TIME, Optional.of(START_TIME.plusMinutes(5)));
     }
 
     @Test
@@ -86,9 +86,9 @@ class AttemptControllerTest {
         mockMvc.perform(post("/levels/{id}/attempts", LEVEL_ID)
                         .with(oauth2Login().attributes(attrs -> attrs.put("sub", USER_ID))))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.userId").value(USER_ID)) // Corretto: userId minuscolo per il JSON
-                .andExpect(jsonPath("$.levelId").value(LEVEL_ID)) // Corretto: levelId minuscolo
-                .andExpect(jsonPath("$.completed").value(false)); // Corretto: rimosso Boolean.FALSE
+                .andExpect(jsonPath("$.userId").value(USER_ID))
+                .andExpect(jsonPath("$.levelId").value(LEVEL_ID))
+                .andExpect(jsonPath("$.completed").value(Boolean.FALSE));
     }
 
     @Test
@@ -139,7 +139,7 @@ class AttemptControllerTest {
                         }
                         """.formatted(LEVEL_ID, START_TIME.plusMinutes(5))))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.completed").value(true)); // Corretto: rimosso Boolean.TRUE
+                .andExpect(jsonPath("$.completed").value(Boolean.TRUE));
     }
 
     @Test
@@ -219,7 +219,7 @@ class AttemptControllerTest {
         mockMvc.perform(get("/stats/me")
                         .with(oauth2Login().attributes(attrs -> attrs.put("sub", USER_ID))))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.userId").value(USER_ID)) // Corretto: userId minuscolo
+                .andExpect(jsonPath("$.userId").value(USER_ID))
                 .andExpect(jsonPath("$.levelsPlayed").value(levelsPlayed))
                 .andExpect(jsonPath("$.levelsCompleted").value(levelsCompleted));
     }
