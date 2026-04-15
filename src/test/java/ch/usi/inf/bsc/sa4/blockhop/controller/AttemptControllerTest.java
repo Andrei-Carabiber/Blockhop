@@ -34,10 +34,10 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-/**
- * Unit tests for the AttemptController. Verifies HTTP endpoints for starting,
- * completing, and retrieving attempts.
- */
+///
+///  Unit tests for the AttemptController. Verifies HTTP endpoints for starting,
+/// completing, and retrieving attempts.
+///
 @WebMvcTest(AttemptController.class)
 @DisplayName("The attempt controller")
 @AutoConfigureRestTestClient
@@ -47,27 +47,60 @@ class AttemptControllerTest {
     @Autowired
     private MockMvc mockMvc;
 
+
+///
+/// The service used to manage game attempts.
+///
     @MockitoBean
     private AttemptService attemptService;
 
+///
+/// The service used to handle level logic.
+///
     @MockitoBean
     private LevelService levelService;
 
+///
+/// The service used for user-related operations.
+///
     @MockitoBean
     private UserService userService;
-
+    ///
+    /// A mock attempt that is currently in progress.
+    ///
     private Attempt inProgressAttempt;
+
+    ///
+    /// A mock attempt that has been successfully completed.
+    ///
     private Attempt completedAttempt;
+
+    ///
+    /// A mocked level instance for testing.
+    ///
     private Level mockLevel;
 
+    ///
+    /// The mock user ID.
+    ///
     private static final String USER_ID = "user-123";
+
+    ///
+    ///  The mock level ID.
+    ///
     private static final String LEVEL_ID = "level-456";
+
+    ///
+    /// The mock Attempt ID.
+    ///
     private static final String ATTEMPT_ID = "attempt-789";
+
+    ///
+    /// The  fixed time.
+    ///
     private static final LocalDateTime START_TIME = LocalDateTime.of(2026, 3, 21, 14, 0);
 
-    /**
-     * Initializes mock objects and mock behavior before each test runs.
-     */
+
     @BeforeEach
     void setUp() {
         mockLevel = mock(Level.class);
