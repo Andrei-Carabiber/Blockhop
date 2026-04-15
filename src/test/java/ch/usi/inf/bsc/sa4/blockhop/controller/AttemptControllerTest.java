@@ -86,6 +86,11 @@ class AttemptControllerTest {
     private static final String ATTEMPT_ID = "attempt-789";
 
     ///
+    ///attribute name
+    ///
+    private static final String SUB= "sub";
+
+    ///
     /// The  fixed time.
     ///
     private static final LocalDateTime START_TIME = LocalDateTime.of(2026, 3, 21, 14, 0);
@@ -107,7 +112,7 @@ class AttemptControllerTest {
         when(attemptService.startAttempt(USER_ID, mockLevel)).thenReturn(inProgressAttempt);
 
         mockMvc.perform(post("/levels/{id}/attempts", LEVEL_ID)
-                        .with(oauth2Login().attributes(attrs -> attrs.put("sub", USER_ID))))
+                        .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER_ID))))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.userId").value(USER_ID))
                 .andExpect(jsonPath("$.levelId").value(LEVEL_ID))
@@ -121,7 +126,7 @@ class AttemptControllerTest {
         when(levelService.getLevelById("invalid-id")).thenThrow(new NoSuchElementException("Level not found"));
 
         mockMvc.perform(post("/levels/{id}/attempts", "invalid-id")
-                        .with(oauth2Login().attributes(attrs -> attrs.put("sub", USER_ID))))
+                        .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER_ID))))
                 .andExpect(status().isNotFound());
     }
 
@@ -133,7 +138,7 @@ class AttemptControllerTest {
         when(attemptService.startAttempt(USER_ID, mockLevel)).thenThrow(new IllegalArgumentException("Not published"));
 
         mockMvc.perform(post("/levels/{id}/attempts", LEVEL_ID)
-                        .with(oauth2Login().attributes(attrs -> attrs.put("sub", USER_ID))))
+                        .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER_ID))))
                 .andExpect(status().isBadRequest());
     }
 
@@ -159,7 +164,7 @@ class AttemptControllerTest {
                 + "}";
 
         mockMvc.perform(post("/attempts/{id}/complete", ATTEMPT_ID)
-                        .with(oauth2Login().attributes(attrs -> attrs.put("sub", USER_ID)))
+                        .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER_ID)))
                         .contentType("application/json")
                         .content(body))
                 .andExpect(status().isOk())
@@ -185,7 +190,7 @@ class AttemptControllerTest {
                 + "}";
 
         mockMvc.perform(post("/attempts/{id}/complete", ATTEMPT_ID)
-                        .with(oauth2Login().attributes(attrs -> attrs.put("sub", USER_ID)))
+                        .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER_ID)))
                         .contentType("application/json")
                         .content(body))
                 .andExpect(status().isNotFound());
@@ -213,7 +218,7 @@ class AttemptControllerTest {
                 + "}";
 
         mockMvc.perform(post("/attempts/{id}/complete", ATTEMPT_ID)
-                .with(oauth2Login().attributes(attrs -> attrs.put("sub", USER_ID)))
+                .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER_ID)))
                 .contentType("application/json")
                 .content(body))                .
                 andExpect(status().isBadRequest());
@@ -227,7 +232,7 @@ class AttemptControllerTest {
                 .thenReturn(List.of(inProgressAttempt, completedAttempt));
 
         mockMvc.perform(get("/levels/{id}/attempts/me", LEVEL_ID)
-                        .with(oauth2Login().attributes(attrs -> attrs.put("sub", USER_ID))))
+                        .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER_ID))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(2));
     }
@@ -243,7 +248,7 @@ class AttemptControllerTest {
                 .thenReturn(new UserStatsDto(USER_ID, levelsPlayed, levelsCompleted));
 
         mockMvc.perform(get("/stats/me")
-                        .with(oauth2Login().attributes(attrs -> attrs.put("sub", USER_ID))))
+                        .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER_ID))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.userId").value(USER_ID))
                 .andExpect(jsonPath("$.levelsPlayed").value(levelsPlayed))
