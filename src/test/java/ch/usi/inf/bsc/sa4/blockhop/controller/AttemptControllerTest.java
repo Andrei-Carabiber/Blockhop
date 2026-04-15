@@ -209,7 +209,7 @@ class AttemptControllerTest {
                 anyInt(), anyInt(), anyInt(), anyInt()))
                 .thenThrow(new IllegalArgumentException("Attempt does not belong to this level"));
 
-        String endTime = START_TIME.plusMinutes(5).toString();
+
         final String body = createCompletionBody(LEVEL_ID, START_TIME.plusMinutes(5).toString(), false);
 
         mockMvc.perform(post("/attempts/{id}/complete", ATTEMPT_ID)
