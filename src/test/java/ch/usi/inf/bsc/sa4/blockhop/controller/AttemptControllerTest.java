@@ -74,7 +74,7 @@ class AttemptControllerTest {
         when(mockLevel.getId()).thenReturn(LEVEL_ID);
 
         inProgressAttempt = new Attempt(USER_ID, LEVEL_ID, START_TIME);
-        completedAttempt = new Attempt(USER_ID, LEVEL_ID, Boolean.TRUE, START_TIME, Optional.of(START_TIME.plusMinutes(5)));
+        completedAttempt = new Attempt(USER_ID, LEVEL_ID, true, START_TIME, Optional.of(START_TIME.plusMinutes(5)));
     }
 
     @Test
