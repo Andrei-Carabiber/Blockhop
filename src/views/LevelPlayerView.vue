@@ -110,6 +110,8 @@ export default {
       } catch (err) {
         console.error("Failed to start attempt tracking:", err);
       }
+
+      this.checkClearCondition();
     },
 
     async checkClearCondition() {
