@@ -95,6 +95,27 @@ class AttemptControllerTest {
     ///
     private static final LocalDateTime START_TIME = LocalDateTime.of(2026, 3, 21, 14, 0);
 
+    ///
+    ///Helper method to create a JSON body for completing an attempt.
+    ///
+    ///@param levelId the ID of the level
+    ///@param endedAt the end time as a string
+    ///@param reachedEndGate whether the end gate was reached
+    ///@return a JSON string representation of the request body
+     ///
+
+    private String createCompletionBody(final String levelId, final String endedAt, final boolean reachedEndGate) {
+        return "{"
+                + "\"levelId\":\"" + levelId + "\","
+                + "\"endedAt\":\"" + endedAt + "\","
+                + "\"reachedEndGate\":" + reachedEndGate + ","
+                + "\"coinsCollected\":0,"
+                + "\"snailsKilled\":0,"
+                + "\"slimesKilled\":0,"
+                + "\"boxesBroken\":0"
+                + "}";
+    }
+
 
     @BeforeEach
     void setUp() {
@@ -121,7 +142,7 @@ class AttemptControllerTest {
 
     @Test
     @DisplayName("POST /levels/{id}/attempts - Fails when Level Not Found (404 Not Found)")
-    @WithMockUser("user-123")
+    @WithMockUser(USER_ID)
     void testStartAttemptLevelNotFound() throws Exception {
         when(levelService.getLevelById("invalid-id")).thenThrow(new NoSuchElementException("Level not found"));
 
@@ -132,7 +153,7 @@ class AttemptControllerTest {
 
     @Test
     @DisplayName("POST /levels/{id}/attempts - Fails when Level Not Published (400 Bad Request)")
-    @WithMockUser("user-123")
+    @WithMockUser(USER_ID)
     void testStartAttemptLevelNotPublished() throws Exception {
         when(levelService.getLevelById(LEVEL_ID)).thenReturn(mockLevel);
         when(attemptService.startAttempt(USER_ID, mockLevel)).thenThrow(new IllegalArgumentException("Not published"));
@@ -144,7 +165,7 @@ class AttemptControllerTest {
 
     @Test
     @DisplayName("Complete Attempt - POST /attempts/{id}/complete - Success (200 OK)")
-    @WithMockUser("user-123")
+    @WithMockUser(USER_ID)
     void testCompleteAttemptSuccess() throws Exception {
 
         when(levelService.getLevelById(LEVEL_ID)).thenReturn(mockLevel);
@@ -152,16 +173,7 @@ class AttemptControllerTest {
                 anyBoolean(), anyInt(), anyInt(), anyInt(), anyInt()))
                 .thenReturn(completedAttempt);
 
-        String endTime = START_TIME.plusMinutes(5).toString();
-        String body = "{"
-                + "\"levelId\":\"" + LEVEL_ID + "\","
-                + "\"endedAt\":\"" + endTime + "\","
-                + "\"reachedEndGate\":true,"
-                + "\"coinsCollected\":0,"
-                + "\"snailsKilled\":0,"
-                + "\"slimesKilled\":0,"
-                + "\"boxesBroken\":0"
-                + "}";
+        final String body = createCompletionBody(LEVEL_ID, START_TIME.plusMinutes(5).toString(), true);
 
         mockMvc.perform(post("/attempts/{id}/complete", ATTEMPT_ID)
                         .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER_ID)))
@@ -173,21 +185,12 @@ class AttemptControllerTest {
 
     @Test
     @DisplayName("POST /attempts/{id}/complete - Fails when Level Not Found (404 Not Found)")
-    @WithMockUser("user-123")
+    @WithMockUser(USER_ID)
     void testCompleteAttemptLevelNotFound() throws Exception {
 
         when(levelService.getLevelById("wrong-level")).thenThrow(new NoSuchElementException("Level not found"));
 
-        String endTime = START_TIME.plusMinutes(5).toString();
-        String body = "{"
-                + "\"levelId\":\"wrong-level\","
-                + "\"endedAt\":\"" + endTime + "\","
-                + "\"reachedEndGate\":false,"
-                + "\"coinsCollected\":0,"
-                + "\"snailsKilled\":0,"
-                + "\"slimesKilled\":0,"
-                + "\"boxesBroken\":0"
-                + "}";
+        final String body = createCompletionBody("wrong-level", START_TIME.plusMinutes(5).toString(), false);
 
         mockMvc.perform(post("/attempts/{id}/complete", ATTEMPT_ID)
                         .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER_ID)))
@@ -198,7 +201,7 @@ class AttemptControllerTest {
 
     @Test
     @DisplayName("POST /attempts/{id}/complete - Fails with Invalid Attempt Data (400 Bad Request)")
-    @WithMockUser("user-123")
+    @WithMockUser(USER_ID)
     void testCompleteAttemptFailsValidation() throws Exception {
 
         when(levelService.getLevelById(LEVEL_ID)).thenReturn(mockLevel);
@@ -207,15 +210,7 @@ class AttemptControllerTest {
                 .thenThrow(new IllegalArgumentException("Attempt does not belong to this level"));
 
         String endTime = START_TIME.plusMinutes(5).toString();
-        String body = "{"
-                + "\"levelId\":\"" + LEVEL_ID + "\","
-                + "\"endedAt\":\"" + endTime + "\","
-                + "\"reachedEndGate\":false,"
-                + "\"coinsCollected\":0,"
-                + "\"snailsKilled\":0,"
-                + "\"slimesKilled\":0,"
-                + "\"boxesBroken\":0"
-                + "}";
+        final String body = createCompletionBody(LEVEL_ID, START_TIME.plusMinutes(5).toString(), false);
 
         mockMvc.perform(post("/attempts/{id}/complete", ATTEMPT_ID)
                 .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER_ID)))
@@ -226,7 +221,7 @@ class AttemptControllerTest {
 
     @Test
     @DisplayName("Get User Attempts - GET /levels/{id}/attempts/me - Success with Data (200 OK)")
-    @WithMockUser("user-123")
+    @WithMockUser(USER_ID)
     void testGetAttemptsForUserAndLevel() throws Exception {
         when(attemptService.getAttemptsForUserAndLevel(USER_ID, LEVEL_ID))
                 .thenReturn(List.of(inProgressAttempt, completedAttempt));
@@ -239,7 +234,7 @@ class AttemptControllerTest {
 
     @Test
     @DisplayName("Get User Stats - GET /stats/me - Success with Data (200 OK)")
-    @WithMockUser("user-123")
+    @WithMockUser(USER_ID)
     void testGetStatsForUser() throws Exception {
 
         int levelsPlayed = 3;
