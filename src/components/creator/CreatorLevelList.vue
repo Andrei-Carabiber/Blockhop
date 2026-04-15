@@ -51,16 +51,25 @@ export default {
         </div>
 
         <div class="level-actions">
-          <button type="button" class="btn ease-in duration-200" @click="$emit('edit', level)">
+          <button v-if="!level.published" type="button" class="btn cursor-pointer ease-in duration-200" @click="$emit('edit', level)">
             Edit Properties
           </button>
-          <button type="button" class="btn btn-editor ease-in duration-200" @click="$emit('editLayout', level)">
+
+          <button v-else disabled type="button" class="btn cursor-not-allowed btn bg-gray-200" @click="$emit('edit', level)">
+            Edit Properties
+          </button>
+
+          <button v-if="!level.published" type="button" class="btn cursor-pointer btn-editor ease-in duration-200" @click="$emit('editLayout', level)">
+            Edit Layout
+          </button>
+
+          <button v-else disabled type="button" class="cursor-not-allowed btn bg-gray-200" @click="$emit('editLayout', level)">
             Edit Layout
           </button>
           <button
             v-if="!level.published"
             type="button"
-            class="btn btn-publish ease-in duration-200"
+            class="btn cursor-pointer btn-publish ease-in duration-200"
             @click="$emit('publish', level)"
           >
             Publish
@@ -68,7 +77,7 @@ export default {
           <button
             v-else
             type="button"
-            class="btn btn-unpublish ease-in duration-200"
+            class="btn cursor-pointer btn-unpublish ease-in duration-200"
             @click="$emit('unpublish', level)"
           >
             Unpublish
@@ -146,8 +155,6 @@ export default {
   padding: 0.35rem 0.75rem;
   border: 1px solid #bbb;
   border-radius: 4px;
-  background: #fff;
-  cursor: pointer;
   font-size: 0.85rem;
 }
 

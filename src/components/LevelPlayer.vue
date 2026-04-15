@@ -2,12 +2,16 @@
 import { EventBus } from './levelPlayer/EventBus';
 import StartGame from './levelPlayer/main';
 
+const gameScaleWidth = 0.9;
+const gameScaleHeight = 0.8;
+
+
 export default {
   name: 'LevelPlayer',
 
   props: {
-    width: { type: Number, default: 1536 },
-    height: { type: Number, default: 768 },
+    width:  { type: Number, default: () => window.innerWidth * gameScaleWidth },
+    height: { type: Number, default: () => window.innerHeight * gameScaleHeight },
     mapData: { type: Object, required: true },
   },
 
@@ -28,10 +32,12 @@ export default {
       false
     );
 
+    window.addEventListener('resize', this.handleResize);
     EventBus.on('current-scene-ready', this.onCurrentSceneReady);
   },
 
   unmounted() {
+    window.removeEventListener('resize', this.handleResize);
     EventBus.removeAllListeners();
 
     if (this.game) {
@@ -44,6 +50,11 @@ export default {
     onCurrentSceneReady(scene) {
       this.$emit('current-active-scene', scene);
     },
+    handleResize() {
+      if (this.game) {
+        this.game.scale.resize(window.innerWidth * gameScaleWidth, window.innerHeight * gameScaleHeight);
+      }
+    }
   },
 };
 </script>

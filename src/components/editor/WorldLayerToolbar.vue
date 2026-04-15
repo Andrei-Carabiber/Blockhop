@@ -7,27 +7,33 @@ export default {
 
   data() {
     return {
+      tilesetConfig: {
+        image: "/assets/tiles.png",
+        tileWidth: 128,
+        tileHeight: 128,
+        columns: 10 // from tileset in map1.json
+      },
       availableTiles: [
-        { gid: 0,  name: "erase" },
-        { gid: 1,  name: "ground 1" },
-        { gid: 2,  name: "ground 2" },
-        { gid: 3,  name: "ground 3" },
-        { gid: 4,  name: "ground 4" },
-        { gid: 5,  name: "ground 5" },
-        { gid: 6,  name: "ground 6" },
-        { gid: 7,  name: "ground 7" },
-        { gid: 11, name: "ground 8" },
-        { gid: 12, name: "ground 9" },
-        { gid: 13, name: "ground 10" },
-        { gid: 14, name: "ground 11" },
-        { gid: 15, name: "ground 12" },
-        { gid: 16, name: "ground 13" },
-        { gid: 33, name: "ground 14" },
-        { gid: 51, name: "ground 15" },
-        { gid: 52, name: "ground 16" },
-        { gid: 53, name: "ground 17" },
-        { gid: 10, name: "semisolid" },
-        { gid: 61, name: "damage" }
+        { gid: 0, name: "Erase" },
+        { gid: 1, name: "Ground 1" },
+        { gid: 2, name: "Ground 2" },
+        { gid: 3, name: "Ground 3" },
+        { gid: 4, name: "Ground 4" },
+        { gid: 5, name: "Ground 5" },
+        { gid: 6, name: "Ground 6" },
+        { gid: 7, name: "Ground 7" },
+        { gid: 11, name: "Ground 8" },
+        { gid: 12, name: "Ground 9" },
+        { gid: 13, name: "Ground 10" },
+        { gid: 14, name: "Ground 11" },
+        { gid: 15, name: "Ground 12" },
+        { gid: 16, name: "Ground 13" },
+        { gid: 33, name: "Ground 14" },
+        { gid: 51, name: "Ground 15" },
+        { gid: 52, name: "Ground 16" },
+        { gid: 53, name: "Ground 17" },
+        { gid: 10, name: "Semisolid" },
+        { gid: 61, name: "Damage" }
       ]
     }
   },
@@ -35,24 +41,37 @@ export default {
   methods: {
     selectTile(gid) {
       this.$emit("gid-selected", gid);
+    },
+    getTileBackgroundStyle(gid) {
+      if (gid === 0) return {}; // erase
+
+      const tileIndex = gid - 1; // gid is 1-indexed
+      const col = tileIndex % this.tilesetConfig.columns;
+      const row = Math.floor(tileIndex / this.tilesetConfig.columns);
+
+      const offsetX = col * this.tilesetConfig.tileWidth;
+      const offsetY = row * this.tilesetConfig.tileHeight;
+
+      return {
+        backgroundImage: `url('${this.tilesetConfig.image}')`,
+        backgroundPosition: `-${offsetX}px -${offsetY}px`,
+        backgroundSize: '1280px 2560px', // Full tileset size from map1.json
+        backgroundRepeat: 'no-repeat'
+      };
     }
   }
 }
 </script>
 
 <template>
- <div class="world-layer-toolbar">
-    <h3> World Layer </h3>
+  <div class="world-layer-toolbar rounded-lg">
+    <h3 class="font-semibold"> World Layer </h3>
     <div class="tiles-buttons">
-      <button
-        v-for="tile in availableTiles"
-        :key="tile.gid"
-        type="button"
-        class="tile-btn"
-        @click="selectTile(tile.gid)"
-      >
-        {{ tile.name }}
-      </button>
+      <div v-for="tile in availableTiles" :key="tile.gid"
+        class="tile-btn justify-center rounded-lg hover:bg-gray-200 ease-in duration-200" @click="selectTile(tile.gid)">
+        <div v-if="tile.gid !== 0" class="tile-image" :style="getTileBackgroundStyle(tile.gid)"></div>
+        <span class="tile-name">{{ tile.name }}</span>
+      </div>
     </div>
   </div>
 
@@ -77,5 +96,19 @@ export default {
   padding: 0.25rem 0.5rem;
   margin: 0.25rem;
   cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.tile-image {
+  width: 128px;
+  height: 128px;
+}
+
+.tile-name {
+  font-size: 0.75rem;
+  text-align: center;
 }
 </style>

@@ -5,6 +5,14 @@ import {getLevelPlayable} from '../services/publishedLevelsApi';
 import translateLevelToTiledJSON from "@/utils/levelTranslator.js";
 import {completeAttempt, startAttempt} from "@/services/playSessionApi.js";
 
+const gameScaleWidth = 0.9;
+const gameScaleHeight = 0.8;
+
+const width = window.innerWidth * gameScaleWidth;
+const height = window.innerHeight * gameScaleHeight;
+
+const COIN_VALUES = { 'Item_Coin_Bronze': 5, 'Item_Coin_Silver': 25, 'Item_Coin_Gold': 100 };
+
 export default {
   components: {
     LevelPlayer
@@ -16,12 +24,17 @@ export default {
       loading: true,
       error: null,
       clearCondition: null,
+      clearConditionTarget: 0,
+      clearConditionMet: null,
 
       attemptId: null,
       coins: 0,
       snailsKilled: 0,
       slimesKilled: 0,
-      boxesBroken: 0
+      boxesBroken: 0,
+      
+      width: window.innerWidth * gameScaleWidth,
+      height: window.innerHeight * gameScaleHeight
     };
   },
 
@@ -32,7 +45,8 @@ export default {
 
     onCoinCollected(coinType) {
       console.log('Coin collected:', coinType);
-      this.coins++;
+      this.coins += COIN_VALUES[coinType] ?? 1;
+      this.checkClearCondition();
     },
 
     onEnemyKilled(enemyType) {
@@ -42,18 +56,20 @@ export default {
       } else if (enemyType === "Enemy_Snail") {
         this.snailsKilled++;
       }
+      this.checkClearCondition();
     },
 
     onBoxDestroyed(content) {
       console.log('Box destroyed:', content);
       this.boxesBroken++;
+      this.checkClearCondition();
     },
 
     async onLevelCompleted() {
       console.log('Level completed!');
       if (this.attemptId) {
         await completeAttempt(
-            this.$route.query.id,
+            this.$route.params.id,
             this.attemptId,
             true,
             this.coins,
@@ -68,7 +84,7 @@ export default {
       console.log("Player died");
       if (this.attemptId) {
         await completeAttempt(
-            this.$route.query.id,
+            this.$route.params.id,
             this.attemptId,
             false,
             this.coins,
@@ -85,14 +101,46 @@ export default {
       this.snailsKilled = 0;
       this.slimesKilled = 0;
       this.boxesBroken = 0;
+      this.clearConditionMet = false;
 
       try {
-        const attemptData = await startAttempt(this.$route.query.id);
+        const attemptData = await  startAttempt(this.$route.params.id);
         this.attemptId = attemptData.id;
         console.log("Saved Attempt ID:", this.attemptId);
       } catch (err) {
         console.error("Failed to start attempt tracking:", err);
       }
+
+      this.checkClearCondition();
+    },
+
+    async checkClearCondition() {
+        if (this.clearConditionMet) return;
+        
+        const type = this.clearCondition;
+        let met = false;
+        if (type === 'NONE')                met = true;
+        else if (type === 'COLLECT_COINS')  met = this.coins >= this.clearConditionTarget;
+        else if (type === 'KILL_SNAILS')    met = this.snailsKilled >= this.clearConditionTarget;
+        else if (type === 'KILL_SLIMES')    met = this.slimesKilledsnailsKilled >= this.clearConditionTarget;
+        else if (type === 'KILL_ENEMIES')   met = (this.snailsKilled + this.slimesKilled) >= this.clearConditionTarget;
+        else if (type === 'BREAK_BOXES')    met = this.boxesBroken >= this.clearConditionTarget;
+        if (met) {
+          this.clearConditionMet = true;
+          EventBus.emit('ClearConditionCompleted');
+        }
+      },
+
+
+    clearConditionCurrentStatus() {
+      const type = this.clearCondition;
+
+      if (type === 'NONE') return "No clear condition.";
+      else if (type === 'COLLECT_COINS') return `Coins: ${this.coins} / ${this.clearConditionTarget}`;
+      else if (type === 'KILL_SNAILS') return `Snails killed: ${this.snailsKilled} / ${this.clearConditionTarget}`;
+      else if (type === 'KILL_SLIMES') return `Slimes killed: ${this.slimesKilled} / ${this.clearConditionTarget}`;
+      else if (type === 'KILL_ENEMIES') return `Enemies killed: ${this.snailsKilled + this.slimesKilled} / ${this.clearConditionTarget}`;
+      else if (type === 'BREAK_BOXES') return `Boxes broken: ${this.boxesBroken} / ${this.clearConditionTarget}`;
     }
   },
 
@@ -104,7 +152,7 @@ export default {
     EventBus.on('Death', this.onDeath);
     EventBus.on('LevelStarted', this.onStart);
 
-    const levelId = this.$route.query.id;
+    const levelId = this.$route.params.id;
 
     if (!levelId) {
       this.error = 'No level ID provided.';
@@ -115,6 +163,7 @@ export default {
     try {
       const rawLevel = await getLevelPlayable(levelId);
       this.clearCondition = rawLevel.clearCondition.type;
+      this.clearConditionTarget = rawLevel.clearCondition.targetValue;
       this.level = translateLevelToTiledJSON(rawLevel);
     } catch (err) {
       this.error = 'Could not load level.';
@@ -141,11 +190,11 @@ export default {
     <div v-else-if="error">{{ error }}</div>
     <div v-else-if="level">
       <div>
-        <p>Clear Condition: {{clearCondition}} | Coins: {{ coins }}</p>
+        <p class="text-center">Clear Condition: {{clearCondition}} | {{ clearConditionCurrentStatus() }}</p>
         <LevelPlayer
             @current-active-scene="onSceneReady"
-            :width="1536"
-            :height="768"
+            :width=width
+            :height=height
             :mapData="level"/>
       </div>
     </div>

@@ -110,7 +110,24 @@ export default {
             0, 
             2 * Math.PI
           );
-          ctx.fillStyle = (obj.type && obj.type.includes("COIN")) ? "gold" : "cyan";
+
+
+          if (obj.type && obj.type.includes("COIN")) {
+            if (obj.type.includes("GOLD")) {
+              ctx.fillStyle = "#FFD700";
+            }
+            else if (obj.type.includes("SILVER")) {
+              ctx.fillStyle = "#C0C0C0";
+            }
+            else {
+              ctx.fillStyle = "#CD7F32"; 
+            }
+          }
+          else {
+            ctx.fillStyle = "#00FFFF";
+          }
+
+
           ctx.fill();
           ctx.strokeStyle = "#fff";
           ctx.stroke();
