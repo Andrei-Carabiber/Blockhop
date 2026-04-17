@@ -177,6 +177,7 @@ export default {
         if (this.selectedWorldGid === 0) {
           this.$emit("remove-tile", { x: tx, y: ty });
         } else {
+          if (this.objects.find(o => o.x === tx && o.y === ty)) return;
           this.$emit("update:tiles", {x: tx, y: ty, gid: this.selectedWorldGid});
         }
       }

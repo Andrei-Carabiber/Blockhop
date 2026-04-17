@@ -38,6 +38,12 @@ export default {
     };
   },
 
+  computed: {
+    fromEditorLevelId() {
+      return this.$route.query.fromEditor || null;
+    }
+  },
+
   methods: {
     onSceneReady(scene) {
       console.log('Scene ready:', scene.scene.key);
@@ -122,7 +128,7 @@ export default {
         if (type === 'NONE')                met = true;
         else if (type === 'COLLECT_COINS')  met = this.coins >= this.clearConditionTarget;
         else if (type === 'KILL_SNAILS')    met = this.snailsKilled >= this.clearConditionTarget;
-        else if (type === 'KILL_SLIMES')    met = this.slimesKilledsnailsKilled >= this.clearConditionTarget;
+        else if (type === 'KILL_SLIMES')    met = this.slimesKilled >= this.clearConditionTarget;
         else if (type === 'KILL_ENEMIES')   met = (this.snailsKilled + this.slimesKilled) >= this.clearConditionTarget;
         else if (type === 'BREAK_BOXES')    met = this.boxesBroken >= this.clearConditionTarget;
         if (met) {
@@ -190,6 +196,7 @@ export default {
     <div v-else-if="error">{{ error }}</div>
     <div v-else-if="level">
       <div>
+        <button v-if="fromEditorLevelId" @click="$router.push({ name: 'editor', params: { levelId: fromEditorLevelId } })" class="back-btn">← Back to Editor</button>
         <p class="text-center">Clear Condition: {{clearCondition}} | {{ clearConditionCurrentStatus() }}</p>
         <LevelPlayer
             @current-active-scene="onSceneReady"
@@ -205,5 +212,19 @@ export default {
 .centered {
   display: flex;
   justify-content: center;
+}
+.back-btn {
+  display: block;
+  margin-bottom: 0.5rem;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid #1a5fa8;
+  border-radius: 4px;
+  color: #1a5fa8;
+  background: transparent;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+.back-btn:hover {
+  background: #e8f0fb;
 }
 </style>
