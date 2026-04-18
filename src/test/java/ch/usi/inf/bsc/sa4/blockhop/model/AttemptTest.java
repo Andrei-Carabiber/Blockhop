@@ -17,7 +17,12 @@ import static org.junit.jupiter.api.Assertions.*;
  * Unit tests for the Attempt class.
  */
 @DisplayName("In the Attempt class")
-class AttemptTest {
+/* default */ class AttemptTest {
+
+    /**
+     * Default constructor.
+     */
+    /* default */ AttemptTest() {}
 
     /**
      * Sample USER ID.
@@ -39,13 +44,26 @@ class AttemptTest {
      */
     private static final LocalDateTime END   = LocalDateTime.of(2024, 1, 1, 11, 0, 0);
 
+    /**
+     * Test suite for Attempt class.
+     */
+    @Test
+    @DisplayName("should instantiate the test suite")
+    void testSuiteInstantiates() {
+        assertNotNull(new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START));
+    }
 
     /** 
      * Tests for Attempt class constructors.
     */
     @Nested
     @DisplayName("Constructor tests")
-    class ConstructorTests {
+    /* default */ class ConstructorTests {
+
+        /**
+         * Default constructor.
+         */
+        /* default */ ConstructorTests() {}
 
         @Test
         @DisplayName("convenience constructor works as expected with valid in-progress input")
@@ -161,7 +179,12 @@ class AttemptTest {
      */
     @Nested
     @DisplayName("complete() method tests")
-    class CompleteMethodTests {
+    /* default */ class CompleteMethodTests {
+
+        /**
+         * Default constructor.
+         */
+        /* default */ CompleteMethodTests() {}
 
         @Test
         @DisplayName("complete() works as expected with a valid endedAt")
@@ -230,7 +253,13 @@ class AttemptTest {
      */
     @Nested
     @DisplayName("utility method tests")
-    class UtilityMethodTests {
+    /* default */ class UtilityMethodTests {
+
+        /**
+         * Default constructor.
+         */
+        /* default */ UtilityMethodTests() {}
+
         @Test
         @DisplayName("toString() contains key fields for an in-progress attempt")
         void shouldReturnCorrectStringRepresentationInProgress() {
@@ -299,7 +328,7 @@ class AttemptTest {
 
         @ParameterizedTest(name = "equals() should return {2} for {3}")
         @MethodSource("equalsProvider")
-        void testEquals(final Attempt attempt, final Object other, final boolean expected, String description) {
+        void testEquals(final Attempt attempt, final Object other, final boolean expected, final String description) {
             assertEquals(expected, attempt.equals(other), description);
         }
 
@@ -328,7 +357,13 @@ class AttemptTest {
      */
     @Nested
     @DisplayName("mutator tests")
-    class MutatorTests {
+    /* default */ class MutatorTests {
+
+        /**
+         * Default constructor.
+         */
+        /* default */ MutatorTests() {}
+
         @Test
         @DisplayName("addCollectedCoins() increases collected coins")
         void addCollectedCoinsWorks() {
