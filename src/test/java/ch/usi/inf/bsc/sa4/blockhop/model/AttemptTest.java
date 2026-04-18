@@ -45,10 +45,10 @@ class AttemptTest {
 
     /* CONSTRUCTOR TESTS */
 
-    /**
-     * validConvenienceConstructorTest
-     */
     @Test
+    /**
+     * Convenience constructor test case with valid in-progress input.
+     */
     @DisplayName("convenience constructor works as expected with valid in-progress input")
     void validConvenienceConstructorTest() {
         Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
@@ -63,6 +63,9 @@ class AttemptTest {
     }
 
     @Test
+    /**
+     * Full constructor test case with valid completed input.
+     */
     @DisplayName("full constructor works as expected with valid completed input")
     void validFullConstructorCompletedTest() {
         Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, true, START, Optional.of(END));
@@ -77,6 +80,9 @@ class AttemptTest {
     }
 
     @Test
+    /**
+     * Constructor test case with endedAt one nanosecond after startedAt.
+     */
     @DisplayName("constructor accepts endedAt one nanosecond after startedAt")
     void boundaryEndedAtOneNanoAfterStart() {
         assertDoesNotThrow(() ->
@@ -93,6 +99,9 @@ class AttemptTest {
     }
 
     @ParameterizedTest(name = "constructor throws when userId={0} levelId={1}: expects \"{2}\"")
+    /**
+     * Constructor test case with invalid input.
+     */
     @MethodSource("invalidConstructorInputProvider")
     void constructorThrowsOnInvalidInput(String userId, String levelId, String expectedMessage) {
         IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
@@ -102,75 +111,107 @@ class AttemptTest {
     }
 
     @Test
+    /**
+     * Constructor test case with endedAt equals startedAt.
+     */
     @DisplayName("constructor throws when endedAt equals startedAt")
     void throwsOnEndedAtEqualToStartedAt() {
+        Optional<LocalDateTime> endedAt = Optional.of(START);
         assertThrows(IllegalArgumentException.class,
-                () -> new Attempt(VALID_USER_ID, VALID_LEVEL_ID, true, START, Optional.of(START)));
+                () -> new Attempt(VALID_USER_ID, VALID_LEVEL_ID, true, START, endedAt));
     }
 
     @Test
+    /**
+     * Constructor test case with endedAt before startedAt.
+     */
     @DisplayName("constructor throws when endedAt is before startedAt")
     void throwsOnEndedAtBeforeStartedAt() {
+        Optional<LocalDateTime> endedAt = Optional.of(START.minusSeconds(1));
         assertThrows(IllegalArgumentException.class,
-                () -> new Attempt(VALID_USER_ID, VALID_LEVEL_ID, true, START, Optional.of(START.minusSeconds(1))));
+                () -> new Attempt(VALID_USER_ID, VALID_LEVEL_ID, true, START, endedAt));
     }
 
     @Test
+    /**
+     * Constructor test case with completed is true and endedAt is empty.
+     */
     @DisplayName("constructor throws when completed is true and endedAt is empty")
     void throwsOnCompletedTrueWithEmptyEndedAt() {
+        Optional<LocalDateTime> endedAt = Optional.empty();
         assertThrows(IllegalArgumentException.class,
-                () -> new Attempt(VALID_USER_ID, VALID_LEVEL_ID, true, START, Optional.empty()));
+                () -> new Attempt(VALID_USER_ID, VALID_LEVEL_ID, true, START, endedAt));
     }
 
     @Test
+    /**
+     * Constructor test case with completed is false and endedAt is present.
+     */
     @DisplayName("constructor throws when completed is false and endedAt is present")
     void throwsOnCompletedFalseWithPresentEndedAt() {
+        Optional<LocalDateTime> endedAt = Optional.of(END);
         assertThrows(IllegalArgumentException.class,
-                () -> new Attempt(VALID_USER_ID, VALID_LEVEL_ID, false, START, Optional.of(END)));
+            () -> new Attempt(VALID_USER_ID, VALID_LEVEL_ID, false, START, endedAt));
     }
 
     @Test
+    /**
+     * Constructor test case to verify that both constructors initialize all progress counters to zero.
+     */
     @DisplayName("constructors initialize all progress counters to zero")
     void constructorsInitializeProgressToZero() {
 
         Attempt inProgress = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
         Attempt completed = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, true, START, Optional.of(END));
 
-        assertEquals(0, inProgress.getCoinsCollected());
-        assertEquals(0, inProgress.getSnailsKilled());
-        assertEquals(0, inProgress.getSlimesKilled());
-        assertEquals(0, inProgress.getBoxesBroken());
-
-        assertEquals(0, completed.getCoinsCollected());
-        assertEquals(0, completed.getSnailsKilled());
-        assertEquals(0, completed.getSlimesKilled());
-        assertEquals(0, completed.getBoxesBroken());
+        assertAll(
+                () -> assertEquals(0, inProgress.getCoinsCollected()),
+                () -> assertEquals(0, inProgress.getSnailsKilled()),
+                () -> assertEquals(0, inProgress.getSlimesKilled()),
+                () -> assertEquals(0, inProgress.getBoxesBroken()),
+                () -> assertEquals(0, completed.getCoinsCollected()),
+                () -> assertEquals(0, completed.getSnailsKilled()),
+                () -> assertEquals(0, completed.getSlimesKilled()),
+                () -> assertEquals(0, completed.getBoxesBroken())
+        );
     }
 
     /* COMPLETE METHOD TESTS */
 
     @Test
+    /**
+     * complete() test case with a valid endedAt.
+     */
     @DisplayName("complete() works as expected with a valid endedAt")
     void completeValidEndedAt() {
         Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
 
         attempt.complete(END, true);
 
-        assertTrue(attempt.isCompleted());
-        assertEquals(Optional.of(END), attempt.getEndedAt());
+        assertAll(
+                () -> assertTrue(attempt.isCompleted()),
+                () -> assertEquals(Optional.of(END), attempt.getEndedAt())
+        );
     }
 
     @Test
+    /**
+     * complete() test case with endedAt one nanosecond after startedAt.
+     */
     @DisplayName("complete() accepts endedAt one nanosecond after startedAt")
     void completeBoundaryOneNanoAfterStart() {
         Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
 
-        assertDoesNotThrow(() -> attempt.complete(START.plusNanos(1), true));
-        assertTrue(attempt.isCompleted());
+        assertAll(
+                () -> assertDoesNotThrow(() -> attempt.complete(START.plusNanos(1), true)),
+                () -> assertTrue(attempt.isCompleted())
+        );
     }
 
-    /// Verifies that complete() succeeds when the user has not reached the end gate.
     @Test
+    /**
+     * complete() test case when user has not reached end gate.
+     */
     @DisplayName("complete() marks attempt as completed even when user has not reached end gate")
     void completeSucceedsWhenNotReachedEndGate() {
         final Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
@@ -180,48 +221,66 @@ class AttemptTest {
     }
 
     @Test
+    /**
+     * complete() test case when endedAt equals startedAt, which should throw an exception and not modify the attempt's state.
+     */
     @DisplayName("complete() throws when endedAt equals startedAt and does not modify state")
     void completeThrowsOnEndedAtEqualToStartedAt() {
         Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
 
-        assertThrows(IllegalArgumentException.class, () -> attempt.complete(START, true));
-
-        assertFalse(attempt.isCompleted());
-        assertTrue(attempt.getEndedAt().isEmpty());
+        assertAll(
+                () -> assertThrows(IllegalArgumentException.class, () -> attempt.complete(START, true)),
+                () -> assertFalse(attempt.isCompleted()),
+                () -> assertTrue(attempt.getEndedAt().isEmpty())
+        );
     }
 
     @Test
+    /**
+     * complete() test case when endedAt is before startedAt, which should throw an exception and not modify the attempt's state.
+     */
     @DisplayName("complete() throws when endedAt is before startedAt and does not modify state")
     void completeThrowsOnEndedAtBeforeStartedAt() {
         Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
 
-        assertThrows(IllegalArgumentException.class, () -> attempt.complete(START.minusMinutes(1), true));
+        var invalidEndTime = START.minusMinutes(1);
 
-        assertFalse(attempt.isCompleted());
-        assertTrue(attempt.getEndedAt().isEmpty());
+        assertAll(
+                () -> assertThrows(IllegalArgumentException.class, () -> attempt.complete(invalidEndTime, true), "endedAt must be strictly after startedAt"),
+                () -> assertFalse(attempt.isCompleted()),
+                () -> assertTrue(attempt.getEndedAt().isEmpty())
+        );
     }
 
 
     /* UTILITY METHOD TESTS */
 
     @Test
+    /**
+     * toString() test case for an in-progress attempt.
+     */
     @DisplayName("toString() contains key fields for an in-progress attempt")
     void toStringInProgress() {
         Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
 
         String result = attempt.toString();
 
-        assertTrue(result.contains(VALID_USER_ID));
-        assertTrue(result.contains(VALID_LEVEL_ID));
-        assertTrue(result.contains(START.toString()));
-        assertTrue(result.contains("in progress"));
-        assertTrue(result.contains("coinsCollected=0"));
-        assertTrue(result.contains("snailsKilled=0"));
-        assertTrue(result.contains("slimesKilled=0"));
-        assertTrue(result.contains("boxesBroken=0"));
+        assertAll(
+                () -> assertTrue(result.contains(VALID_USER_ID)),
+                () -> assertTrue(result.contains(VALID_LEVEL_ID)),
+                () -> assertTrue(result.contains(START.toString())),
+                () -> assertTrue(result.contains("in progress")),
+                () -> assertTrue(result.contains("coinsCollected=0")),
+                () -> assertTrue(result.contains("snailsKilled=0")),
+                () -> assertTrue(result.contains("slimesKilled=0")),
+                () -> assertTrue(result.contains("boxesBroken=0"))
+        );
     }
 
     @Test
+    /**
+     * toString() test case for a completed attempt.
+     */
     @DisplayName("toString() contains completed and endedAt for a completed attempt")
     void toStringCompleted() {
         Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, true, START, Optional.of(END));
@@ -232,16 +291,21 @@ class AttemptTest {
 
         String result = attempt.toString();
 
-        assertTrue(result.contains("completed"));
-        assertTrue(result.contains(END.toString()));
-        assertTrue(result.contains("coinsCollected=2"));
-        assertTrue(result.contains("snailsKilled=1"));
-        assertTrue(result.contains("slimesKilled=3"));
-        assertTrue(result.contains("boxesBroken=4"));
-        
+        assertAll(
+                () -> assertTrue(result.contains("completed")),
+                () -> assertTrue(result.contains(END.toString())),
+                () -> assertTrue(result.contains("coinsCollected=2")),
+                () -> assertTrue(result.contains("snailsKilled=1")),
+                () -> assertTrue(result.contains("slimesKilled=3")),
+                () -> assertTrue(result.contains("boxesBroken=4"))
+        );
+
     }
     
     @Test
+    /**
+     * equals() test case when progress counters differ.
+     */
     @DisplayName("equals() returns false when progress counters differ")
     void equalsReturnsFalseWhenProgressDiffers() {
         Attempt first = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
@@ -267,12 +331,22 @@ class AttemptTest {
     }
 
     @ParameterizedTest(name = "equals() should return {2} for {3}")
+    /**
+     * equals() test case for an attempt with no changes.
+     * @param attempt
+     * @param other
+     * @param expected
+     * @param description
+     */
     @MethodSource("equalsProvider")
     void testEquals(Attempt attempt, Object other, boolean expected, String description) {
         assertEquals(expected, attempt.equals(other));
     }
 
     @Test
+    /**
+     * hashCode() test case for an attempt with no changes.
+     */
     @DisplayName("hashCode() is consistent if the object does not change")
     void consistentHashCode() {
         Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
@@ -281,6 +355,9 @@ class AttemptTest {
     }
 
     @Test
+    /**
+     * hashCode() test case for two attempts with the same fields.
+     */
     @DisplayName("hashCode() is the same for two attempts with the same fields")
     void sameHashCodeForEqualAttempts() {
         Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
@@ -294,6 +371,9 @@ class AttemptTest {
     /** MUTATORS */
 
     @Test
+    /**
+     * addCollectedCoins() test case for valid input.
+     */
     @DisplayName("addCollectedCoins() increases collected coins")
     void addCollectedCoinsWorks() {
         Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
@@ -304,10 +384,13 @@ class AttemptTest {
     }
 
     @Test
+    /**
+     * addKilledSnails() test case for valid input.
+     */
     @DisplayName("addKilledSnails() increases killed snails")
     void addKilledSnailsWorks() {
 
-        Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
+        final Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
 
         attempt.addKilledSnails(4);
 
@@ -315,6 +398,9 @@ class AttemptTest {
     }
 
     @Test
+    /**
+     * addKilledSlimes() test case for valid input.
+     */
     @DisplayName("addKilledSlimes() increases killed slimes")
     void addKilledSlimesWorks() {
         Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
@@ -325,6 +411,9 @@ class AttemptTest {
     }
 
     @Test
+    /**
+     * addBrokenBoxes() test case for valid input.
+     */
     @DisplayName("addBrokenBoxes() increases broken boxes")
     void addBrokenBoxesWorks() {
         Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
@@ -335,6 +424,9 @@ class AttemptTest {
     }
 
     @Test
+    /**
+     * addCollectedCoins() test case when amount is negative.
+     */
     @DisplayName("addCollectedCoins() throws when amount is negative")
     void addCollectedCoinsThrowsOnNegativeAmount() {
         Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
@@ -343,6 +435,9 @@ class AttemptTest {
     }
 
     @Test
+    /**
+     * addKilledSnails() test case when amount is negative.
+     */
     @DisplayName("addKilledSnails() throws when amount is negative")
     void addKilledSnailsThrowsOnNegativeAmount() {
         Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
@@ -351,6 +446,9 @@ class AttemptTest {
     }
 
     @Test
+    /**
+     * addKilledSlimes() test case when amount is negative.
+     */
     @DisplayName("addKilledSlimes() throws when amount is negative")
     void addKilledSlimesThrowsOnNegativeAmount() {
         Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
@@ -359,6 +457,9 @@ class AttemptTest {
     }
 
     @Test
+    /**
+     * addBrokenBoxes() test case when amount is negative.
+     */
     @DisplayName("addBrokenBoxes() throws when amount is negative")
     void addBrokenBoxesThrowsOnNegativeAmount() {
 
