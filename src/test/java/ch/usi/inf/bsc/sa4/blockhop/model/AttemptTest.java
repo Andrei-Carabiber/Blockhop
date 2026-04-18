@@ -50,7 +50,7 @@ class AttemptTest {
         @Test
         @DisplayName("convenience constructor works as expected with valid in-progress input")
         void validConvenienceConstructorTest() {
-            Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
+            final Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
     
             assertAll("Verify Attempt properties",
                     () -> assertEquals(VALID_USER_ID, attempt.getUserId()),
@@ -64,7 +64,7 @@ class AttemptTest {
         @Test
         @DisplayName("full constructor works as expected with valid completed input")
         void validFullConstructorCompletedTest() {
-            Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, true, START, Optional.of(END));
+            final Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, true, START, Optional.of(END));
     
             assertAll("Verify Attempt properties",
                     () -> assertEquals(VALID_USER_ID, attempt.getUserId()),
@@ -139,8 +139,8 @@ class AttemptTest {
         @DisplayName("constructors initialize all progress counters to zero")
         void constructorsInitializeProgressToZero() {
     
-            Attempt inProgress = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
-            Attempt completed = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, true, START, Optional.of(END));
+            final Attempt inProgress = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
+            final Attempt completed = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, true, START, Optional.of(END));
     
             assertAll(
                     () -> assertEquals(0, inProgress.getCoinsCollected()),
@@ -179,7 +179,7 @@ class AttemptTest {
         @Test
         @DisplayName("complete() accepts endedAt one nanosecond after startedAt")
         void completeBoundaryOneNanoAfterStart() {
-            Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
+            final Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
 
             assertAll(
                     () -> assertDoesNotThrow(() -> attempt.complete(START.plusNanos(1), true)),
@@ -199,7 +199,7 @@ class AttemptTest {
         @Test
         @DisplayName("complete() throws when endedAt equals startedAt and does not modify state")
         void completeThrowsOnEndedAtEqualToStartedAt() {
-            Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
+            final Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
 
             assertAll(
                     () -> assertThrows(IllegalArgumentException.class, () -> attempt.complete(START, true)),
@@ -211,7 +211,7 @@ class AttemptTest {
         @Test
         @DisplayName("complete() throws when endedAt is before startedAt and does not modify state")
         void completeThrowsOnEndedAtBeforeStartedAt() {
-            Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
+            final Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
 
             final LocalDateTime invalidEndTime = START.minusMinutes(1);
 
@@ -234,9 +234,9 @@ class AttemptTest {
         @Test
         @DisplayName("toString() contains key fields for an in-progress attempt")
         void shouldReturnCorrectStringRepresentationInProgress() {
-            Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
+            final Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
 
-            String result = attempt.toString();
+            final String result = attempt.toString();
 
             assertAll(
                     () -> assertTrue(result.contains(VALID_USER_ID)),
@@ -275,8 +275,8 @@ class AttemptTest {
         @Test
         @DisplayName("equals() returns false when progress counters differ")
         void equalsReturnsFalseWhenProgressDiffers() {
-            Attempt first = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
-            Attempt second = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
+            final Attempt first = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
+            final Attempt second = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
         
             second.addKilledSlimes(1);
         
@@ -284,29 +284,29 @@ class AttemptTest {
         }
 
         public static Stream<Arguments> equalsProvider() {
-            Attempt base = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
-            Attempt same = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
-            Attempt diff = new Attempt(VALID_USER_ID, "level-xyz", START);
+            final Attempt base = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
+            final Attempt same = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
+            final Attempt diff = new Attempt(VALID_USER_ID, "level-xyz", START);
 
             return Stream.of(
-                    Arguments.of(base, base,             true,  "same object"),
-                    Arguments.of(base, same,             true,  "two in-progress attempts with same fields"),
-                    Arguments.of(base, diff,             false, "attempts with different levelIds"),
-                    Arguments.of(base, null,             false, "attempt compared to null"),
-                    Arguments.of(base, "not an Attempt", false, "attempt compared to a different type")
+                    Arguments.of(base, base,             Boolean.TRUE,  "same object"),
+                    Arguments.of(base, same,             Boolean.TRUE,  "two in-progress attempts with same fields"),
+                    Arguments.of(base, diff,             Boolean.FALSE, "attempts with different levelIds"),
+                    Arguments.of(base, null,             Boolean.FALSE, "attempt compared to null"),
+                    Arguments.of(base, "not an Attempt", Boolean.FALSE, "attempt compared to a different type")
             );
         }
 
         @ParameterizedTest(name = "equals() should return {2} for {3}")
         @MethodSource("equalsProvider")
         void testEquals(final Attempt attempt, final Object other, final boolean expected, String description) {
-            assertEquals(expected, attempt.equals(other));
+            assertEquals(expected, attempt.equals(other), description);
         }
 
         @Test
         @DisplayName("hashCode() is consistent if the object does not change")
         void consistentHashCode() {
-            Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
+            final Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
 
             assertEquals(attempt.hashCode(), attempt.hashCode());
         }
@@ -314,8 +314,8 @@ class AttemptTest {
         @Test
         @DisplayName("hashCode() is the same for two attempts with the same fields")
         void sameHashCodeForEqualAttempts() {
-            Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
-            Attempt other  = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
+            final Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
+            final Attempt other  = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
 
             if (attempt.equals(other)) {
                 assertEquals(attempt.hashCode(), other.hashCode());
@@ -332,7 +332,7 @@ class AttemptTest {
         @Test
         @DisplayName("addCollectedCoins() increases collected coins")
         void addCollectedCoinsWorks() {
-            Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
+            final Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
 
             attempt.addCollectedCoins(3);
 
@@ -353,7 +353,7 @@ class AttemptTest {
         @Test
         @DisplayName("addKilledSlimes() increases killed slimes")
         void addKilledSlimesWorks() {
-            Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
+            final Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
 
             attempt.addKilledSlimes(2);
 
@@ -363,7 +363,7 @@ class AttemptTest {
         @Test
         @DisplayName("addBrokenBoxes() increases broken boxes")
         void addBrokenBoxesWorks() {
-            Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
+            final Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
 
             attempt.addBrokenBoxes(5);
 
@@ -373,7 +373,7 @@ class AttemptTest {
         @Test
         @DisplayName("addCollectedCoins() throws when amount is negative")
         void addCollectedCoinsThrowsOnNegativeAmount() {
-            Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
+            final Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
 
             assertThrows(IllegalArgumentException.class, () -> attempt.addCollectedCoins(-1));
         }
@@ -381,7 +381,7 @@ class AttemptTest {
         @Test
         @DisplayName("addKilledSnails() throws when amount is negative")
         void addKilledSnailsThrowsOnNegativeAmount() {
-            Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
+            final Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
 
             assertThrows(IllegalArgumentException.class, () -> attempt.addKilledSnails(-1));
         }
@@ -389,7 +389,7 @@ class AttemptTest {
         @Test
         @DisplayName("addKilledSlimes() throws when amount is negative")
         void addKilledSlimesThrowsOnNegativeAmount() {
-            Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
+            final Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
 
             assertThrows(IllegalArgumentException.class, () -> attempt.addKilledSlimes(-1));
         }
@@ -398,7 +398,7 @@ class AttemptTest {
         @DisplayName("addBrokenBoxes() throws when amount is negative")
         void addBrokenBoxesThrowsOnNegativeAmount() {
 
-            Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
+            final Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
 
             assertThrows(IllegalArgumentException.class, () -> attempt.addBrokenBoxes(-1));
         }
