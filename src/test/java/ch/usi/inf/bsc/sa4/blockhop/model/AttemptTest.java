@@ -20,11 +20,6 @@ import static org.junit.jupiter.api.Assertions.*;
 /* default */ class AttemptTest {
 
     /**
-     * Default constructor.
-     */
-    /* default */ AttemptTest() {}
-
-    /**
      * Sample USER ID.
      */
     private static final String VALID_USER_ID  = "user-123";
@@ -59,11 +54,6 @@ import static org.junit.jupiter.api.Assertions.*;
     @Nested
     @DisplayName("Constructor tests")
     /* default */ class ConstructorTests {
-
-        /**
-         * Default constructor.
-         */
-        /* default */ ConstructorTests() {}
 
         @Test
         @DisplayName("convenience constructor works as expected with valid in-progress input")
@@ -100,6 +90,10 @@ import static org.junit.jupiter.api.Assertions.*;
                 new Attempt(VALID_USER_ID, VALID_LEVEL_ID, true, START, Optional.of(START.plusNanos(1))));
         }
     
+        /**
+         * Provider for invalid constructor input.
+         * @return Stream of Arguments.
+         */
         public static Stream<Arguments> invalidConstructorInputProvider() {
             return Stream.of(
                     Arguments.of("   ", VALID_LEVEL_ID, "userId must not be blank"),
@@ -112,9 +106,9 @@ import static org.junit.jupiter.api.Assertions.*;
         @ParameterizedTest(name = "constructor throws when userId={0} levelId={1}: expects \"{2}\"")
         @MethodSource("invalidConstructorInputProvider")
         void constructorThrowsOnInvalidInput(final String userId, final String levelId, String expectedMessage) {
-            assertThrows(IllegalArgumentException.class,
-                        () -> new Attempt(userId, levelId, START));
-    
+            assertThrows(IllegalArgumentException.class, () -> {
+                Attempt _ = new Attempt(userId, levelId, START);
+            });
         }
     
         @Test
@@ -181,15 +175,10 @@ import static org.junit.jupiter.api.Assertions.*;
     @DisplayName("complete() method tests")
     /* default */ class CompleteMethodTests {
 
-        /**
-         * Default constructor.
-         */
-        /* default */ CompleteMethodTests() {}
-
         @Test
         @DisplayName("complete() works as expected with a valid endedAt")
         void completeValidEndedAt() {
-            Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
+            final Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
 
             attempt.complete(END, true);
 
@@ -255,11 +244,6 @@ import static org.junit.jupiter.api.Assertions.*;
     @DisplayName("utility method tests")
     /* default */ class UtilityMethodTests {
 
-        /**
-         * Default constructor.
-         */
-        /* default */ UtilityMethodTests() {}
-
         @Test
         @DisplayName("toString() contains key fields for an in-progress attempt")
         void shouldReturnCorrectStringRepresentationInProgress() {
@@ -282,13 +266,13 @@ import static org.junit.jupiter.api.Assertions.*;
         @Test
         @DisplayName("toString() contains completed and endedAt for a completed attempt")
         void shouldReturnCorrectStringRepresentationCompleted() {
-            Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, true, START, Optional.of(END));
+            final Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, true, START, Optional.of(END));
             attempt.addCollectedCoins(2);
             attempt.addKilledSnails(1);
             attempt.addKilledSlimes(3);
             attempt.addBrokenBoxes(4);
 
-            String result = attempt.toString();
+            final String result = attempt.toString();
 
             assertAll(
                     () -> assertTrue(result.contains("completed")),
@@ -312,6 +296,10 @@ import static org.junit.jupiter.api.Assertions.*;
             assertNotEquals(first, second);
         }
 
+        /**
+         * Provider for equals() tests
+         * @return Stream of Arguments.
+         */
         public static Stream<Arguments> equalsProvider() {
             final Attempt base = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
             final Attempt same = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
@@ -358,11 +346,6 @@ import static org.junit.jupiter.api.Assertions.*;
     @Nested
     @DisplayName("mutator tests")
     /* default */ class MutatorTests {
-
-        /**
-         * Default constructor.
-         */
-        /* default */ MutatorTests() {}
 
         @Test
         @DisplayName("addCollectedCoins() increases collected coins")
