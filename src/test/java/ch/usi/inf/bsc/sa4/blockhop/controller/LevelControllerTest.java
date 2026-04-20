@@ -55,8 +55,8 @@ public class LevelControllerTest {
                 .thenReturn(new LevelService.LevelStats(10, 5, 0.5));
     }
 
-    private Level createTestLevel(String name, String creatorId) {
-        return new Level(name, creatorId, "", new WorldLayer(), new ObjectLayer(), new ClearCondition());
+    private Level createTestLevel(String name) {
+        return new Level(name, "User1", "", new WorldLayer(), new ObjectLayer(), new ClearCondition());
     }
 
     private UpdateLevelPropertiesDto createTestUpdateLevelPropertiesDto() {
@@ -78,7 +78,7 @@ public class LevelControllerTest {
         );
 
         when(levelService.createLevel(any(), any(), any(), anyString(), anyInt()))
-                .thenReturn(createTestLevel("Level1", "User1"));
+                .thenReturn(createTestLevel("Level1"));
 
         mockMvc.perform(post("/levels")
                         .with(oauth2Login().attributes(attrs -> attrs.put("sub", "User1")))
@@ -124,8 +124,8 @@ public class LevelControllerTest {
     void testGetPublishedLevels() throws Exception {
         when(levelService.getPublishedLevels(LevelSortType.ATTEMPTS, LevelOrderType.DESC))
                 .thenReturn(List.of(
-                        createTestLevel("Level1", "User1"),
-                        createTestLevel("Level2", "User1")
+                        createTestLevel("Level1"),
+                        createTestLevel("Level2")
                 ));
 
         mockMvc.perform(get("/levels")
@@ -148,8 +148,8 @@ public class LevelControllerTest {
         void testGetMyLevels200() throws Exception {
             when(levelService.getLevelsCreatedByUser("User1"))
                     .thenReturn(List.of(
-                            createTestLevel("Level1", "User1"),
-                            createTestLevel("Level2", "User1")
+                            createTestLevel("Level1"),
+                            createTestLevel("Level2")
                     ));
 
             mockMvc.perform(get("/levels/my")
@@ -186,7 +186,7 @@ public class LevelControllerTest {
         @Test
         @DisplayName("GET /levels/{id} should return the level with 200 OK")
         void testGetLevel200() throws Exception {
-            Level level = createTestLevel("Level1", "User1");
+            Level level = createTestLevel("Level1");
 
             when(levelService.getLevelById(any())).thenReturn(level);
 
@@ -222,7 +222,7 @@ public class LevelControllerTest {
         @Test
         @DisplayName("PATCH /levels/{id} should return 200 OK")
         void testPatchUpdateLevel200() throws Exception {
-            Level testLevel = createTestLevel("LevelTest", "User1");
+            Level testLevel = createTestLevel("LevelTest");
 
             when(levelService.updateLevelProperties(eq("testLevel"), eq("User1"), any(), any(), anyString(), anyInt()))
                     .thenReturn(testLevel);
@@ -283,8 +283,8 @@ public class LevelControllerTest {
         @Test
         @DisplayName("POST /levels/{id}/duplicate should return 201 Created")
         void testPostDuplicateLevel201() throws Exception {
-            Level testLevel = createTestLevel("LevelTest", "User1");
-            Level duplicate = createTestLevel("LevelTest (Copy)", "User1");
+            Level testLevel = createTestLevel("LevelTest");
+            Level duplicate = createTestLevel("LevelTest (Copy)");
 
             when(levelService.getLevelById("testLevel")).thenReturn(testLevel);
             when(levelService.duplicateOwnLevel(testLevel, "User1")).thenReturn(duplicate);
@@ -298,7 +298,7 @@ public class LevelControllerTest {
         @Test
         @DisplayName("POST /levels/{id}/duplicate should return 403 FORBIDDEN if user is not creator")
         void testPostDuplicateLevel403() throws Exception {
-            Level testLevel = createTestLevel("LevelTest", "User1");
+            Level testLevel = createTestLevel("LevelTest");
 
             when(levelService.getLevelById("testLevel")).thenReturn(testLevel);
             when(levelService.duplicateOwnLevel(testLevel, "User2")).thenThrow(new SecurityException());
@@ -327,7 +327,7 @@ public class LevelControllerTest {
         @DisplayName("POST /levels/{id}/publish should return 200 OK")
         void testPostPublishLevel200() throws Exception {
             when(levelService.publishLevel(eq("testLevel"), eq("User1")))
-                    .thenReturn(createTestLevel("testLevel", "User1"));
+                    .thenReturn(createTestLevel("testLevel"));
 
             mockMvc.perform(post("/levels/testLevel/publish")
                             .with(oauth2Login().attributes(attrs -> attrs.put("sub", "User1"))))
@@ -376,7 +376,7 @@ public class LevelControllerTest {
         @DisplayName("POST /levels/{id}/unpublish should return 200 OK")
         void testPostUnpublishLevel200() throws Exception {
             when(levelService.unpublishLevel(eq("testLevel"), eq("User1")))
-                    .thenReturn(createTestLevel("testLevel", "User1"));
+                    .thenReturn(createTestLevel("testLevel"));
 
             mockMvc.perform(post("/levels/testLevel/unpublish")
                             .with(oauth2Login().attributes(attrs -> attrs.put("sub", "User1"))))
@@ -424,7 +424,7 @@ public class LevelControllerTest {
         @Test
         @DisplayName("GET /levels/{id}/play should return 200 OK")
         void testGetLevelForPlay200() throws Exception {
-            Level testLevel = createTestLevel("testLevel", "User1");
+            Level testLevel = createTestLevel("testLevel");
 
             when(levelService.getLevelForPlay(eq("testLevel"), eq("User1")))
                     .thenReturn(testLevel);
@@ -441,7 +441,7 @@ public class LevelControllerTest {
             when(levelService.getLevelForPlay(eq("ForbiddenLevel"), eq("User2")))
                     .thenThrow(new SecurityException());
             when(levelService.getLevelById("ForbiddenLevel"))
-                    .thenReturn(createTestLevel("ForbiddenLevel", "User1"));
+                    .thenReturn(createTestLevel("ForbiddenLevel"));
 
             mockMvc.perform(get("/levels/ForbiddenLevel/play")
                             .with(oauth2Login().attributes(attrs -> attrs.put("sub", "User2"))))
