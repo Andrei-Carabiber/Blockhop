@@ -196,6 +196,7 @@ function create() {
       const tileData = tileset.tileData[tile.index - tileset.firstgid];
       const label = tileData?.type ?? "tile";
       tile.physics.matterBody.body.label = label;
+      console.log(tile.physics.matterBody)
       if (label === "Semisolid") {
         tile.physics.matterBody.body.collisionFilter.category =
           CATEGORY_SEMISOLID;

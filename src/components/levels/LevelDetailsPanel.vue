@@ -1,5 +1,5 @@
 <template>
-  <div class="w-full p-4 bg-gray-200 flex flex-col gap-4 rounded-xl shadow-xl">
+  <div class="w-full glass-card p-4 bg-gray-200 flex flex-col gap-4 rounded-xl">
     <div class="flex justify-between">
       <h1 class="text-4xl font-bold">{{ level.title }}</h1>
       <p>Created by: {{level.creatorId}}</p>

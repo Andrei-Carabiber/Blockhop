@@ -3,12 +3,28 @@ import NavigationBar from './components/NavigationBar.vue';
 
 export default {
   components: { NavigationBar },
+
+  mounted() {
+    document.addEventListener('click', () => {
+      document.body.classList.remove('pulse-click');
+      void document.body.offsetWidth; // force reflow to restart animation
+      document.body.classList.add('pulse-click');
+    });
+
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const applyTheme = (e) => document.documentElement.classList.toggle('dark', e.matches);
+    applyTheme(prefersDark);
+    prefersDark.addEventListener('change', applyTheme);
+  },
+  beforeUnmount() {
+    this.darkMatcher.removeEventListener('change', this.applyTheme);
+  }
 }
 </script>
 
 <template>
-  <NavigationBar/>
-  
+  <NavigationBar />
+
 </template>
 
 <style scoped>
