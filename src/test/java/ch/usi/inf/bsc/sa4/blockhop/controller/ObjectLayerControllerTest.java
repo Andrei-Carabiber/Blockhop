@@ -83,7 +83,7 @@ public class ObjectLayerControllerTest {
         @Test
         @DisplayName("should return 200 OK and the object data wrapped into an ObjectLayerObjectDto")
         void testAddObjectAtSuccess() throws Exception {
-            String levelId = LEVEL;
+            final String levelId = LEVEL;
             AddObjectDto addObjectDto = new AddObjectDto(1, 1, ObjectType.BOX);
 
             when(objectLayerService.addObjectToLevel(levelId, USER, addObjectDto.x(), addObjectDto.y(), addObjectDto.type()))
@@ -110,7 +110,7 @@ public class ObjectLayerControllerTest {
         @Test
         @DisplayName("should return 400 Bad Request if the coordinates are invalid")
         void testAddObjectAtBadRequest() throws Exception {
-            String levelId = LEVEL;
+            final String levelId = LEVEL;
             when(objectLayerService.addObjectToLevel(levelId, USER, 300, 1, ObjectType.BOX))
                     .thenThrow(IllegalArgumentException.class);
 
@@ -130,7 +130,7 @@ public class ObjectLayerControllerTest {
         @Test
         @DisplayName("should return 403 Forbidden if the user is not the creator of the level")
         void testAddObjectAtForbidden() throws Exception {
-            String levelId = LEVEL;
+            final String levelId = LEVEL;
             when(objectLayerService.addObjectToLevel(levelId, USER, 1, 1, ObjectType.BOX))
                     .thenThrow(SecurityException.class);
 
@@ -150,7 +150,7 @@ public class ObjectLayerControllerTest {
         @Test
         @DisplayName("should return 409 Conflict if the level is already published or if an object already exists at pos")
         void testAddObjectAtConflict() throws Exception {
-            String levelId = LEVEL;
+            final String levelId = LEVEL;
             when(objectLayerService.addObjectToLevel(levelId, USER, 1, 1, ObjectType.BOX))
                     .thenThrow(IllegalStateException.class);
 
@@ -176,7 +176,7 @@ public class ObjectLayerControllerTest {
         @Test
         @DisplayName("should return 200 OK and the object data wrapped into an ObjectLayerObjectDto when it exists")
         void testDeleteObject() throws Exception {
-            String levelId = LEVEL;
+            final String levelId = LEVEL;
             RemoveObjectDto removeObjectDto = new RemoveObjectDto(1, 1, ObjectType.BOX);
 
             when(objectLayerService.removeObjectFromLevel(levelId, USER, removeObjectDto.x(), removeObjectDto.y()))
@@ -203,7 +203,7 @@ public class ObjectLayerControllerTest {
         @Test
         @DisplayName("should return 400 Bad Request if the coordinates are invalid")
         void testDeleteObjectBadRequest() throws Exception {
-            String levelId = LEVEL;
+            final String levelId = LEVEL;
 
             when(objectLayerService.removeObjectFromLevel(levelId, USER, 1, 1))
                     .thenThrow(IllegalArgumentException.class);
@@ -224,7 +224,7 @@ public class ObjectLayerControllerTest {
         @Test
         @DisplayName("should return 403 Forbidden if the user is not the creator of the level")
         void testDeleteObjectForbidden() throws Exception {
-            String levelId = LEVEL;
+            final String levelId = LEVEL;
 
             when(objectLayerService.removeObjectFromLevel(levelId, USER, 1, 1))
                     .thenThrow(SecurityException.class);
@@ -245,7 +245,7 @@ public class ObjectLayerControllerTest {
         @Test
         @DisplayName("should return 409 Conflict if the level is already published")
         void testDeleteObjectConflict() throws Exception {
-            String levelId = LEVEL;
+            final String levelId = LEVEL;
 
             when(objectLayerService.removeObjectFromLevel(levelId, USER, 1, 1))
                     .thenThrow(IllegalStateException.class);
