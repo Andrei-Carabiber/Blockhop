@@ -30,35 +30,67 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+/// Test class for ObjectLayerController.
+/// Handles testing of adding, removing, and updating objects within level layers.
 @WebMvcTest(ObjectLayerController.class)
 @Import({SecurityConfiguration.class, MockMvcDefaultsTestConfiguration.class})
 @DisplayName("In the ObjectLayerController class")
 public class ObjectLayerControllerTest {
 
+    /// Constant for default level to avoid string literal duplication.
+    private static final String LEVEL = "level-1";
+
+    /// Constant for creator used in patch tests.
+    private static final String CREATOR = "creator-1";
+
+    /// Constant for default user to avoid string literal duplication.
+    private static final String USER = "user123" ;
+
+    /// OAuth2 attribute key.
+    private static final String SUB = "sub";
+
+    /// JSON path for type.
+    private static final String TYPE = "$.type";
+
+    /// JSON path for content.
+    private static final String CONTENT = "$.content";
+
+    /// Common object type string.
+    private static final String BOX = "BOX";
+
+    /// Common coin type string.
+    private static final String COIN_GOLD = "COIN_GOLD";
+
+
+    /// MockMvc for simulating HTTP requests.
     @Autowired
     private MockMvc mockMvc;
 
+    /// Mocked service for object layer logic.
     @MockitoBean
     private ObjectLayerService objectLayerService;
 
+    /// Mocked service for level management.
     @MockitoBean
     private LevelService levelService;
 
+    /// Tests for the POST mapping endpoints.
     @Nested
     @DisplayName("POST /levels/{id}/objects")
     class PostMapping {
 
+        /// Tests for the POST mapping endpoints.
         @Test
         @DisplayName("should return 200 OK and the object data wrapped into an ObjectLayerObjectDto")
         void testAddObjectAtSuccess() throws Exception {
-            String levelId = "level-1";
+            String levelId = LEVEL;
             AddObjectDto addObjectDto = new AddObjectDto(1, 1, ObjectType.BOX);
 
-            when(objectLayerService.addObjectToLevel(levelId, "user123", addObjectDto.x(), addObjectDto.y(), addObjectDto.type()))
+            when(objectLayerService.addObjectToLevel(levelId, USER, addObjectDto.x(), addObjectDto.y(), addObjectDto.type()))
                     .thenReturn(null);
 
             mockMvc.perform(post("/levels/{id}/objects", levelId)
-                            .with(oauth2Login().attributes(attrs -> attrs.put("sub", "user123")))
+                            .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER)))
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("""
                                 {
@@ -70,20 +102,20 @@ public class ObjectLayerControllerTest {
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.x").value(1))
                     .andExpect(jsonPath("$.y").value(1))
-                    .andExpect(jsonPath("$.type").value("BOX"))
-                    .andExpect(jsonPath("$.content").value("NONE"))
+                    .andExpect(jsonPath(TYPE).value(BOX))
+                    .andExpect(jsonPath(CONTENT).value("NONE"))
                     .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON));
         }
 
         @Test
         @DisplayName("should return 400 Bad Request if the coordinates are invalid")
         void testAddObjectAtBadRequest() throws Exception {
-            String levelId = "level-1";
-            when(objectLayerService.addObjectToLevel(levelId, "user123", 300, 1, ObjectType.BOX))
+            String levelId = LEVEL;
+            when(objectLayerService.addObjectToLevel(levelId, USER, 300, 1, ObjectType.BOX))
                     .thenThrow(IllegalArgumentException.class);
 
             mockMvc.perform(post("/levels/{id}/objects", levelId)
-                            .with(oauth2Login().attributes(attrs -> attrs.put("sub", "user123")))
+                            .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER)))
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("""
                                 {
@@ -98,12 +130,12 @@ public class ObjectLayerControllerTest {
         @Test
         @DisplayName("should return 403 Forbidden if the user is not the creator of the level")
         void testAddObjectAtForbidden() throws Exception {
-            String levelId = "level-1";
-            when(objectLayerService.addObjectToLevel(levelId, "user123", 1, 1, ObjectType.BOX))
+            String levelId = LEVEL;
+            when(objectLayerService.addObjectToLevel(levelId, USER, 1, 1, ObjectType.BOX))
                     .thenThrow(SecurityException.class);
 
             mockMvc.perform(post("/levels/{id}/objects", levelId)
-                            .with(oauth2Login().attributes(attrs -> attrs.put("sub", "user123")))
+                            .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER)))
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("""
                                 {
@@ -118,12 +150,12 @@ public class ObjectLayerControllerTest {
         @Test
         @DisplayName("should return 409 Conflict if the level is already published or if an object already exists at pos")
         void testAddObjectAtConflict() throws Exception {
-            String levelId = "level-1";
-            when(objectLayerService.addObjectToLevel(levelId, "user123", 1, 1, ObjectType.BOX))
+            String levelId = LEVEL;
+            when(objectLayerService.addObjectToLevel(levelId, USER, 1, 1, ObjectType.BOX))
                     .thenThrow(IllegalStateException.class);
 
             mockMvc.perform(post("/levels/{id}/objects", levelId)
-                            .with(oauth2Login().attributes(attrs -> attrs.put("sub", "user123")))
+                            .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER)))
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("""
                                 {
@@ -136,6 +168,7 @@ public class ObjectLayerControllerTest {
         }
     }
 
+    /// Tests for the DELETE mapping endpoints.
     @Nested
     @DisplayName("DELETE /levels/{id}/objects")
     class DeleteMapping {
@@ -143,14 +176,14 @@ public class ObjectLayerControllerTest {
         @Test
         @DisplayName("should return 200 OK and the object data wrapped into an ObjectLayerObjectDto when it exists")
         void testDeleteObject() throws Exception {
-            String levelId = "level-1";
+            String levelId = LEVEL;
             RemoveObjectDto removeObjectDto = new RemoveObjectDto(1, 1, ObjectType.BOX);
 
-            when(objectLayerService.removeObjectFromLevel(levelId, "user123", removeObjectDto.x(), removeObjectDto.y()))
+            when(objectLayerService.removeObjectFromLevel(levelId, USER, removeObjectDto.x(), removeObjectDto.y()))
                     .thenReturn(null);
 
             mockMvc.perform(delete("/levels/{id}/objects", levelId)
-                            .with(oauth2Login().attributes(attrs -> attrs.put("sub", "user123")))
+                            .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER)))
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("""
                                 {
@@ -163,20 +196,20 @@ public class ObjectLayerControllerTest {
                     .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
                     .andExpect(jsonPath("$.x").value(1))
                     .andExpect(jsonPath("$.y").value(1))
-                    .andExpect(jsonPath("$.type").value("BOX"))
-                    .andExpect(jsonPath("$.content").value("NONE"));
+                    .andExpect(jsonPath(TYPE).value(BOX))
+                    .andExpect(jsonPath(CONTENT).value("NONE"));
         }
 
         @Test
         @DisplayName("should return 400 Bad Request if the coordinates are invalid")
         void testDeleteObjectBadRequest() throws Exception {
-            String levelId = "level-1";
+            String levelId = LEVEL;
 
-            when(objectLayerService.removeObjectFromLevel(levelId, "user123", 1, 1))
+            when(objectLayerService.removeObjectFromLevel(levelId, USER, 1, 1))
                     .thenThrow(IllegalArgumentException.class);
 
             mockMvc.perform(delete("/levels/{id}/objects", levelId)
-                            .with(oauth2Login().attributes(attrs -> attrs.put("sub", "user123")))
+                            .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER)))
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("""
                                 {
@@ -191,13 +224,13 @@ public class ObjectLayerControllerTest {
         @Test
         @DisplayName("should return 403 Forbidden if the user is not the creator of the level")
         void testDeleteObjectForbidden() throws Exception {
-            String levelId = "level-1";
+            String levelId = LEVEL;
 
-            when(objectLayerService.removeObjectFromLevel(levelId, "user123", 1, 1))
+            when(objectLayerService.removeObjectFromLevel(levelId, USER, 1, 1))
                     .thenThrow(SecurityException.class);
 
             mockMvc.perform(delete("/levels/{id}/objects", levelId)
-                            .with(oauth2Login().attributes(attrs -> attrs.put("sub", "user123")))
+                            .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER)))
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("""
                                 {
@@ -212,13 +245,13 @@ public class ObjectLayerControllerTest {
         @Test
         @DisplayName("should return 409 Conflict if the level is already published")
         void testDeleteObjectConflict() throws Exception {
-            String levelId = "level-1";
+            String levelId = LEVEL;
 
-            when(objectLayerService.removeObjectFromLevel(levelId, "user123", 1, 1))
+            when(objectLayerService.removeObjectFromLevel(levelId, USER, 1, 1))
                     .thenThrow(IllegalStateException.class);
 
             mockMvc.perform(delete("/levels/{id}/objects", levelId)
-                            .with(oauth2Login().attributes(attrs -> attrs.put("sub", "user123")))
+                            .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER)))
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("""
                                 {
@@ -230,7 +263,7 @@ public class ObjectLayerControllerTest {
                     .andExpect(status().isConflict());
         }
     }
-
+    /// Tests for GET ObjectLayer endpoints.
     @Nested
     @DisplayName("GET /levels/{id}/objectlayer")
     class GetMappingObjectLayer {
@@ -240,11 +273,11 @@ public class ObjectLayerControllerTest {
         void testGetObjectLayerSuccess() throws Exception {
             ObjectLayer objectLayer = new ObjectLayer();
 
-            when(objectLayerService.getObjectLayerFromLevel("level-1", "user123"))
+            when(objectLayerService.getObjectLayerFromLevel(LEVEL, USER))
                     .thenReturn(objectLayer);
 
             mockMvc.perform(get("/levels/level-1/objectlayer")
-                        .with(oauth2Login().attributes(attrs -> attrs.put("sub", "user123"))))
+                        .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER))))
                     .andExpect(status().isOk())
                     .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
                     .andExpect(jsonPath("$.objects").isArray());
@@ -253,33 +286,33 @@ public class ObjectLayerControllerTest {
         @Test
         @DisplayName("should return 404 Not Found if the level does not exist")
         void testGetObjectLayerLevelNotFound() throws Exception {
-            when(objectLayerService.getObjectLayerFromLevel("level-1", "user123"))
+            when(objectLayerService.getObjectLayerFromLevel(LEVEL, USER))
                     .thenThrow(new NoSuchElementException("Level not found."));
 
             mockMvc.perform(get("/levels/level-1/objectlayer")
-                        .with(oauth2Login().attributes(attrs -> attrs.put("sub", "user123"))))
+                        .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER))))
                     .andExpect(status().isNotFound());
         }
 
         @Test
         @DisplayName("should return 403 Forbidden if the user is not the creator of the level")
         void testGetObjectLayerForbidden() throws Exception {
-            when(objectLayerService.getObjectLayerFromLevel("level-1", "user123"))
+            when(objectLayerService.getObjectLayerFromLevel(LEVEL, USER))
                     .thenThrow(SecurityException.class);
-            
+
             mockMvc.perform(get("/levels/level-1/objectlayer")
-                        .with(oauth2Login().attributes(attrs -> attrs.put("sub", "user123"))))
+                        .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER))))
                     .andExpect(status().isForbidden());
         }
 
         @Test
         @DisplayName("should return 409 Conflict if the level is already published")
         void testGetObjectLayerConflict() throws Exception {
-            when(objectLayerService.getObjectLayerFromLevel("level-1", "user123"))
+            when(objectLayerService.getObjectLayerFromLevel(LEVEL, USER))
                     .thenThrow(IllegalStateException.class);
-            
+
             mockMvc.perform(get("/levels/level-1/objectlayer")
-                        .with(oauth2Login().attributes(attrs -> attrs.put("sub", "user123"))))
+                        .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER))))
                     .andExpect(status().isConflict());
         }
     }
@@ -293,15 +326,15 @@ public class ObjectLayerControllerTest {
         void testGetObjectAtSuccess() throws Exception {
             PlacedObject object = new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER);
 
-            when(objectLayerService.getObjectAtForLevel("level-1", 1, 2))
+            when(objectLayerService.getObjectAtForLevel(LEVEL, 1, 2))
                     .thenReturn(object);
 
             mockMvc.perform(get("/levels/level-1/objects/1/2")
-                        .with(oauth2Login().attributes(attrs -> attrs.put("sub", "User1"))))
+                        .with(oauth2Login().attributes(attrs -> attrs.put(SUB, "User1"))))
                     .andExpect(status().isOk())
                     .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
-                    .andExpect(jsonPath("$.type").value("BOX"))
-                    .andExpect(jsonPath("$.content").value("COIN_SILVER"));
+                    .andExpect(jsonPath(TYPE).value(BOX))
+                    .andExpect(jsonPath(CONTENT).value("COIN_SILVER"));
         }
 
         @Test
@@ -312,33 +345,33 @@ public class ObjectLayerControllerTest {
                     .thenThrow(new NoSuchElementException("Level not found."));
 
             mockMvc.perform(get("/levels/missing-level/objects/1/2")
-                        .with(oauth2Login().attributes(attrs -> attrs.put("sub", "User1"))))
+                        .with(oauth2Login().attributes(attrs -> attrs.put(SUB, "User1"))))
                     .andExpect(status().isNotFound());
         }
 
         @Test
         @DisplayName("should return 404 Not Found if no object exists at that position")
         void testGetObjectAtMissingObject() throws Exception {
-            when(objectLayerService.getObjectAtForLevel("level-1", 1, 2))
+            when(objectLayerService.getObjectAtForLevel(LEVEL, 1, 2))
                     .thenThrow(new NoSuchElementException("Object does not exist."));
 
             mockMvc.perform(get("/levels/level-1/objects/1/2")
-                    .with(oauth2Login().attributes(attrs -> attrs.put("sub", "User1"))))
+                    .with(oauth2Login().attributes(attrs -> attrs.put(SUB, "User1"))))
                     .andExpect(status().isNotFound());
         }
 
         @Test
         @DisplayName("should return 400 Bad Request for invalid coordinates")
         void testGetObjectAtInvalidCoordinates() throws Exception {
-            when(objectLayerService.getObjectAtForLevel("level-1", -1, 2))
+            when(objectLayerService.getObjectAtForLevel(LEVEL, -1, 2))
                     .thenThrow(new IllegalArgumentException("Position outside map boundaries."));
 
             mockMvc.perform(get("/levels/level-1/objects/-1/2")
-                    .with(oauth2Login().attributes(attrs -> attrs.put("sub", "User2"))))
+                    .with(oauth2Login().attributes(attrs -> attrs.put(SUB, "User2"))))
                     .andExpect(status().isBadRequest());
         }
     }
-
+    /// Tests for PATCH endpoints to update object properties.
     @Nested
     @DisplayName("PATCH /levels/{id}/objects/{x}/{y}")
     class PatchMapping {
@@ -349,18 +382,18 @@ public class ObjectLayerControllerTest {
             PlacedObject updatedObject = new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD);
 
             when(objectLayerService.updateObjectPropertyForLevel(
-                    "level-1",
-                    "creator-1",
+                    LEVEL,
+                    CREATOR,
                     1,
                     2,
-                    "COIN_GOLD"
+                    COIN_GOLD
             )).thenReturn(updatedObject);
 
-            when(objectLayerService.getObjectAtForLevel("level-1", 1, 2))
+            when(objectLayerService.getObjectAtForLevel(LEVEL, 1, 2))
                     .thenReturn(updatedObject);
 
             mockMvc.perform(patch("/levels/level-1/objects/1/2")
-                            .with(oauth2Login().attributes(attrs -> attrs.put("sub", "creator-1")))
+                            .with(oauth2Login().attributes(attrs -> attrs.put(SUB, CREATOR)))
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("""
                                 {
@@ -369,23 +402,23 @@ public class ObjectLayerControllerTest {
                                 """))
                     .andExpect(status().isOk())
                     .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
-                    .andExpect(jsonPath("$.type").value("BOX"))
-                    .andExpect(jsonPath("$.content").value("COIN_GOLD"));
+                    .andExpect(jsonPath(TYPE).value(BOX))
+                    .andExpect(jsonPath(CONTENT).value(COIN_GOLD));
         }
 
         @Test
         @DisplayName("should return 400 Bad Request for invalid coordinates")
         void testUpdateObjectPropertyInvalidCoordinates() throws Exception {
             when(objectLayerService.updateObjectPropertyForLevel(
-                    "level-1",
-                    "creator-1",
+                    LEVEL,
+                    CREATOR,
                     -1,
                     2,
-                    "COIN_GOLD"
+                    COIN_GOLD
             )).thenThrow(new IllegalArgumentException("Position outside map boundaries."));
 
             mockMvc.perform(patch("/levels/level-1/objects/-1/2")
-                            .with(oauth2Login().attributes(attrs -> attrs.put("sub", "creator-1")))
+                            .with(oauth2Login().attributes(attrs -> attrs.put(SUB, CREATOR)))
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("""
                                 {
@@ -400,15 +433,15 @@ public class ObjectLayerControllerTest {
         void testUpdateObjectPropertyInvalidEnumValue() throws Exception {
 
             when(objectLayerService.updateObjectPropertyForLevel(
-                "level-1",
-                "creator-1",
+                LEVEL,
+                CREATOR,
                 1,
                 2,
                 "NOT_A_VALID_TYPE"
             )).thenThrow(new IllegalArgumentException("Invalid object content: NOT_A_VALID_TYPE"));
 
             mockMvc.perform(patch("/levels/level-1/objects/1/2")
-                            .with(oauth2Login().attributes(attrs -> attrs.put("sub", "creator-1")))
+                            .with(oauth2Login().attributes(attrs -> attrs.put(SUB, CREATOR)))
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("""
                                 {
@@ -422,15 +455,15 @@ public class ObjectLayerControllerTest {
         @DisplayName("should return 400 Bad Request for invalid property update")
         void testUpdateObjectPropertyInvalidPropertyUpdate() throws Exception {
             when(objectLayerService.updateObjectPropertyForLevel(
-                    "level-1",
-                    "creator-1",
+                    LEVEL,
+                    CREATOR,
                     1,
                     2,
-                    "COIN_GOLD"
+                    COIN_GOLD
             )).thenThrow(new IllegalArgumentException("Invalid content"));
 
             mockMvc.perform(patch("/levels/level-1/objects/1/2")
-                            .with(oauth2Login().attributes(attrs -> attrs.put("sub", "creator-1")))
+                            .with(oauth2Login().attributes(attrs -> attrs.put(SUB, CREATOR)))
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("""
                                 {
@@ -444,15 +477,15 @@ public class ObjectLayerControllerTest {
         @DisplayName("should return 403 Forbidden if the update is not allowed")
         void testUpdateObjectPropertyForbidden() throws Exception {
             when(objectLayerService.updateObjectPropertyForLevel(
-                    "level-1",
+                    LEVEL,
                     "not-creator-1",
                     1,
                     2,
-                    "COIN_GOLD"
+                    COIN_GOLD
             )).thenThrow(new SecurityException(""));
 
             mockMvc.perform(patch("/levels/level-1/objects/1/2")
-                            .with(oauth2Login().attributes(attrs -> attrs.put("sub", "not-creator-1")))
+                            .with(oauth2Login().attributes(attrs -> attrs.put(SUB, "not-creator-1")))
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("""
                                 {
@@ -467,15 +500,15 @@ public class ObjectLayerControllerTest {
         void testUpdateObjectPropertyNotFound() throws Exception {
 
             when(objectLayerService.updateObjectPropertyForLevel(
-                    "level-1",
-                    "creator-1",
+                    LEVEL,
+                    CREATOR,
                     1,
                     2,
-                    "COIN_GOLD"
+                    COIN_GOLD
             )).thenThrow(new NoSuchElementException("Not found"));
 
             mockMvc.perform(patch("/levels/level-1/objects/1/2")
-                            .with(oauth2Login().attributes(attrs -> attrs.put("sub", "creator-1")))
+                            .with(oauth2Login().attributes(attrs -> attrs.put(SUB, CREATOR)))
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("""
                                 {
@@ -489,15 +522,15 @@ public class ObjectLayerControllerTest {
         @DisplayName("should return 409 Conflict if the level is already published")
         void testUpdateObjectPropertyAlreadyPublished() throws Exception {
             when(objectLayerService.updateObjectPropertyForLevel(
-                    "level-1",
-                    "creator-1",
+                    LEVEL,
+                    CREATOR,
                     1,
                     2,
-                    "COIN_GOLD"
+                    COIN_GOLD
             )).thenThrow(new IllegalStateException("Level already published"));
 
             mockMvc.perform(patch("/levels/level-1/objects/1/2")
-                            .with(oauth2Login().attributes(attrs -> attrs.put("sub", "creator-1")))
+                            .with(oauth2Login().attributes(attrs -> attrs.put(SUB, CREATOR)))
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("""
                                 {
