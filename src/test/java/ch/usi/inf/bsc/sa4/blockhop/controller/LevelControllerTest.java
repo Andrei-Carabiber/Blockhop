@@ -50,6 +50,9 @@ public class LevelControllerTest {
     /// The main test user ID we'll treat as the creator of the content.
     private static final String USER1 = "User1";
 
+    /// A secondary test user ID used to simulate a different person or attacker.
+    private static final String USER2 = "User2";
+
     /// A specific ID used to trigger and test 403 Forbidden scenarios.
     private static final String FORBIDDEN_LEVEL= "ForbiddenLevel";
 
@@ -64,6 +67,9 @@ public class LevelControllerTest {
 
     /// A generic ID used for simple lookup tests by identifier.
     private static final String TEST_ID = "testId";
+
+    /// A specific string identifier for a level used throughout the test suites.
+    private static final String TESTLEVEL = "testLevel";
 
             
     @Autowired
@@ -85,7 +91,7 @@ public class LevelControllerTest {
                 .thenReturn(new LevelService.LevelStats(10, 5, 0.5));
     }
 
-    private Level createTestLevel(String name) {
+    private Level createTestLevel(final String name) {
         return new Level(name, USER1, "", new WorldLayer(), new ObjectLayer(), new ClearCondition());
     }
 
@@ -221,7 +227,7 @@ public class LevelControllerTest {
             when(levelService.getLevelById(any())).thenReturn(level);
 
             mockMvc.perform(get("/levels/testId")
-                            .with(oauth2Login().attributes(attrs -> attrs.put(SUB, "User2"))))
+                            .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER2))))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath(TITLE).value(LEVEL1))
                     .andExpect(jsonPath("$.creatorId").value(USER1))
@@ -238,7 +244,7 @@ public class LevelControllerTest {
             when(levelService.getLevelById(any())).thenThrow(new NoSuchElementException());
 
             mockMvc.perform(get("/levels/testId")
-                            .with(oauth2Login().attributes(attrs -> attrs.put(SUB, "User2"))))
+                            .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER2))))
                     .andExpect(status().isNotFound());
 
             verify(levelService).getLevelById(TEST_ID);
@@ -254,7 +260,7 @@ public class LevelControllerTest {
         void testPatchUpdateLevel200() throws Exception {
             final Level testLevel = createTestLevel(TEST_LEVEL);
 
-            when(levelService.updateLevelProperties(eq("testLevel"), eq(USER1), any(), any(), anyString(), anyInt()))
+            when(levelService.updateLevelProperties(eq(TESTLEVEL), eq(USER1), any(), any(), anyString(), anyInt()))
                     .thenReturn(testLevel);
 
             mockMvc.perform(patch("/levels/testLevel")
@@ -316,7 +322,7 @@ public class LevelControllerTest {
             final Level testLevel = createTestLevel(TEST_LEVEL);
             final Level duplicate = createTestLevel("LevelTest (Copy)");
 
-            when(levelService.getLevelById("testLevel")).thenReturn(testLevel);
+            when(levelService.getLevelById(TESTLEVEL)).thenReturn(testLevel);
             when(levelService.duplicateOwnLevel(testLevel, USER1)).thenReturn(duplicate);
 
             mockMvc.perform(post("/levels/testLevel/duplicate")
@@ -330,11 +336,11 @@ public class LevelControllerTest {
         void testPostDuplicateLevel403() throws Exception {
             final Level testLevel = createTestLevel(TEST_LEVEL);
 
-            when(levelService.getLevelById("testLevel")).thenReturn(testLevel);
-            when(levelService.duplicateOwnLevel(testLevel, "User2")).thenThrow(new SecurityException());
+            when(levelService.getLevelById(TESTLEVEL)).thenReturn(testLevel);
+            when(levelService.duplicateOwnLevel(testLevel, USER2)).thenThrow(new SecurityException());
 
             mockMvc.perform(post("/levels/testLevel/duplicate")
-                            .with(oauth2Login().attributes(attrs -> attrs.put(SUB, "User2"))))
+                            .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER2))))
                     .andExpect(status().isForbidden());
         }
 
@@ -356,8 +362,8 @@ public class LevelControllerTest {
         @Test
         @DisplayName("POST /levels/{id}/publish should return 200 OK")
         void testPostPublishLevel200() throws Exception {
-            when(levelService.publishLevel(eq("testLevel"), eq(USER1)))
-                    .thenReturn(createTestLevel("testLevel"));
+            when(levelService.publishLevel(eq(TESTLEVEL), eq(USER1)))
+                    .thenReturn(createTestLevel(TESTLEVEL));
 
             mockMvc.perform(post("/levels/testLevel/publish")
                             .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER1))))
@@ -378,11 +384,11 @@ public class LevelControllerTest {
         @Test
         @DisplayName("POST /levels/{id}/publish should return 403 FORBIDDEN if user is not owner")
         void testPostPublishLevel403Security() throws Exception {
-            when(levelService.publishLevel(eq("testLevel"), eq("User2")))
+            when(levelService.publishLevel(eq(TESTLEVEL), eq(USER2)))
                     .thenThrow(new SecurityException());
 
             mockMvc.perform(post("/levels/testLevel/publish")
-                            .with(oauth2Login().attributes(attrs -> attrs.put(SUB, "User2"))))
+                            .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER2))))
                     .andExpect(status().isForbidden());
         }
 
@@ -405,8 +411,8 @@ public class LevelControllerTest {
         @Test
         @DisplayName("POST /levels/{id}/unpublish should return 200 OK")
         void testPostUnpublishLevel200() throws Exception {
-            when(levelService.unpublishLevel(eq("testLevel"), eq(USER1)))
-                    .thenReturn(createTestLevel("testLevel"));
+            when(levelService.unpublishLevel(eq(TESTLEVEL), eq(USER1)))
+                    .thenReturn(createTestLevel(TESTLEVEL));
 
             mockMvc.perform(post("/levels/testLevel/unpublish")
                             .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER1))))
@@ -427,11 +433,11 @@ public class LevelControllerTest {
         @Test
         @DisplayName("POST /levels/{id}/unpublish should return 403 FORBIDDEN if user is not owner")
         void testPostUnpublishLevel403Security() throws Exception {
-            when(levelService.unpublishLevel(eq("testLevel"), eq("User2")))
+            when(levelService.unpublishLevel(eq(TESTLEVEL), eq(USER2)))
                     .thenThrow(new SecurityException());
 
             mockMvc.perform(post("/levels/testLevel/unpublish")
-                            .with(oauth2Login().attributes(attrs -> attrs.put(SUB, "User2"))))
+                            .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER2))))
                     .andExpect(status().isForbidden());
         }
 
@@ -454,9 +460,9 @@ public class LevelControllerTest {
         @Test
         @DisplayName("GET /levels/{id}/play should return 200 OK")
         void testGetLevelForPlay200() throws Exception {
-           final Level testLevel = createTestLevel("testLevel");
+           final Level testLevel = createTestLevel(TESTLEVEL);
 
-            when(levelService.getLevelForPlay(eq("testLevel"), eq(USER1)))
+            when(levelService.getLevelForPlay(eq(TESTLEVEL), eq(USER1)))
                     .thenReturn(testLevel);
 
             mockMvc.perform(get("/levels/testLevel/play")
@@ -468,13 +474,13 @@ public class LevelControllerTest {
         @Test
         @DisplayName("GET /levels/{id}/play should return 403 FORBIDDEN if access denied")
         void testGetLevelForPlay403() throws Exception {
-            when(levelService.getLevelForPlay(eq(FORBIDDEN_LEVEL), eq("User2")))
+            when(levelService.getLevelForPlay(eq(FORBIDDEN_LEVEL), eq(USER2)))
                     .thenThrow(new SecurityException());
             when(levelService.getLevelById(FORBIDDEN_LEVEL))
                     .thenReturn(createTestLevel(FORBIDDEN_LEVEL));
 
             mockMvc.perform(get("/levels/ForbiddenLevel/play")
-                            .with(oauth2Login().attributes(attrs -> attrs.put(SUB, "User2"))))
+                            .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER2))))
                     .andExpect(status().isForbidden());
         }
 
