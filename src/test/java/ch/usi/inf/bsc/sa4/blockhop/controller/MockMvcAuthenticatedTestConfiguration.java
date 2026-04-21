@@ -18,6 +18,8 @@ public class MockMvcAuthenticatedTestConfiguration {
 
     /// Default constructor to satisfy static analysis requirements.
     public MockMvcAuthenticatedTestConfiguration() {
+        // This constructor is intentionally empty. Nothing special is needed here.
+
     }
 
     // Customizes MockMvc to include CSRF and OAuth2 attributes by default.
