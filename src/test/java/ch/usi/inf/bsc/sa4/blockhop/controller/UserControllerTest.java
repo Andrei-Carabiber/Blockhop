@@ -23,22 +23,38 @@ import org.springframework.context.annotation.Import;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+/// This class verifies authentication logic and user profile retrieval endpoints.
 @WebMvcTest(UserController.class)
 @DisplayName("User Controller")
 @Import({SecurityConfiguration.class, MockMvcDefaultsTestConfiguration.class})
 public class UserControllerTest {
 
+    /// Mocked user service to handle business logic during controller tests.
     @MockitoBean
     private UserService userService;
 
+    /// MockMvc instance used to perform HTTP requests and verify responses.
     @Autowired
     private MockMvc mockMvc;
 
+    /// Constant for the first test user's Switch ID.
     private static final String SWITCH_ID_1 = "tommygel123";
+
+    /// Constant for the first test user's email.
     private static final String USERNAME_1 = "67lol@lmao.com";
+
+    /// Constant for the second test user's Switch ID.
     private static final String SWITCH_ID_2 = "alboda111";
+
+    /// Constant for the second test user's email.
     private static final String USERNAME_2 = "emailofsomebody@lol.com";
 
+    /// Explicit public constructor to satisfy PMD codestyle requirements.
+    public UserControllerTest() {
+        // This constructor is intentionally empty. Nothing special is needed here.
+    }
+
+    /// Tests for the GET /me endpoint.
     @Nested
     @DisplayName("GET /me")
     class GetAuthenticatedUserTests {
@@ -121,6 +137,7 @@ public class UserControllerTest {
         }
     }
 
+    /// Tests for the GET /myprofile endpoint.
     @Nested
     @DisplayName("GET /myprofile")
     class GetMyProfileTests {
