@@ -79,17 +79,17 @@ public class AttemptController {
 
     /// Starts a new attempt for the specified level.
     ///
-    /// @param id             the ID of the level to attempt
+    /// @param levelId            the ID of the level to attempt
     /// @param authentication the OAuth2 authentication token
     /// @return a ResponseEntity containing the created AttemptDto and an HTTP 201 Created status
     ///
     @PostMapping("/levels/{id}/attempts")
     public ResponseEntity<AttemptDto> startAttempt(
-        @PathVariable("id") final String id,
+        @PathVariable("levelId") final String levelId,
         final OAuth2AuthenticationToken authentication) {
 
         final String userId = authentication.getPrincipal().getName();
-        final Level level = levelService.getLevelById(id);
+        final Level level = levelService.getLevelById(levelId);
         final Attempt attempt = attemptService.startAttempt(userId, level);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(toDto(attempt));
@@ -97,19 +97,19 @@ public class AttemptController {
 
     /// Completes a specific attempt.
     ///
-    /// @param id             the ID of the attempt to complete
+    /// @param levelId             the ID of the attempt to complete
     /// @param dto            the DTO containing the completion details
     /// @param authentication the OAuth2 authentication token
     /// @return a ResponseEntity containing the completed AttemptDto and an HTTP 200 OK status
     ///
     @PostMapping("/attempts/{id}/complete")
     public ResponseEntity<AttemptDto> completeAttempt(
-        @PathVariable("id") final String id,
+        @PathVariable("id") final String levelId,
         @RequestBody final CompleteAttemptDto dto,
         final OAuth2AuthenticationToken authentication) {
 
         final Level level = levelService.getLevelById(dto.levelId());
-        final Attempt completedAttempt = attemptService.completeAttempt(id, level, dto.endedAt(),
+        final Attempt completedAttempt = attemptService.completeAttempt(levelId, level, dto.endedAt(),
                 dto.reachedEndGate(), dto.coinsCollected(), dto.snailsKilled(), dto.slimesKilled(), dto.boxesBroken());
 
         return ResponseEntity.ok(toDto(completedAttempt, dto.reachedEndGate()));
@@ -117,18 +117,18 @@ public class AttemptController {
 
     /// Retrieves the current user's attempts for the specified level.
     ///
-    /// @param id             the ID of the level
+    /// @param levelId             the ID of the level
     /// @param authentication the OAuth2 authentication token
     /// @return a ResponseEntity containing a list of AttemptDto
     ///         and an HTTP 200 OK status
     ///
     @GetMapping("/levels/{id}/attempts/me")
     public ResponseEntity<List<AttemptDto>> getAttemptsForUserAndLevel(
-        @PathVariable("id") final String id,
+        @PathVariable("id") final String levelId,
         final OAuth2AuthenticationToken authentication) {
 
         final String userId = authentication.getPrincipal().getName();
-        final List<Attempt> attempts = attemptService.getAttemptsForUserAndLevel(userId, id);
+        final List<Attempt> attempts = attemptService.getAttemptsForUserAndLevel(userId, levelId);
 
         final List<AttemptDto> dtos = attempts.stream()
                 .map(this::toDto)
