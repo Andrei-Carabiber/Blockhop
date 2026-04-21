@@ -85,7 +85,7 @@ public class AttemptController {
     ///
     @PostMapping("/levels/{id}/attempts")
     public ResponseEntity<AttemptDto> startAttempt(
-        @PathVariable("levelId") final String levelId,
+        @PathVariable("id") final String levelId,
         final OAuth2AuthenticationToken authentication) {
 
         final String userId = authentication.getPrincipal().getName();
@@ -130,11 +130,11 @@ public class AttemptController {
         final String userId = authentication.getPrincipal().getName();
         final List<Attempt> attempts = attemptService.getAttemptsForUserAndLevel(userId, levelId);
 
-        final List<AttemptDto> dtos = attempts.stream()
+        final List<AttemptDto> dto = attempts.stream()
                 .map(this::toDto)
                 .collect(Collectors.toList());
 
-        return ResponseEntity.ok(dtos);
+        return ResponseEntity.ok(dto);
     }
 
     /// Retrieves the current user's stats.
