@@ -18,12 +18,17 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /// REST controller for managing level attempts.
-/// Exposes endpoints to start, complete, and retrieve user attempts for specific levels.
+// Endpoints to start, complete, and fetch user level attempts.
 @RestController
 public class AttemptController {
 
+    // Handles logic for starting and finishing level attempts
     private final AttemptService attemptService;
+
+    // Provides access to level metadata and requirements
     private final LevelService levelService;
+
+    // Manages user account information and persistence
     private final UserService userService;
 
     /// Constructs a new AttemptController with the required services.
@@ -32,7 +37,7 @@ public class AttemptController {
     /// @param levelService   the service handling level-related business logic
     /// @param userService    the service handling user-related business logic
     @Autowired
-    public AttemptController(AttemptService attemptService, LevelService levelService, UserService userService) {
+    public AttemptController(final AttemptService attemptService, final LevelService levelService, final UserService userService) {
         this.attemptService = attemptService;
         this.levelService = levelService;
         this.userService = userService;
