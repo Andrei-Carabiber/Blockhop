@@ -32,7 +32,7 @@ public class LevelMapper {
     ///
     /// @param levelService    the service used for level statistics
     /// @param userRepository  the repository used for user lookups
-    @SuppressWarnings("EI_EXPOSE_REP2")
+    @SuppressWarnings("java:S2384")
     public LevelMapper(final LevelService levelService, final UserRepository userRepository) {
         this.levelService = levelService;
         this.userRepository = userRepository;
