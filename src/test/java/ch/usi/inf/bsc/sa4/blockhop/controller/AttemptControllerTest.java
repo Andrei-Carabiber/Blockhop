@@ -4,8 +4,7 @@ import ch.usi.inf.bsc.sa4.blockhop.configuration.SecurityConfiguration;
 
 
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.UserStatsDto;
-import ch.usi.inf.bsc.sa4.blockhop.model.Attempt;
-import ch.usi.inf.bsc.sa4.blockhop.model.Level;
+import ch.usi.inf.bsc.sa4.blockhop.model.*;
 
 import ch.usi.inf.bsc.sa4.blockhop.service.AttemptService;
 import ch.usi.inf.bsc.sa4.blockhop.service.LevelService;
@@ -28,11 +27,12 @@ import java.util.*;
 
 
 import static org.mockito.ArgumentMatchers.*;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.oauth2Login;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 
 ///
@@ -130,8 +130,10 @@ class AttemptControllerTest {
 
     @BeforeEach
     void setUp() {
-        mockLevel = mock(Level.class);
-        when(mockLevel.getId()).thenReturn(LEVEL_ID);
+        mockLevel = new Level("Test Level", USER_ID, "description",
+                new WorldLayer(), new ObjectLayer(), new ClearCondition());
+
+        when(levelService.getLevelById(LEVEL_ID)).thenReturn(mockLevel);
 
         inProgressAttempt = new Attempt(USER_ID, LEVEL_ID, START_TIME);
         completedAttempt = new Attempt(USER_ID, LEVEL_ID, true, START_TIME, Optional.of(START_TIME.plusMinutes(5)));
@@ -224,10 +226,10 @@ class AttemptControllerTest {
         final String body = createCompletionBody(LEVEL_ID, START_TIME.plusMinutes(5).toString(), false);
 
         mockMvc.perform(post("/attempts/{id}/complete", ATTEMPT_ID)
-                .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER_ID)))
-                .contentType("application/json")
-                .content(body))                .
-                andExpect(status().isBadRequest());
+                        .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER_ID)))
+                        .contentType("application/json")
+                        .content(body))
+                .andExpect(status().isBadRequest());
     }
 
     @Test
