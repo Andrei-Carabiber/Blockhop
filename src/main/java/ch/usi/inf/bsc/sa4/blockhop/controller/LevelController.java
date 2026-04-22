@@ -130,7 +130,8 @@ public class LevelController {
     /// Updates the properties of an existing unpublished level.
     ///
     /// @param levelId        the unique ID of the level to update
-    /// @param dto            an UpdateLevelPropertiesDto with the new title, description, and condition
+    /// @param dto            an UpdateLevelPropertiesDto with the
+    ///                       new title, description, and condition
     /// @param authentication the OAuth2 authentication token of the requesting user
     /// @return ResponseEntity with:
     /// - 200 OK and the updated LevelDetailsDto if the update succeeds
@@ -237,13 +238,16 @@ public class LevelController {
     }
 
 
-    /// Returns the play data for a level if the requesting user is authorized to play it.
-    /// A level is playable by everyone if published, or only by its creator if unpublished.
+    /// Returns the play data for a level if the requesting user
+    /// is authorized to play it.
+    /// A level is playable by everyone if published, or only by
+    /// its creator if unpublished.
     ///
     /// @param levelId        the unique ID of the level to retrieve for play
     /// @param authentication the OAuth2 authentication token of the requesting user
     /// @return ResponseEntity with:
-    /// - 200 OK and a LevelPlayDto containing the world layer, object layer, and clear condition
+    /// - 200 OK and a LevelPlayDto containing the world
+    ///         layer, object layer, and clear condition
     /// - 403 Forbidden if the level is not published and the user is not its creator
     /// - 404 Not Found if the level does not exist
     @GetMapping("/{id}/play")
