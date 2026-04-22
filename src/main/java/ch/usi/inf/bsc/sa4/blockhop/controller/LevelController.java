@@ -192,19 +192,19 @@ public class LevelController {
 
     /// Returns a level by its unique identifier.
     ///
-    /// @param id the identifier of the level to retrieve
+    /// @param levelId the identifier of the level to retrieve
     /// @return ResponseEntity with:
     /// - 200 OK and the Level if found
     /// - 404 Not Found if not
     @GetMapping("/{id}")
-    public ResponseEntity<LevelDetailsDto> getLevel(@PathVariable final String id) {
-        final Level level = levelService.getLevelById(id);
+    public ResponseEntity<LevelDetailsDto> getLevel(@PathVariable("id") final String levelId) {
+        final Level level = levelService.getLevelById(levelId);
         return ResponseEntity.ok(toDetails(level));
     }
 
     /// Updates the properties of an existing unpublished level
     ///
-    /// @param id  the unique ID of the level to update
+    /// @param levelId  the unique ID of the level to update
     /// @param dto a UpdateLevelPropertiesDto containing:
     ///        - authentication: the ID of the user performing the update
     ///        - newTitle: the new title for the level
@@ -217,14 +217,14 @@ public class LevelController {
     /// - 404 Not Found if the level does not exist
     @PatchMapping("/{id}")
     public ResponseEntity<LevelDetailsDto> updateLevel(
-            @PathVariable final String id,
+            @PathVariable("id")  final String levelId,
             @RequestBody final UpdateLevelPropertiesDto dto,
             final OAuth2AuthenticationToken authentication) {
 
         final String userId = authentication.getPrincipal().getName();
 
         final Level success = levelService.updateLevelProperties(
-                id,
+                levelId,
                 userId,
                 dto.newTitle(),
                 dto.newDescription(),
@@ -236,7 +236,7 @@ public class LevelController {
 
     /// Duplicates an existing level for its creator.
     ///
-    /// @param id             the level's unique ID to duplicate
+    /// @param levelId             the level's unique ID to duplicate
     /// @param authentication the user requesting the copy
     /// @return ResponseEntity with:
     /// - 201 Created and LevelDetailsDto of the duplicated level if successful
@@ -244,11 +244,11 @@ public class LevelController {
     /// - 404 Not Found if the original level does not exist
     @PostMapping("/{id}/duplicate")
     public ResponseEntity<LevelDetailsDto> duplicateLevel(
-            @PathVariable final String id,
+            @PathVariable("id")  final String levelId,
             final OAuth2AuthenticationToken authentication) {
 
         final String userId = authentication.getPrincipal().getName();
-        final Level original = levelService.getLevelById(id);
+        final Level original = levelService.getLevelById(levelId);
         final Level copy = levelService.duplicateOwnLevel(original, userId);
         return ResponseEntity.status(HttpStatus.CREATED).body(toDetails(copy));
     }
@@ -275,7 +275,7 @@ public class LevelController {
 
     /// Unpublishes a level, hiding it from public listing.
     ///
-    /// @param id             the unique ID of the level to unpublish
+    /// @param levelId            the unique ID of the level to unpublish
     /// @param authentication the ID of the user performing the action
     /// @return ResponseEntity with:
     /// - 200 OK if the level was successfully unpublished
@@ -283,18 +283,18 @@ public class LevelController {
     /// - 404 Not Found if the level does not exist
     @PostMapping("/{id}/unpublish")
     public ResponseEntity<Void> unpublishLevel(
-            @PathVariable final String id,
+            @PathVariable("id") final String levelId,
             final OAuth2AuthenticationToken authentication) {
 
 
         final String userId = authentication.getPrincipal().getName();
-        levelService.unpublishLevel(id, userId);
+        levelService.unpublishLevel(levelId, userId);
         return ResponseEntity.ok().build();
     }
 
     /// Uploads a thumbnail of a level
     ///
-    /// @param id        the unique ID of the level for which the thumbnail is uploaded
+    /// @param levelId        the unique ID of the level for which the thumbnail is uploaded
     /// @param thumbnail the thumbnail of the level
     /// @return ResponseEntity with:
     /// - 200 OK if the thumbnail was successfully uploaded
@@ -303,13 +303,13 @@ public class LevelController {
     /// - 404 Not Found if the level does not exist
     @PostMapping("/{id}/thumbnail")
     public ResponseEntity<Void> uploadThumbnail(
-            @PathVariable final String id,
+            @PathVariable("id")  final String levelId,
             @RequestParam("thumbnail") final MultipartFile thumbnail,
             final OAuth2AuthenticationToken authentication) {
 
 
         final String userId = authentication.getPrincipal().getName();
-        levelService.uploadThumbnail(id, userId, thumbnail);
+        levelService.uploadThumbnail(levelId, userId, thumbnail);
 
         return ResponseEntity.ok().build();
     }
@@ -318,7 +318,7 @@ public class LevelController {
     /// play it. A level is playable by everyone if published, or only by its creator
     /// if unpublished.
     ///
-    /// @param id             the unique ID of the level to retrieve for play
+    /// @param levelId             the unique ID of the level to retrieve for play
     /// @param authentication the ID of the user requesting to play
     /// @return ResponseEntity with:
     /// - 200 OK and a LevelPlayDto containing the world layer, object layer, and
@@ -327,11 +327,11 @@ public class LevelController {
     /// - 404 Not Found if the level does not exist
     @GetMapping("/{id}/play")
     public ResponseEntity<LevelPlayDto> getLevelForPlay(
-            @PathVariable final String id,
+            @PathVariable("id")  final String levelId,
             final OAuth2AuthenticationToken authentication) {
 
             final String userId = authentication.getPrincipal().getName();
-            final Level level = levelService.getLevelForPlay(id, userId);
+            final Level level = levelService.getLevelForPlay(levelId, userId);
 
             final List<ObjectLayerObjectDto> objDtos = level.getObjectLayer().getObjects().entrySet().stream()
                     .map(e -> new ObjectLayerObjectDto(
