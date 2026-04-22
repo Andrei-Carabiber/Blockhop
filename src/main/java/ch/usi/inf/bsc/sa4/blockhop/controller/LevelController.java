@@ -3,7 +3,11 @@ package ch.usi.inf.bsc.sa4.blockhop.controller;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import ch.usi.inf.bsc.sa4.blockhop.model.*;
+
+import ch.usi.inf.bsc.sa4.blockhop.model.ClearCondition;
+import ch.usi.inf.bsc.sa4.blockhop.model.Level;
+import ch.usi.inf.bsc.sa4.blockhop.model.LevelOrderType;
+import ch.usi.inf.bsc.sa4.blockhop.model.LevelSortType;
 import ch.usi.inf.bsc.sa4.blockhop.repository.UserRepository;
 import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
 import org.springframework.beans.factory.annotation.Autowired;
