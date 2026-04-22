@@ -13,18 +13,21 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 ///
 /// This configuration ensures that CSRF and OAuth2 login attributes are
 /// applied to MockMvc requests by default.
+///
 @TestConfiguration(proxyBeanMethods = false)
 public class MockMvcAuthenticatedTestConfiguration {
 
     /// Default constructor to satisfy static analysis requirements.
-    ///
     @SuppressWarnings("PMD.UnnecessaryConstructor")
     public MockMvcAuthenticatedTestConfiguration() {
         // This constructor is intentionally empty. Nothing special is needed here.
 
     }
 
-    // Customizes MockMvc to include CSRF and OAuth2 attributes by default.
+    /// Customizes MockMvc to include CSRF and OAuth2 attributes by default.
+    ///
+    /// @return a MockMvcBuilderCustomizer that applies default security settings
+    ///
     @Bean
     public MockMvcBuilderCustomizer csrfByDefault() {
         return builder -> builder.defaultRequest(get("/")

@@ -1,12 +1,17 @@
 package ch.usi.inf.bsc.sa4.blockhop.controller;
 
 
-import ch.usi.inf.bsc.sa4.blockhop.controller.dto.*;
+
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.ClearConditionDto;
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelDetailsDto;
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelPlayDto;
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.ObjectLayerDto;
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.ObjectLayerObjectDto;
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelSummaryDto;
 import ch.usi.inf.bsc.sa4.blockhop.model.ClearCondition;
 import ch.usi.inf.bsc.sa4.blockhop.model.Level;
 import ch.usi.inf.bsc.sa4.blockhop.repository.UserRepository;
 import ch.usi.inf.bsc.sa4.blockhop.service.LevelService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -27,7 +32,7 @@ public class LevelMapper {
     ///
     /// @param levelService    the service used for level statistics
     /// @param userRepository  the repository used for user lookups
-    @Autowired
+    @SuppressWarnings("EI_EXPOSE_REP2")
     public LevelMapper(final LevelService levelService, final UserRepository userRepository) {
         this.levelService = levelService;
         this.userRepository = userRepository;
@@ -35,7 +40,8 @@ public class LevelMapper {
 
     /// Resolves a human-readable display name from a creator's switchId.
     /// Returns the portion of the username before '@' if it is an email address,
-    /// otherwise returns the full username. Falls back to the raw switchId if not found.
+    /// otherwise returns the full username.
+    /// Falls back to the raw switchId if not found.
     ///
     /// @param creatorSwitchId the OAuth subject ID of the creator
     /// @return a display-friendly name
