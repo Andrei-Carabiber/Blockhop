@@ -123,7 +123,7 @@ public class ObjectLayerController {
     /// - 404 Not Found if the level does not exist
     ///
     @GetMapping("/{id}/objectlayer")
-    public ResponseEntity<ObjectLayerDto> getObjectLayer(@PathVariable("id") String levelId, OAuth2AuthenticationToken authentication) {
+    public ResponseEntity<ObjectLayerDto> getObjectLayer(@PathVariable("id") final String levelId, final OAuth2AuthenticationToken authentication) {
         final String userId = authentication.getPrincipal().getName();
         final ObjectLayer objectLayer = objectLayerService.getObjectLayerFromLevel(levelId, userId);
 
