@@ -11,11 +11,16 @@ import ch.usi.inf.bsc.sa4.blockhop.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
 
 import java.util.List;
 import java.util.stream.Collectors;
+
 
 /// REST controller for managing level attempts.
 // Endpoints to start, complete, and fetch user level attempts.
@@ -61,7 +66,7 @@ public class AttemptController {
     /// @param reachedEndGate whether the player reached the end gate
     /// @return the corresponding Data Transfer Object (DTO)
     ///
-    private AttemptDto toDto(Attempt attempt, boolean reachedEndGate) {
+    private AttemptDto toDto(final Attempt attempt, final boolean reachedEndGate) {
         return new AttemptDto(
                 java.util.Optional.ofNullable(attempt.getId()),
                 attempt.getUserId(),
@@ -81,7 +86,8 @@ public class AttemptController {
     ///
     /// @param levelId            the ID of the level to attempt
     /// @param authentication the OAuth2 authentication token
-    /// @return a ResponseEntity containing the created AttemptDto and an HTTP 201 Created status
+    /// @return a ResponseEntity containing the created AttemptDto
+    ///         and an HTTP 201 Created status
     ///
     @PostMapping("/levels/{id}/attempts")
     public ResponseEntity<AttemptDto> startAttempt(
@@ -100,7 +106,8 @@ public class AttemptController {
     /// @param levelId             the ID of the attempt to complete
     /// @param dto            the DTO containing the completion details
     /// @param authentication the OAuth2 authentication token
-    /// @return a ResponseEntity containing the completed AttemptDto and an HTTP 200 OK status
+    /// @return a ResponseEntity containing the completed
+    ///         AttemptDto and an HTTP 200 OK status
     ///
     @PostMapping("/attempts/{id}/complete")
     public ResponseEntity<AttemptDto> completeAttempt(
