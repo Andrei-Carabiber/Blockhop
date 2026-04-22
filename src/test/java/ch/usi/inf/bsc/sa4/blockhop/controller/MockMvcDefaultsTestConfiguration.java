@@ -12,6 +12,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 @TestConfiguration(proxyBeanMethods = false)
 public class MockMvcDefaultsTestConfiguration {
     /// Explicit default constructor to satisfy PMD codestyle requirements.
+    @SuppressWarnings("PMD.UnnecessaryConstructor")
     public MockMvcDefaultsTestConfiguration() {
         // This constructor is intentionally empty. Nothing special is needed here.
     }

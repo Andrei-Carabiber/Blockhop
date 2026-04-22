@@ -17,6 +17,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 public class MockMvcAuthenticatedTestConfiguration {
 
     /// Default constructor to satisfy static analysis requirements.
+    @SuppressWarnings("PMD.UnnecessaryConstructor")
     public MockMvcAuthenticatedTestConfiguration() {
         // This constructor is intentionally empty. Nothing special is needed here.
 
