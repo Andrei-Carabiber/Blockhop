@@ -25,14 +25,23 @@ import org.springframework.web.bind.annotation.PatchMapping;
 import java.util.List;
 import java.util.stream.Collectors;
 
+///
+/// REST controller for managing objects within a level's object layer
+///
 @RestController
 @RequestMapping("/levels")
 public class ObjectLayerController {
+
+    ///The service used to manage object layer operations.
     @SuppressWarnings("java:S100")
     private final ObjectLayerService objectLayerService;
 
+    ///
+    /// Constructs a new ObjectLayerController with the given ObjectLayerService.
+    /// @param objectLayerService the service used to manage object layer operations.
+    ///
     @Autowired
-    public ObjectLayerController(ObjectLayerService objectLayerService) {
+    public ObjectLayerController(final ObjectLayerService objectLayerService) {
         this.objectLayerService = objectLayerService;
     }
 
