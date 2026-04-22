@@ -34,7 +34,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @WebMvcTest(LevelController.class)
 @DisplayName("The level controller")
-@Import({SecurityConfiguration.class, MockMvcDefaultsTestConfiguration.class})
+@Import({SecurityConfiguration.class, MockMvcDefaultsTestConfiguration.class, LevelMapper.class})
 public class LevelControllerTest {
 
 
