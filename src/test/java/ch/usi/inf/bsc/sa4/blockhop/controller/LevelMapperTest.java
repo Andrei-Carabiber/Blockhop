@@ -3,13 +3,10 @@ package ch.usi.inf.bsc.sa4.blockhop.controller;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.ClearConditionDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelPlayDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelSummaryDto;
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.ObjectLayerObjectDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelDetailsDto;
-import ch.usi.inf.bsc.sa4.blockhop.model.ClearCondition;
-import ch.usi.inf.bsc.sa4.blockhop.model.ClearConditionType;
-import ch.usi.inf.bsc.sa4.blockhop.model.Level;
-import ch.usi.inf.bsc.sa4.blockhop.model.ObjectLayer;
-import ch.usi.inf.bsc.sa4.blockhop.model.User;
-import ch.usi.inf.bsc.sa4.blockhop.model.WorldLayer;
+import ch.usi.inf.bsc.sa4.blockhop.model.*;
+
 import ch.usi.inf.bsc.sa4.blockhop.repository.UserRepository;
 import ch.usi.inf.bsc.sa4.blockhop.service.LevelService;
 
@@ -21,6 +18,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -214,6 +214,29 @@ class LevelMapperTest {
             final LevelPlayDto dto = levelMapper.toPlay(mockLevel);
 
             assertThat(dto.objectLayer()).isNotNull();
+        }
+
+        ///
+        /// Tests that values in ObjectLayerObjectDTO are valid.
+        ///
+        @Test
+        @DisplayName("to check the values in the ObjectLayerObjectDto")
+        void testToPlayObjectLayerDto() {
+            final Map<Position, PlacedObject> objects = new HashMap<>();
+            objects.put(new Position(1, 2), new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD));
+            final Level level = new Level("Test Level", CREATOR_ID, "description",
+                    new WorldLayer(), new ObjectLayer(objects), mockClearCondition);
+
+            final LevelPlayDto dto = levelMapper.toPlay(level);
+            final List<ObjectLayerObjectDto> objDtos = dto.objectLayer().objects();
+
+            assertThat(objDtos).hasSize(1);
+
+            final ObjectLayerObjectDto obj = objDtos.get(0);
+            assertThat(obj.x()).isEqualTo(1);
+            assertThat(obj.y()).isEqualTo(2);
+            assertThat(obj.type()).isEqualTo(ObjectType.BOX);
+            assertThat(obj.content()).isEqualTo(ObjectType.COIN_GOLD);
         }
 
         ///
