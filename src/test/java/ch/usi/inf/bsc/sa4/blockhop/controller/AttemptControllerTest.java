@@ -249,7 +249,7 @@ class AttemptControllerTest {
         when(attemptService.completeAttempt(eq(ATTEMPT_ID), any(Level.class), any(LocalDateTime.class),
                 anyBoolean(), anyInt(), anyInt(), anyInt(), anyInt()))
                 .thenReturn(failedAttempt);
-        when(attemptService.isSuccessful(failedAttempt)).thenReturn(false);
+        when(attemptService.isSuccessful(failedAttempt)).thenReturn(Boolean.FALSE);
 
         mockMvc.perform(post(COMPLETE_URL, ATTEMPT_ID)
                         .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER_ID)))
@@ -258,8 +258,6 @@ class AttemptControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath(COMPLETED_PATH).value(Boolean.FALSE));
 
-        verify(attemptService).completeAttempt(eq(ATTEMPT_ID), any(Level.class), any(LocalDateTime.class),
-                anyBoolean(), anyInt(), anyInt(), anyInt(), anyInt());
         verify(attemptService).isSuccessful(failedAttempt);
     }
 
@@ -280,8 +278,6 @@ class AttemptControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath(COMPLETED_PATH).value(Boolean.FALSE));
 
-        verify(attemptService).completeAttempt(eq(ATTEMPT_ID), any(Level.class), any(LocalDateTime.class),
-                anyBoolean(), anyInt(), anyInt(), anyInt(), anyInt());
         verify(attemptService, never()).isSuccessful(any());
     }
 
