@@ -23,16 +23,17 @@ import java.util.stream.Collectors;
 public class LevelMapper {
 
     /// Service for retrieving level statistics.
+    @SuppressWarnings("java:S2384")
     private final LevelService levelService;
 
     /// Repository for resolving creator display names.
+    @SuppressWarnings("java:S2384")
     private final UserRepository userRepository;
 
     /// Constructs a new LevelMapper with required dependencies.
     ///
     /// @param levelService    the service used for level statistics
     /// @param userRepository  the repository used for user lookups
-    @SuppressWarnings("java:S2384")
     public LevelMapper(final LevelService levelService, final UserRepository userRepository) {
         this.levelService = levelService;
         this.userRepository = userRepository;
