@@ -34,7 +34,7 @@ public class LevelMapper {
     ///
     /// @param levelService    the service used for level statistics
     /// @param userRepository  the repository used for user lookups
-    public LevelMapper(final LevelService levelService, final UserRepository userRepository) {
+    private LevelMapper(final LevelService levelService, final UserRepository userRepository) {
         this.levelService = levelService;
         this.userRepository = userRepository;
     }

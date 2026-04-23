@@ -76,7 +76,7 @@ class LevelMapperTest {
     /// Tests for resolving creator name.
     @Nested
     @DisplayName("When resolving creator name")
-    class WhenResolvingCreatorName {
+            /* default */class WhenResolvingCreatorName {
 
         @Test
         @DisplayName("resolveCreatorName should return part before @ for email usernames")
@@ -108,7 +108,7 @@ class LevelMapperTest {
     /// Tests for converting to ClearConditionDto.
     @Nested
     @DisplayName("When converting to ClearConditionDto")
-    class WhenConvertingToClearConditionDto {
+            /* default */class WhenConvertingToClearConditionDto {
         ///
         /// Tests that toClearConditionDto returns the correct type.
         ///
@@ -139,7 +139,7 @@ class LevelMapperTest {
     /// Tests for converting to LevelDetailsDto.
     @Nested
     @DisplayName("When converting to LevelDetailsDto")
-    class WhenConvertingToDetails {
+            /* default */class WhenConvertingToDetails {
 
 
         ///
@@ -192,7 +192,7 @@ class LevelMapperTest {
     /// Tests for converting to LevelPlayDto.
     @Nested
     @DisplayName("When converting to LevelPlayDto")
-    class WhenConvertingToPlay {
+            /* default */class WhenConvertingToPlay {
 
         ///
         /// Tests that toPlay returns the correct world layer.
