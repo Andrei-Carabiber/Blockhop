@@ -1,15 +1,21 @@
 package ch.usi.inf.bsc.sa4.blockhop.controller;
 
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.ClearConditionDto;
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelDetailsDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelPlayDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelSummaryDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.ObjectLayerObjectDto;
-import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelDetailsDto;
-import ch.usi.inf.bsc.sa4.blockhop.model.*;
-
+import ch.usi.inf.bsc.sa4.blockhop.model.ClearCondition;
+import ch.usi.inf.bsc.sa4.blockhop.model.ClearConditionType;
+import ch.usi.inf.bsc.sa4.blockhop.model.Level;
+import ch.usi.inf.bsc.sa4.blockhop.model.ObjectLayer;
+import ch.usi.inf.bsc.sa4.blockhop.model.ObjectType;
+import ch.usi.inf.bsc.sa4.blockhop.model.PlacedObject;
+import ch.usi.inf.bsc.sa4.blockhop.model.Position;
+import ch.usi.inf.bsc.sa4.blockhop.model.User;
+import ch.usi.inf.bsc.sa4.blockhop.model.WorldLayer;
 import ch.usi.inf.bsc.sa4.blockhop.repository.UserRepository;
 import ch.usi.inf.bsc.sa4.blockhop.service.LevelService;
-
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -18,10 +24,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -64,6 +70,7 @@ class LevelMapperTest {
 
     ///
     /// Sets up the test fixtures before each test.
+    ///
     @BeforeEach
     void setUp() {
         mockClearCondition = new ClearCondition(ClearConditionType.COLLECT_COINS, 5);
@@ -73,11 +80,22 @@ class LevelMapperTest {
                 .thenReturn(new LevelService.LevelStats(10, 5, 0.5));
     }
 
+    /// Creates a level with one BOX+COIN_GOLD object at position (1,2).
+    private Level createLevelWithObject() {
+        final Map<Position, PlacedObject> objects = new ConcurrentHashMap<>();
+        objects.put(new Position(1, 2), new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD));
+        return new Level("Test Level", CREATOR_ID, "description",
+                new WorldLayer(), new ObjectLayer(objects), mockClearCondition);
+    }
+
     /// Tests for resolving creator name.
     @Nested
     @DisplayName("When resolving creator name")
-            /* default */class WhenResolvingCreatorName {
+            /* default */ class WhenResolvingCreatorName {
 
+        ///
+        /// Tests that resolveCreatorName returns the part before @ for email usernames.
+        ///
         @Test
         @DisplayName("resolveCreatorName should return part before @ for email usernames")
         void testResolveCreatorNameWithEmail() {
@@ -87,6 +105,9 @@ class LevelMapperTest {
             assertThat(levelMapper.resolveCreatorName(CREATOR_ID)).isEqualTo(USERNAME);
         }
 
+        ///
+        /// Tests that resolveCreatorName returns the full username when not an email.
+        ///
         @Test
         @DisplayName("resolveCreatorName should return full username when not an email")
         void testResolveCreatorNameWithPlainUsername() {
@@ -96,6 +117,9 @@ class LevelMapperTest {
             assertThat(levelMapper.resolveCreatorName(CREATOR_ID)).isEqualTo(USERNAME);
         }
 
+        ///
+        /// Tests that resolveCreatorName returns the creatorSwitchId when user not found.
+        ///
         @Test
         @DisplayName("resolveCreatorName should return creatorSwitchId when user not found")
         void testResolveCreatorNameUserNotFound() {
@@ -108,7 +132,8 @@ class LevelMapperTest {
     /// Tests for converting to ClearConditionDto.
     @Nested
     @DisplayName("When converting to ClearConditionDto")
-            /* default */class WhenConvertingToClearConditionDto {
+            /* default */ class WhenConvertingToClearConditionDto {
+
         ///
         /// Tests that toClearConditionDto returns the correct type.
         ///
@@ -132,15 +157,10 @@ class LevelMapperTest {
         }
     }
 
-
-
-
-
     /// Tests for converting to LevelDetailsDto.
     @Nested
     @DisplayName("When converting to LevelDetailsDto")
-            /* default */class WhenConvertingToDetails {
-
+            /* default */ class WhenConvertingToDetails {
 
         ///
         /// Tests that toDetails returns the correct title.
@@ -165,7 +185,9 @@ class LevelMapperTest {
         }
     }
 
-    /// Tests for converting to LevelSummaryDto.
+    ///
+    /// Tests that toSummary returns the correct players played count.
+    ///
     @Test
     @DisplayName("toSummary should return correct players played")
     void testToSummaryPlayersPlayed() {
@@ -192,7 +214,7 @@ class LevelMapperTest {
     /// Tests for converting to LevelPlayDto.
     @Nested
     @DisplayName("When converting to LevelPlayDto")
-            /* default */class WhenConvertingToPlay {
+            /* default */ class WhenConvertingToPlay {
 
         ///
         /// Tests that toPlay returns the correct world layer.
@@ -217,25 +239,57 @@ class LevelMapperTest {
         }
 
         ///
-        /// Tests that values in ObjectLayerObjectDTO are valid.
+        /// Tests that the ObjectLayerObjectDto list has the correct size.
         ///
         @Test
-        @DisplayName("to check the values in the ObjectLayerObjectDto")
-        void testToPlayObjectLayerDto() {
-            final Map<Position, PlacedObject> objects = new HashMap<>();
-            objects.put(new Position(1, 2), new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD));
-            final Level level = new Level("Test Level", CREATOR_ID, "description",
-                    new WorldLayer(), new ObjectLayer(objects), mockClearCondition);
-
-            final LevelPlayDto dto = levelMapper.toPlay(level);
-            final List<ObjectLayerObjectDto> objDtos = dto.objectLayer().objects();
+        @DisplayName("to check the size of the ObjectLayerObjectDto list")
+        void testToPlayObjectLayerDtoSize() {
+            final List<ObjectLayerObjectDto> objDtos = levelMapper.toPlay(createLevelWithObject()).objectLayer().objects();
 
             assertThat(objDtos).hasSize(1);
+        }
 
-            final ObjectLayerObjectDto obj = objDtos.get(0);
+        ///
+        /// Tests that the x value in ObjectLayerObjectDto is correct.
+        ///
+        @Test
+        @DisplayName("to check the x value in the ObjectLayerObjectDto")
+        void testToPlayObjectLayerDtoX() {
+            final ObjectLayerObjectDto obj = levelMapper.toPlay(createLevelWithObject()).objectLayer().objects().get(0);
+
             assertThat(obj.x()).isEqualTo(1);
+        }
+
+        ///
+        /// Tests that the y value in ObjectLayerObjectDto is correct.
+        ///
+        @Test
+        @DisplayName("to check the y value in the ObjectLayerObjectDto")
+        void testToPlayObjectLayerDtoY() {
+            final ObjectLayerObjectDto obj = levelMapper.toPlay(createLevelWithObject()).objectLayer().objects().get(0);
+
             assertThat(obj.y()).isEqualTo(2);
+        }
+
+        ///
+        /// Tests that the type value in ObjectLayerObjectDto is correct.
+        ///
+        @Test
+        @DisplayName("to check the type value in the ObjectLayerObjectDto")
+        void testToPlayObjectLayerDtoType() {
+            final ObjectLayerObjectDto obj = levelMapper.toPlay(createLevelWithObject()).objectLayer().objects().get(0);
+
             assertThat(obj.type()).isEqualTo(ObjectType.BOX);
+        }
+
+        ///
+        /// Tests that the content value in ObjectLayerObjectDto is correct.
+        ///
+        @Test
+        @DisplayName("to check the content value in the ObjectLayerObjectDto")
+        void testToPlayObjectLayerDtoContent() {
+            final ObjectLayerObjectDto obj = levelMapper.toPlay(createLevelWithObject()).objectLayer().objects().get(0);
+
             assertThat(obj.content()).isEqualTo(ObjectType.COIN_GOLD);
         }
 
