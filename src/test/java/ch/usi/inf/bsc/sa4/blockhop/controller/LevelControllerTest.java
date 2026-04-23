@@ -26,9 +26,7 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.oauth2Login;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -497,4 +495,34 @@ public class LevelControllerTest {
                     .andExpect(status().isNotFound());
         }
     }
+    @Nested
+    @DisplayName("When uploading a thumbnail")
+    class WhenUploadingAThumbnail {
+
+        @Test
+        @DisplayName("POST /levels/{id}/thumbnail should return 404 NOT FOUND if level does not exist")
+        void testPostUploadThumbnail404() throws Exception {
+            when(levelService.uploadThumbnail(eq(NO_LEVEL), eq(USER1), any()))
+                    .thenThrow(new NoSuchElementException());
+
+            mockMvc.perform(multipart("/levels/NoLevel/thumbnail")
+                            .file("thumbnail", new byte[0])
+                            .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER1))))
+                    .andExpect(status().isNotFound());
+        }
+
+        @Test
+        @DisplayName("POST /levels/{id}/thumbnail should return 403 FORBIDDEN if user is not owner")
+        void testPostUploadThumbnail403() throws Exception {
+            when(levelService.uploadThumbnail(eq(TESTLEVEL), eq(USER2), any()))
+                    .thenThrow(new SecurityException());
+
+            mockMvc.perform(multipart("/levels/testLevel/thumbnail")
+                            .file("thumbnail", new byte[0])
+                            .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER2))))
+                    .andExpect(status().isForbidden());
+        }
+    }
+
+
 }

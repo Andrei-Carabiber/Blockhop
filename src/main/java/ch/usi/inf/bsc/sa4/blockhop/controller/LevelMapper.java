@@ -64,9 +64,6 @@ public final class LevelMapper {
     /// @return the resulting DTO
     /// @throws IllegalArgumentException if the clearCondition or its type is null
     public ClearConditionDto toClearConditionDto(final ClearCondition clearCondition) {
-        if (clearCondition == null || clearCondition.getType() == null) {
-            throw new IllegalArgumentException("ClearCondition cannot be null");
-        }
         return new ClearConditionDto(
                 clearCondition.getType().toString(),
                 clearCondition.getValue());
@@ -78,9 +75,6 @@ public final class LevelMapper {
     /// @return a LevelDetailsDto containing all level data and statistics
     /// @throws IllegalArgumentException if the level is null
     public LevelDetailsDto toDetails(final Level level) {
-        if (level == null) {
-            throw new IllegalArgumentException("Level cannot be null");
-        }
         final LevelService.LevelStats stats = levelService.getLevelStats(level);
         final ClearConditionDto clearConditionDto = toClearConditionDto(level.getClearCondition());
 
