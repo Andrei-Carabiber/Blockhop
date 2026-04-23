@@ -1,40 +1,55 @@
 package ch.usi.inf.bsc.sa4.blockhop.model;
 
+import static ch.usi.inf.bsc.sa4.blockhop.model.ClearCondition.MAX_ENEMIES_TARGET;
+
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
 
+import java.util.Objects;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Test class for the ClearCondition model class.
- * Tests cover constructor behavior, getters/setters, equality, hashCode, toString, and copy constructor functionality.
+ * Tests cover constructor behavior, getters/setters,
+ * equality, hashCode, toString, and copy constructor functionality.
  */
-class ClearConditionTest {
+/* default */ class ClearConditionTest {
 
     @Test
-    @DisplayName("Setting type NONE should reset value to 0")
-    void testNoneTypeResetsValue() {
-        final ClearCondition condition = new ClearCondition(ClearConditionType.COLLECT_COINS, 5);
-        condition.setType(ClearConditionType.NONE);
-        
-        assertAll(
-            () -> assertEquals(ClearConditionType.NONE, condition.getType(), "Type should be NONE after update."),
-            () -> assertEquals(0, condition.getValue(), "Value should be reset to 0 when type is NONE.")
-        );
+    @DisplayName("Mock test to prevent 0 tests warning when class only has nested tests")
+    void mockTest() {
+        // This test ensures the class is not considered to have zero tests
+        assertTrue(true, "This is a mock test to prevent warnings about zero tests.");
     }
 
+    /**
+     * Tests for the ClearCondition constructor.
+     */
     @Nested
     @DisplayName("Constructor Tests")
-    class ConstructorTests {
+            /* default */ class ConstructorTests {
+        @Test
+        @DisplayName("Setting type NONE should reset value to 0")
+        void testNoneTypeResetsValue() {
+            final ClearCondition condition = new ClearCondition(ClearConditionType.COLLECT_COINS, 5);
+            condition.setType(ClearConditionType.NONE);
+
+            assertAll(
+                    () -> assertEquals(ClearConditionType.NONE, condition.getType(), "Type should be NONE after update."),
+                    () -> assertEquals(0, condition.getValue(), "Value should be reset to 0 when type is NONE.")
+            );
+        }
 
         @Test
         @DisplayName("Tests the default constructor for normal behavior.")
         void testDefaultConstructorSuccess() {
-            assertDoesNotThrow(() -> new ClearCondition(), "Default constructor should create an object without throwing exceptions.");
+            assertDoesNotThrow((Executable) ClearCondition::new, "Default constructor should create an object without throwing exceptions.");
         }
+
 
         @Test
         @DisplayName("Tests the parameterized constructor with valid inputs (Positive Value).")
@@ -64,7 +79,7 @@ class ClearConditionTest {
         @DisplayName("Test for Target Valid Boundary")
         void testEnemyTargetValidBoundary() {
             // Testing the exact maximum allowed boundary (100)
-            assertDoesNotThrow(() -> new ClearCondition(ClearConditionType.KILL_SLIMES, ClearCondition.MAX_ENEMIES_TARGET),
+            assertDoesNotThrow(() -> new ClearCondition(ClearConditionType.KILL_SLIMES, MAX_ENEMIES_TARGET),
                     "Constructor should accept the exact maximum allowed enemy target.");
         }
 
@@ -74,33 +89,33 @@ class ClearConditionTest {
             // Testing just above the boundary (101)
             final IllegalArgumentException exceptionBoundary = assertThrows(
                     IllegalArgumentException.class,
-                    () -> new ClearCondition(ClearConditionType.KILL_SLIMES, ClearCondition.MAX_ENEMIES_TARGET + 1)
+                    () -> new ClearCondition(ClearConditionType.KILL_SLIMES, MAX_ENEMIES_TARGET + 1)
             );
 
-            final String message = Optional.ofNullable(exceptionBoundary.getMessage()).orElse("");
-
-            assertAll(
-                    () -> assertNotNull(message, "Message should not be null"),
-                    () -> assertTrue(message.contains("too high"), "Should reject values just over the limit.")
+            final String message = Objects.requireNonNull(
+                    exceptionBoundary.getMessage(),
+                    "Message should not be null"
             );
+
+            assertTrue(message.contains("too high"), "Should reject values just over the limit.");
         }
-        
+
         @Test
         @DisplayName("Tests for target value extremely high")
         void testEnemyTargetThrowsOnExtremelyHighValue() {
-            
+
             // Testing the creator's extreme case (300)
             final IllegalArgumentException exceptionExtreme = assertThrows(
                     IllegalArgumentException.class,
                     () -> new ClearCondition(ClearConditionType.KILL_SLIMES, 300)
             );
 
-            final String message = Optional.ofNullable(exceptionExtreme.getMessage()).orElse("");
-
-            assertAll(
-                    () -> assertNotNull(message, "Message should not be null"),
-                    () -> assertTrue(message.contains("too high"), "Should reject extreme values like 300.")
+            final String message = Objects.requireNonNull(
+                    exceptionExtreme.getMessage(),
+                    "Message should not be null"
             );
+
+            assertTrue(message.contains("too high"), "Should reject extreme values like 300.");
         }
 
         @Test
@@ -119,11 +134,27 @@ class ClearConditionTest {
                     () -> assertTrue(message.contains("Inconsistent"))
             );
         }
+
+        @Test
+        @DisplayName("Tests for copy constructor")
+        void testCopyConstructorSuccess() {
+            final ClearCondition original = new ClearCondition(ClearConditionType.KILL_SLIMES, 15);
+            final ClearCondition copy = new ClearCondition(original);
+
+            assertAll(
+                    () -> assertEquals(original.getType(), copy.getType(), "Copy should have the same type."),
+                    () -> assertEquals(original.getValue(), copy.getValue(), "Copy should have the same value."),
+                    () -> assertNotSame(original, copy, "Copy should be a distinct memory instance.")
+            );
+        }
     }
 
+    /**
+     * Tests for the ClearCondition getter and setter methods.
+     */
     @Nested
     @DisplayName("Getter and Setter Tests")
-    class GetterSetterTests {
+            /* default */ class GetterSetterTests {
 
         @Test
         @DisplayName("Tests the getters and setters with normal, valid positive values.")
@@ -133,8 +164,8 @@ class ClearConditionTest {
             condition.setValue(10);
 
             assertAll(
-                () -> assertEquals(ClearConditionType.COLLECT_COINS, condition.getType(), "getType should return the updated type."),
-                () -> assertEquals(10, condition.getValue(), "getValue should return the updated positive value.")
+                    () -> assertEquals(ClearConditionType.COLLECT_COINS, condition.getType(), "getType should return the updated type."),
+                    () -> assertEquals(10, condition.getValue(), "getValue should return the updated positive value.")
             );
         }
 
@@ -159,8 +190,8 @@ class ClearConditionTest {
             );
 
             assertAll(
-                () -> assertEquals("Clear condition value cannot be negative.", exception.getMessage()),
-                () -> assertEquals(5, condition.getValue(), "The value should remain unchanged after a failed update attempt.")
+                    () -> assertEquals("Clear condition value cannot be negative.", exception.getMessage()),
+                    () -> assertEquals(5, condition.getValue(), "The value should remain unchanged after a failed update attempt.")
             );
         }
 
@@ -184,9 +215,12 @@ class ClearConditionTest {
         }
     }
 
+    /**
+     * Tests for the utility methods.
+     */
     @Nested
-    @DisplayName("Equality and HashCode Tests")
-    class EqualityTests {
+    @DisplayName("Utility Method Tests")
+            /* default */ class UtilityMethodTests {
 
         @Test
         @DisplayName("Test on `equals()` for equality")
@@ -196,7 +230,7 @@ class ClearConditionTest {
             // Equality: Same type and same value
             final ClearCondition sameCondition = new ClearCondition(ClearConditionType.COLLECT_COINS, 10);
             assertEquals(baseCondition, sameCondition, "Objects with the exact same type and value should be equal.");
-        
+
         }
 
         @Test
@@ -207,7 +241,7 @@ class ClearConditionTest {
             // Inequality: Different type
             final ClearCondition differentType = new ClearCondition(ClearConditionType.KILL_SLIMES, 10);
             assertNotEquals(baseCondition, differentType, "Objects with different types should NOT be equal.");
-        
+
         }
 
         @Test
@@ -229,24 +263,19 @@ class ClearConditionTest {
             final ClearCondition condition4 = new ClearCondition(ClearConditionType.COLLECT_COINS, 5);
 
             assertAll(
-                // Reflexivity
-                () -> assertEquals(condition1, condition1, "An object should be equal to itself."),
-    
-                // Symmetry and Equality
-                () -> assertEquals(condition1, condition2, "Two objects with the same type and value should be equal."),
-                () -> assertEquals(condition1.hashCode(), condition2.hashCode(), "Equal objects must have the same hash code."),
-    
-                // Inequality
-                () -> assertNotEquals(condition1, condition3, "Objects with different types should not be equal."),
-                () -> assertNotEquals(condition1, condition4, "Objects with different values should not be equal."),
-                () -> assertNotEquals(new Object(), condition1, "Object should not be equal to a different class type.") 
+                    // Reflexivity
+                    () -> assertEquals(condition1, condition1, "An object should be equal to itself."),
+
+                    // Symmetry and Equality
+                    () -> assertEquals(condition1, condition2, "Two objects with the same type and value should be equal."),
+                    () -> assertEquals(condition1.hashCode(), condition2.hashCode(), "Equal objects must have the same hash code."),
+
+                    // Inequality
+                    () -> assertNotEquals(condition1, condition3, "Objects with different types should not be equal."),
+                    () -> assertNotEquals(condition1, condition4, "Objects with different values should not be equal."),
+                    () -> assertNotEquals(new Object(), condition1, "Object should not be equal to a different class type.")
             );
         }
-    }
-
-    @Nested
-    @DisplayName("Other Tests")
-    class OtherTests {
 
         @Test
         @DisplayName("Tests on `toString`")
@@ -256,26 +285,5 @@ class ClearConditionTest {
 
             assertEquals(expected, condition.toString(), "toString should correctly format the type and value.");
         }
-
-        @Test
-        @DisplayName("Tests for copy constructor")
-        void testCopyConstructorSuccess() {
-            final ClearCondition original = new ClearCondition(ClearConditionType.KILL_SLIMES, 15);
-            final ClearCondition copy = new ClearCondition(original);
-
-            assertAll(
-                () -> assertEquals(original.getType(), copy.getType(), "Copy should have the same type."),
-                () -> assertEquals(original.getValue(), copy.getValue(), "Copy should have the same value."),
-                () -> assertNotSame(original, copy, "Copy should be a distinct memory instance.")
-            );
-        }
     }
-
-    @Test
-    @DisplayName("Mock test to prevent 0 tests warning when class only has nested tests")
-    void mockTest() {
-        // This test ensures the class is not considered to have zero tests
-        assertTrue(true);
-    }
-
 }
