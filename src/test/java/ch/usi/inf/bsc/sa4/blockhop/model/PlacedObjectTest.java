@@ -1,4 +1,5 @@
 package ch.usi.inf.bsc.sa4.blockhop.model;
+import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.params.provider.Arguments.arguments;
@@ -12,8 +13,8 @@ import org.junit.jupiter.params.provider.MethodSource;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 
-public class PlacedObjectTest{
-    public static Stream<Arguments> validBoxContentsProvider(){
+class PlacedObjectTest{
+    static Stream<Arguments> validBoxContentsProvider(){
         return Stream.of(
             arguments(ObjectType.BOX, ObjectType.NONE),
             arguments(ObjectType.BOX, ObjectType.COIN_BRONZE),
@@ -22,7 +23,7 @@ public class PlacedObjectTest{
         );
     }
 
-    public static Stream<Arguments> invalidBoxContentsProvider(){
+    static Stream<Arguments> invalidBoxContentsProvider(){
         return Stream.of(
             arguments(ObjectType.BOX, ObjectType.BOX),
             arguments(ObjectType.BOX, ObjectType.KEY),
@@ -33,7 +34,7 @@ public class PlacedObjectTest{
         );
     }
 
-    public static Stream<Arguments> validNonBoxObjectsProvider() {
+    static Stream<Arguments> validNonBoxObjectsProvider() {
         return Stream.of(
             arguments(ObjectType.KEY, ObjectType.NONE),
             arguments(ObjectType.EXIT, ObjectType.NONE),
@@ -42,7 +43,7 @@ public class PlacedObjectTest{
         );
     }
 
-    public static Stream<Arguments> invalidNonBoxObjectsProvider(){
+    static Stream<Arguments> invalidNonBoxObjectsProvider(){
         return Stream.of(
             arguments(ObjectType.KEY, ObjectType.COIN_BRONZE),
             arguments(ObjectType.EXIT, ObjectType.KEY),
@@ -56,22 +57,28 @@ public class PlacedObjectTest{
     @MethodSource("validBoxContentsProvider")
     @DisplayName("Constructor creates valid boxes with coin content or NONE")
     void constructorCreatesValidBoxes(ObjectType type, ObjectType content){
-        PlacedObject placedObject = new PlacedObject(type, content);
-        assertEquals(type, placedObject.getType(),
-            () -> "Constructor didn't store the type correctly");
-        assertEquals(content, placedObject.getContent(),
-            () -> "Constructor didn't store the content correctly");
+        final PlacedObject placedObject = new PlacedObject(type, content);
+
+        assertAll(
+            () -> assertEquals(type, placedObject.getType(),
+                () -> "Constructor didn't store the type correctly"),
+            () -> assertEquals(content, placedObject.getContent(),
+                () -> "Constructor didn't store the content correctly")
+        );
     }
 
     @ParameterizedTest(name = "Constructor creates a valid non-box object with type={0} and content={1}")
     @MethodSource("validNonBoxObjectsProvider")
     @DisplayName("Constructor creates valid non-box objects")
     void constructorCreatesValidNonBoxObjects(ObjectType type, ObjectType content){
-        PlacedObject placedObject = new PlacedObject(type, content);
-        assertEquals(type, placedObject.getType(),
-            () -> "Constructor didn't store the type correctly");
-        assertEquals(content, placedObject.getContent(),
-            () -> "Constructor didn't store the content correctly");
+        final PlacedObject placedObject = new PlacedObject(type, content);
+
+        assertAll(
+            () -> assertEquals(type, placedObject.getType(),
+                () -> "Constructor didn't store the type correctly"),
+            () -> assertEquals(content, placedObject.getContent(),
+                () -> "Constructor didn't store the content correctly")  
+        );
     }
 
     @ParameterizedTest(name = "Constructor rejects a box with content {1}")
@@ -89,7 +96,7 @@ public class PlacedObjectTest{
     @MethodSource("invalidNonBoxObjectsProvider")
     @DisplayName("Constructor rejects non-box objects with non-NONE content")
     void constructorRejectsInvalidNonBoxObjects(ObjectType type, ObjectType content){
-        Executable executable = () -> new PlacedObject(type, content);
+        final Executable executable = () -> new PlacedObject(type, content);
         assertThrows(
             IllegalArgumentException.class,
             executable,
@@ -100,30 +107,36 @@ public class PlacedObjectTest{
     @Test
     @DisplayName("Copy constructor creates an equal but distinct placed object")
     void copyConstructorCreatesEqualButDistinctPlacedObject(){
-        PlacedObject original = new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD);
-        PlacedObject copy = new PlacedObject(original);
-        assertEquals(original, copy, 
-            () -> "Copy constructor should create an equal placed object"
-        );
-        assertNotSame(original, copy, 
-        () -> "Copy constructor should create a distinct object"
+        final PlacedObject original = new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD);
+        final PlacedObject copy = new PlacedObject(original);
+
+        assertAll(
+            () -> assertEquals(original, copy, 
+                () -> "Copy constructor should create an equal placed object"
+            ),
+            () -> assertNotSame(original, copy, 
+            () -> "Copy constructor should create a distinct object"
+            )
         );
     }
 
     @Test
     @DisplayName("Getters return the current type and content")
     void gettersReturnCurrentValues(){
-        PlacedObject placedObject = new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD);
-        assertEquals(ObjectType.BOX, placedObject.getType(),
-            () -> "getType() didn't return the expected value");
-        assertEquals(ObjectType.COIN_GOLD, placedObject.getContent(),
-            () -> "getContent() didn't return the expected value");
+        final PlacedObject placedObject = new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD);
+
+        assertAll(
+            () -> assertEquals(ObjectType.BOX, placedObject.getType(),
+                () -> "getType() didn't return the expected value"),
+            () -> assertEquals(ObjectType.COIN_GOLD, placedObject.getContent(),
+                () -> "getContent() didn't return the expected value")
+        );
     }
 
     @Test
     @DisplayName("toString() returns the expected string representation")
     void toStringReturnsExpectedRepresentation(){
-        PlacedObject placedObject = new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD);
+        final PlacedObject placedObject = new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD);
         assertEquals("PlacedObject{type=BOX, content=COIN_GOLD}", placedObject.toString(),
             () -> "toString() didn't return the expected representation");
     }
@@ -131,8 +144,8 @@ public class PlacedObjectTest{
     @Test
     @DisplayName("equals() returns true for placed objects with the same type and content")
     void equalsReturnsTrueForSameTypeAndContent(){
-        PlacedObject first = new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD);
-        PlacedObject second = new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD);
+        final PlacedObject first = new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD);
+        final PlacedObject second = new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD);
         assertEquals(first, second, 
             () -> "Two placed objects with the same type and content should be equal"
         );
@@ -141,8 +154,8 @@ public class PlacedObjectTest{
     @Test
     @DisplayName("equals() returns false for placed objects with different type or content")
     void equalsReturnsFalseForDifferentTypeOrContent(){
-        PlacedObject first = new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD);
-        PlacedObject second = new PlacedObject(ObjectType.BOX, ObjectType.NONE);
+        final PlacedObject first = new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD);
+        final PlacedObject second = new PlacedObject(ObjectType.BOX, ObjectType.NONE);
         assertNotEquals(first, second, 
             () -> "Two placed objects with different type or content shouldn't be equal"
         );
@@ -151,8 +164,8 @@ public class PlacedObjectTest{
     @Test
     @DisplayName("hashCode() returns the same value for equal placed objects")
     void hashCodeIsConsistentWithEquals(){
-        PlacedObject first = new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD);
-        PlacedObject second = new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD);
+        final PlacedObject first = new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD);
+        final PlacedObject second = new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD);
         assertEquals(first.hashCode(), second.hashCode(), 
             () -> "Equal placed objects should have the same hash code");
     }
