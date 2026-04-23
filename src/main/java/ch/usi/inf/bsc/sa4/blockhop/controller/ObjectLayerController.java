@@ -52,7 +52,9 @@ public class ObjectLayerController {
     /// @spec.effects changes the level 'ObjectLayer'
     ///               by adding a new 'PlacedObject' at a specific position.
     /// @param levelId the level id.
-    /// @param addObjectDto the dto object containing the data for placing the PlacedObject at the right position.
+    /// @param addObjectDto the dto object containing the data
+    ///                     for placing the PlacedObject at
+    ///                     the right position.
     /// @param authentication the id of the user
     /// @return ResponseEntity with:
     /// - 200 OK and an ObjectLayerObjectDto for the frontend
@@ -65,15 +67,15 @@ public class ObjectLayerController {
     public ResponseEntity<ObjectLayerObjectDto> postObject(
             @PathVariable("id") final String levelId,
             @RequestBody final AddObjectDto addObjectDto,
-            OAuth2AuthenticationToken authentication) {
+            final OAuth2AuthenticationToken authentication) {
 
-        String userId = authentication.getPrincipal().getName();
+        final String userId = authentication.getPrincipal().getName();
 
-        ObjectType objectType = addObjectDto.type();
+        final ObjectType objectType = addObjectDto.type();
 
         objectLayerService.addObjectToLevel(levelId, userId, addObjectDto.x(), addObjectDto.y(), objectType);
 
-        ObjectLayerObjectDto objectLayerObjectDto = new ObjectLayerObjectDto(addObjectDto.x(),
+        final ObjectLayerObjectDto objectLayerObjectDto = new ObjectLayerObjectDto(addObjectDto.x(),
                 addObjectDto.y(),
                 objectType,
                 ObjectType.NONE
@@ -103,7 +105,7 @@ public class ObjectLayerController {
     ///
     @DeleteMapping("/{id}/objects")
     public ResponseEntity<ObjectLayerObjectDto> deleteObject(
-            @PathVariable ("id")final String levelId,
+            @PathVariable("id") final String levelId,
             @RequestBody final RemoveObjectDto removeObjectDto,
             final OAuth2AuthenticationToken authentication) {
 
@@ -132,7 +134,9 @@ public class ObjectLayerController {
     /// - 404 Not Found if the level does not exist
     ///
     @GetMapping("/{id}/objectlayer")
-    public ResponseEntity<ObjectLayerDto> getObjectLayer(@PathVariable("id") final String levelId, final OAuth2AuthenticationToken authentication) {
+    public ResponseEntity<ObjectLayerDto> getObjectLayer(
+            @PathVariable("id") final String levelId,
+            final OAuth2AuthenticationToken authentication) {
         final String userId = authentication.getPrincipal().getName();
         final ObjectLayer objectLayer = objectLayerService.getObjectLayerFromLevel(levelId, userId);
 
@@ -144,7 +148,7 @@ public class ObjectLayerController {
                 e.getValue().getContent()
             ))
             .collect(Collectors.toList());
-        ObjectLayerDto objectLayerDto = new ObjectLayerDto(objects);
+        final ObjectLayerDto objectLayerDto = new ObjectLayerDto(objects);
 
         return ResponseEntity.ok(objectLayerDto);
     }
@@ -162,10 +166,14 @@ public class ObjectLayerController {
     /// @return ResponseEntity with:
     /// - 200 OK and the object at the given position if found
     /// - 400 Bad Request if the coordinates are invalid
-    /// - 404 Not Found if the level does not exist or no object exists at that position
+    /// - 404 Not Found if the level does not exist
+    ///         or no object exists at that position
     ///
     @GetMapping("/{id}/objects/{x}/{y}")
-    public ResponseEntity<ObjectLayerObjectDto> getObjectAt(@PathVariable("id") final String levelId, @PathVariable final int x, @PathVariable final int y){
+    public ResponseEntity<ObjectLayerObjectDto> getObjectAt(
+            @PathVariable("id") final String levelId,
+            @PathVariable final int x,
+            @PathVariable final int y){
 
         final PlacedObject object = objectLayerService.getObjectAtForLevel(levelId, x, y);
 
@@ -196,22 +204,21 @@ public class ObjectLayerController {
     ///   ObjectLayerObjectDto if the update succeeds.
     /// - 400 Bad Request if the coordinates or the new content are invalid
     /// - 403 Forbidden if the user is not the creator
-    /// - 404 Not Found if the level does not exist or no object exists at that position
+    /// - 404 Not Found if the level does not exist
+    ///      or no object exists at that position
     /// - 409 Conflict if the level is already published
     ///
     @PatchMapping("/{id}/objects/{x}/{y}")
     public ResponseEntity<ObjectLayerObjectDto> updateObjectProperty(
-        @PathVariable("id")final String levelId,
+        @PathVariable("id") final String levelId,
         @PathVariable final int x,
         @PathVariable final int y,
         @RequestBody final UpdateObjectPropertyDto dto,
         final OAuth2AuthenticationToken authentication) {
 
         final String userId = authentication.getPrincipal().getName();
-        objectLayerService.updateObjectPropertyForLevel(levelId, userId, x, y, dto.newContent());
         final PlacedObject updatedObject = objectLayerService.updateObjectPropertyForLevel(levelId, userId, x, y, dto.newContent());
-
-        ObjectLayerObjectDto objectLayerObjectDto = new ObjectLayerObjectDto(
+        final ObjectLayerObjectDto objectLayerObjectDto = new ObjectLayerObjectDto(
                 x,
                 y,
                 updatedObject.getType(),

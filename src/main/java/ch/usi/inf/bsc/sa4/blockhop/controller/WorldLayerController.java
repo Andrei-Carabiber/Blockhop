@@ -15,7 +15,6 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
-
 ///
 /// REST controller for managing the world layer of a level.
 ///
@@ -23,94 +22,91 @@ import org.springframework.web.bind.annotation.RestController;
 public class WorldLayerController {
 
         /// The service used to manage world layer operations.
-        public final WorldLayerService worldLayerService;
-
+        private final WorldLayerService worldLayerService;
 
         ///
         /// Constructs a new WorldLayerController with the given WorldLayerService.
+        ///
         /// @param worldLayerService the service used to manage world layer operations.
         ///
         @Autowired
         public WorldLayerController(final WorldLayerService worldLayerService) {
                 this.worldLayerService = worldLayerService;
-
         }
 
         ///
         /// Updates the worldLayer of an existing unpublished level.
         ///
-        /// @param levelId the unique ID of the level to update
-        /// @param updateDTO a [WorldTileUpdateDTO] containing
-        ///                 the gid and position of the tile to place
+        /// @param levelId        the unique ID of the level to update
+        /// @param updateDTO      a {@code WorldTileUpdateDTO} containing
+        ///                       the gid and position of the tile to place
         /// @param authentication the authentication token to retrieve the user id
-        /// @return 200 OK with the updated [WorldLayerDTO],
+        /// @return 200 OK with the updated {@code WorldLayerDTO},
         ///         403 Forbidden, 404 Not Found, or 409 Conflict
         ///
         @PatchMapping("/levels/{id}/world-layer/tile")
         public ResponseEntity<WorldLayerDTO> updateTileInWorldLayer(
-                        @PathVariable("id") final String levelId,
-                        @RequestBody final WorldTileUpdateDTO updateDTO,
-                        final OAuth2AuthenticationToken authentication) {
+                @PathVariable("id") final String levelId,
+                @RequestBody final WorldTileUpdateDTO updateDTO,
+                final OAuth2AuthenticationToken authentication) {
 
-            final WorldLayer worldLayer = worldLayerService.updateWorldLayerTileForLevel(
-                    levelId,
-                    authentication.getPrincipal().getName(),
-                    updateDTO.pos(),
-                    updateDTO.gid());
+                final WorldLayer worldLayer = worldLayerService.updateWorldLayerTileForLevel(
+                        levelId,
+                        authentication.getPrincipal().getName(),
+                        updateDTO.pos(),
+                        updateDTO.gid());
 
-            final WorldLayerDTO worldLayerDTO = new WorldLayerDTO(worldLayer.getTiles());
-            return ResponseEntity.ok(worldLayerDTO);
-
-
-
+                final WorldLayerDTO worldLayerDTO = new WorldLayerDTO(worldLayer.getTiles());
+                return ResponseEntity.ok(worldLayerDTO);
         }
 
+        ///
         /// Retrieves the world layer of a level.
         ///
-        /// @param levelId the unique ID of the level
+        /// @param levelId        the unique ID of the level
         /// @param authentication the authentication token
         ///                       used to identify the requesting user
-        /// @return 200 OK with the [WorldLayerDTO],
-        ///        403 Forbidden, or 404 Not Found
-
+        /// @return 200 OK with the {@code WorldLayerDTO},
+        ///         403 Forbidden, or 404 Not Found
+        ///
         @GetMapping("/levels/{id}/world-layer")
         public ResponseEntity<WorldLayerDTO> getWorldLayer(
-                        @PathVariable("id") final String levelId,
-                        final OAuth2AuthenticationToken authentication) {
+                @PathVariable("id") final String levelId,
+                final OAuth2AuthenticationToken authentication) {
 
                 final WorldLayer worldLayer = worldLayerService.getWorldLayerForLevel(
-                                levelId,
-                                authentication.getPrincipal().getName());
+                        levelId,
+                        authentication.getPrincipal().getName());
 
                 final WorldLayerDTO dto = new WorldLayerDTO(worldLayer.getTiles());
-
                 return ResponseEntity.ok(dto);
         }
 
+        ///
         /// Clears a tile in the world layer of an existing unpublished level.
         ///
-        /// @param levelId the unique ID of the level
-        /// @param dto the coordinates of the tile to delete
-        /// @param authentication the authentication
-        ///      token used to identify the requesting user
-        /// @return 200 OK with the updated [WorldLayerDTO],
+        /// @param levelId        the unique ID of the level
+        /// @param dto            the coordinates of the tile to delete
+        /// @param authentication the authentication token
+        ///                       used to identify the requesting user
+        /// @return 200 OK with the updated {@code WorldLayerDTO},
         ///         400 Bad Request, 403 Forbidden,
         ///         404 Not Found, or 409 Conflict
+        ///
         @DeleteMapping("/levels/{id}/world-layer/tile")
         public ResponseEntity<WorldLayerDTO> clearTileInWorldLayer(
-                        @PathVariable("id") final String levelId,
-                        @RequestBody final WorldTileDeleteDTO dto,
-                        OAuth2AuthenticationToken authentication) {
+                @PathVariable("id") final String levelId,
+                @RequestBody final WorldTileDeleteDTO dto,
+                final OAuth2AuthenticationToken authentication) {
 
                 final String username = authentication.getPrincipal().getName();
 
                 final WorldLayer worldLayer = worldLayerService.clearWorldLayerTileForLevel(
-                                levelId,
-                                dto,
-                                username);
+                        levelId,
+                        dto,
+                        username);
 
                 final WorldLayerDTO worldLayerDTO = new WorldLayerDTO(worldLayer.getTiles());
-
                 return ResponseEntity.ok(worldLayerDTO);
         }
 }

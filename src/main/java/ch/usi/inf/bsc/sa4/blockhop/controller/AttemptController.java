@@ -23,17 +23,17 @@ import java.util.stream.Collectors;
 
 
 /// REST controller for managing level attempts.
-// Endpoints to start, complete, and fetch user level attempts.
+/// Endpoints to start, complete, and fetch user level attempts.
 @RestController
 public class AttemptController {
 
-    // Handles logic for starting and finishing level attempts
+    /// Handles logic for starting and finishing level attempts
     private final AttemptService attemptService;
 
-    // Provides access to level metadata and requirements
+    /// Provides access to level metadata and requirements
     private final LevelService levelService;
 
-    // Manages user account information and persistence
+    /// Manages user account information and persistence
     private final UserService userService;
 
     /// Constructs a new AttemptController with the required services.
@@ -42,7 +42,9 @@ public class AttemptController {
     /// @param levelService   the service handling level-related business logic
     /// @param userService    the service handling user-related business logic
     @Autowired
-    public AttemptController(final AttemptService attemptService, final LevelService levelService, final UserService userService) {
+    public AttemptController(final AttemptService attemptService,
+                             final LevelService levelService,
+                             final UserService userService) {
         this.attemptService = attemptService;
         this.levelService = levelService;
         this.userService = userService;
@@ -55,7 +57,7 @@ public class AttemptController {
     /// @param attempt the domain model to map
     /// @return the corresponding Data Transfer Object (DTO)
     ///
-    private AttemptDto toDto(Attempt attempt) {
+    private AttemptDto toDto(final Attempt attempt) {
         return toDto(attempt, true);
     }
 
@@ -67,19 +69,7 @@ public class AttemptController {
     /// @return the corresponding Data Transfer Object (DTO)
     ///
     private AttemptDto toDto(final Attempt attempt, final boolean reachedEndGate) {
-        return new AttemptDto(
-                java.util.Optional.ofNullable(attempt.getId()),
-                attempt.getUserId(),
-                attempt.getLevelId(),
-                attempt.isCompleted(),
-                attempt.getStartedAt(),
-                attempt.getEndedAt(),
-                attempt.getCoinsCollected(),
-                attempt.getSnailsKilled(),
-                attempt.getSlimesKilled(),
-                attempt.getBoxesBroken(),
-                reachedEndGate && attemptService.isSuccessful(attempt)
-        );
+        return AttemptDto.from(attempt, reachedEndGate && attemptService.isSuccessful(attempt));
     }
 
     /// Starts a new attempt for the specified level.

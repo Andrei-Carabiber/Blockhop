@@ -13,8 +13,6 @@ import org.springframework.security.oauth2.client.authentication.OAuth2Authentic
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
-
 
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.CreateLevelDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelDetailsDto;
@@ -22,9 +20,15 @@ import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelPlayDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelSummaryDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.UpdateLevelPropertiesDto;
 import ch.usi.inf.bsc.sa4.blockhop.service.LevelService;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.multipart.MultipartFile;
-
-
 
 /// REST Controller for managing game levels.
 /// Provides endpoints for creating, retrieving, publishing,
@@ -39,7 +43,6 @@ public class LevelController {
     /// Mapper responsible for converting Level entities to DTOs.
     private final LevelMapper levelMapper;
 
-
     /// Constructs a new LevelController with required dependencies.
     ///
     /// @param levelService the service used for level operations
@@ -50,12 +53,11 @@ public class LevelController {
         this.levelMapper = levelMapper;
     }
 
-
-
     /// Creates a new level based on the provided details.
     ///
-    /// @param level a CreateLevelDto containing the level's title, creator ID (authentication),
-    ///             description, world layer, object layer, and clear condition
+    /// @param level          a CreateLevelDto containing the level's title,
+    ///                       creator ID, description, world layer,
+    ///                       object layer, and clear condition
     ///
     /// @param authentication the OAuth2 authentication token of the creato
     /// @return ResponseEntity containing a CreateLevelDto representing the newly
@@ -83,7 +85,6 @@ public class LevelController {
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
-
     /// Gets all levels (published and unpublished) created by the authenticated user.
     ///
     /// @param authentication the OAuth2 authentication token
@@ -96,7 +97,6 @@ public class LevelController {
                 .collect(Collectors.toList());
         return ResponseEntity.ok(levels);
     }
-
 
     /// Gets all levels that have been published.
     ///
@@ -113,7 +113,6 @@ public class LevelController {
 
         return ResponseEntity.ok(summaryList);
     }
-
 
     /// Returns a level by its unique identifier.
     ///
@@ -188,8 +187,6 @@ public class LevelController {
     public ResponseEntity<Void> publishLevel(
             @PathVariable("id") final String levelId,
             final OAuth2AuthenticationToken authentication) {
-
-
         final String userId = authentication.getPrincipal().getName();
         levelService.publishLevel(levelId, userId);
         return ResponseEntity.ok().build();
@@ -201,14 +198,13 @@ public class LevelController {
     /// @param authentication the ID of the user performing the action
     /// @return ResponseEntity with:
     /// - 200 OK if the level was successfully unpublished
-    /// - 403 Forbidden if the user is not the creator of the level or level cannot be unpublished
+    /// - 403 Forbidden if the user is not the creator of the level
+    ///                 or level cannot be unpublished
     /// - 404 Not Found if the level does not exist
     @PostMapping("/{id}/unpublish")
     public ResponseEntity<Void> unpublishLevel(
             @PathVariable("id") final String levelId,
             final OAuth2AuthenticationToken authentication) {
-
-
         final String userId = authentication.getPrincipal().getName();
         levelService.unpublishLevel(levelId, userId);
         return ResponseEntity.ok().build();
@@ -221,7 +217,8 @@ public class LevelController {
     /// @param thumbnail the thumbnail of the level
     /// @return ResponseEntity with:
     /// - 200 OK if the thumbnail was successfully uploaded
-    /// - 403 Forbidden if the user is not the creator of the level, if level cannot be published,
+    /// - 403 Forbidden if the user is not the creator of the level,
+    ///                 if level cannot be published,
     ///                 or the level has already been published
     /// - 404 Not Found if the level does not exist
     @PostMapping("/{id}/thumbnail")
