@@ -27,7 +27,7 @@ import java.time.LocalDateTime;
 import java.util.*;
 
 import static org.mockito.ArgumentMatchers.*;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.oauth2Login;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -43,6 +43,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureRestTestClient
 @Import({ SecurityConfiguration.class, MockMvcDefaultsTestConfiguration.class })
 class AttemptControllerTest {
+
 
     /// The MockMvc instance used to perform HTTP requests.
     @Autowired
@@ -77,6 +78,12 @@ class AttemptControllerTest {
 
     /// The mock attempt ID.
     private static final String ATTEMPT_ID = "attempt-789";
+
+    /// URL template for the complete attempt endpoint.
+    private static final String COMPLETE_URL = "/attempts/{id}/complete";
+
+    /// JSON path for the completed field in the response body.
+    private static final String COMPLETED_PATH = "$.completed";
 
     /// The attribute name for the OAuth2 subject.
     private static final String SUB = "sub";
@@ -126,7 +133,7 @@ class AttemptControllerTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.userId").value(USER_ID))
                 .andExpect(jsonPath("$.levelId").value(LEVEL_ID))
-                .andExpect(jsonPath("$.completed").value(Boolean.FALSE));
+                .andExpect(jsonPath(COMPLETED_PATH).value(Boolean.FALSE));
     }
 
     @Test
@@ -163,12 +170,12 @@ class AttemptControllerTest {
 
         final String body = createCompletionBody(LEVEL_ID, START_TIME.plusMinutes(5).toString(), true);
 
-        mockMvc.perform(post("/attempts/{id}/complete", ATTEMPT_ID)
+        mockMvc.perform(post(COMPLETE_URL, ATTEMPT_ID)
                         .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER_ID)))
                         .contentType("application/json")
                         .content(body))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.completed").value(Boolean.TRUE));
+                .andExpect(jsonPath(COMPLETED_PATH).value(Boolean.TRUE));
     }
 
     @Test
@@ -179,7 +186,7 @@ class AttemptControllerTest {
 
         final String body = createCompletionBody("wrong-level", START_TIME.plusMinutes(5).toString(), false);
 
-        mockMvc.perform(post("/attempts/{id}/complete", ATTEMPT_ID)
+        mockMvc.perform(post(COMPLETE_URL, ATTEMPT_ID)
                         .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER_ID)))
                         .contentType("application/json")
                         .content(body))
@@ -197,7 +204,7 @@ class AttemptControllerTest {
 
         final String body = createCompletionBody(LEVEL_ID, START_TIME.plusMinutes(5).toString(), false);
 
-        mockMvc.perform(post("/attempts/{id}/complete", ATTEMPT_ID)
+        mockMvc.perform(post(COMPLETE_URL, ATTEMPT_ID)
                         .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER_ID)))
                         .contentType("application/json")
                         .content(body))
@@ -244,12 +251,16 @@ class AttemptControllerTest {
                 .thenReturn(failedAttempt);
         when(attemptService.isSuccessful(failedAttempt)).thenReturn(false);
 
-        mockMvc.perform(post("/attempts/{id}/complete", ATTEMPT_ID)
+        mockMvc.perform(post(COMPLETE_URL, ATTEMPT_ID)
                         .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER_ID)))
                         .contentType("application/json")
                         .content(createCompletionBody(LEVEL_ID, START_TIME.plusMinutes(5).toString(), true)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.completed").value(Boolean.FALSE));
+                .andExpect(jsonPath(COMPLETED_PATH).value(Boolean.FALSE));
+
+        verify(attemptService).completeAttempt(eq(ATTEMPT_ID), any(Level.class), any(LocalDateTime.class),
+                anyBoolean(), anyInt(), anyInt(), anyInt(), anyInt());
+        verify(attemptService).isSuccessful(failedAttempt);
     }
 
     @Test
@@ -262,11 +273,16 @@ class AttemptControllerTest {
                 anyBoolean(), anyInt(), anyInt(), anyInt(), anyInt()))
                 .thenReturn(failedAttempt);
 
-        mockMvc.perform(post("/attempts/{id}/complete", ATTEMPT_ID)
+        mockMvc.perform(post(COMPLETE_URL, ATTEMPT_ID)
                         .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER_ID)))
                         .contentType("application/json")
                         .content(createCompletionBody(LEVEL_ID, START_TIME.plusMinutes(5).toString(), false)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.completed").value(Boolean.FALSE));
+                .andExpect(jsonPath(COMPLETED_PATH).value(Boolean.FALSE));
+
+        verify(attemptService).completeAttempt(eq(ATTEMPT_ID), any(Level.class), any(LocalDateTime.class),
+                anyBoolean(), anyInt(), anyInt(), anyInt(), anyInt());
+        verify(attemptService, never()).isSuccessful(any());
     }
+
 }
