@@ -8,7 +8,7 @@ Spring Boot REST API for the BlockHop platformer level editor and player.
 
 | Layer | Technology |
 |-------|-----------|
-| Framework | Spring Boot 3 |
+| Framework | Spring Boot 4 |
 | Database | MongoDB (Spring Data) |
 | Auth | OAuth2 (GitHub via Spring Security) |
 | Image storage | Cloudinary |
