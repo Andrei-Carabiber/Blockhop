@@ -4,9 +4,9 @@ import ch.usi.inf.bsc.sa4.blockhop.configuration.SecurityConfiguration;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.UserStatsDto;
 import ch.usi.inf.bsc.sa4.blockhop.model.Attempt;
 import ch.usi.inf.bsc.sa4.blockhop.model.ClearCondition;
+import ch.usi.inf.bsc.sa4.blockhop.model.Level;
 import ch.usi.inf.bsc.sa4.blockhop.model.ObjectLayer;
 import ch.usi.inf.bsc.sa4.blockhop.model.WorldLayer;
-import ch.usi.inf.bsc.sa4.blockhop.model.Level;
 import ch.usi.inf.bsc.sa4.blockhop.service.AttemptService;
 import ch.usi.inf.bsc.sa4.blockhop.service.LevelService;
 import ch.usi.inf.bsc.sa4.blockhop.service.UserService;
@@ -27,7 +27,6 @@ import java.time.LocalDateTime;
 import java.util.*;
 
 import static org.mockito.ArgumentMatchers.*;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.oauth2Login;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -107,15 +106,16 @@ class AttemptControllerTest {
 
     @BeforeEach
     void setUp() {
-        mockLevel = mock(Level.class);
-        when(mockLevel.getId()).thenReturn(LEVEL_ID);
+        mockLevel = new Level("Test Level", USER_ID, "description",
+                new WorldLayer(), new ObjectLayer(), new ClearCondition());
 
+        when(levelService.getLevelById(LEVEL_ID)).thenReturn(mockLevel);
 
         inProgressAttempt = new Attempt(USER_ID, LEVEL_ID, START_TIME);
         completedAttempt = new Attempt(USER_ID, LEVEL_ID, true, START_TIME, Optional.of(START_TIME.plusMinutes(5)));
     }
 
-    @Test
+        @Test
     @DisplayName("Start Attempt - POST /levels/{id}/attempts - Success (201 Created)")
     void testStartAttemptSuccess() throws Exception {
         when(levelService.getLevelById(LEVEL_ID)).thenReturn(mockLevel);
