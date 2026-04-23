@@ -5,24 +5,26 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public class UserTest {
+class UserTest {
 
     
     /// Tests that the constructor correctly creates a user with valid values
     @Test
     @DisplayName("Constructor creates user with valid switchId and username")
     void constructorCreatesValidUser() {
-        User user = new User("switch123", "thomas");
+        final User user = new User("switch123", "thomas");
 
-        assertEquals("switch123", user.getSwitchId());
-        assertEquals("thomas", user.getUsername());
+        assertAll(
+            () -> assertEquals("switch123", user.getSwitchId()),
+            () -> assertEquals("thomas", user.getUsername())
+        );
     }
 
     /// Tests that getSwitchId returns the correct SWITCH identifier
     @Test
     @DisplayName("getSwitchId returns the correct identifier")
     void getSwitchIdReturnsCorrectValue() {
-        User user = new User("abc123", "mario");
+        final User user = new User("abc123", "mario");
 
         assertEquals("abc123", user.getSwitchId());
     }
@@ -31,7 +33,7 @@ public class UserTest {
     @Test
     @DisplayName("getUsername returns the correct username")
     void getUsernameReturnsCorrectValue() {
-        User user = new User("abc123", "mario");
+        final User user = new User("abc123", "mario");
 
         assertEquals("mario", user.getUsername());
     }
@@ -40,7 +42,7 @@ public class UserTest {
     @Test
     @DisplayName("setUsername updates username for valid input")
     void setUsernameUpdatesUsername() {
-        User user = new User("abc123", "mario");
+        final User user = new User("abc123", "mario");
 
         user.setUsername("luigi");
 
@@ -51,7 +53,7 @@ public class UserTest {
     @Test
     @DisplayName("Constructor throws when switchId is blank")
     void constructorThrowsWhenSwitchIdIsBlank() {
-        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> new User("   ", "mario"));
+        final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> new User("   ", "mario"));
 
         assertEquals("switchId must not be empty", exception.getMessage());
     }
@@ -60,7 +62,7 @@ public class UserTest {
     @Test
     @DisplayName("Constructor throws when username is blank")
     void constructorThrowsWhenUsernameIsBlank() {
-        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> new User("abc123", "   "));
+        final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> new User("abc123", "   "));
 
         assertEquals("username must not be empty", exception.getMessage());
     }
@@ -69,9 +71,9 @@ public class UserTest {
     @Test
     @DisplayName("setUsername throws when username is blank")
     void setUsernameThrowsWhenUsernameIsBlank() {
-        User user = new User("abc123", "mario");
+        final User user = new User("abc123", "mario");
 
-        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> user.setUsername("   "));
+        final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> user.setUsername("   "));
 
         assertEquals("username must not be empty", exception.getMessage());
     }
@@ -80,8 +82,8 @@ public class UserTest {
     @Test
     @DisplayName("equals returns true for users with the same switchId")
     void equalsReturnsTrueForSameSwitchId() {
-        User first = new User("abc123", "mario");
-        User second = new User("abc123", "luigi");
+        final User first = new User("abc123", "mario");
+        final User second = new User("abc123", "luigi");
 
         assertEquals(first, second);
     }
@@ -90,8 +92,8 @@ public class UserTest {
     @Test
     @DisplayName("equals returns false for users with different switchId")
     void equalsReturnsFalseForDifferentSwitchId() {
-        User first = new User("abc123", "mario");
-        User second = new User("xyz999", "mario");
+        final User first = new User("abc123", "mario");
+        final User second = new User("xyz999", "mario");
 
         assertNotEquals(first, second);
     }
@@ -100,7 +102,7 @@ public class UserTest {
     @Test
     @DisplayName("equals returns true when comparing object to itself")
     void equalsReturnsTrueForSameObject() {
-        User user = new User("abc123", "mario");
+        final User user = new User("abc123", "mario");
 
         assertEquals(user, user);
     }
@@ -109,7 +111,7 @@ public class UserTest {
     @Test
     @DisplayName("equals returns false when comparing to different type")
     void equalsReturnsFalseForDifferentType() {
-        User user = new User("abc123", "mario");
+        final User user = new User("abc123", "mario");
 
         assertNotEquals("abc123", user);
     }
@@ -118,8 +120,8 @@ public class UserTest {
     @Test
     @DisplayName("hashCode is the same for equal users")
     void hashCodeIsSameForEqualUsers() {
-        User first = new User("abc123", "mario");
-        User second = new User("abc123", "luigi");
+        final User first = new User("abc123", "mario");
+        final User second = new User("abc123", "luigi");
 
         assertEquals(first.hashCode(), second.hashCode());
     }
@@ -128,11 +130,13 @@ public class UserTest {
     @Test
     @DisplayName("toString contains switchId and username")
     void toStringContainsFields() {
-        User user = new User("abc123", "mario");
+        final User user = new User("abc123", "mario");
 
-        String result = user.toString();
+        final String result = user.toString();
 
-        assertTrue(result.contains("abc123"));
-        assertTrue(result.contains("mario"));
+        assertAll(
+            () -> assertTrue(result.contains("abc123")),
+            () -> assertTrue(result.contains("mario"))
+        );
     }
 }
