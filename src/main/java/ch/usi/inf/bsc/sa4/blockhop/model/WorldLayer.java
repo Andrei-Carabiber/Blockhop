@@ -9,53 +9,41 @@ public class WorldLayer {
     public static final int HEIGHT = 14;
     public static final int WIDTH = 256;
 
-    //@Id
-   // private String id;
-
-
     private int[][] tiles;
+
+
+    /* CONSTRUCTORS */
 
     /// Creates an empty WorldLayer.
     ///
-    /// @spec.requires nothing.
-    /// @spec.effects Creates a new WorldLayer with tile grid that has dimensions
-    ///               HEIGHT×WIDTH and every tile value is 0.
+    /// @spec.requires nothing
+    /// @spec.modifies this
+    /// @spec.effects creates a new WorldLayer with a HEIGHT×WIDTH tile grid initialised to 0
+    ///
     @PersistenceCreator
-    public WorldLayer(/*String id*/) {
-        //this.id = id;
+    public WorldLayer() {
         this.tiles = new int[HEIGHT][WIDTH];
     }
 
-    /// Returns a string representation of the WorldLayer.
+    /// Creates a new WorldLayer object given some tiles.
     ///
-    /// @spec.requires nothing.
-    /// @return a string containing the width, height, and the contents of the tile
-    ///         grid of this WorldLayer.
-    @Override
-    public String toString() {
-        return "WorldLayer{" + "width=" + WIDTH + ", height=" + HEIGHT + ", tiles=" + Arrays.deepToString(tiles) + "}";
-    }
-
-    // Nicolo:
-
-    /// Creates a new WorldLayer object given some tiles
-    /// @param tiles an array
-    /// @spec.requires the length should respect int[14][256] size
-    /// @spec.effects creates a new object with the deep copy of the provided array
-    /// @throws IllegalArgumentException if tiles do not respect height or width
-    public WorldLayer(/*String id,*/int[][] tiles) {
-        isTilesValid(tiles);
-        // clone every element (array)
+    /// @spec.requires tiles must have dimensions HEIGHT×WIDTH
+    /// @spec.modifies this
+    /// @spec.effects creates a new object with a deep copy of the provided array
+    /// @param tiles a two-dimensional array of tile gids
+    /// @throws IllegalArgumentException if tiles do not respect the required height or width
+    ///
+    public WorldLayer(int[][] tiles) {
+        validateTiles(tiles);
         this.tiles = Arrays.stream(tiles).map(int[]::clone).toArray(int[][]::new);
-        //this.id = id;
     }
 
-
+    /// Copy constructor for WorldLayer.
     ///
-    /// Copy constructor for WorldLayer
-    ///     
-    /// @spec.requires other to be not null
-    /// @spec.effects creates a new WorldLayer with the deep copy of the provided WorldLayer
+    /// @spec.requires nothing
+    /// @spec.modifies this
+    /// @spec.effects creates a new WorldLayer with a deep copy of the provided WorldLayer
+    /// @param other the WorldLayer to copy
     ///
     public WorldLayer(WorldLayer other) {
         this.tiles = new int[HEIGHT][WIDTH];
@@ -66,118 +54,158 @@ public class WorldLayer {
         }
     }
 
-    /// Returns a copy of the tiles grid
-    /// 
+
+    /* OBSERVERS */
+
+    /// Returns a copy of the tiles grid.
+    ///
     /// @spec.requires nothing
-    /// @spec.effects returns the copy of the bidimensional array
-    /// @return an array int[14][256] representing the grid
+    /// @spec.modifies nothing
+    /// @spec.effects returns a deep copy of the tile grid
+    /// @return an int[HEIGHT][WIDTH] array representing the grid
+    ///
     public int[][] getTiles() {
-        // return copy so that real array can not get mutated
         return Arrays.stream(tiles).map(int[]::clone).toArray(int[][]::new);
     }
 
-    /// Return a specific tile at position x,y in the grid
-    /// 
-    /// @param x an integer
-    /// @param y an integer
-    /// @spec.requires x,y to be inside the grid's bounds
-    /// @spec.effects returns the tile at {@code tiles[y][x]}
+    /// Returns a specific tile at position (x, y) in the grid.
+    ///
+    /// @spec.requires x and y must be within grid bounds
+    /// @spec.modifies nothing
+    /// @spec.effects returns the tile at tiles[y][x]
+    /// @param x the x coordinate
+    /// @param y the y coordinate
     /// @return an integer representing the gid of the tile
     /// @throws IllegalArgumentException if the position is out of bounds
+    ///
     public int getTile(int x, int y) {
         checkBounds(x, y);
         return tiles[y][x];
     }
 
-    /// Modifies a specific tile at position x,y in the grid with a gid
-    /// 
-    /// @param x   an integer
-    /// @param y   an integer
-    /// @param gid an integer
-    /// @spec.requires x,y to be inside of gird's bounds and gid to be positive,
-    ///                existing and of type block or ground
-    /// @spec.effects modifies the entry {@code tiles[y][x]} with the given gid
-    /// @throws IllegalArgumentException if x and y are out of bounds or tile gid
-    ///                                  is invalid
+    /// Returns whether a specific tile is empty.
+    ///
+    /// @spec.requires x and y must be within grid bounds
+    /// @spec.modifies nothing
+    /// @spec.effects returns true if the tile is empty (gid == 0), false otherwise
+    /// @param x the x coordinate
+    /// @param y the y coordinate
+    /// @return true if the tile is empty, false otherwise
+    /// @throws IllegalArgumentException if the position is out of bounds
+    ///
+    public boolean isEmpty(int x, int y) {
+        checkBounds(x, y);
+        return tiles[y][x] == 0;
+    }
+
+
+    /* MUTATORS */
+
+    /// Modifies a specific tile at position (x, y) in the grid with a gid.
+    ///
+    /// @spec.requires x and y must be within grid bounds and gid must be non-negative
+    /// @spec.modifies this
+    /// @spec.effects sets tiles[y][x] to the given gid
+    /// @param x   the x coordinate
+    /// @param y   the y coordinate
+    /// @param gid the tile gid to set
+    /// @throws IllegalArgumentException if the position is out of bounds or gid is negative
+    ///
     public void setTile(int x, int y, int gid) {
         checkBounds(x, y);
-        // add another condition for inexistent gids
         if (gid < 0) {
             throw new IllegalArgumentException("invalid tile gid");
         }
         tiles[y][x] = gid;
     }
 
-    /// TODO: maybe use position instead of x, y integers Checks the bounds of a
-    /// specific position
-    /// 
-    /// @param x an integer
-    /// @param y an integer
+
+    /* VALIDATORS */
+
+    /// Checks that the given position is within bounds.
+    ///
     /// @spec.requires nothing
-    /// @throws IllegalArgumentException if x and y are out of bounds
+    /// @spec.modifies nothing
+    /// @spec.effects throws if the position is out of bounds
+    /// @param x the x coordinate
+    /// @param y the y coordinate
+    /// @throws IllegalArgumentException if x or y are out of bounds
+    ///
     public void checkBounds(int x, int y) {
         if (x < 0 || x >= WIDTH || y < 0 || y >= HEIGHT) {
             throw new IllegalArgumentException("Position outside of bounds");
         }
     }
 
-    /// Checks the validity of a tiles array's size
-    /// 
-    /// @param tiles an array
+    /// Validates the dimensions of a tiles array.
+    ///
     /// @spec.requires nothing
-    /// @throws IllegalArgumentException if the height is not 14 or if the width is
-    ///                                  not 256
-    public void isTilesValid(int[][] tiles) {
-
+    /// @spec.modifies nothing
+    /// @spec.effects throws if the array does not have the required dimensions
+    /// @param tiles the array to validate
+    /// @throws IllegalArgumentException if the height is not HEIGHT or any row width is not WIDTH
+    ///
+    public static void validateTiles(int[][] tiles) {
         if (tiles.length != HEIGHT) {
             throw new IllegalArgumentException("tiles provided do not respect system requirements: height");
         }
-        for (int i = 0; i < tiles.length; i++) {
-            if (tiles[i].length != WIDTH) {
+        for (int[] row : tiles) {
+            if (row.length != WIDTH) {
                 throw new IllegalArgumentException("tiles provided do not respect system requirements: width");
             }
         }
-
     }
 
-    /// Checks if a specific tile is an empty tile
-    /// 
-    /// @param x an integer
-    /// @param y an integer
-    /// @spec.requires x,y to be inside of gird's bounds
-    /// @spec.effects returns true if it's empty (0), false if it's not
-    /// @return a boolean
-    /// @throws IllegalArgumentException if the position is out of bounds
-    public boolean isEmpty(int x, int y) {
-        checkBounds(x, y);
-        return tiles[y][x] == 0;
-    }
-
-    /// Checks if the caller and the object are equals
-    /// 
-    /// @param obj an object
+    /// Kept for backwards compatibility. Delegates to validateTiles.
+    ///
     /// @spec.requires nothing
-    /// @spec.effects returns true if the objects are equal, false if they are not
-    /// @return a boolean
+    /// @spec.modifies nothing
+    /// @spec.effects throws if the array does not have the required dimensions
+    /// @param tiles the array to validate
+    /// @throws IllegalArgumentException if the height is not HEIGHT or any row width is not WIDTH
+    ///
+    public void isTilesValid(int[][] tiles) {
+        validateTiles(tiles);
+    }
+
+
+    /* OVERRIDDEN METHODS */
+
+    /// Returns a string representation of the WorldLayer.
+    ///
+    /// @spec.requires nothing
+    /// @spec.modifies nothing
+    /// @spec.effects returns a string containing the width, height, and tile grid
+    /// @return a string containing the width, height, and the tile grid
+    ///
+    @Override
+    public String toString() {
+        return "WorldLayer{" + "width=" + WIDTH + ", height=" + HEIGHT
+                + ", tiles=" + Arrays.deepToString(tiles) + "}";
+    }
+
+    /// Checks whether this WorldLayer equals another object.
+    ///
+    /// @spec.requires nothing
+    /// @spec.modifies nothing
+    /// @spec.effects returns true if the objects have identical tile grids
+    /// @param obj the object to compare with
+    /// @return true if the objects are equal, false otherwise
+    ///
     @Override
     public boolean equals(Object obj) {
-
-        if (this == obj) {
-            return true;
-        }
-        if (getClass() != obj.getClass()) {
-            return false;
-        }
-
-        WorldLayer other = (WorldLayer) obj;
+        if (this == obj) return true;
+        if (!(obj instanceof WorldLayer other)) return false;
         return Arrays.deepEquals(this.tiles, other.getTiles());
     }
 
-    /// Returns a string representing the hashcode of an object
-    /// 
+    /// Returns the hash code of this WorldLayer.
+    ///
     /// @spec.requires nothing
-    /// @spec.effects returns a string hashcode based on the fields
-    /// @return a string
+    /// @spec.modifies nothing
+    /// @spec.effects returns the hash code based on the tile grid
+    /// @return the hash code of this WorldLayer
+    ///
     @Override
     public int hashCode() {
         return Objects.hash(WIDTH, HEIGHT, Arrays.deepHashCode(tiles));
