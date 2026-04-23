@@ -3,15 +3,10 @@ package ch.usi.inf.bsc.sa4.blockhop.controller;
 
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelPlayDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.ObjectLayerObjectDto;
-import ch.usi.inf.bsc.sa4.blockhop.model.ClearCondition;
 import ch.usi.inf.bsc.sa4.blockhop.model.ClearConditionType;
 import ch.usi.inf.bsc.sa4.blockhop.model.Level;
-import ch.usi.inf.bsc.sa4.blockhop.model.ObjectLayer;
 import ch.usi.inf.bsc.sa4.blockhop.model.ObjectType;
-import ch.usi.inf.bsc.sa4.blockhop.model.PlacedObject;
-import ch.usi.inf.bsc.sa4.blockhop.model.Position;
 import ch.usi.inf.bsc.sa4.blockhop.model.User;
-import ch.usi.inf.bsc.sa4.blockhop.model.WorldLayer;
 import ch.usi.inf.bsc.sa4.blockhop.repository.UserRepository;
 import ch.usi.inf.bsc.sa4.blockhop.service.LevelService;
 import org.junit.jupiter.api.BeforeEach;
@@ -22,9 +17,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
-
 import java.util.Optional;
-import java.util.concurrent.ConcurrentHashMap;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -53,9 +46,6 @@ class LevelMapperTest {
     /// A mock level used across tests.
     private Level mockLevel;
 
-    /// A mock clear condition used across tests.
-    private ClearCondition mockClearCondition;
-
     /// The creator switch ID used across tests.
     private static final String CREATOR_ID = "creator-123";
 
@@ -70,25 +60,21 @@ class LevelMapperTest {
     ///
     @BeforeEach
     void setUp() {
-        mockClearCondition = new ClearCondition(ClearConditionType.COLLECT_COINS, 5);
-        mockLevel = new Level("Test Level", CREATOR_ID, "description",
-                new WorldLayer(), new ObjectLayer(), mockClearCondition);
+        mockLevel = LevelTestFactory.simpleLevel(CREATOR_ID);
         when(levelService.getLevelStats(any(Level.class)))
                 .thenReturn(new LevelService.LevelStats(10, 5, 0.5));
     }
 
     /// Creates a level with one BOX+COIN_GOLD object at position (1,2).
     private Level createLevelWithObject() {
-        final var objects = new ConcurrentHashMap<Position, PlacedObject>();
-        objects.put(new Position(1, 2), new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD));
-        return new Level("Test Level", CREATOR_ID, "description",
-                new WorldLayer(), new ObjectLayer(objects), mockClearCondition);
+        return LevelTestFactory.levelWithBoxAndCoin(CREATOR_ID);
     }
 
     /// Tests for resolving creator name.
     @Nested
     @DisplayName("When resolving creator name")
             /* default */ class WhenResolvingCreatorName {
+
         ///
         /// Tests that resolveCreatorName returns the part before @ for email usernames.
         ///
@@ -136,7 +122,8 @@ class LevelMapperTest {
         @Test
         @DisplayName("toClearConditionDto should return correct type")
         void testToClearConditionDtoType() {
-            /* default */final var dto = levelMapper.toClearConditionDto(mockClearCondition);
+            /* default */final var dto = levelMapper.toClearConditionDto(
+                    LevelTestFactory.simpleLevel(CREATOR_ID).getClearCondition());
 
             assertThat(dto.type()).isEqualTo(ClearConditionType.COLLECT_COINS.toString());
         }
@@ -147,7 +134,8 @@ class LevelMapperTest {
         @Test
         @DisplayName("toClearConditionDto should return correct target value")
         void testToClearConditionDtoValue() {
-            /* default */final var dto = levelMapper.toClearConditionDto(mockClearCondition);
+            /* default */final var dto = levelMapper.toClearConditionDto(
+                    LevelTestFactory.simpleLevel(CREATOR_ID).getClearCondition());
 
             assertThat(dto.targetValue()).isEqualTo(5);
         }
