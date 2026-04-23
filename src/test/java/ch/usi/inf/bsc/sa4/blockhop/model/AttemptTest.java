@@ -108,7 +108,7 @@ import static org.junit.jupiter.api.Assertions.*;
     
         @ParameterizedTest(name = "constructor throws when userId={0} levelId={1}: expects \"{2}\"")
         @MethodSource("invalidConstructorInputProvider")
-        void constructorThrowsOnInvalidInput(final String userId, final String levelId, String expectedMessage) {
+        void constructorThrowsOnInvalidInput(final String userId, final String levelId, final String expectedMessage) {
             assertThrows(IllegalArgumentException.class, () -> {
                 Attempt _ = new Attempt(userId, levelId, START);
             });

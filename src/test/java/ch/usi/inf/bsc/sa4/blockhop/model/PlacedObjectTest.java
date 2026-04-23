@@ -14,6 +14,10 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 
 class PlacedObjectTest{
+
+    /**
+     * Provide valid box test data for the PlacedObject(ObjectType, ObjectType) constructor.
+     */
     static Stream<Arguments> validBoxContentsProvider(){
         return Stream.of(
             arguments(ObjectType.BOX, ObjectType.NONE),
@@ -23,6 +27,9 @@ class PlacedObjectTest{
         );
     }
 
+    /**
+     * Provide invalid box test data for the PlacedObject(ObjectType, ObjectType) constructor.
+     */
     static Stream<Arguments> invalidBoxContentsProvider(){
         return Stream.of(
             arguments(ObjectType.BOX, ObjectType.BOX),
@@ -34,6 +41,9 @@ class PlacedObjectTest{
         );
     }
 
+    /**
+     * Provide valid non-box test data for the PlacedObject(ObjectType, ObjectType) constructor.
+     */
     static Stream<Arguments> validNonBoxObjectsProvider() {
         return Stream.of(
             arguments(ObjectType.KEY, ObjectType.NONE),
@@ -43,6 +53,9 @@ class PlacedObjectTest{
         );
     }
 
+    /**
+     * Provide invalid non-box test data for the PlacedObject(ObjectType, ObjectType) constructor.
+     */
     static Stream<Arguments> invalidNonBoxObjectsProvider(){
         return Stream.of(
             arguments(ObjectType.KEY, ObjectType.COIN_BRONZE),

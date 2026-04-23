@@ -11,14 +11,14 @@ import static org.junit.jupiter.api.Assertions.*;
  * Test class for the Level model class.
  */
 @DisplayName("In the Level class")
-class LevelTest {
+/* default */ class LevelTest {
 
     /**
      * Tests for the constructor.
      */
     @Nested
     @DisplayName("the constructor")
-    class ConstructorTest {
+    /* default */ class ConstructorTest {
 
         String title;
         String creatorSwitchId;
@@ -72,13 +72,16 @@ class LevelTest {
         }
     }
 
+    /**
+     * Tests for the getter methods.
+     */
     @Nested
     @DisplayName("the getters")
-    class ImmutableTest {
+    /* default */ class ImmutableTest {
 
         @Test
         @DisplayName("getWorldLayer returns a copy")
-        void getWorldLayerReturnsCopy() {
+        void testGetObjectAtetWorldLayerReturnsCopy() {
             final WorldLayer worldLayer = new WorldLayer();
             final Level level = new Level("Title", "Creator", "Desc", worldLayer, new ObjectLayer(), new ClearCondition());
             assertNotSame(worldLayer, level.getWorldLayer());
@@ -86,7 +89,7 @@ class LevelTest {
 
         @Test
         @DisplayName("getObjectLayer returns a copy")
-        void getObjectLayerReturnsCopy() {
+        void testGetObjectLayerReturnsCopy() {
             final ObjectLayer objectLayer = new ObjectLayer();
             final Level level = new Level("Title", "Creator", "Desc", new WorldLayer(), objectLayer, new ClearCondition());
             assertNotSame(objectLayer, level.getObjectLayer());
@@ -94,7 +97,7 @@ class LevelTest {
 
         @Test
         @DisplayName("getClearCondition returns a copy")
-        void getClearConditionReturnsCopy() {
+        void testGetClearConditionReturnsCopy() {
             final ClearCondition clearCondition = new ClearCondition();
             final Level level = new Level("Title", "Creator", "Desc", new WorldLayer(), new ObjectLayer(), clearCondition);
             assertNotSame(clearCondition, level.getClearCondition());
@@ -128,7 +131,7 @@ class LevelTest {
         @Test
         @DisplayName("for worldLayer works as expected")
         void worldLayerSetter() {
-            WorldLayer worldLayer = new WorldLayer();
+            final WorldLayer worldLayer = new WorldLayer();
             worldLayer.setTile(0,0, 2);
             level.setWorldLayer(worldLayer);
             assertEquals(worldLayer, level.getWorldLayer());
@@ -137,7 +140,7 @@ class LevelTest {
         @Test
         @DisplayName("for clearCondition works as expected")
         void clearConditionSetter() {
-            ClearCondition clearCondition = new ClearCondition();
+            final ClearCondition clearCondition = new ClearCondition();
             clearCondition.setType(ClearConditionType.KILL_ENEMIES);
             level.setClearCondition(clearCondition);
             assertEquals(clearCondition, level.getClearCondition());
@@ -146,11 +149,14 @@ class LevelTest {
         @Test
         @DisplayName("for objectLayer works as expected")
         void objectLayerSetter() {
-            ObjectLayer objectLayer = new ObjectLayer();
-            ObjectLayer original = level.getObjectLayer();
+            final ObjectLayer objectLayer = new ObjectLayer();
+            final ObjectLayer original = level.getObjectLayer();
             level.setObjectLayer(objectLayer);
-            assertEquals(objectLayer, level.getObjectLayer());
-            assertNotSame(original, level.getObjectLayer());
+
+            assertAll(
+                () -> assertEquals(objectLayer, level.getObjectLayer()),
+                () -> assertNotSame(original, level.getObjectLayer())
+            );
         }
 
         @Test
@@ -187,7 +193,7 @@ class LevelTest {
      */
     @Nested
     @DisplayName("utility function")
-    class otherMethodsTest {
+    /* default */ class UtilityMethodTests {
 
         Level level;
 
@@ -200,7 +206,7 @@ class LevelTest {
 
         @Test
         @DisplayName("toString() works as expected")
-        void toStringTest() {
+        void testToString() {
             String expected = "Level{id=" + level.getId() +
                     ", title=" + level.getTitle() +
                     ", creatorSwitchId=" + level.getCreatorSwitchId() +

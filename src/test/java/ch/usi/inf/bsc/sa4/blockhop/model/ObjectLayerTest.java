@@ -7,9 +7,9 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
-import java.util.HashMap;
 import java.util.Map;
 import java.util.NoSuchElementException;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -35,6 +35,9 @@ class ObjectLayerTest {
             assertTrue(objectLayer.getObjects().isEmpty());
         }
 
+        /**
+         * Provide test data for the ObjectLayer(Map<Position, PlacedObject> objects) constructor
+         */
         static Stream<Arguments> mapConstructorTestProvider() {
             return Stream.of(
                     Arguments.of(new Position(0,0),
@@ -55,9 +58,9 @@ class ObjectLayerTest {
         @ParameterizedTest(name = "this.objects should contain the two pairs: " +
                 "<position = {0}, placedObject = {2}> and <position = {1}, placedObject = {3}>")
         @MethodSource("mapConstructorTestProvider")
-        void testObjectLayerMap(Position position, Position position2, PlacedObject placedObject, PlacedObject placedObject2) {
+        void testObjectLayerMap(final Position position, final Position position2, final PlacedObject placedObject, final PlacedObject placedObject2) {
 
-            final Map<Position, PlacedObject> objects = new HashMap<>();
+            final Map<Position, PlacedObject> objects = new ConcurrentHashMap<>();
             objects.put(position, placedObject);
             objects.put(position2, placedObject2);
 
@@ -114,7 +117,7 @@ class ObjectLayerTest {
         @Test
         @DisplayName("method getObjects() should work as expected")
         void testGetObjects() {
-            final Map<Position, PlacedObject> objects = new HashMap<>();
+            final Map<Position, PlacedObject> objects = new ConcurrentHashMap<>();
             objects.put(new Position(0,0), new PlacedObject(ObjectType.BOX, ObjectType.NONE));
             objects.put(new Position(0,1), new PlacedObject(ObjectType.BOX, ObjectType.NONE));
 
@@ -153,6 +156,9 @@ class ObjectLayerTest {
             );
         }
 
+        /**
+         * Provide test data for the getObjectAt() method.
+         */
         static Stream<Arguments> getObjectAtTestProvider() {
             return Stream.of(
                 Arguments.of(
@@ -168,7 +174,7 @@ class ObjectLayerTest {
 
         @ParameterizedTest(name = "getObjectAt(Position {1}) should return {2}")
         @MethodSource("getObjectAtTestProvider")
-        void testGetObjectAt(ObjectLayer objectLayer, Position position, PlacedObject expectedResult) {
+        void testGetObjectAt(final ObjectLayer objectLayer, final Position position, final PlacedObject expectedResult) {
             final PlacedObject result = objectLayer.getObjectAt(position);
             assertEquals(expectedResult, result);
         }
@@ -188,6 +194,9 @@ class ObjectLayerTest {
             );
         }
 
+        /**
+         * Provide test data for the testGetObjectAtInvalidPosition test.
+         */
         static Stream<Arguments> getObjectAtInvalidProvider() {
             return Stream.of(
                 Arguments.of(new ObjectLayer(Map.of()), new Position(1, 1)),
@@ -202,7 +211,7 @@ class ObjectLayerTest {
 
         @ParameterizedTest(name = "getObjectAt(Position {1}) should throw an NoSuchElementException")
         @MethodSource("getObjectAtInvalidProvider")
-        void testGetObjectAtInvalidPosition(ObjectLayer objectLayer, Position position) {
+        void testGetObjectAtInvalidPosition(final ObjectLayer objectLayer, final Position position) {
             assertThrows(NoSuchElementException.class, () -> objectLayer.getObjectAt(position));
         }
     }
@@ -213,8 +222,12 @@ class ObjectLayerTest {
     @Nested
     @DisplayName("the overridden methods:")
     class ObjectLayerOverriddenMethods {
+
+        /**
+         * Provide test data for the equals() method.
+         */
         static Stream<Arguments> equalsTestProvider() {
-            ObjectLayer objectLayer = new ObjectLayer();
+            final ObjectLayer objectLayer = new ObjectLayer();
 
             return Stream.of(
                     Arguments.of(new ObjectLayer(Map.of(
@@ -250,7 +263,7 @@ class ObjectLayerTest {
 
         @ParameterizedTest(name = "calling equals(Object {1}) on {0} should return {2}")
         @MethodSource("equalsTestProvider")
-        void testEquals(ObjectLayer objectLayer, Object object, boolean expected) {
+        void testEquals(final ObjectLayer objectLayer, final Object object, final boolean expected) {
             assertEquals(expected, objectLayer.equals(object));
         }
 
@@ -275,13 +288,13 @@ class ObjectLayerTest {
         @Test
         @DisplayName("hashCode() should work as expected.")
         void testHashCode() {
-            Map<Position, PlacedObject> objects = Map.of(
+            final Map<Position, PlacedObject> objects = Map.of(
                     new Position(1,1), new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER),
                     new Position(2,1), new PlacedObject(ObjectType.COIN_GOLD, ObjectType.NONE)
             );
 
             final ObjectLayer objectLayer = new ObjectLayer(objects);
-            ObjectLayer objectLayer2 = new ObjectLayer(objects);
+            final ObjectLayer objectLayer2 = new ObjectLayer(objects);
 
             assertAll(
                 () -> assertEquals(objectLayer, objectLayer2),
