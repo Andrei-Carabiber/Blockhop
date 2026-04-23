@@ -91,7 +91,7 @@ class LevelMapperTest {
     /// Tests for resolving creator name.
     @Nested
     @DisplayName("When resolving creator name")
-            /* default */ class WhenResolvingCreatorName {
+    class WhenResolvingCreatorName {
 
         ///
         /// Tests that resolveCreatorName returns the part before @ for email usernames.
@@ -132,7 +132,7 @@ class LevelMapperTest {
     /// Tests for converting to ClearConditionDto.
     @Nested
     @DisplayName("When converting to ClearConditionDto")
-            /* default */ class WhenConvertingToClearConditionDto {
+    class WhenConvertingToClearConditionDto {
 
         ///
         /// Tests that toClearConditionDto returns the correct type.
@@ -140,7 +140,7 @@ class LevelMapperTest {
         @Test
         @DisplayName("toClearConditionDto should return correct type")
         void testToClearConditionDtoType() {
-            final ClearConditionDto dto = levelMapper.toClearConditionDto(mockClearCondition);
+            /* default */final ClearConditionDto dto = levelMapper.toClearConditionDto(mockClearCondition);
 
             assertThat(dto.type()).isEqualTo(ClearConditionType.COLLECT_COINS.toString());
         }
@@ -151,7 +151,7 @@ class LevelMapperTest {
         @Test
         @DisplayName("toClearConditionDto should return correct target value")
         void testToClearConditionDtoValue() {
-            final ClearConditionDto dto = levelMapper.toClearConditionDto(mockClearCondition);
+            /* default */final ClearConditionDto dto = levelMapper.toClearConditionDto(mockClearCondition);
 
             assertThat(dto.targetValue()).isEqualTo(5);
         }
@@ -160,7 +160,7 @@ class LevelMapperTest {
     /// Tests for converting to LevelDetailsDto.
     @Nested
     @DisplayName("When converting to LevelDetailsDto")
-            /* default */ class WhenConvertingToDetails {
+    class WhenConvertingToDetails {
 
         ///
         /// Tests that toDetails returns the correct title.
@@ -168,7 +168,7 @@ class LevelMapperTest {
         @Test
         @DisplayName("toDetails should return correct title")
         void testToDetailsTitle() {
-            final LevelDetailsDto dto = levelMapper.toDetails(mockLevel);
+            /* default */final LevelDetailsDto dto = levelMapper.toDetails(mockLevel);
 
             assertThat(dto.title()).isEqualTo("Test Level");
         }
@@ -179,7 +179,7 @@ class LevelMapperTest {
         @Test
         @DisplayName("toDetails should return correct creatorId")
         void testToDetailsCreatorId() {
-            final LevelDetailsDto dto = levelMapper.toDetails(mockLevel);
+            /* default */final LevelDetailsDto dto = levelMapper.toDetails(mockLevel);
 
             assertThat(dto.creatorId()).isEqualTo(CREATOR_ID);
         }
@@ -193,7 +193,7 @@ class LevelMapperTest {
     void testToSummaryPlayersPlayed() {
         when(userRepository.findById(CREATOR_ID)).thenReturn(Optional.empty());
 
-        final LevelSummaryDto dto = levelMapper.toSummary(mockLevel);
+        /* default */final LevelSummaryDto dto = levelMapper.toSummary(mockLevel);
 
         assertThat(dto.playersPlayed()).isEqualTo(10);
     }
@@ -206,7 +206,7 @@ class LevelMapperTest {
     void testToSummaryPlayersCompleted() {
         when(userRepository.findById(CREATOR_ID)).thenReturn(Optional.empty());
 
-        final LevelSummaryDto dto = levelMapper.toSummary(mockLevel);
+        /* default */final LevelSummaryDto dto = levelMapper.toSummary(mockLevel);
 
         assertThat(dto.playersCompleted()).isEqualTo(5);
     }
@@ -222,7 +222,7 @@ class LevelMapperTest {
         @Test
         @DisplayName("toPlay should return correct world layer")
         void testToPlayWorldLayer() {
-            final LevelPlayDto dto = levelMapper.toPlay(mockLevel);
+            /* default */final LevelPlayDto dto = levelMapper.toPlay(mockLevel);
 
             assertThat(dto.worldLayer()).isEqualTo(mockLevel.getWorldLayer());
         }
@@ -233,7 +233,7 @@ class LevelMapperTest {
         @Test
         @DisplayName("toPlay should return non-null object layer")
         void testToPlayObjectLayer() {
-            final LevelPlayDto dto = levelMapper.toPlay(mockLevel);
+            /* default */final LevelPlayDto dto = levelMapper.toPlay(mockLevel);
 
             assertThat(dto.objectLayer()).isNotNull();
         }
@@ -244,7 +244,7 @@ class LevelMapperTest {
         @Test
         @DisplayName("to check the size of the ObjectLayerObjectDto list")
         void testToPlayObjectLayerDtoSize() {
-            final List<ObjectLayerObjectDto> objDtos = levelMapper.toPlay(createLevelWithObject()).objectLayer().objects();
+            /* default */final List<ObjectLayerObjectDto> objDtos = levelMapper.toPlay(createLevelWithObject()).objectLayer().objects();
 
             assertThat(objDtos).hasSize(1);
         }
@@ -255,7 +255,7 @@ class LevelMapperTest {
         @Test
         @DisplayName("to check the x value in the ObjectLayerObjectDto")
         void testToPlayObjectLayerDtoX() {
-            final ObjectLayerObjectDto obj = levelMapper.toPlay(createLevelWithObject()).objectLayer().objects().get(0);
+            /* default */final ObjectLayerObjectDto obj = levelMapper.toPlay(createLevelWithObject()).objectLayer().objects().get(0);
 
             assertThat(obj.x()).isEqualTo(1);
         }
@@ -266,7 +266,7 @@ class LevelMapperTest {
         @Test
         @DisplayName("to check the y value in the ObjectLayerObjectDto")
         void testToPlayObjectLayerDtoY() {
-            final ObjectLayerObjectDto obj = levelMapper.toPlay(createLevelWithObject()).objectLayer().objects().get(0);
+            /* default */final ObjectLayerObjectDto obj = levelMapper.toPlay(createLevelWithObject()).objectLayer().objects().get(0);
 
             assertThat(obj.y()).isEqualTo(2);
         }
@@ -277,7 +277,7 @@ class LevelMapperTest {
         @Test
         @DisplayName("to check the type value in the ObjectLayerObjectDto")
         void testToPlayObjectLayerDtoType() {
-            final ObjectLayerObjectDto obj = levelMapper.toPlay(createLevelWithObject()).objectLayer().objects().get(0);
+            /* default */final ObjectLayerObjectDto obj = levelMapper.toPlay(createLevelWithObject()).objectLayer().objects().get(0);
 
             assertThat(obj.type()).isEqualTo(ObjectType.BOX);
         }
@@ -288,7 +288,7 @@ class LevelMapperTest {
         @Test
         @DisplayName("to check the content value in the ObjectLayerObjectDto")
         void testToPlayObjectLayerDtoContent() {
-            final ObjectLayerObjectDto obj = levelMapper.toPlay(createLevelWithObject()).objectLayer().objects().get(0);
+            /* default */final ObjectLayerObjectDto obj = levelMapper.toPlay(createLevelWithObject()).objectLayer().objects().get(0);
 
             assertThat(obj.content()).isEqualTo(ObjectType.COIN_GOLD);
         }
@@ -299,7 +299,7 @@ class LevelMapperTest {
         @Test
         @DisplayName("toPlay should return non-null clear condition")
         void testToPlayClearCondition() {
-            final LevelPlayDto dto = levelMapper.toPlay(mockLevel);
+            /* default */final LevelPlayDto dto = levelMapper.toPlay(mockLevel);
 
             assertThat(dto.clearCondition()).isNotNull();
         }
