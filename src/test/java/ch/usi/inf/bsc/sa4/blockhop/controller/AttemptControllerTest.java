@@ -16,6 +16,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient;
+
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.security.test.context.support.WithMockUser;
@@ -26,6 +27,7 @@ import java.time.LocalDateTime;
 import java.util.*;
 
 import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.oauth2Login;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -105,10 +107,9 @@ class AttemptControllerTest {
 
     @BeforeEach
     void setUp() {
-        mockLevel = new Level("Test Level", USER_ID, "description",
-                new WorldLayer(), new ObjectLayer(), new ClearCondition());
+        mockLevel = mock(Level.class);
+        when(mockLevel.getId()).thenReturn(LEVEL_ID);
 
-        when(levelService.getLevelById(LEVEL_ID)).thenReturn(mockLevel);
 
         inProgressAttempt = new Attempt(USER_ID, LEVEL_ID, START_TIME);
         completedAttempt = new Attempt(USER_ID, LEVEL_ID, true, START_TIME, Optional.of(START_TIME.plusMinutes(5)));
