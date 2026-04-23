@@ -41,7 +41,7 @@ public class WorldLayerController {
         /// @param updateDTO      a `WorldTileUpdateDTO` containing
         /// @return 200 OK with the updated `WorldLayerDTO`,
         /// @param authentication the authentication token to retrieve the user id
-        /// @return 200 OK with the updated {@code WorldLayerDTO},
+        /// @return 200 OK with the updated' WorldLayerDTO',
         ///         403 Forbidden, 404 Not Found, or 409 Conflict
         ///
         @PatchMapping("/levels/{id}/world-layer/tile")
