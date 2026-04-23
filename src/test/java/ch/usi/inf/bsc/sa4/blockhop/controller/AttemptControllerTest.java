@@ -233,4 +233,40 @@ class AttemptControllerTest {
                 .andExpect(jsonPath("$.levelsPlayed").value(levelsPlayed))
                 .andExpect(jsonPath("$.levelsCompleted").value(levelsCompleted));
     }
+    @Test
+    @DisplayName("POST /attempts/{id}/complete - reachedEndGate=true, isSuccessful=false -> completed=false")
+    void testCompleteAttemptReachedGateButNotSuccessful() throws Exception {
+        final Attempt failedAttempt = new Attempt(USER_ID, LEVEL_ID, START_TIME);
+
+        when(levelService.getLevelById(LEVEL_ID)).thenReturn(mockLevel);
+        when(attemptService.completeAttempt(eq(ATTEMPT_ID), any(Level.class), any(LocalDateTime.class),
+                anyBoolean(), anyInt(), anyInt(), anyInt(), anyInt()))
+                .thenReturn(failedAttempt);
+        when(attemptService.isSuccessful(failedAttempt)).thenReturn(false);
+
+        mockMvc.perform(post("/attempts/{id}/complete", ATTEMPT_ID)
+                        .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER_ID)))
+                        .contentType("application/json")
+                        .content(createCompletionBody(LEVEL_ID, START_TIME.plusMinutes(5).toString(), true)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.completed").value(Boolean.FALSE));
+    }
+
+    @Test
+    @DisplayName("POST /attempts/{id}/complete - reachedEndGate=false -> completed=false")
+    void testCompleteAttemptNotReachedGate() throws Exception {
+        final Attempt failedAttempt = new Attempt(USER_ID, LEVEL_ID, START_TIME);
+
+        when(levelService.getLevelById(LEVEL_ID)).thenReturn(mockLevel);
+        when(attemptService.completeAttempt(eq(ATTEMPT_ID), any(Level.class), any(LocalDateTime.class),
+                anyBoolean(), anyInt(), anyInt(), anyInt(), anyInt()))
+                .thenReturn(failedAttempt);
+
+        mockMvc.perform(post("/attempts/{id}/complete", ATTEMPT_ID)
+                        .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER_ID)))
+                        .contentType("application/json")
+                        .content(createCompletionBody(LEVEL_ID, START_TIME.plusMinutes(5).toString(), false)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.completed").value(Boolean.FALSE));
+    }
 }
