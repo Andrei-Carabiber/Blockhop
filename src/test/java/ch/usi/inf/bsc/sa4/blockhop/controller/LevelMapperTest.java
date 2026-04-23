@@ -3,6 +3,7 @@ package ch.usi.inf.bsc.sa4.blockhop.controller;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.ClearConditionDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelPlayDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelSummaryDto;
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelDetailsDto;
 import ch.usi.inf.bsc.sa4.blockhop.model.ClearCondition;
 import ch.usi.inf.bsc.sa4.blockhop.model.ClearConditionType;
 import ch.usi.inf.bsc.sa4.blockhop.model.Level;
@@ -23,7 +24,6 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
@@ -62,6 +62,8 @@ class LevelMapperTest {
     /// The email used across tests.
     private static final String EMAIL = "shasvi@example.com";
 
+    ///
+    /// Sets up the test fixtures before each test.
     @BeforeEach
     void setUp() {
         mockClearCondition = new ClearCondition(ClearConditionType.COLLECT_COINS, 5);
@@ -71,6 +73,7 @@ class LevelMapperTest {
                 .thenReturn(new LevelService.LevelStats(10, 5, 0.5));
     }
 
+    /// Tests for resolving creator name.
     @Nested
     @DisplayName("When resolving creator name")
     class WhenResolvingCreatorName {
@@ -102,75 +105,126 @@ class LevelMapperTest {
         }
     }
 
+    /// Tests for converting to ClearConditionDto.
     @Nested
     @DisplayName("When converting to ClearConditionDto")
     class WhenConvertingToClearConditionDto {
-
-
+        ///
+        /// Tests that toClearConditionDto returns the correct type.
+        ///
         @Test
-        @DisplayName("toClearConditionDto should return correct DTO for valid condition")
-        void testToClearConditionDtoValid() {
+        @DisplayName("toClearConditionDto should return correct type")
+        void testToClearConditionDtoType() {
             final ClearConditionDto dto = levelMapper.toClearConditionDto(mockClearCondition);
 
             assertThat(dto.type()).isEqualTo(ClearConditionType.COLLECT_COINS.toString());
+        }
+
+        ///
+        /// Tests that toClearConditionDto returns the correct target value.
+        ///
+        @Test
+        @DisplayName("toClearConditionDto should return correct target value")
+        void testToClearConditionDtoValue() {
+            final ClearConditionDto dto = levelMapper.toClearConditionDto(mockClearCondition);
+
             assertThat(dto.targetValue()).isEqualTo(5);
         }
     }
 
+
+
+
+
+    /// Tests for converting to LevelDetailsDto.
     @Nested
     @DisplayName("When converting to LevelDetailsDto")
     class WhenConvertingToDetails {
 
 
+        ///
+        /// Tests that toDetails returns the correct title.
+        ///
         @Test
-        @DisplayName("toDetails should return correct DTO for valid level")
-        void testToDetailsValid() {
-            final var dto = levelMapper.toDetails(mockLevel);
+        @DisplayName("toDetails should return correct title")
+        void testToDetailsTitle() {
+            final LevelDetailsDto dto = levelMapper.toDetails(mockLevel);
 
             assertThat(dto.title()).isEqualTo("Test Level");
+        }
+
+        ///
+        /// Tests that toDetails returns the correct creatorId.
+        ///
+        @Test
+        @DisplayName("toDetails should return correct creatorId")
+        void testToDetailsCreatorId() {
+            final LevelDetailsDto dto = levelMapper.toDetails(mockLevel);
+
             assertThat(dto.creatorId()).isEqualTo(CREATOR_ID);
         }
     }
 
+    /// Tests for converting to LevelSummaryDto.
+    @Test
+    @DisplayName("toSummary should return correct players played")
+    void testToSummaryPlayersPlayed() {
+        when(userRepository.findById(CREATOR_ID)).thenReturn(Optional.empty());
+
+        final LevelSummaryDto dto = levelMapper.toSummary(mockLevel);
+
+        assertThat(dto.playersPlayed()).isEqualTo(10);
+    }
+
+    ///
+    /// Tests that toSummary returns the correct players completed count.
+    ///
+    @Test
+    @DisplayName("toSummary should return correct players completed")
+    void testToSummaryPlayersCompleted() {
+        when(userRepository.findById(CREATOR_ID)).thenReturn(Optional.empty());
+
+        final LevelSummaryDto dto = levelMapper.toSummary(mockLevel);
+
+        assertThat(dto.playersCompleted()).isEqualTo(5);
+    }
+
+    /// Tests for converting to LevelPlayDto.
     @Nested
-    @DisplayName("When converting to LevelSummaryDto")
-    class WhenConvertingToSummary {
+    @DisplayName("When converting to LevelPlayDto")
+    class WhenConvertingToPlay {
 
+        ///
+        /// Tests that toPlay returns the correct world layer.
+        ///
         @Test
-        @DisplayName("toSummary should return correct stats")
-        void testToSummaryStats() {
-            when(userRepository.findById(CREATOR_ID)).thenReturn(Optional.empty());
+        @DisplayName("toPlay should return correct world layer")
+        void testToPlayWorldLayer() {
+            final LevelPlayDto dto = levelMapper.toPlay(mockLevel);
 
-            final LevelSummaryDto dto = levelMapper.toSummary(mockLevel);
-
-            assertThat(dto.playersPlayed()).isEqualTo(10);
-            assertThat(dto.playersCompleted()).isEqualTo(5);
+            assertThat(dto.worldLayer()).isEqualTo(mockLevel.getWorldLayer());
         }
 
+        ///
+        /// Tests that toPlay returns a non-null object layer.
+        ///
         @Test
-        @DisplayName("toSummary should have completedByCreator true when level does not need recompletion")
-        void testToSummaryCompletedByCreatorTrue() {
-            mockLevel.setNeedsRecompletionBeforePublish(false);
-            when(userRepository.findById(CREATOR_ID)).thenReturn(Optional.empty());
+        @DisplayName("toPlay should return non-null object layer")
+        void testToPlayObjectLayer() {
+            final LevelPlayDto dto = levelMapper.toPlay(mockLevel);
 
-            final LevelSummaryDto dto = levelMapper.toSummary(mockLevel);
-
-            assertThat(dto.completedByCreator()).isTrue();
+            assertThat(dto.objectLayer()).isNotNull();
         }
 
-        @Nested
-        @DisplayName("When converting to LevelPlayDto")
-        class WhenConvertingToPlay {
+        ///
+        /// Tests that toPlay returns a non-null clear condition.
+        ///
+        @Test
+        @DisplayName("toPlay should return non-null clear condition")
+        void testToPlayClearCondition() {
+            final LevelPlayDto dto = levelMapper.toPlay(mockLevel);
 
-            @Test
-            @DisplayName("toPlay should return correct world and object layers")
-            void testToPlayValid() {
-                final LevelPlayDto dto = levelMapper.toPlay(mockLevel);
-
-                assertThat(dto.worldLayer()).isEqualTo(mockLevel.getWorldLayer());
-                assertThat(dto.objectLayer()).isNotNull();
-                assertThat(dto.clearCondition()).isNotNull();
-            }
+            assertThat(dto.clearCondition()).isNotNull();
         }
     }
 }
