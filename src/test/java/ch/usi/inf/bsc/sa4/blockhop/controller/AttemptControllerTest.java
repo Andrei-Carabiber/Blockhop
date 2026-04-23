@@ -1,11 +1,7 @@
 package ch.usi.inf.bsc.sa4.blockhop.controller;
 
 import ch.usi.inf.bsc.sa4.blockhop.configuration.SecurityConfiguration;
-
-
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.UserStatsDto;
-
-
 import ch.usi.inf.bsc.sa4.blockhop.model.Attempt;
 import ch.usi.inf.bsc.sa4.blockhop.model.ClearCondition;
 import ch.usi.inf.bsc.sa4.blockhop.model.ObjectLayer;
@@ -14,7 +10,6 @@ import ch.usi.inf.bsc.sa4.blockhop.model.Level;
 import ch.usi.inf.bsc.sa4.blockhop.service.AttemptService;
 import ch.usi.inf.bsc.sa4.blockhop.service.LevelService;
 import ch.usi.inf.bsc.sa4.blockhop.service.UserService;
-
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -30,7 +25,6 @@ import org.springframework.test.web.servlet.MockMvc;
 import java.time.LocalDateTime;
 import java.util.*;
 
-
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.oauth2Login;
@@ -39,9 +33,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-
 ///
-///  Unit tests for the AttemptController. Verifies HTTP endpoints for starting,
+/// Unit tests for the AttemptController. Verifies HTTP endpoints for starting,
 /// completing, and retrieving attempts.
 ///
 @WebMvcTest(AttemptController.class)
@@ -50,76 +43,54 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Import({ SecurityConfiguration.class, MockMvcDefaultsTestConfiguration.class })
 class AttemptControllerTest {
 
+    /// The MockMvc instance used to perform HTTP requests.
     @Autowired
     private MockMvc mockMvc;
 
-
-///
-/// The service used to manage game attempts.
-///
+    /// The service used to manage game attempts.
     @MockitoBean
     private AttemptService attemptService;
 
-///
-/// The service used to handle level logic.
-///
+    /// The service used to handle level logic.
     @MockitoBean
     private LevelService levelService;
 
-///
-/// The service used for user-related operations.
-///
+    /// The service used for user-related operations.
     @MockitoBean
     private UserService userService;
-    ///
+
     /// A mock attempt that is currently in progress.
-    ///
     private Attempt inProgressAttempt;
 
-    ///
     /// A mock attempt that has been successfully completed.
-    ///
     private Attempt completedAttempt;
 
-    ///
     /// A mocked level instance for testing.
-    ///
     private Level mockLevel;
 
-    ///
     /// The mock user ID.
-    ///
     private static final String USER_ID = "user-123";
 
-    ///
-    ///  The mock level ID.
-    ///
+    /// The mock level ID.
     private static final String LEVEL_ID = "level-456";
 
-    ///
-    /// The mock Attempt ID.
-    ///
+    /// The mock attempt ID.
     private static final String ATTEMPT_ID = "attempt-789";
 
-    ///
-    ///attribute name
-    ///
-    private static final String SUB= "sub";
+    /// The attribute name for the OAuth2 subject.
+    private static final String SUB = "sub";
 
-    ///
-    /// The  fixed time.
-    ///
+    /// The fixed start time used across tests.
     private static final LocalDateTime START_TIME = LocalDateTime.of(2026, 3, 21, 14, 0);
 
     ///
-    ///Helper method to create a JSON body for completing an attempt.
+    /// Helper method to create a JSON body for completing an attempt.
     ///
-    ///@param levelId the ID of the level
-    ///@param endedAt the end time as a string
-    ///@param reachedEndGate whether the end gate was reached
-    ///@return a JSON string representation of the request body
-     ///
-
+    /// @param levelId the ID of the level
+    /// @param endedAt the end time as a string
+    /// @param reachedEndGate whether the end gate was reached
+    /// @return a JSON string representation of the request body
+    ///
     private String createCompletionBody(final String levelId, final String endedAt, final boolean reachedEndGate) {
         return "{"
                 + "\"levelId\":\"" + levelId + "\","
@@ -131,7 +102,6 @@ class AttemptControllerTest {
                 + "\"boxesBroken\":0"
                 + "}";
     }
-
 
     @BeforeEach
     void setUp() {
@@ -185,7 +155,6 @@ class AttemptControllerTest {
     @DisplayName("Complete Attempt - POST /attempts/{id}/complete - Success (200 OK)")
     @WithMockUser(USER_ID)
     void testCompleteAttemptSuccess() throws Exception {
-
         when(levelService.getLevelById(LEVEL_ID)).thenReturn(mockLevel);
         when(attemptService.completeAttempt(eq(ATTEMPT_ID), any(Level.class), any(LocalDateTime.class),
                 anyBoolean(), anyInt(), anyInt(), anyInt(), anyInt()))
@@ -205,7 +174,6 @@ class AttemptControllerTest {
     @DisplayName("POST /attempts/{id}/complete - Fails when Level Not Found (404 Not Found)")
     @WithMockUser(USER_ID)
     void testCompleteAttemptLevelNotFound() throws Exception {
-
         when(levelService.getLevelById("wrong-level")).thenThrow(new NoSuchElementException("Level not found"));
 
         final String body = createCompletionBody("wrong-level", START_TIME.plusMinutes(5).toString(), false);
@@ -221,12 +189,10 @@ class AttemptControllerTest {
     @DisplayName("POST /attempts/{id}/complete - Fails with Invalid Attempt Data (400 Bad Request)")
     @WithMockUser(USER_ID)
     void testCompleteAttemptFailsValidation() throws Exception {
-
         when(levelService.getLevelById(LEVEL_ID)).thenReturn(mockLevel);
         when(attemptService.completeAttempt(anyString(), any(Level.class), any(LocalDateTime.class), anyBoolean(),
                 anyInt(), anyInt(), anyInt(), anyInt()))
                 .thenThrow(new IllegalArgumentException("Attempt does not belong to this level"));
-
 
         final String body = createCompletionBody(LEVEL_ID, START_TIME.plusMinutes(5).toString(), false);
 
@@ -254,9 +220,8 @@ class AttemptControllerTest {
     @DisplayName("Get User Stats - GET /stats/me - Success with Data (200 OK)")
     @WithMockUser(USER_ID)
     void testGetStatsForUser() throws Exception {
-
-        int levelsPlayed = 3;
-        int levelsCompleted = 1;
+        final int levelsPlayed = 3;
+        final int levelsCompleted = 1;
         when(userService.getUserStats(USER_ID))
                 .thenReturn(new UserStatsDto(USER_ID, levelsPlayed, levelsCompleted));
 
