@@ -1,6 +1,7 @@
 package ch.usi.inf.bsc.sa4.blockhop.model;
 
 import static ch.usi.inf.bsc.sa4.blockhop.model.ClearCondition.MAX_ENEMIES_TARGET;
+import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.junit.jupiter.api.DisplayName;
@@ -18,7 +19,7 @@ import org.junit.jupiter.api.Assertions;
  * Tests cover constructor behavior, getters/setters,
  * equality, hashCode, toString, and copy constructor functionality.
  */
-/* default */ class ClearConditionTest {
+class ClearConditionTest { /* default */
 
     @Test
     @DisplayName("Mock test to prevent 0 tests warning when class only has nested tests")
@@ -32,7 +33,7 @@ import org.junit.jupiter.api.Assertions;
      */
     @Nested
     @DisplayName("Constructor Tests")
-    /* default */ class ConstructorTests {
+    class ConstructorTests { /* default */
         @Test
         @DisplayName("Setting type NONE should reset value to 0")
         void testNoneTypeResetsValue() {
@@ -90,7 +91,10 @@ import org.junit.jupiter.api.Assertions;
             // Testing just above the boundary (101)
             final IllegalArgumentException exceptionBoundary = Assertions.assertThrows(
                     IllegalArgumentException.class,
-                    () -> new ClearCondition(ClearConditionType.KILL_SLIMES, MAX_ENEMIES_TARGET + 1)
+                    () -> {
+                        new ClearCondition(ClearConditionType.KILL_SLIMES, MAX_ENEMIES_TARGET + 1);
+                    } 
+                        
             );
 
             final String message = Objects.requireNonNull(
@@ -105,34 +109,43 @@ import org.junit.jupiter.api.Assertions;
         @DisplayName("Tests for target value extremely high")
         void testEnemyTargetThrowsOnExtremelyHighValue() {
 
-            // Testing the creator's extreme case (300)
-            final IllegalArgumentException exceptionExtreme = Assertions.assertThrows(
-                    IllegalArgumentException.class,
-                    () -> new ClearCondition(ClearConditionType.KILL_SLIMES, 300)
+            assertAll(
+                () -> {
+                    // Testing the creator's extreme case (300)
+                    final IllegalArgumentException exceptionExtreme = Assertions.assertThrows(
+                            IllegalArgumentException.class,
+                            () -> new ClearCondition(ClearConditionType.KILL_SLIMES, 300)
+                    );
+                    
+                    final String message = Objects.requireNonNull(
+                        exceptionExtreme.getMessage(),
+                        "Message should not be null"
+                    );
+                    
+                    Assertions.assertTrue(message.contains("too high"), "Should reject extreme values like 300.");
+                }
             );
-
-            final String message = Objects.requireNonNull(
-                    exceptionExtreme.getMessage(),
-                    "Message should not be null"
-            );
-
-            Assertions.assertTrue(message.contains("too high"), "Should reject extreme values like 300.");
         }
 
         @Test
         @DisplayName("Tests for consistency between NONE type and a set value")
         void testConsistencyThrowsInConstructor() {
-            // Trying to create a NONE condition with a value of 5
-            final IllegalArgumentException exception = Assertions.assertThrows(
-                    IllegalArgumentException.class,
-                    () -> new ClearCondition(ClearConditionType.NONE, 5)
-            );
 
-            final String message = Optional.ofNullable(exception.getMessage()).orElse("");
-
-            Assertions.assertAll(
-                    () -> Assertions.assertNotNull(message, "Message should not be null"),
-                    () -> Assertions.assertTrue(message.contains("Inconsistent"))
+            assertAll(
+                () -> {
+                    // Trying to create a NONE condition with a value of 5
+                    final IllegalArgumentException exception = Assertions.assertThrows(
+                            IllegalArgumentException.class,
+                            () -> new ClearCondition(ClearConditionType.NONE, 5)
+                    );
+        
+                    final String message = Optional.ofNullable(exception.getMessage()).orElse("");
+        
+                    Assertions.assertAll(
+                            () -> Assertions.assertNotNull(message, "Message should not be null"),
+                            () -> Assertions.assertTrue(message.contains("Inconsistent"))
+                    );
+                }
             );
         }
 
@@ -155,7 +168,7 @@ import org.junit.jupiter.api.Assertions;
      */
     @Nested
     @DisplayName("Getter and Setter Tests")
-    /* default */ class GetterSetterTests {
+    class GetterSetterTests { /* default */
 
         @Test
         @DisplayName("Tests the getters and setters with normal, valid positive values.")
@@ -220,7 +233,7 @@ import org.junit.jupiter.api.Assertions;
      */
     @Nested
     @DisplayName("Utility Method Tests")
-    /* default */ class UtilityMethodTests {
+    class UtilityMethodTests { /* default */
 
         @Test
         @DisplayName("Test on `equals()` for equality")

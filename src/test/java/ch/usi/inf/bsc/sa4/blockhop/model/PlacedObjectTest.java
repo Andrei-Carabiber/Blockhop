@@ -13,22 +13,34 @@ import org.junit.jupiter.params.provider.MethodSource;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 
-class PlacedObjectTest{
+/**
+ * Test class for the PlacedObject model class.
+ */
+class PlacedObjectTest{ /* default */
 
     /**
-     * Provide valid box test data for the PlacedObject(ObjectType, ObjectType) constructor.
+     * Provide valid box test data for the 
+     * PlacedObject(ObjectType, ObjectType) constructor.
      */
-    static Stream<Arguments> validBoxContentsProvider(){
+    static Stream<Arguments> validContentsProvider(){
         return Stream.of(
+            // Valid box contents
             arguments(ObjectType.BOX, ObjectType.NONE),
             arguments(ObjectType.BOX, ObjectType.COIN_BRONZE),
             arguments(ObjectType.BOX, ObjectType.COIN_SILVER),
-            arguments(ObjectType.BOX, ObjectType.COIN_GOLD)
+            arguments(ObjectType.BOX, ObjectType.COIN_GOLD),
+
+            // Valid non-box contents
+            arguments(ObjectType.KEY, ObjectType.NONE),
+            arguments(ObjectType.EXIT, ObjectType.NONE),
+            arguments(ObjectType.DECORATION, ObjectType.NONE),
+            arguments(ObjectType.ENEMY_SLIME, ObjectType.NONE)
         );
     }
 
     /**
-     * Provide invalid box test data for the PlacedObject(ObjectType, ObjectType) constructor.
+     * Provide invalid box test data for the 
+     * PlacedObject(ObjectType, ObjectType) constructor.
      */
     static Stream<Arguments> invalidBoxContentsProvider(){
         return Stream.of(
@@ -42,19 +54,8 @@ class PlacedObjectTest{
     }
 
     /**
-     * Provide valid non-box test data for the PlacedObject(ObjectType, ObjectType) constructor.
-     */
-    static Stream<Arguments> validNonBoxObjectsProvider() {
-        return Stream.of(
-            arguments(ObjectType.KEY, ObjectType.NONE),
-            arguments(ObjectType.EXIT, ObjectType.NONE),
-            arguments(ObjectType.DECORATION, ObjectType.NONE),
-            arguments(ObjectType.ENEMY_SLIME, ObjectType.NONE)
-        );
-    }
-
-    /**
-     * Provide invalid non-box test data for the PlacedObject(ObjectType, ObjectType) constructor.
+     * Provide invalid non-box test data for the 
+     * PlacedObject(ObjectType, ObjectType) constructor.
      */
     static Stream<Arguments> invalidNonBoxObjectsProvider(){
         return Stream.of(
@@ -66,9 +67,8 @@ class PlacedObjectTest{
         );
     }
 
-    @ParameterizedTest(name = "Constructor creates a valid box with content {1}")
-    @MethodSource("validBoxContentsProvider")
-    @DisplayName("Constructor creates valid boxes with coin content or NONE")
+    @ParameterizedTest(name = "Constructor creates a (in)valid box with type={0} and content={1}")
+    @MethodSource("validContentsProvider")
     void constructorCreatesValidBoxes(ObjectType type, ObjectType content){
         final PlacedObject placedObject = new PlacedObject(type, content);
 
@@ -80,25 +80,14 @@ class PlacedObjectTest{
         );
     }
 
-    @ParameterizedTest(name = "Constructor creates a valid non-box object with type={0} and content={1}")
-    @MethodSource("validNonBoxObjectsProvider")
-    @DisplayName("Constructor creates valid non-box objects")
-    void constructorCreatesValidNonBoxObjects(ObjectType type, ObjectType content){
-        final PlacedObject placedObject = new PlacedObject(type, content);
-
-        assertAll(
-            () -> assertEquals(type, placedObject.getType(),
-                () -> "Constructor didn't store the type correctly"),
-            () -> assertEquals(content, placedObject.getContent(),
-                () -> "Constructor didn't store the content correctly")  
-        );
-    }
-
     @ParameterizedTest(name = "Constructor rejects a box with content {1}")
     @MethodSource("invalidBoxContentsProvider")
     @DisplayName("Constructor rejects boxes with invalid content")
     void constructorRejectsBoxesWithInvalidContent(ObjectType type, ObjectType content){
-        Executable executable = () -> new PlacedObject(type, content);
+        Executable executable = () -> {
+            new PlacedObject(type, content);
+        };
+
         assertThrows(
             IllegalArgumentException.class, 
             executable,
@@ -109,7 +98,10 @@ class PlacedObjectTest{
     @MethodSource("invalidNonBoxObjectsProvider")
     @DisplayName("Constructor rejects non-box objects with non-NONE content")
     void constructorRejectsInvalidNonBoxObjects(ObjectType type, ObjectType content){
-        final Executable executable = () -> new PlacedObject(type, content);
+        final Executable executable = () -> {
+            new PlacedObject(type, content);
+        };
+
         assertThrows(
             IllegalArgumentException.class,
             executable,

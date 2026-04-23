@@ -18,14 +18,21 @@ import static org.junit.jupiter.api.Assertions.*;
  * Test class for the ObjectLayer model class.
  */
 @DisplayName("In the ObjectLayer class")
-class ObjectLayerTest {
+class ObjectLayerTest { /* default */
+
+    @Test
+    @DisplayName("Mock test to prevent 0 tests warning when class only has nested tests")
+    void mockTest() {
+        // This test ensures the class is not considered to have zero tests
+        assertNotNull(new Object(), "Mock test to prevent 0 tests warning");
+    }
 
     /**
      * Test class for the ObjectLayer constructors.
      */
     @Nested
     @DisplayName("the constructors:")
-    class Constructor {
+    class Constructor { /* default */
 
         @Test
         @DisplayName("method ObjectLayer() should work as expected")
@@ -36,7 +43,8 @@ class ObjectLayerTest {
         }
 
         /**
-         * Provide test data for the ObjectLayer(Map<Position, PlacedObject> objects) constructor
+         * Provide test data for the ObjectLayer(Map<Position, 
+         * PlacedObject> objects) constructor
          */
         static Stream<Arguments> mapConstructorTestProvider() {
             return Stream.of(
@@ -112,7 +120,7 @@ class ObjectLayerTest {
      */
     @Nested
     @DisplayName("the getters:")
-    class Getters {
+    class Getters { /* default */
 
         @Test
         @DisplayName("method getObjects() should work as expected")
@@ -221,7 +229,7 @@ class ObjectLayerTest {
      */
     @Nested
     @DisplayName("the overridden methods:")
-    class ObjectLayerOverriddenMethods {
+    class ObjectLayerOverriddenMethods { /* default */
 
         /**
          * Provide test data for the equals() method.

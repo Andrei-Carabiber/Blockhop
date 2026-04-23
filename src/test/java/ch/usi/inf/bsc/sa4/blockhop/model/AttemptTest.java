@@ -13,14 +13,15 @@ import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-// Remove pmd AtLeastOneConstructor check to avoid check loop (conflicting with sonarqube check).
+// Remove pmd AtLeastOneConstructor check to avoid 
+// check loop (conflicting with sonarqube check).
 @SuppressWarnings({"pmd:AtLeastOneConstructor"})
 
 /**
  * Unit tests for the Attempt class.
  */
 @DisplayName("In the Attempt class")
-/* default */ class AttemptTest {
+class AttemptTest { /* default */
 
     /**
      * Sample USER ID.
@@ -56,7 +57,7 @@ import static org.junit.jupiter.api.Assertions.*;
     */
     @Nested
     @DisplayName("Constructor tests")
-    /* default */ class ConstructorTests {
+    class ConstructorTests { /* default */
 
         @Test
         @DisplayName("convenience constructor works as expected with valid in-progress input")
@@ -110,7 +111,7 @@ import static org.junit.jupiter.api.Assertions.*;
         @MethodSource("invalidConstructorInputProvider")
         void constructorThrowsOnInvalidInput(final String userId, final String levelId, final String expectedMessage) {
             assertThrows(IllegalArgumentException.class, () -> {
-                Attempt _ = new Attempt(userId, levelId, START);
+                new Attempt(userId, levelId, START);
             });
         }
     
@@ -119,7 +120,7 @@ import static org.junit.jupiter.api.Assertions.*;
         void throwsOnEndedAtEqualToStartedAt() {
             final Optional<LocalDateTime> endedAt = Optional.of(START);
             assertThrows(IllegalArgumentException.class, () -> {
-                Attempt _ = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, true, START, endedAt);
+                new Attempt(VALID_USER_ID, VALID_LEVEL_ID, true, START, endedAt);
             });
         }
     
@@ -128,7 +129,7 @@ import static org.junit.jupiter.api.Assertions.*;
         void throwsOnEndedAtBeforeStartedAt() {
             final Optional<LocalDateTime> endedAt = Optional.of(START.minusSeconds(1));
             assertThrows(IllegalArgumentException.class, () -> {
-                Attempt _ = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, true, START, endedAt);
+                new Attempt(VALID_USER_ID, VALID_LEVEL_ID, true, START, endedAt);
             });
         }
     
@@ -137,7 +138,7 @@ import static org.junit.jupiter.api.Assertions.*;
         void throwsOnCompletedTrueWithEmptyEndedAt() {
             final Optional<LocalDateTime> endedAt = Optional.empty();
             assertThrows(IllegalArgumentException.class, () -> { 
-                Attempt _ = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, true, START, endedAt);
+                new Attempt(VALID_USER_ID, VALID_LEVEL_ID, true, START, endedAt);
             });
         }
     
@@ -146,7 +147,7 @@ import static org.junit.jupiter.api.Assertions.*;
         void throwsOnCompletedFalseWithPresentEndedAt() {
             final Optional<LocalDateTime> endedAt = Optional.of(END);
             assertThrows(IllegalArgumentException.class, () -> {
-                Attempt _ = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, false, START, endedAt);
+                new Attempt(VALID_USER_ID, VALID_LEVEL_ID, false, START, endedAt);
             });
         } 
     
@@ -176,7 +177,7 @@ import static org.junit.jupiter.api.Assertions.*;
      */
     @Nested
     @DisplayName("complete() method tests")
-    /* default */ class CompleteMethodTests {
+    class CompleteMethodTests { /* default */
 
         @Test
         @DisplayName("complete() works as expected with a valid endedAt")
@@ -245,7 +246,7 @@ import static org.junit.jupiter.api.Assertions.*;
      */
     @Nested
     @DisplayName("utility method tests")
-    /* default */ class UtilityMethodTests {
+    class UtilityMethodTests { /* default */
 
         @Test
         @DisplayName("toString() contains key fields for an in-progress attempt")
@@ -348,7 +349,7 @@ import static org.junit.jupiter.api.Assertions.*;
      */
     @Nested
     @DisplayName("mutator tests")
-    /* default */ class MutatorTests {
+    class MutatorTests { /* default */
 
         @Test
         @DisplayName("addCollectedCoins() increases collected coins")

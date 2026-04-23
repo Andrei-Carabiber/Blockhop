@@ -5,7 +5,12 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-class UserTest {
+/**
+ * Test class for the User model class
+ */
+class UserTest { /* default */
+
+    final User marioUser = new User("abc123", "mario");
 
     
     /// Tests that the constructor correctly creates a user with valid values
@@ -24,7 +29,7 @@ class UserTest {
     @Test
     @DisplayName("getSwitchId returns the correct identifier")
     void getSwitchIdReturnsCorrectValue() {
-        final User user = new User("abc123", "mario");
+        final User user = marioUser;
 
         assertEquals("abc123", user.getSwitchId());
     }
@@ -33,7 +38,7 @@ class UserTest {
     @Test
     @DisplayName("getUsername returns the correct username")
     void getUsernameReturnsCorrectValue() {
-        final User user = new User("abc123", "mario");
+        final User user = marioUser;
 
         assertEquals("mario", user.getUsername());
     }
@@ -42,7 +47,7 @@ class UserTest {
     @Test
     @DisplayName("setUsername updates username for valid input")
     void setUsernameUpdatesUsername() {
-        final User user = new User("abc123", "mario");
+        final User user = marioUser;
 
         user.setUsername("luigi");
 
@@ -71,7 +76,7 @@ class UserTest {
     @Test
     @DisplayName("setUsername throws when username is blank")
     void setUsernameThrowsWhenUsernameIsBlank() {
-        final User user = new User("abc123", "mario");
+        final User user = marioUser;
 
         final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> user.setUsername("   "));
 
@@ -82,7 +87,7 @@ class UserTest {
     @Test
     @DisplayName("equals returns true for users with the same switchId")
     void equalsReturnsTrueForSameSwitchId() {
-        final User first = new User("abc123", "mario");
+        final User first = marioUser;
         final User second = new User("abc123", "luigi");
 
         assertEquals(first, second);
@@ -92,7 +97,7 @@ class UserTest {
     @Test
     @DisplayName("equals returns false for users with different switchId")
     void equalsReturnsFalseForDifferentSwitchId() {
-        final User first = new User("abc123", "mario");
+        final User first = marioUser;
         final User second = new User("xyz999", "mario");
 
         assertNotEquals(first, second);
@@ -102,7 +107,7 @@ class UserTest {
     @Test
     @DisplayName("equals returns true when comparing object to itself")
     void equalsReturnsTrueForSameObject() {
-        final User user = new User("abc123", "mario");
+        final User user = marioUser;
 
         assertEquals(user, user);
     }
@@ -111,7 +116,7 @@ class UserTest {
     @Test
     @DisplayName("equals returns false when comparing to different type")
     void equalsReturnsFalseForDifferentType() {
-        final User user = new User("abc123", "mario");
+        final User user = marioUser;
 
         assertNotEquals("abc123", user);
     }
@@ -120,7 +125,7 @@ class UserTest {
     @Test
     @DisplayName("hashCode is the same for equal users")
     void hashCodeIsSameForEqualUsers() {
-        final User first = new User("abc123", "mario");
+        final User first = marioUser;
         final User second = new User("abc123", "luigi");
 
         assertEquals(first.hashCode(), second.hashCode());
@@ -130,7 +135,7 @@ class UserTest {
     @Test
     @DisplayName("toString contains switchId and username")
     void toStringContainsFields() {
-        final User user = new User("abc123", "mario");
+        final User user = marioUser;
 
         final String result = user.toString();
 
