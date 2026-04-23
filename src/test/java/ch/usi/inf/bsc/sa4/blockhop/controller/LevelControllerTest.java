@@ -495,6 +495,8 @@ public class LevelControllerTest {
                     .andExpect(status().isNotFound());
         }
     }
+
+    /// Tests for uploading a thumbnail to a level.
     @Nested
     @DisplayName("When uploading a thumbnail")
     class WhenUploadingAThumbnail {
@@ -509,6 +511,7 @@ public class LevelControllerTest {
                             .file("thumbnail", new byte[0])
                             .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER1))))
                     .andExpect(status().isNotFound());
+            verify(levelService).uploadThumbnail(eq(NO_LEVEL), eq(USER1), any());
         }
 
         @Test
@@ -521,8 +524,20 @@ public class LevelControllerTest {
                             .file("thumbnail", new byte[0])
                             .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER2))))
                     .andExpect(status().isForbidden());
+            verify(levelService).uploadThumbnail(eq(TESTLEVEL), eq(USER2), any());
+        }
+        @Test
+        @DisplayName("POST /levels/{id}/thumbnail should return 200 OK")
+        void testPostUploadThumbnail200() throws Exception {
+            when(levelService.uploadThumbnail(eq(TESTLEVEL), eq(USER1), any()))
+                    .thenReturn(createTestLevel(TESTLEVEL));
+
+            mockMvc.perform(multipart("/levels/testLevel/thumbnail")
+                            .file("thumbnail", new byte[0])
+                            .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER1))))
+                    .andExpect(status().isOk());
+            verify(levelService).uploadThumbnail(eq(TESTLEVEL), eq(USER1), any());
         }
     }
-
 
 }

@@ -20,7 +20,7 @@ import java.util.stream.Collectors;
 /// Mapper responsible for converting Level entities and related models into DTOs.
 /// Centralizes all transformation logic to reduce coupling in LevelController.
 @Component
-public final class LevelMapper {
+public class LevelMapper {
 
     /// Service for retrieving level statistics.
     @SuppressWarnings("java:S2384")
@@ -34,7 +34,7 @@ public final class LevelMapper {
     ///
     /// @param levelService    the service used for level statistics
     /// @param userRepository  the repository used for user lookups
-    private LevelMapper(final LevelService levelService, final UserRepository userRepository) {
+    public LevelMapper(final LevelService levelService, final UserRepository userRepository) {
         this.levelService = levelService;
         this.userRepository = userRepository;
     }
