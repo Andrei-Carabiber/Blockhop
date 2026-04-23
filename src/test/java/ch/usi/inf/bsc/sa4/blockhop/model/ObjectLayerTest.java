@@ -46,7 +46,7 @@ class ObjectLayerTest { /* default */
          * Provide test data for the ObjectLayer(Map<Position, 
          * PlacedObject> objects) constructor
          */
-        static Stream<Arguments> mapConstructorTestProvider() {
+        static Stream<Arguments> mapConstructorTestProvider() { /* default */
             return Stream.of(
                     Arguments.of(new Position(0,0),
                             new Position(1,0),
@@ -167,7 +167,7 @@ class ObjectLayerTest { /* default */
         /**
          * Provide test data for the getObjectAt() method.
          */
-        static Stream<Arguments> getObjectAtTestProvider() {
+        static Stream<Arguments> getObjectAtTestProvider() { /* default */
             return Stream.of(
                 Arguments.of(
                     new ObjectLayer(Map.of(
@@ -205,7 +205,7 @@ class ObjectLayerTest { /* default */
         /**
          * Provide test data for the testGetObjectAtInvalidPosition test.
          */
-        static Stream<Arguments> getObjectAtInvalidProvider() {
+        static Stream<Arguments> getObjectAtInvalidProvider() { /* default */
             return Stream.of(
                 Arguments.of(new ObjectLayer(Map.of()), new Position(1, 1)),
                 Arguments.of(
@@ -234,7 +234,7 @@ class ObjectLayerTest { /* default */
         /**
          * Provide test data for the equals() method.
          */
-        static Stream<Arguments> equalsTestProvider() {
+        static Stream<Arguments> equalsTestProvider() { /* default */
             final ObjectLayer objectLayer = new ObjectLayer();
 
             return Stream.of(

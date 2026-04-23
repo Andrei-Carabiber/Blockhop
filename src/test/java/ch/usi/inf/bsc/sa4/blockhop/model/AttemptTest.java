@@ -98,7 +98,7 @@ class AttemptTest { /* default */
          * Provider for invalid constructor input.
          * @return Stream of Arguments.
          */
-        public static Stream<Arguments> invalidConstructorInputProvider() {
+        public static Stream<Arguments> invalidConstructorInputProvider() { /* default */
             return Stream.of(
                     Arguments.of("   ", VALID_LEVEL_ID, "userId must not be blank"),
                     Arguments.of("",   VALID_LEVEL_ID, "userId must not be blank"),
@@ -110,45 +110,45 @@ class AttemptTest { /* default */
         @ParameterizedTest(name = "constructor throws when userId={0} levelId={1}: expects \"{2}\"")
         @MethodSource("invalidConstructorInputProvider")
         void constructorThrowsOnInvalidInput(final String userId, final String levelId, final String expectedMessage) {
-            assertThrows(IllegalArgumentException.class, () -> {
-                new Attempt(userId, levelId, START);
-            });
+            assertThrows(IllegalArgumentException.class, () -> 
+                new Attempt(userId, levelId, START)
+            );
         }
     
         @Test
         @DisplayName("constructor throws when endedAt equals startedAt")
         void throwsOnEndedAtEqualToStartedAt() {
             final Optional<LocalDateTime> endedAt = Optional.of(START);
-            assertThrows(IllegalArgumentException.class, () -> {
-                new Attempt(VALID_USER_ID, VALID_LEVEL_ID, true, START, endedAt);
-            });
+            assertThrows(IllegalArgumentException.class, () -> 
+                new Attempt(VALID_USER_ID, VALID_LEVEL_ID, true, START, endedAt)
+            );
         }
     
         @Test
         @DisplayName("constructor throws when endedAt is before startedAt")
         void throwsOnEndedAtBeforeStartedAt() {
             final Optional<LocalDateTime> endedAt = Optional.of(START.minusSeconds(1));
-            assertThrows(IllegalArgumentException.class, () -> {
-                new Attempt(VALID_USER_ID, VALID_LEVEL_ID, true, START, endedAt);
-            });
+            assertThrows(IllegalArgumentException.class, () -> 
+                new Attempt(VALID_USER_ID, VALID_LEVEL_ID, true, START, endedAt)
+            );
         }
     
         @Test
         @DisplayName("constructor throws when completed is true and endedAt is empty")
         void throwsOnCompletedTrueWithEmptyEndedAt() {
             final Optional<LocalDateTime> endedAt = Optional.empty();
-            assertThrows(IllegalArgumentException.class, () -> { 
-                new Attempt(VALID_USER_ID, VALID_LEVEL_ID, true, START, endedAt);
-            });
+            assertThrows(IllegalArgumentException.class, () -> 
+                new Attempt(VALID_USER_ID, VALID_LEVEL_ID, true, START, endedAt)
+            );
         }
     
         @Test
         @DisplayName("constructor throws when completed is false and endedAt is present")
         void throwsOnCompletedFalseWithPresentEndedAt() {
             final Optional<LocalDateTime> endedAt = Optional.of(END);
-            assertThrows(IllegalArgumentException.class, () -> {
-                new Attempt(VALID_USER_ID, VALID_LEVEL_ID, false, START, endedAt);
-            });
+            assertThrows(IllegalArgumentException.class, () -> 
+                new Attempt(VALID_USER_ID, VALID_LEVEL_ID, false, START, endedAt)
+            );
         } 
     
         @Test
@@ -304,7 +304,7 @@ class AttemptTest { /* default */
          * Provider for equals() tests
          * @return Stream of Arguments.
          */
-        public static Stream<Arguments> equalsProvider() {
+        public static Stream<Arguments> equalsProvider() { /* default */
             final Attempt base = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
             final Attempt same = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
             final Attempt diff = new Attempt(VALID_USER_ID, "level-xyz", START);

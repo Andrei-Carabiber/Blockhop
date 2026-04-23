@@ -22,7 +22,7 @@ class PlacedObjectTest{ /* default */
      * Provide valid box test data for the 
      * PlacedObject(ObjectType, ObjectType) constructor.
      */
-    static Stream<Arguments> validContentsProvider(){
+    static Stream<Arguments> validContentsProvider(){ /* default */
         return Stream.of(
             // Valid box contents
             arguments(ObjectType.BOX, ObjectType.NONE),
@@ -42,7 +42,7 @@ class PlacedObjectTest{ /* default */
      * Provide invalid box test data for the 
      * PlacedObject(ObjectType, ObjectType) constructor.
      */
-    static Stream<Arguments> invalidBoxContentsProvider(){
+    static Stream<Arguments> invalidBoxContentsProvider(){ /* default */
         return Stream.of(
             arguments(ObjectType.BOX, ObjectType.BOX),
             arguments(ObjectType.BOX, ObjectType.KEY),
@@ -57,7 +57,7 @@ class PlacedObjectTest{ /* default */
      * Provide invalid non-box test data for the 
      * PlacedObject(ObjectType, ObjectType) constructor.
      */
-    static Stream<Arguments> invalidNonBoxObjectsProvider(){
+    static Stream<Arguments> invalidNonBoxObjectsProvider(){ /* default */
         return Stream.of(
             arguments(ObjectType.KEY, ObjectType.COIN_BRONZE),
             arguments(ObjectType.EXIT, ObjectType.KEY),
@@ -84,9 +84,7 @@ class PlacedObjectTest{ /* default */
     @MethodSource("invalidBoxContentsProvider")
     @DisplayName("Constructor rejects boxes with invalid content")
     void constructorRejectsBoxesWithInvalidContent(ObjectType type, ObjectType content){
-        Executable executable = () -> {
-            new PlacedObject(type, content);
-        };
+        final Executable executable = () -> new PlacedObject(type, content);
 
         assertThrows(
             IllegalArgumentException.class, 
@@ -98,9 +96,7 @@ class PlacedObjectTest{ /* default */
     @MethodSource("invalidNonBoxObjectsProvider")
     @DisplayName("Constructor rejects non-box objects with non-NONE content")
     void constructorRejectsInvalidNonBoxObjects(ObjectType type, ObjectType content){
-        final Executable executable = () -> {
-            new PlacedObject(type, content);
-        };
+        final Executable executable = () -> new PlacedObject(type, content);
 
         assertThrows(
             IllegalArgumentException.class,

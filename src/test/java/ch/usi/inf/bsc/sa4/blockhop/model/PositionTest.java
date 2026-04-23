@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertNotSame;
  * Test class for the Position model class.
  */
 class PositionTest { /* default */
-    static Stream<Arguments> validPositionsProvider(){
+    static Stream<Arguments> validPositionsProvider(){ /* default */
         return Stream.of(
             arguments(0, 0),
             arguments(1, 2),
@@ -25,7 +25,7 @@ class PositionTest { /* default */
         );
     }
 
-    static Stream<Arguments> invalidPositionsProvider(){
+    static Stream<Arguments> invalidPositionsProvider(){ /* default */
         return Stream.of(
             arguments(-1, 0),
             arguments(0, -1),
@@ -60,9 +60,7 @@ class PositionTest { /* default */
     @MethodSource("invalidPositionsProvider")
     @DisplayName("Constructor doesn't create a position with negative coordinates")
     void constructorDoesNotCreatePositionWithNegativeCoordinates(int x, int y){
-        final Executable executable = () -> {
-            new Position(x, y);
-        };
+        final Executable executable = () -> new Position(x, y);
 
         assertThrows(
             IllegalArgumentException.class,

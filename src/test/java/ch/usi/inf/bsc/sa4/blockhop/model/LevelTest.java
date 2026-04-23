@@ -117,7 +117,7 @@ class LevelTest { /* default */
      */
     @DisplayName("The setter")
     @Nested
-    class SetterTest {
+    class SetterTest { /* default */
 
         Level level;
 
