@@ -9,7 +9,8 @@ import ch.usi.inf.bsc.sa4.blockhop.model.PlacedObject;
 import ch.usi.inf.bsc.sa4.blockhop.model.Position;
 import ch.usi.inf.bsc.sa4.blockhop.model.WorldLayer;
 
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.HashMap;
+import java.util.Map;
 
 ///
 /// Factory class for creating test Level instances.
@@ -44,9 +45,36 @@ public final class LevelTestFactory {
     /// @return a Level instance with one placed object
     ///
     public static Level levelWithBoxAndCoin(final String creatorId) {
-        final ConcurrentHashMap<Position, PlacedObject> objects = new ConcurrentHashMap<>();
+        final Map<Position, PlacedObject> objects = new HashMap<>();
         objects.put(new Position(1, 2), new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD));
         return new Level("Test Level", creatorId, "description",
                 new WorldLayer(), new ObjectLayer(objects), DEFAULT_CLEAR_CONDITION);
+    }
+
+    ///
+    /// Returns the expected clear condition type string.
+    ///
+    /// @return the string representation of COLLECT_COINS
+    ///
+    public static String expectedClearConditionType() {
+        return ClearConditionType.COLLECT_COINS.toString();
+    }
+
+    ///
+    /// Returns the expected object type.
+    ///
+    /// @return ObjectType.BOX
+    ///
+    public static ObjectType expectedObjectType() {
+        return ObjectType.BOX;
+    }
+
+    ///
+    /// Returns the expected object content.
+    ///
+    /// @return ObjectType.COIN_GOLD
+    ///
+    public static ObjectType expectedObjectContent() {
+        return ObjectType.COIN_GOLD;
     }
 }
