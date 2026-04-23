@@ -38,8 +38,8 @@ public class WorldLayerController {
         /// Updates the worldLayer of an existing unpublished level.
         ///
         /// @param levelId        the unique ID of the level to update
-        /// @param updateDTO      a {@code WorldTileUpdateDTO} containing
-        ///                       the gid and position of the tile to place
+        /// @param updateDTO      a `WorldTileUpdateDTO` containing
+        /// @return 200 OK with the updated `WorldLayerDTO`,
         /// @param authentication the authentication token to retrieve the user id
         /// @return 200 OK with the updated {@code WorldLayerDTO},
         ///         403 Forbidden, 404 Not Found, or 409 Conflict
@@ -66,7 +66,7 @@ public class WorldLayerController {
         /// @param levelId        the unique ID of the level
         /// @param authentication the authentication token
         ///                       used to identify the requesting user
-        /// @return 200 OK with the {@code WorldLayerDTO},
+        /// @return 200 OK with the `WorldLayerDTO`,
         ///         403 Forbidden, or 404 Not Found
         ///
         @GetMapping("/levels/{id}/world-layer")
@@ -89,7 +89,7 @@ public class WorldLayerController {
         /// @param dto            the coordinates of the tile to delete
         /// @param authentication the authentication token
         ///                       used to identify the requesting user
-        /// @return 200 OK with the updated {@code WorldLayerDTO},
+        /// @return 200 OK with the updated  'WorldLayerDTO',
         ///         400 Bad Request, 403 Forbidden,
         ///         404 Not Found, or 409 Conflict
         ///
