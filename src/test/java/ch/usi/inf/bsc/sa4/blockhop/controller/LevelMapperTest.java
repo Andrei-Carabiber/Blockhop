@@ -21,9 +21,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
-import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -56,13 +56,13 @@ class LevelMapperTest {
     private ClearCondition mockClearCondition;
 
     /// The creator switch ID used across tests.
-    private static final String CREATOR_ID = "creator-123";
+    private static /* default */ final String CREATOR_ID = "creator-123";
 
     /// The plain username used across tests.
-    private static final String USERNAME = "shasvi";
+    private static /* default */ final String USERNAME = "shasvi";
 
     /// The email used across tests.
-    private static final String EMAIL = "shasvi@example.com";
+    private static /* default */ final String EMAIL = "shasvi@example.com";
 
     ///
     /// Sets up the test fixtures before each test.
@@ -80,7 +80,7 @@ class LevelMapperTest {
     /// Creates a level with one BOX+COIN_GOLD object at position (1,2).
     ///
     private Level createLevelWithObject() {
-        final Map<Position, PlacedObject> objects = new HashMap<>();
+        /* default */ final Map<Position, PlacedObject> objects = new ConcurrentHashMap<>();
         objects.put(new Position(1, 2), new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD));
         return new Level("Test Level", CREATOR_ID, "description",
                 new WorldLayer(), new ObjectLayer(objects), mockClearCondition);
@@ -241,7 +241,7 @@ class LevelMapperTest {
         @Test
         @DisplayName("to check the x value in the ObjectLayerObjectDto")
         void testToPlayObjectLayerDtoX() {
-            final ObjectLayerObjectDto obj = levelMapper.toPlay(createLevelWithObject())
+            /* default */ final ObjectLayerObjectDto obj = levelMapper.toPlay(createLevelWithObject())
                     .objectLayer().objects().get(0);
 
             assertThat(obj.x()).isEqualTo(1);
@@ -253,7 +253,7 @@ class LevelMapperTest {
         @Test
         @DisplayName("to check the y value in the ObjectLayerObjectDto")
         void testToPlayObjectLayerDtoY() {
-            final ObjectLayerObjectDto obj = levelMapper.toPlay(createLevelWithObject())
+            /* default */ final ObjectLayerObjectDto obj = levelMapper.toPlay(createLevelWithObject())
                     .objectLayer().objects().get(0);
 
             assertThat(obj.y()).isEqualTo(2);
@@ -265,7 +265,7 @@ class LevelMapperTest {
         @Test
         @DisplayName("to check the type value in the ObjectLayerObjectDto")
         void testToPlayObjectLayerDtoType() {
-            final ObjectLayerObjectDto obj = levelMapper.toPlay(createLevelWithObject())
+            /* default */ final ObjectLayerObjectDto obj = levelMapper.toPlay(createLevelWithObject())
                     .objectLayer().objects().get(0);
 
             assertThat(obj.type()).isEqualTo(ObjectType.BOX);
@@ -277,7 +277,7 @@ class LevelMapperTest {
         @Test
         @DisplayName("to check the content value in the ObjectLayerObjectDto")
         void testToPlayObjectLayerDtoContent() {
-            final ObjectLayerObjectDto obj = levelMapper.toPlay(createLevelWithObject())
+            /* default */ final ObjectLayerObjectDto obj = levelMapper.toPlay(createLevelWithObject())
                     .objectLayer().objects().get(0);
 
             assertThat(obj.content()).isEqualTo(ObjectType.COIN_GOLD);
@@ -289,7 +289,7 @@ class LevelMapperTest {
         @Test
         @DisplayName("toPlay should return non-null clear condition")
         void testToPlayClearCondition() {
-            final LevelPlayDto dto = levelMapper.toPlay(mockLevel);
+            /* default */ final LevelPlayDto dto = levelMapper.toPlay(mockLevel);
 
             assertThat(dto.clearCondition()).isNotNull();
         }
