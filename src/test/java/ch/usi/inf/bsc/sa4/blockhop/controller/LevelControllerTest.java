@@ -499,7 +499,7 @@ public class LevelControllerTest {
     /// Tests for uploading a thumbnail to a level.
     @Nested
     @DisplayName("When uploading a thumbnail")
-            /* default */class WhenUploadingAThumbnail {
+            /* default */ class WhenUploadingAThumbnail {
 
         @Test
         @DisplayName("POST /levels/{id}/thumbnail should return 404 NOT FOUND if level does not exist")
