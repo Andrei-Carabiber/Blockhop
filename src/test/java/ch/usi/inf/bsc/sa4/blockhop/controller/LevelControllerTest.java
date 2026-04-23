@@ -35,38 +35,40 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Import({SecurityConfiguration.class, MockMvcDefaultsTestConfiguration.class, LevelMapper.class})
 public class LevelControllerTest {
 
+
     /// The default name we use when we just need a generic level to test with.
-    private static /* default */ final String TEST_LEVEL = "LevelTest";
+    private static final String TEST_LEVEL = "LevelTest";
 
     /// First sample level name, useful for checking lists and basic creation.
-    private static /* default */ final String LEVEL1 = "Level1";
+    private static final String LEVEL1 = "Level1";
 
     /// Second sample level name, mostly used to test sorting or multiple entries.
-    private static /* default */ final String LEVEL2 = "Level2";
+    private static final String LEVEL2 ="Level2";
 
     /// The main test user ID we'll treat as the creator of the content.
-    private static /* default */ final String USER1 = "User1";
+    private static final String USER1 = "User1";
 
     /// A secondary test user ID used to simulate a different person or attacker.
-    private static /* default */ final String USER2 = "User2";
+    private static final String USER2 = "User2";
 
     /// A specific ID used to trigger and test 403 Forbidden scenarios.
-    private static /* default */ final String FORBIDDEN_LEVEL = "ForbiddenLevel";
+    private static final String FORBIDDEN_LEVEL= "ForbiddenLevel";
 
     /// A placeholder ID used to simulate 404 Not Found errors.
-    private static /* default */ final String NO_LEVEL = "NoLevel";
+    private static final String NO_LEVEL ="NoLevel";
 
     /// The key for the 'sub' attribute in the OAuth2 token (identifies the user).
-    private static /* default */ final String SUB = "sub";
+    private static final String SUB = "sub";
 
     /// The JSON path we use to grab and verify the level's title in the response.
-    private static /* default */ final String TITLE = "$.title";
+    private static final String TITLE ="$.title";
 
     /// A generic ID used for simple lookup tests by identifier.
-    private static /* default */ final String TEST_ID = "testId";
+    private static final String TEST_ID = "testId";
 
     /// A specific string identifier for a level used throughout the test suites.
-    private static /* default */ final String TESTLEVEL = "testLevel";
+    private static final String TESTLEVEL = "testLevel";
+
 
     @Autowired
     private MockMvc mockMvc;
@@ -80,13 +82,14 @@ public class LevelControllerTest {
     @MockitoBean
     private UserRepository userRepository;
 
+
     @BeforeEach
     void setUp() {
         when(levelService.getLevelStats(any(Level.class)))
                 .thenReturn(new LevelService.LevelStats(10, 5, 0.5));
     }
 
-    private Level createTestLevel(/* default */ final String name) {
+    private Level createTestLevel(final String name) {
         return new Level(name, USER1, "", new WorldLayer(), new ObjectLayer(), new ClearCondition());
     }
 
@@ -101,7 +104,7 @@ public class LevelControllerTest {
     @Test
     @DisplayName("POST /levels should create a level with 201 CREATED")
     void testPostCreateLevel() throws Exception {
-        /* default */ final CreateLevelDto dto = new CreateLevelDto(
+        CreateLevelDto dto = new CreateLevelDto(
                 null,
                 LEVEL1,
                 "",
@@ -132,7 +135,7 @@ public class LevelControllerTest {
     @Test
     @DisplayName("POST /levels should return 400 bad request if clearCondition is invalid")
     void testPostCreateLevel400() throws Exception {
-        /* default */ final CreateLevelDto dto = new CreateLevelDto(
+        CreateLevelDto dto = new CreateLevelDto(
                 null,
                 LEVEL1,
                 "",
@@ -172,7 +175,7 @@ public class LevelControllerTest {
 
     @Nested
     @DisplayName("When getting my levels")
-            /* default */ class WhenGettingMyLevels {
+    class WhenGettingMyLevels {
 
         @Test
         @DisplayName("GET /levels/my should return all levels created by the authenticated user with 200 OK")
@@ -212,12 +215,12 @@ public class LevelControllerTest {
 
     @Nested
     @DisplayName("When getting a level")
-            /* default */ class WhenGettingALevel {
+    class WhenGettingALevel {
 
         @Test
         @DisplayName("GET /levels/{id} should return the level with 200 OK")
         void testGetLevel200() throws Exception {
-            /* default */ final Level level = createTestLevel(LEVEL1);
+            final Level level = createTestLevel(LEVEL1);
 
             when(levelService.getLevelById(any())).thenReturn(level);
 
@@ -248,12 +251,12 @@ public class LevelControllerTest {
 
     @Nested
     @DisplayName("When updating a level")
-            /* default */ class WhenUpdatingALevel {
+    class WhenUpdatingALevel {
 
         @Test
         @DisplayName("PATCH /levels/{id} should return 200 OK")
         void testPatchUpdateLevel200() throws Exception {
-            /* default */ final Level testLevel = createTestLevel(TEST_LEVEL);
+            final Level testLevel = createTestLevel(TEST_LEVEL);
 
             when(levelService.updateLevelProperties(eq(TESTLEVEL), eq(USER1), any(), any(), anyString(), anyInt()))
                     .thenReturn(testLevel);
@@ -309,13 +312,13 @@ public class LevelControllerTest {
 
     @Nested
     @DisplayName("When duplicating a level")
-            /* default */ class WhenDuplicatingALevel {
+    class WhenDuplicatingALevel {
 
         @Test
         @DisplayName("POST /levels/{id}/duplicate should return 201 Created")
         void testPostDuplicateLevel201() throws Exception {
-            /* default */ final Level testLevel = createTestLevel(TEST_LEVEL);
-            /* default */ final Level duplicate = createTestLevel("LevelTest (Copy)");
+            final Level testLevel = createTestLevel(TEST_LEVEL);
+            final Level duplicate = createTestLevel("LevelTest (Copy)");
 
             when(levelService.getLevelById(TESTLEVEL)).thenReturn(testLevel);
             when(levelService.duplicateOwnLevel(testLevel, USER1)).thenReturn(duplicate);
@@ -329,7 +332,7 @@ public class LevelControllerTest {
         @Test
         @DisplayName("POST /levels/{id}/duplicate should return 403 FORBIDDEN if user is not creator")
         void testPostDuplicateLevel403() throws Exception {
-            /* default */ final Level testLevel = createTestLevel(TEST_LEVEL);
+            final Level testLevel = createTestLevel(TEST_LEVEL);
 
             when(levelService.getLevelById(TESTLEVEL)).thenReturn(testLevel);
             when(levelService.duplicateOwnLevel(testLevel, USER2)).thenThrow(new SecurityException());
@@ -352,7 +355,7 @@ public class LevelControllerTest {
 
     @Nested
     @DisplayName("When publishing a level")
-            /* default */ class WhenPublishingALevel {
+    class WhenPublishingALevel {
 
         @Test
         @DisplayName("POST /levels/{id}/publish should return 200 OK")
@@ -401,7 +404,7 @@ public class LevelControllerTest {
 
     @Nested
     @DisplayName("When unpublishing a level")
-            /* default */ class WhenUnpublishingALevel {
+    class WhenUnpublishingALevel {
 
         @Test
         @DisplayName("POST /levels/{id}/unpublish should return 200 OK")
@@ -450,12 +453,12 @@ public class LevelControllerTest {
 
     @Nested
     @DisplayName("When getting a level for play")
-            /* default */ class WhenGettingALevelForPlay {
+    class WhenGettingALevelForPlay {
 
         @Test
         @DisplayName("GET /levels/{id}/play should return 200 OK")
         void testGetLevelForPlay200() throws Exception {
-            /* default */ final Level testLevel = createTestLevel(TESTLEVEL);
+            final Level testLevel = createTestLevel(TESTLEVEL);
 
             when(levelService.getLevelForPlay(eq(TESTLEVEL), eq(USER1)))
                     .thenReturn(testLevel);
