@@ -113,7 +113,7 @@ public class WorldLayerService {
             throw new SecurityException("Level not owned by user");
         }
         if(!validateCoordinates(pos)){
-          throw new IllegalArgumentException("Invalid coordinates");
+          throw new IllegalArgumentException("Position " + pos + " is outside the map boundaries.");
         }
         if (!GROUND_GIDS.contains(gid)) {
             throw new IllegalArgumentException("Only ground tiles allowed in world layer");
@@ -207,7 +207,7 @@ public class WorldLayerService {
 
         final Position pos = new Position(dto.getX(), dto.getY());
         if (!validateCoordinates(pos)) {
-            throw new IllegalArgumentException("Invalid coordinates");
+            throw new IllegalArgumentException("Position " + pos + " is outside the map boundaries.");
         }
 
 

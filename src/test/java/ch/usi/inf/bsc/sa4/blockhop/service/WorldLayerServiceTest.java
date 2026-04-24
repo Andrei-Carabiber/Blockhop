@@ -14,17 +14,18 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
-
 import java.util.NoSuchElementException;
-import java.util.Random;
 import java.util.stream.Stream;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @SpringBootTest(classes = WorldLayerService.class)
 @DisplayName("The WorldLayer Service")
 class WorldLayerServiceTest {
-
 
     @Autowired
     private WorldLayerService service;
@@ -32,20 +33,24 @@ class WorldLayerServiceTest {
     @MockitoBean
     private LevelRepository levelRepository = Mockito.mock(LevelRepository.class);
 
+    private static final String USER = "user";
+    private static final String LEVEL_ID = "id";
+
+    /// Tests for getTileAt behavior.
     @Nested
     @DisplayName("getTileAtById")
-    class getTileAtByIdTests {
+    class GetTileAtByIdTests {
 
         @Test
         @DisplayName("returns the tile gid when the coordinates are valid")
         void returnsTileGid() {
 
-            WorldLayer world = new WorldLayer();
-            Position pos = new Position(2, 3);
+            final WorldLayer world = new WorldLayer();
+            final Position pos = new Position(2, 3);
 
             world.setTile(2, 3, 7);
 
-            int result = service.getTileAt(world, pos);
+            final int result = service.getTileAt(world, pos);
 
             assertEquals(7, result);
 
@@ -55,10 +60,10 @@ class WorldLayerServiceTest {
         @DisplayName("should throw IllegalArgumentException for out of bound coordinates")
         void throwsIfCoordinatesInvalid() {
 
-            WorldLayer world = new WorldLayer();
-            Position pos = new Position(WorldLayer.WIDTH, WorldLayer.HEIGHT);
+            final WorldLayer world = new WorldLayer();
+            final Position pos = new Position(WorldLayer.WIDTH, WorldLayer.HEIGHT);
 
-            IllegalArgumentException exception = assertThrows(
+            final IllegalArgumentException exception = assertThrows(
                     IllegalArgumentException.class,
                     () -> service.getTileAt(world, pos));
 
@@ -68,17 +73,17 @@ class WorldLayerServiceTest {
 
     }
 
+    /// Tests for validateCoordinates behavior.
     @Nested
     @DisplayName("validateCoordinates")
-    class validateCoordinatesTests {
-        static Random random = new Random();
+    class ValidateCoordinatesTests {
 
         static Stream<Arguments> coordinateProvider() {
             return Stream.of(
                     Arguments.of(new Position(0, 0), true),
                     Arguments.of(new Position(WorldLayer.WIDTH - 1, WorldLayer.HEIGHT - 1), true),
                     Arguments.of(new Position(WorldLayer.WIDTH, WorldLayer.HEIGHT), false),
-                    Arguments.of(new Position(random.nextInt(256), random.nextInt(14)), true),
+                    Arguments.of(new Position(5, 5), true),
                     Arguments.of(new Position(WorldLayer.WIDTH, 0), false),
                     Arguments.of(new Position(0, WorldLayer.HEIGHT), false));
         }
@@ -91,17 +96,18 @@ class WorldLayerServiceTest {
 
     }
 
+    /// Tests for withTileAt behavior.
     @Nested
     @DisplayName("withTileAt")
-    class withTileAtTests {
+    class WithTileAtTests {
 
         @Test
         @DisplayName("returns a distinct world layer with the new gid")
         void returnUpdatedNewWorldLayer() {
-            WorldLayer world = new WorldLayer();
-            Position pos = new Position(4, 4);
+            final WorldLayer world = new WorldLayer();
+            final Position pos = new Position(4, 4);
 
-            WorldLayer updated = service.withTileAt(world, pos, 9);
+            final WorldLayer updated = service.withTileAt(world, pos, 9);
 
             assertNotSame(world, updated);
             assertEquals(9, updated.getTile(4, 4));
@@ -112,11 +118,11 @@ class WorldLayerServiceTest {
         @Test
         @DisplayName("throws IllegalArgumentException if coordinates are invalid")
         void throwsIfCoordinatesInvalid() {
-            WorldLayer world = new WorldLayer();
-            Position pos = new Position(WorldLayer.WIDTH, WorldLayer.HEIGHT);
-            int gid = 14;
+            final WorldLayer world = new WorldLayer();
+            final Position pos = new Position(WorldLayer.WIDTH, WorldLayer.HEIGHT);
+            final int gid = 14;
 
-            IllegalArgumentException exception = assertThrows(
+            final IllegalArgumentException exception = assertThrows(
                     IllegalArgumentException.class,
                     () -> service.withTileAt(world, pos, gid));
 
@@ -125,19 +131,20 @@ class WorldLayerServiceTest {
         }
     }
 
+    /// Tests for withoutTileAt behavior.
     @Nested
     @DisplayName("withoutTileAt")
-    class withoutTileAtTests {
+    class WithoutTileAtTests {
 
         @Test
         @DisplayName("sets the tile to empty and returns a new world layer")
         void clearsTileAndReturnNewWorldLayer() {
-            WorldLayer world = new WorldLayer();
-            Position pos = new Position(3, 3);
+            final WorldLayer world = new WorldLayer();
+            final Position pos = new Position(3, 3);
 
             world.setTile(3, 3, 5);
 
-            WorldLayer cleared = service.withoutTileAt(world, pos);
+            final WorldLayer cleared = service.withoutTileAt(world, pos);
 
             assertNotSame(world, cleared);
             assertEquals(0, cleared.getTile(3, 3));
@@ -148,10 +155,10 @@ class WorldLayerServiceTest {
         @Test
         @DisplayName("throws RuntimeException if coordinates are invalid")
         void throwsIfCoordinatesInvalid() {
-            WorldLayer world = new WorldLayer();
-            Position pos = new Position(WorldLayer.WIDTH, WorldLayer.HEIGHT);
+            final WorldLayer world = new WorldLayer();
+            final Position pos = new Position(WorldLayer.WIDTH, WorldLayer.HEIGHT);
 
-            IllegalArgumentException exception = assertThrows(
+            final IllegalArgumentException exception = assertThrows(
                     IllegalArgumentException.class,
                     () -> service.withoutTileAt(world, pos));
 
@@ -160,12 +167,9 @@ class WorldLayerServiceTest {
         }
     }
 
-
     @Nested
     @DisplayName("Level access operations")
     class LevelOperationsTests {
-
-
 
         private Level createLevel(String creatorId) {
             return new Level(
@@ -174,29 +178,27 @@ class WorldLayerServiceTest {
                     "desc",
                     new WorldLayer(),
                     new ObjectLayer(),
-                    new ClearCondition()
-            );
+                    new ClearCondition());
         }
 
         @Test
         @DisplayName("updateWorldLayerTileForLevel updates tile and marks level for recompletion")
         void updateTileSuccess() {
 
-            String levelId = "level1";
-            String userId = "user1";
-            Position pos = new Position(1, 1);
-            int gid = WorldLayerService.GROUND_GIDS.iterator().next();
+            final String levelId = "level1";
+            final String userId = "user1";
+            final Position pos = new Position(1, 1);
+            final int gid = WorldLayerService.GROUND_GIDS.iterator().next();
 
-            Level level = createLevel(userId);
+            final Level level = createLevel(userId);
             level.setPublished(false);
 
             Mockito.when(levelRepository.findById(levelId))
                     .thenReturn(java.util.Optional.of(level));
 
-            WorldLayer result = service.updateWorldLayerTileForLevel(levelId, userId, pos, gid);
+            final WorldLayer result = service.updateWorldLayerTileForLevel(levelId, userId, pos, gid);
 
             assertEquals(gid, result.getTile(1, 1));
-
 
             assertTrue(level.needsRecompletionBeforePublish());
 
@@ -210,78 +212,79 @@ class WorldLayerServiceTest {
             Mockito.when(levelRepository.findById("missing"))
                     .thenReturn(java.util.Optional.empty());
 
-            Position pos = new Position(0, 0);
+            final Position pos = new Position(0, 0);
 
-assertThrows(NoSuchElementException.class, () ->
-    service.updateWorldLayerTileForLevel("missing", "user", pos, 1));}
+            assertThrows(NoSuchElementException.class,
+                    () -> service.updateWorldLayerTileForLevel("missing", USER, pos, 1));
+        }
 
         @Test
         @DisplayName("updateWorldLayerTileForLevel throws IllegalStateException if level is published")
         void updateTilePublishedLevel() {
 
-            Level level = createLevel("user");
+            final Level level = createLevel(USER);
             level.setPublished(true);
 
-            Mockito.when(levelRepository.findById("id"))
+            Mockito.when(levelRepository.findById(LEVEL_ID))
                     .thenReturn(java.util.Optional.of(level));
-            Position pos = new Position(0, 0);
-            assertThrows(IllegalStateException.class, () ->
-                    service.updateWorldLayerTileForLevel("id", "user", pos, 1));
+            final Position pos = new Position(0, 0);
+            assertThrows(IllegalStateException.class,
+                    () -> service.updateWorldLayerTileForLevel(LEVEL_ID, USER, pos, 1));
         }
 
         @Test
         @DisplayName("updateWorldLayerTileForLevel throws SecurityException if user is not owner")
         void updateTileNotOwner() {
 
-            Level level = createLevel("owner");
+            final Level level = createLevel("owner");
             level.setPublished(false);
 
-            Mockito.when(levelRepository.findById("id"))
+            Mockito.when(levelRepository.findById(LEVEL_ID))
                     .thenReturn(java.util.Optional.of(level));
-            Position pos = new Position(0, 0);
-            assertThrows(SecurityException.class, () ->
-                    service.updateWorldLayerTileForLevel("id", "otherUser", pos, 1));
+            final Position pos = new Position(0, 0);
+            assertThrows(SecurityException.class,
+                    () -> service.updateWorldLayerTileForLevel(LEVEL_ID, "otherUser", pos, 1));
         }
 
         @Test
         @DisplayName("updateWorldLayerTileForLevel throws IllegalArgumentException if coordinates invalid")
         void updateTileInvalidCoordinates() {
 
-            Level level = createLevel("user");
+            final Level level = createLevel(USER);
 
-            Mockito.when(levelRepository.findById("id"))
+            Mockito.when(levelRepository.findById(LEVEL_ID))
                     .thenReturn(java.util.Optional.of(level));
 
-            Position invalid = new Position(WorldLayer.WIDTH, WorldLayer.HEIGHT);
+            final Position invalid = new Position(WorldLayer.WIDTH, WorldLayer.HEIGHT);
 
-            assertThrows(IllegalArgumentException.class, () ->
-                    service.updateWorldLayerTileForLevel("id", "user", invalid, 1));
+            assertThrows(IllegalArgumentException.class,
+                    () -> service.updateWorldLayerTileForLevel(LEVEL_ID, USER, invalid, 1));
         }
 
         @Test
         @DisplayName("updateWorldLayerTileForLevel throws IllegalArgumentException if gid is invalid")
         void updateTileInvalidGid() {
 
-            Level level = createLevel("user");
+            final Level level = createLevel(USER);
 
-            Mockito.when(levelRepository.findById("id"))
+            Mockito.when(levelRepository.findById(LEVEL_ID))
                     .thenReturn(java.util.Optional.of(level));
 
-            Position pos = new Position(0, 0);
-            assertThrows(IllegalArgumentException.class, () ->
-                    service.updateWorldLayerTileForLevel("id", "user", pos, 60));
+            final Position pos = new Position(0, 0);
+            assertThrows(IllegalArgumentException.class,
+                    () -> service.updateWorldLayerTileForLevel(LEVEL_ID, USER, pos, 60));
         }
 
         @Test
         @DisplayName("getWorldLayerForLevel returns layer if user is owner")
         void getWorldLayerAsOwner() {
 
-            Level level = createLevel("user");
+            final Level level = createLevel(USER);
 
-            Mockito.when(levelRepository.findById("id"))
+            Mockito.when(levelRepository.findById(LEVEL_ID))
                     .thenReturn(java.util.Optional.of(level));
 
-            WorldLayer result = service.getWorldLayerForLevel("id", "user");
+            final WorldLayer result = service.getWorldLayerForLevel(LEVEL_ID, USER);
 
             assertNotNull(result);
         }
@@ -290,47 +293,45 @@ assertThrows(NoSuchElementException.class, () ->
         @DisplayName("getWorldLayerForLevel does not return layer if published")
         void getWorldLayerPublished() {
 
-            Level level = createLevel("owner");
+            final Level level = createLevel("owner");
             level.setPublished(true);
 
-            Mockito.when(levelRepository.findById("id"))
+            Mockito.when(levelRepository.findById(LEVEL_ID))
                     .thenReturn(java.util.Optional.of(level));
 
-            assertThrows(IllegalStateException.class, () -> service.getWorldLayerForLevel("id", "otherUser"));
+            assertThrows(IllegalStateException.class, () -> service.getWorldLayerForLevel(LEVEL_ID, "otherUser"));
         }
 
         @Test
         @DisplayName("getWorldLayerForLevel throws if access denied")
         void getWorldLayerAccessDenied() {
 
-            Level level = createLevel("owner");
+            final Level level = createLevel("owner");
             level.setPublished(false);
 
-            Mockito.when(levelRepository.findById("id"))
+            Mockito.when(levelRepository.findById(LEVEL_ID))
                     .thenReturn(java.util.Optional.of(level));
 
-            assertThrows(SecurityException.class, () ->
-                    service.getWorldLayerForLevel("id", "otherUser"));
+            assertThrows(SecurityException.class, () -> service.getWorldLayerForLevel(LEVEL_ID, "otherUser"));
         }
 
         @Test
         @DisplayName("clearWorldLayerTileForLevel clears tile and saves")
         void clearTileSuccess() {
 
-            Level level = createLevel("user");
+            final Level level = createLevel(USER);
             level.setPublished(false);
 
-           // defensive copy
-            WorldLayer initial = level.getWorldLayer();
+            final WorldLayer initial = level.getWorldLayer();
             initial.setTile(2, 2, 5);
             level.setWorldLayer(initial);
 
-            Mockito.when(levelRepository.findById("id"))
+            Mockito.when(levelRepository.findById(LEVEL_ID))
                     .thenReturn(java.util.Optional.of(level));
 
-            service.clearWorldLayerTileForLevel("id", new WorldTileDeleteDTO(2, 2), "user");
+            service.clearWorldLayerTileForLevel(LEVEL_ID, new WorldTileDeleteDTO(2, 2), USER);
 
-            WorldLayer updated = level.getWorldLayer();
+            final WorldLayer updated = level.getWorldLayer();
 
             assertEquals(0, updated.getTile(2, 2));
             assertTrue(level.needsRecompletionBeforePublish());
@@ -341,41 +342,28 @@ assertThrows(NoSuchElementException.class, () ->
         @DisplayName("clearWorldLayerTileForLevel throws IllegalStateException if not owner")
         void clearTileNotOwner() {
 
-            Level level = createLevel("owner");
+            final Level level = createLevel("owner");
 
-            Mockito.when(levelRepository.findById("id"))
+            Mockito.when(levelRepository.findById(LEVEL_ID))
                     .thenReturn(java.util.Optional.of(level));
 
-            WorldTileDeleteDTO dto = new WorldTileDeleteDTO(0, 0);
-            assertThrows(SecurityException.class, () ->
-                    service.clearWorldLayerTileForLevel("id", dto, "user"));
+            final WorldTileDeleteDTO dto = new WorldTileDeleteDTO(0, 0);
+            assertThrows(SecurityException.class, () -> service.clearWorldLayerTileForLevel(LEVEL_ID, dto, USER));
         }
 
         @Test
         @DisplayName("clearWorldLayerTileForLevel throws IllegalStateexception if published")
         void clearTilePublished() {
 
-            Level level = createLevel("user");
+            final Level level = createLevel(USER);
             level.setPublished(true);
 
-            Mockito.when(levelRepository.findById("id"))
+            Mockito.when(levelRepository.findById(LEVEL_ID))
                     .thenReturn(java.util.Optional.of(level));
 
-            WorldTileDeleteDTO dto = new WorldTileDeleteDTO(0, 0);
-            assertThrows(IllegalStateException.class, () ->
-                    service.clearWorldLayerTileForLevel("id", dto, "user"));
+            final WorldTileDeleteDTO dto = new WorldTileDeleteDTO(0, 0);
+            assertThrows(IllegalStateException.class, () -> service.clearWorldLayerTileForLevel(LEVEL_ID, dto, USER));
         }
     }
-
-
-
-
-
-
-
-
-
-
-
 
 }
