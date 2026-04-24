@@ -1,13 +1,15 @@
 package ch.usi.inf.bsc.sa4.blockhop.model;
 
-import java.util.HashMap;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Objects;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Collectors;
 import org.springframework.data.annotation.PersistenceCreator;
 
 public class ObjectLayer {
 
+    /// The map of positions to placed objects in this layer.
     private final Map<Position, PlacedObject> objects;
 
 
@@ -18,11 +20,11 @@ public class ObjectLayer {
     ///
     /// @spec.requires nothing
     /// @spec.modifies this
-    /// @spec.effects assigns this.objects to a new empty hash map
+    /// @spec.effects assigns this.objects to a new empty map
     ///
     @PersistenceCreator
     public ObjectLayer() {
-        this.objects = new HashMap<>();
+        this.objects = new ConcurrentHashMap<>();
     }
 
     ///
@@ -34,11 +36,13 @@ public class ObjectLayer {
     /// @param other the ObjectLayer to copy
     ///
     public ObjectLayer(ObjectLayer other) {
-        Map<Position, PlacedObject> copy = new HashMap<>(other.objects.size());
-        for (Map.Entry<Position, PlacedObject> entry : other.objects.entrySet()) {
-            copy.put(new Position(entry.getKey()), new PlacedObject(entry.getValue()));
-        }
-        this.objects = copy;
+        this.objects = other.objects.entrySet().stream()
+                .collect(Collectors.toMap(
+                        e -> new Position(e.getKey()),
+                        e -> new PlacedObject(e.getValue()),
+                        (a, b) -> b,
+                        ConcurrentHashMap::new
+                ));
     }
 
     ///
@@ -46,15 +50,17 @@ public class ObjectLayer {
     ///
     /// @spec.requires nothing
     /// @spec.modifies this
-    /// @spec.effects assigns this.objects to a new hash map with the given map content
+    /// @spec.effects assigns this.objects to a new map with the given content
     /// @param objects a Map containing the object layer data
     ///
     public ObjectLayer(Map<Position, PlacedObject> objects) {
-        Map<Position, PlacedObject> copy = new HashMap<>(objects.size());
-        for (Map.Entry<Position, PlacedObject> entry : objects.entrySet()) {
-            copy.put(new Position(entry.getKey()), new PlacedObject(entry.getValue()));
-        }
-        this.objects = copy;
+        this.objects = objects.entrySet().stream()
+                .collect(Collectors.toMap(
+                        e -> new Position(e.getKey()),
+                        e -> new PlacedObject(e.getValue()),
+                        (a, b) -> b,
+                        ConcurrentHashMap::new
+                ));
     }
 
 
@@ -65,15 +71,17 @@ public class ObjectLayer {
     ///
     /// @spec.requires nothing
     /// @spec.modifies nothing
-    /// @spec.effects returns a Map containing copies of all Position and PlacedObject entries
+    /// @spec.effects returns a Map with copies of all entries
     /// @return a deep copy of the objects map
     ///
     public Map<Position, PlacedObject> getObjects() {
-        Map<Position, PlacedObject> copy = new HashMap<>(this.objects.size());
-        for (Map.Entry<Position, PlacedObject> entry : this.objects.entrySet()) {
-            copy.put(new Position(entry.getKey()), new PlacedObject(entry.getValue()));
-        }
-        return copy;
+        return this.objects.entrySet().stream()
+                .collect(Collectors.toMap(
+                        e -> new Position(e.getKey()),
+                        e -> new PlacedObject(e.getValue()),
+                        (a, b) -> b,
+                        ConcurrentHashMap::new
+                ));
     }
 
     ///
@@ -87,12 +95,12 @@ public class ObjectLayer {
     /// @throws NoSuchElementException if no object exists at pos
     ///
     public PlacedObject getObjectAt(final Position pos) {
-        for (Map.Entry<Position, PlacedObject> entry : this.objects.entrySet()) {
-            if (entry.getKey().equals(pos)) {
-                return new PlacedObject(entry.getValue());
-            }
-        }
-        throw new NoSuchElementException("Object " + pos + " does not exist.");
+        return this.objects.entrySet().stream()
+                .filter(e -> e.getKey().equals(pos))
+                .map(e -> new PlacedObject(e.getValue()))
+                .findFirst()
+                .orElseThrow(() ->
+                        new NoSuchElementException("Object " + pos + " does not exist."));
     }
 
 
@@ -103,7 +111,7 @@ public class ObjectLayer {
     ///
     /// @spec.requires nothing
     /// @spec.modifies nothing
-    /// @spec.effects returns a String containing the ObjectLayer and its contents
+    /// @spec.effects returns a String with the ObjectLayer contents
     /// @return a String containing the ObjectLayer and its contents
     ///
     @Override
@@ -123,8 +131,7 @@ public class ObjectLayer {
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (!(o instanceof ObjectLayer that)) return false;
-        return Objects.equals(objects, that.objects);
+        return (o instanceof ObjectLayer that) && Objects.equals(objects, that.objects);
     }
 
     ///
