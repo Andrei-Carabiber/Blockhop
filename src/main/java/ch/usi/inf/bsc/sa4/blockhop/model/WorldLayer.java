@@ -4,6 +4,12 @@ import java.util.Arrays;
 import java.util.Objects;
 import org.springframework.data.annotation.PersistenceCreator;
 
+/// Represents the world (tile) layer of a level.
+///
+/// @spec.requires nothing
+/// @spec.modifies nothing
+/// @spec.effects provides tile grid data
+///
 public final class WorldLayer {
 
     public static final int HEIGHT = 14;

@@ -19,7 +19,7 @@ public enum ObjectType {
     ///
     /// @spec.requires nothing
     /// @spec.modifies nothing
-    /// @spec.effects returns true if this type is COIN_BRONZE, COIN_SILVER, or COIN_GOLD
+    /// @spec.effects returns true if this type is a coin
     /// @return true if this is a coin type, false otherwise
     ///
     public boolean isCoin() {

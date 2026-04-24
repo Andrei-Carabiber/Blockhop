@@ -20,7 +20,7 @@ public record WorldLayerDTO(
     /// @return true if equal, false otherwise
     ///
     @Override
-    public boolean equals(Object obj) {
+    public boolean equals(final Object obj) {
         return this == obj || (obj instanceof WorldLayerDTO other && Arrays.deepEquals(this.tiles, other.tiles));
     }
 
