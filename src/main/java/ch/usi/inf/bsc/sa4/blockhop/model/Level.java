@@ -1,7 +1,9 @@
 package ch.usi.inf.bsc.sa4.blockhop.model;
 
+import java.time.LocalDateTime;
 import java.util.Objects;
 
+import org.jspecify.annotations.Nullable;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.FieldType;
@@ -24,6 +26,8 @@ public class Level {
     private String thumbnailUrl;
     private String thumbnailPublicId;
     private boolean needsRecompletionBeforePublish;
+    @Nullable
+    private LocalDateTime lastPublishedAt;
 
     /// Creates a new Level.
     ///
@@ -50,6 +54,7 @@ public class Level {
         this.thumbnailPublicId = "";
         this.published = false;
         this.needsRecompletionBeforePublish = true;
+        this.lastPublishedAt = null;
     }
 
     /// Returns the id of the level.
@@ -179,6 +184,18 @@ public class Level {
         return thumbnailPublicId;
     }
 
+    /// Returns the last published timestamp of the level.
+    ///
+    /// @spec.requires nothing
+    /// @spec.modifies nothing
+    /// @spec.effects returns the last published timestamp, or null if never published
+    /// @return the last published timestamp, or null
+    ///
+    @Nullable
+    public LocalDateTime getLastPublishedAt() {
+        return lastPublishedAt;
+    }
+
     /// Sets the title of the level.
     ///
     /// @spec.requires nothing
@@ -293,6 +310,17 @@ public class Level {
         this.needsRecompletionBeforePublish = needsRecompletionBeforePublish;
     }
 
+    /// Sets the last published timestamp of the level.
+    ///
+    /// @spec.requires nothing
+    /// @spec.modifies this
+    /// @spec.effects updates the last published timestamp
+    /// @param lastPublishedAt the new last published timestamp
+    ///
+    public void setLastPublishedAt(@Nullable LocalDateTime lastPublishedAt) {
+        this.lastPublishedAt = lastPublishedAt;
+    }
+
     /// Returns whether the level can be published.
     /// A level is publishable if it is not already published, does not need recompletion,
     /// and has a thumbnail.
@@ -324,7 +352,8 @@ public class Level {
                 ", objectLayer=" + objectLayer +
                 ", clearCondition=" + clearCondition +
                 ", published=" + published +
-                ", needsRecompletionBeforePublish=" + needsRecompletionBeforePublish + '}';
+                ", needsRecompletionBeforePublish=" + needsRecompletionBeforePublish +
+                ", lastPublishedAt=" + lastPublishedAt + '}';
     }
 
     /// Compares Level with another object.
@@ -347,7 +376,8 @@ public class Level {
                 && published == other.published
                 && Objects.equals(description, other.description)
                 && Objects.equals(creatorSwitchId, other.creatorSwitchId)
-                && needsRecompletionBeforePublish == other.needsRecompletionBeforePublish;
+                && needsRecompletionBeforePublish == other.needsRecompletionBeforePublish
+                && Objects.equals(lastPublishedAt, other.lastPublishedAt);
     }
 
     /// Computes the hash code of this Level object.
@@ -360,6 +390,7 @@ public class Level {
     @Override
     public int hashCode() {
         return Objects.hash(id, title, creatorSwitchId, description, worldLayer,
-                objectLayer, clearCondition, published, needsRecompletionBeforePublish);
+                objectLayer, clearCondition, published, needsRecompletionBeforePublish,
+                lastPublishedAt);
     }
 }
