@@ -34,7 +34,7 @@ public class ObjectLayer {
     /// @param other the ObjectLayer to copy
     ///
     public ObjectLayer(ObjectLayer other) {
-        Map<Position, PlacedObject> copy = new HashMap<>();
+        Map<Position, PlacedObject> copy = new HashMap<>(other.objects.size());
         for (Map.Entry<Position, PlacedObject> entry : other.objects.entrySet()) {
             copy.put(new Position(entry.getKey()), new PlacedObject(entry.getValue()));
         }
@@ -50,7 +50,7 @@ public class ObjectLayer {
     /// @param objects a Map containing the object layer data
     ///
     public ObjectLayer(Map<Position, PlacedObject> objects) {
-        Map<Position, PlacedObject> copy = new HashMap<>();
+        Map<Position, PlacedObject> copy = new HashMap<>(objects.size());
         for (Map.Entry<Position, PlacedObject> entry : objects.entrySet()) {
             copy.put(new Position(entry.getKey()), new PlacedObject(entry.getValue()));
         }
@@ -69,7 +69,7 @@ public class ObjectLayer {
     /// @return a deep copy of the objects map
     ///
     public Map<Position, PlacedObject> getObjects() {
-        Map<Position, PlacedObject> copy = new HashMap<>();
+        Map<Position, PlacedObject> copy = new HashMap<>(this.objects.size());
         for (Map.Entry<Position, PlacedObject> entry : this.objects.entrySet()) {
             copy.put(new Position(entry.getKey()), new PlacedObject(entry.getValue()));
         }
