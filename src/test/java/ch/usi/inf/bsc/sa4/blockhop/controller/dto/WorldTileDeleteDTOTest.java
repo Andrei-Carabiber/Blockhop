@@ -15,6 +15,20 @@ import static org.junit.jupiter.api.Assertions.*;
 @DisplayName("In the WorldTileDeleteDTO class")
 public class WorldTileDeleteDTOTest {
 
+    @Test
+    @DisplayName("default constructor creates a DTO with x equal to 0")
+    void defaultConstructorCreatesWithZeroX() {
+        WorldTileDeleteDTO dto = new WorldTileDeleteDTO();
+        assertEquals(0, dto.getX());
+    }
+
+    @Test
+    @DisplayName("default constructor creates a DTO with y equal to 0")
+    void defaultConstructorCreatesWithZeroY() {
+        WorldTileDeleteDTO dto = new WorldTileDeleteDTO();
+        assertEquals(0, dto.getY());
+    }
+
     /// Tests for the constructors.
     ///
     /// @spec.requires nothing
