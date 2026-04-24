@@ -4,9 +4,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 /// Tests for the WorldTileDeleteDTO class.
 ///
@@ -16,16 +14,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 ///
 @DisplayName("In the WorldTileDeleteDTO class")
 class WorldTileDeleteDTOTest {
-
-    /// Default constructor.
-    ///
-    /// @spec.requires nothing
-    /// @spec.modifies this
-    /// @spec.effects creates a new WorldTileDeleteDTOTest instance
-    ///
-    WorldTileDeleteDTOTest() {
-        // required by SonarQube: each class must declare at least one constructor
-    }
 
     @Test
     @DisplayName("default constructor creates a DTO with x equal to 0")
