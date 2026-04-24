@@ -17,11 +17,8 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import java.util.NoSuchElementException;
 import java.util.stream.Stream;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNotSame;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.params.provider.Arguments.arguments;
 
 @SpringBootTest(classes = WorldLayerService.class)
 @DisplayName("The WorldLayer Service")
@@ -33,8 +30,14 @@ class WorldLayerServiceTest {
     @MockitoBean
     private LevelRepository levelRepository = Mockito.mock(LevelRepository.class);
 
+    // Default user id used in tests
     private static final String USER = "user";
+
+    // Default level id used in tests
     private static final String LEVEL_ID = "id";
+
+    /// Owner id used in access control tests
+    private static final String OWNER = "owner";
 
     /// Tests for getTileAt behavior.
     @Nested
@@ -80,12 +83,12 @@ class WorldLayerServiceTest {
 
         static Stream<Arguments> coordinateProvider() {
             return Stream.of(
-                    Arguments.of(new Position(0, 0), true),
-                    Arguments.of(new Position(WorldLayer.WIDTH - 1, WorldLayer.HEIGHT - 1), true),
-                    Arguments.of(new Position(WorldLayer.WIDTH, WorldLayer.HEIGHT), false),
-                    Arguments.of(new Position(5, 5), true),
-                    Arguments.of(new Position(WorldLayer.WIDTH, 0), false),
-                    Arguments.of(new Position(0, WorldLayer.HEIGHT), false));
+                    arguments(new Position(0, 0), true),
+                    arguments(new Position(WorldLayer.WIDTH - 1, WorldLayer.HEIGHT - 1), true),
+                    arguments(new Position(WorldLayer.WIDTH, WorldLayer.HEIGHT), false),
+                    arguments(new Position(5, 5), true),
+                    arguments(new Position(WorldLayer.WIDTH, 0), false),
+                    arguments(new Position(0, WorldLayer.HEIGHT), false));
         }
 
         @ParameterizedTest(name = "validateCoordinates({0}) should return {1}")
@@ -236,7 +239,7 @@ class WorldLayerServiceTest {
         @DisplayName("updateWorldLayerTileForLevel throws SecurityException if user is not owner")
         void updateTileNotOwner() {
 
-            final Level level = createLevel("owner");
+            final Level level = createLevel(OWNER);
             level.setPublished(false);
 
             Mockito.when(levelRepository.findById(LEVEL_ID))
@@ -293,7 +296,7 @@ class WorldLayerServiceTest {
         @DisplayName("getWorldLayerForLevel does not return layer if published")
         void getWorldLayerPublished() {
 
-            final Level level = createLevel("owner");
+            final Level level = createLevel(OWNER);
             level.setPublished(true);
 
             Mockito.when(levelRepository.findById(LEVEL_ID))
@@ -306,7 +309,7 @@ class WorldLayerServiceTest {
         @DisplayName("getWorldLayerForLevel throws if access denied")
         void getWorldLayerAccessDenied() {
 
-            final Level level = createLevel("owner");
+            final Level level = createLevel(OWNER);
             level.setPublished(false);
 
             Mockito.when(levelRepository.findById(LEVEL_ID))
@@ -342,7 +345,7 @@ class WorldLayerServiceTest {
         @DisplayName("clearWorldLayerTileForLevel throws IllegalStateException if not owner")
         void clearTileNotOwner() {
 
-            final Level level = createLevel("owner");
+            final Level level = createLevel(OWNER);
 
             Mockito.when(levelRepository.findById(LEVEL_ID))
                     .thenReturn(java.util.Optional.of(level));
