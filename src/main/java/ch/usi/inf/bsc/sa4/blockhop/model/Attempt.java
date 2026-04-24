@@ -113,14 +113,10 @@ public class Attempt {
     /// @param endedAt        the time the attempt was completed, must be strictly after startedAt
     /// @param reachedEndGate whether the user has reached the end gate
     /// @throws IllegalArgumentException if endedAt is not strictly after startedAt
-    /// @throws IllegalStateException    if the user has not reached the end gate
     ///
     public void complete(LocalDateTime endedAt, boolean reachedEndGate) {
         if (!endedAt.isAfter(this.startedAt)) {
             throw new IllegalArgumentException("endedAt must be strictly after startedAt");
-        }
-        if (!reachedEndGate) {
-            throw new IllegalStateException("User must have reached the end gate");
         }
         this.endedAt = endedAt;
         this.completed = true;
@@ -369,44 +365,16 @@ public class Attempt {
 
     /* VALIDATORS */
 
-    /// Validates a user id.
-    ///
-    /// @spec.requires nothing
-    /// @spec.modifies nothing
-    /// @spec.effects returns a validated userId
-    /// @param userId the userId to validate
-    /// @return the same userId if valid
-    /// @throws IllegalArgumentException if userId is blank
-    ///
     private static String validateUserId(String userId) {
         if (userId.isBlank()) throw new IllegalArgumentException("userId must not be blank");
         return userId;
     }
 
-    /// Validates a level id.
-    ///
-    /// @spec.requires nothing
-    /// @spec.modifies nothing
-    /// @spec.effects returns a validated levelId
-    /// @param levelId the levelId to validate
-    /// @return the same levelId if valid
-    /// @throws IllegalArgumentException if levelId is blank
-    ///
     private static String validateLevelId(String levelId) {
         if (levelId.isBlank()) throw new IllegalArgumentException("levelId must not be blank");
         return levelId;
     }
 
-    /// Validates an endedAt value against the startedAt time.
-    ///
-    /// @spec.requires nothing
-    /// @spec.modifies nothing
-    /// @spec.effects returns a validated endedAt
-    /// @param endedAt   the Optional end time to validate
-    /// @param startedAt the start time to compare against
-    /// @return the same endedAt if valid
-    /// @throws IllegalArgumentException if endedAt is present and not strictly after startedAt
-    ///
     private static Optional<LocalDateTime> validateEndedAt(Optional<LocalDateTime> endedAt, LocalDateTime startedAt) {
         if (endedAt.isPresent() && !endedAt.get().isAfter(startedAt)) {
             throw new IllegalArgumentException("endedAt must be strictly after startedAt");
@@ -414,17 +382,6 @@ public class Attempt {
         return endedAt;
     }
 
-    /// Validates the completed flag against the endedAt value.
-    ///
-    /// @spec.requires nothing
-    /// @spec.modifies nothing
-    /// @spec.effects returns a validated completed flag
-    /// @param completed whether the attempt is completed
-    /// @param endedAt   the Optional end time
-    /// @return the same completed value if valid
-    /// @throws IllegalArgumentException if completed is true and endedAt is empty,
-    ///                                  or if completed is false and endedAt is present
-    ///
     private static boolean validateCompleted(boolean completed, Optional<LocalDateTime> endedAt) {
         if (completed && endedAt.isEmpty()) {
             throw new IllegalArgumentException("endedAt must be present if completed is true");
@@ -435,14 +392,6 @@ public class Attempt {
         return completed;
     }
 
-    /// Validates that an amount is non-negative.
-    ///
-    /// @spec.requires nothing
-    /// @spec.modifies nothing
-    /// @spec.effects throws if amount is negative
-    /// @param amount the amount to validate
-    /// @throws IllegalArgumentException if amount is negative
-    ///
     private static void validateAmount(int amount) {
         if (amount < 0) {
             throw new IllegalArgumentException("amount must be a positive value or zero");

@@ -352,8 +352,7 @@ public class Level {
                 ", objectLayer=" + objectLayer +
                 ", clearCondition=" + clearCondition +
                 ", published=" + published +
-                ", needsRecompletionBeforePublish=" + needsRecompletionBeforePublish +
-                ", lastPublishedAt=" + lastPublishedAt + '}';
+                ", needsRecompletionBeforePublish=" + needsRecompletionBeforePublish + '}';
     }
 
     /// Compares Level with another object.
