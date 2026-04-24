@@ -29,7 +29,8 @@ public interface AttemptRepository extends MongoRepository<Attempt, String> {
                                       LocalDateTime startedAt,
                                       LocalDateTime endedAt);
 
-    /// Counts the number of completed attempts for a specific level within a given time period.
+    /// Counts the number of completed attempts
+    /// for a specific level within a given time period.
     ///
     /// @spec.requires nothing
     /// @spec.modifies nothing
@@ -44,7 +45,8 @@ public interface AttemptRepository extends MongoRepository<Attempt, String> {
                                                LocalDateTime startedAt,
                                                LocalDateTime endedAt);
 
-    /// Counts the number of distinct users who attempted a specific level within a given time period.
+    /// Counts the number of distinct users who
+    /// attempted a specific level within a given time period.
     ///
     /// @param levelId   the id of the level
     /// @param startedAt the start of the time period (inclusive)
@@ -60,7 +62,8 @@ public interface AttemptRepository extends MongoRepository<Attempt, String> {
                                                 LocalDateTime startedAt,
                                                 LocalDateTime endedAt);
 
-    /// Counts the number of distinct users who completed a specific level within a given time period.
+    /// Counts the number of distinct users
+    /// who completed a specific level within a given time period.
     ///
     /// @param levelId   the id of the level
     /// @param startedAt the start of the time period (inclusive)
@@ -91,7 +94,7 @@ public interface AttemptRepository extends MongoRepository<Attempt, String> {
     ///
     /// @spec.requires nothing
     /// @spec.modifies nothing
-    /// @spec.effects returns the most recent attempt matching the given userId and levelId
+    /// @spec.effects returns most recent attempt with given userId and levelId
     /// @param userId  the id of the user
     /// @param levelId the id of the level
     /// @return an Optional containing the most recent attempt, or empty if none exists
@@ -102,7 +105,7 @@ public interface AttemptRepository extends MongoRepository<Attempt, String> {
     ///
     /// @spec.requires nothing
     /// @spec.modifies nothing
-    /// @spec.effects returns all completed attempts matching the given userId and levelId
+    /// @spec.effects returns completed attempts with given userId and levelId
     /// @param userId  the id of the user
     /// @param levelId the id of the level
     /// @return a list of completed attempts by the user on the level
@@ -114,7 +117,7 @@ public interface AttemptRepository extends MongoRepository<Attempt, String> {
     ///
     /// @spec.requires nothing
     /// @spec.modifies nothing
-    /// @spec.effects counts all distinct levelIds for attempts matching the given userId
+    /// @spec.effects counts distinct levelIds for attempts with given userId
     /// @param userId the id of the user
     /// @return an Optional containing the number of distinct levels played by the user,
     ///         or empty if the user has no attempts
@@ -130,9 +133,9 @@ public interface AttemptRepository extends MongoRepository<Attempt, String> {
     ///
     /// @spec.requires nothing
     /// @spec.modifies nothing
-    /// @spec.effects counts all distinct levelIds for completed attempts matching the given userId
+    /// @spec.effects counts distinct levelIds for completed attempts with given userId
     /// @param userId the id of the user
-    /// @return an Optional containing the number of distinct levels completed by the user,
+    /// @return an Optional with the number of distinct levels completed by the user,
     ///         or empty if the user has no completed attempts
     ///
     @Aggregation(pipeline = {
