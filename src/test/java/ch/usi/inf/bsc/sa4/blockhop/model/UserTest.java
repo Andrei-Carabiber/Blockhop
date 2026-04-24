@@ -12,15 +12,15 @@ import org.junit.jupiter.api.Assertions;
 class UserTest { /* default */
 
     /**
-     * Mock switch id.
+     * Sample switch id.
      */
     private static final String ABC123_SWITCH_ID = "abc123";
     /**
-     * Mock username 'mario'.
+     * Sample username 'mario'.
      */
     private static final String MARIO_NAME = "mario";
     /**
-     * Mock user with switch id 'abc123' and username 'mario'.
+     * Sample user with switch id 'abc123' and username 'mario'.
      */
     private static final User MARIO_USER = new User(ABC123_SWITCH_ID, "mario");
 

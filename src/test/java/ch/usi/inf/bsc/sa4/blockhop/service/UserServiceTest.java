@@ -23,9 +23,24 @@ import org.mockito.Mockito;
 @DisplayName("In the UserService class")
 class UserServiceTest {
 
+    /**
+     * The UserService to test.
+     */
     private final UserRepository userRepository = Mockito.mock(UserRepository.class);
+
+    /**
+     * The AttemptRepository to mock.
+     */
     private final AttemptRepository attemptRepository = Mockito.mock(AttemptRepository.class);
+
+    /**
+     * The LevelRepository to mock.
+     */
     private final LevelRepository levelRepository = Mockito.mock(LevelRepository.class);
+
+    /**
+     * The UserService to test.
+     */
     private final UserService userService = new UserService(userRepository, attemptRepository, levelRepository);
 
     /**
@@ -81,6 +96,7 @@ class UserServiceTest {
     @Nested
     @DisplayName("getUserProfile")
     class GetUserProfileTests {
+
 
         @Test
         @DisplayName("returns the user profile when the user exists")

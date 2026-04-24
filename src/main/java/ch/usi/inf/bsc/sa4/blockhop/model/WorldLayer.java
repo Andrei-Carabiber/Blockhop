@@ -66,6 +66,26 @@ public class WorldLayer {
         }
     }
 
+    ///
+    /// Gets the width
+    /// 
+    /// @spec.requires nothing.
+    /// @spec.effects nothing.
+    /// @return the width
+    public int getWidth() {
+        return WIDTH;
+    }
+
+    ///
+    /// Gets the height
+    /// 
+    /// @spec.requires nothing.
+    /// @spec.effects nothing.
+    /// @return the height
+    public int getHeight() {
+        return HEIGHT;
+    }
+
     /// Returns a copy of the tiles grid
     /// 
     /// @spec.requires nothing

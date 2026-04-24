@@ -29,22 +29,43 @@ import org.mockito.Mockito;
 @DisplayName("In the Level Service class")
 class LevelServiceTest {
 
+    /**
+     * The LevelService instance.
+     */
     @Autowired
     private LevelService levelService;
 
+    /**
+     * The Cloudinary instance.
+     */
     @MockitoBean
     private Cloudinary cloudinary;
 
+    /**
+     * The LevelRepository instance.
+     */
     @MockitoBean
     private LevelRepository levelRepository;
 
+    /**
+     * The AttemptRepository instance 
+     */
     @MockitoBean
     private AttemptRepository attemptRepository;
 
+    /**
+     * A sample Level.
+     */
     private Level sampleLevel;
 
     // Constants
+    /**
+     * A sample description.
+     */
     private static final String DESCRIPTION = "Description";
+    /**
+     * A sample level name.
+     */
     private static final String LEVEL_1 = "Level 1";
     
     // Mock Database

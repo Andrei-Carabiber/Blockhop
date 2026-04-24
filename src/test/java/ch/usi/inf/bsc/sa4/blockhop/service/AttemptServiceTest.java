@@ -27,13 +27,31 @@ import org.mockito.ArgumentMatchers;
 @DisplayName("In the AttemptService class")
 class AttemptServiceTest {
 
+    /**
+     * Sample User ID.
+     */
     private static final String USER_ID    = "user-123";
+    /**
+     * Sample Level ID.
+     */
     private static final String LEVEL_ID   = "level-abc";
+    /**
+     * Sample Creator ID.
+     */
     private static final String CREATOR_ID = "creator-456";
 
+    /**
+     * Sample start time and end time.
+     */
     private static final LocalDateTime START = LocalDateTime.of(2024, 1, 1, 10, 0, 0);
+    /**
+     * Sample end time.
+     */
     private static final LocalDateTime END   = LocalDateTime.of(2024, 1, 1, 11, 0, 0);
 
+    /**
+     * Mock repositories and services.
+     */
     private AttemptRepository attemptRepository;
     private LevelRepository levelRepository;
     private AttemptService attemptService;

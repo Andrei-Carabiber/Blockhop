@@ -13,6 +13,10 @@ import org.junit.jupiter.api.Assertions;
  */
 @DisplayName("In the Position class")
 class PositionTest { /* default */
+
+    /**
+     * Provider for the validPositions test.
+     */
     private static Stream<Arguments> validPositionsProvider(){
         return Stream.of(
             Arguments.arguments(0, 0),
@@ -21,6 +25,9 @@ class PositionTest { /* default */
         );
     }
 
+    /**
+     * Provider for the invalidPositions test.
+     */
     private static Stream<Arguments> invalidPositionsProvider(){
         return Stream.of(
             Arguments.arguments(-1, 0),

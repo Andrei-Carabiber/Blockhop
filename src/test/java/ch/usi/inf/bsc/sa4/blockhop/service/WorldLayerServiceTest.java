@@ -28,6 +28,11 @@ import org.junit.jupiter.api.Assertions;
 @DisplayName("In the WorldLayer Service class")
 class WorldLayerServiceTest {
 
+    /**
+     * Owner of the level.
+     */
+    private static final String OWNER = "owner";
+
     @Autowired
     private WorldLayerService service;
 
@@ -39,7 +44,7 @@ class WorldLayerServiceTest {
      */
     @Nested
     @DisplayName("getTileAtById")
-    class getTileAtByIdTests {
+    class GetTileAtByIdTests {
 
         @Test
         @DisplayName("returns the tile gid when the coordinates are valid")
@@ -78,15 +83,18 @@ class WorldLayerServiceTest {
      */
     @Nested
     @DisplayName("validateCoordinates")
-    class validateCoordinatesTests {
-        private static final Random random = new Random();
+    class ValidateCoordinatesTests {
+        /**
+         * Random number generator for testing.
+         */
+        private static final Random RANDOM = new Random();
 
         private static final Stream<Arguments> coordinateProvider() {
             return Stream.of(
                     Arguments.of(new Position(0, 0), true),
                     Arguments.of(new Position(WorldLayer.WIDTH - 1, WorldLayer.HEIGHT - 1), true),
                     Arguments.of(new Position(WorldLayer.WIDTH, WorldLayer.HEIGHT), false),
-                    Arguments.of(new Position(random.nextInt(256), random.nextInt(14)), true),
+                    Arguments.of(new Position(RANDOM.nextInt(256), RANDOM.nextInt(14)), true),
                     Arguments.of(new Position(WorldLayer.WIDTH, 0), false),
                     Arguments.of(new Position(0, WorldLayer.HEIGHT), false));
         }
@@ -104,7 +112,7 @@ class WorldLayerServiceTest {
      */
     @Nested
     @DisplayName("setTileAt")
-    class setTileAtTests {
+    class SetTileAtTests {
 
         @Test
         @DisplayName("returns a distinct world layer with the new gid")
@@ -143,7 +151,7 @@ class WorldLayerServiceTest {
      */
     @Nested
     @DisplayName("clearTileAt")
-    class clearTileAtTests {
+    class ClearTileAtTests {
 
         @Test
         @DisplayName("sets the tile to empty and returns a new world layer")
@@ -250,7 +258,7 @@ class WorldLayerServiceTest {
         @DisplayName("updateWorldLayerTileForLevel throws SecurityException if user is not owner")
         void updateTileNotOwner() {
 
-            final Level level = createLevel("owner");
+            final Level level = createLevel(OWNER);
             level.setPublished(false);
 
             Mockito.when(levelRepository.findById("id"))
@@ -306,7 +314,7 @@ class WorldLayerServiceTest {
         @DisplayName("getWorldLayerForLevel does not return layer if published")
         void getWorldLayerPublished() {
 
-            final Level level = createLevel("owner");
+            final Level level = createLevel(OWNER);
             level.setPublished(true);
 
             Mockito.when(levelRepository.findById("id"))
@@ -319,7 +327,7 @@ class WorldLayerServiceTest {
         @DisplayName("getWorldLayerForLevel throws if access denied")
         void getWorldLayerAccessDenied() {
 
-            final Level level = createLevel("owner");
+            final Level level = createLevel(OWNER);
             level.setPublished(false);
 
             Mockito.when(levelRepository.findById("id"))
@@ -360,7 +368,7 @@ class WorldLayerServiceTest {
         @DisplayName("clearWorldLayerTileForLevel throws IllegalStateException if not owner")
         void clearTileNotOwner() {
 
-            final Level level = createLevel("owner");
+            final Level level = createLevel(OWNER);
 
             Mockito.when(levelRepository.findById("id"))
                     .thenReturn(java.util.Optional.of(level));

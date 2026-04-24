@@ -16,6 +16,11 @@ import org.junit.jupiter.api.Assertions;
 @DisplayName("In the ClearCondition class")
 class ClearConditionTest { /* default */
 
+    /**
+     * The ClearCondition object to get MAX_ENEMIES_TARGET.
+     */
+    private final ClearCondition clearCondition = new ClearCondition();
+
     @Test
     @DisplayName("Mock test to prevent 0 tests warning when class only has nested tests")
     void mockTest() {
@@ -76,7 +81,7 @@ class ClearConditionTest { /* default */
         @DisplayName("Test for Target Valid Boundary")
         void testEnemyTargetValidBoundary() {
             // Testing the exact maximum allowed boundary (100)
-            Assertions.assertDoesNotThrow(() -> new ClearCondition(ClearConditionType.KILL_SLIMES, ClearCondition.MAX_ENEMIES_TARGET),
+            Assertions.assertDoesNotThrow(() -> new ClearCondition(ClearConditionType.KILL_SLIMES, clearCondition.getMaxEnemyTarget()),
                     "Constructor should accept the exact maximum allowed enemy target.");
         }
 
@@ -90,7 +95,7 @@ class ClearConditionTest { /* default */
                     final IllegalArgumentException exceptionBoundary = Assertions.assertThrows(
                             IllegalArgumentException.class,
                             () -> {
-                                ClearCondition _ = new ClearCondition(ClearConditionType.KILL_SLIMES, ClearCondition.MAX_ENEMIES_TARGET + 1);
+                                ClearCondition _ = new ClearCondition(ClearConditionType.KILL_SLIMES, clearCondition.getMaxEnemyTarget() + 1);
                             } 
                     );
                
