@@ -44,28 +44,21 @@ public class SecurityConfiguration {
      * @throws Exception if an error occurs while configuring security
      */
     @Bean
-    public SecurityFilterChain filterChain(final HttpSecurity http) throws Exception {
-        try {
-            http.cors(Customizer.withDefaults())
-                    // CSRF disabled because this backend serves a stateless API
-                    .csrf(csrf -> csrf.disable())
-                    .authorizeHttpRequests(auth -> auth
-                            .requestMatchers("/me/**").authenticated()
-                            .anyRequest().authenticated())
-                    .exceptionHandling(ex -> ex
-                            .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
-                    .oauth2Login(oauth2 -> oauth2
-                            .defaultSuccessUrl("http://localhost:3000/", true))
-                    .logout(logout -> logout
-                            .deleteCookies("JSESSIONID")
-                            .logoutSuccessHandler(
-                                    (request, response, authentication) -> response.setStatus(HttpStatus.OK.value())));
-
-            return http.build();
-
-        } catch (Exception e) {
-            throw new IllegalStateException("Failed to configure security filter chain", e);
-        }
+    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+        return http
+                .cors(Customizer.withDefaults())
+                .csrf(csrf -> csrf.disable())
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/me/**").authenticated()
+                        .anyRequest().authenticated())
+                .exceptionHandling(ex -> ex
+                        .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
+                .oauth2Login(oauth2 -> oauth2
+                        .defaultSuccessUrl("http://localhost:3000/", true))
+                .logout(logout -> logout
+                        .deleteCookies("JSESSIONID")
+                        .logoutSuccessHandler((req, res, auth) -> res.setStatus(HttpStatus.OK.value())))
+                .build();
     }
 
     /**
