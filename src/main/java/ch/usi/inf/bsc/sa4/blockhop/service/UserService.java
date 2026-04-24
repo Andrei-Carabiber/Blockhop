@@ -17,6 +17,7 @@ import ch.usi.inf.bsc.sa4.blockhop.repository.UserRepository;
 /// Service for managing and manipulating users
 /// provides functionalities to add and retrieve users
 /// @author  Matteo Garzon
+/// troubleshooting
 ///
 @Service
 public class UserService {
