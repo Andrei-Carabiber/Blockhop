@@ -31,7 +31,7 @@ class WorldLayerServiceTest {
      /**
      * The layer to get the width and height.
      */
-    private static final WorldLayer worldLayer = new WorldLayer();
+    private static final WorldLayer WORLD_LAYER = new WorldLayer();
 
     /**
      * Owner of the level.
@@ -97,11 +97,11 @@ class WorldLayerServiceTest {
         private static Stream<Arguments> coordinateProvider() {
             return Stream.of(
                     Arguments.of(new Position(0, 0), Boolean.TRUE),
-                    Arguments.of(new Position(worldLayer.getWidth() - 1, worldLayer.getHeight() - 1), Boolean.TRUE),
-                    Arguments.of(new Position(worldLayer.getWidth(), worldLayer.getHeight()), Boolean.FALSE),
+                    Arguments.of(new Position(WORLD_LAYER.getWidth() - 1, WORLD_LAYER.getHeight() - 1), Boolean.TRUE),
+                    Arguments.of(new Position(WORLD_LAYER.getWidth(), WORLD_LAYER.getHeight()), Boolean.FALSE),
                     Arguments.of(new Position(RANDOM.nextInt(256), RANDOM.nextInt(14)), Boolean.TRUE),
-                    Arguments.of(new Position(worldLayer.getWidth(), 0), Boolean.FALSE),
-                    Arguments.of(new Position(0, worldLayer.getHeight()), Boolean.FALSE));
+                    Arguments.of(new Position(WORLD_LAYER.getWidth(), 0), Boolean.FALSE),
+                    Arguments.of(new Position(0, WORLD_LAYER.getHeight()), Boolean.FALSE));
         }
 
         @ParameterizedTest(name = "validateCoordinates({0}) should return {1}")
@@ -281,7 +281,7 @@ class WorldLayerServiceTest {
             Mockito.when(levelRepository.findById("id"))
                     .thenReturn(java.util.Optional.of(level));
 
-            Position invalid = new Position(worldLayer.getWidth(), worldLayer.getHeight());
+            final Position invalid = new Position(WORLD_LAYER.getWidth(), WORLD_LAYER.getHeight());
 
             Assertions.assertThrows(IllegalArgumentException.class, () ->
                     service.updateWorldLayerTileForLevel("id", "user", invalid, 1));

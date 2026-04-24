@@ -192,10 +192,10 @@ class AttemptServiceTest {
 
             final Attempt result = attemptService.completeAttempt(ATTEMPT_1, unpublishedLevelByCreator, END, true, 0, 0, 3, 0);
 
-            Mockito.verify(unpublishedLevelByCreator).setNeedsRecompletionBeforePublish(false);
-            Mockito.verify(levelRepository).save(unpublishedLevelByCreator);
             
             Assertions.assertAll(
+                () -> Mockito.verify(unpublishedLevelByCreator).setNeedsRecompletionBeforePublish(false),
+                () -> Mockito.verify(levelRepository).save(unpublishedLevelByCreator),
                 () -> Assertions.assertTrue(result.isCompleted()),
                 () -> Assertions.assertEquals(Optional.of(END), result.getEndedAt())
             );
