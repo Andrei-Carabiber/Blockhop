@@ -9,8 +9,8 @@ import org.junit.jupiter.api.Assertions;
 class UserTest { /* default */
 
     private static final String ABC123_SWITCH_ID = "abc123";
-    private static final User MARIO_USER = new User(ABC123_SWITCH_ID, "mario");
     private static final String MARIO_NAME = "mario";
+    private static final User MARIO_USER = new User(ABC123_SWITCH_ID, "mario");
 
     
     /// Tests that the constructor correctly creates a user with valid values
@@ -47,7 +47,7 @@ class UserTest { /* default */
     @Test
     @DisplayName("setUsername updates username for valid input")
     void setUsernameUpdatesUsername() {
-        final User user = MARIO_USER;
+        final User user = new User("abc123", "mario");
 
         user.setUsername("luigi");
 
