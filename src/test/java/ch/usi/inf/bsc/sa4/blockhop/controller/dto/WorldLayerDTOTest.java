@@ -8,17 +8,7 @@ import org.junit.jupiter.api.Assertions;
 
 /// Tests for the WorldLayerDTO class.
 @DisplayName("In the WorldLayerDTO class")
-class WorldLayerDTOTest {
-
-    /// Default constructor.
-    ///
-    /// @spec.requires nothing
-    /// @spec.modifies this
-    /// @spec.effects creates a new WorldLayerDTOTest instance
-    ///
-    WorldLayerDTOTest() {
-        // required by SonarQube: each class must declare at least one constructor
-    }
+/* default */ class WorldLayerDTOTest {
 
     /// Shared tile grid used across tests.
     private int[][] tiles;
@@ -31,7 +21,7 @@ class WorldLayerDTOTest {
     /// Tests for the equals method.
     @Nested
     @DisplayName("equals()")
-    class EqualsTest {
+    /* default */ class EqualsTest {
 
         @Test
         @DisplayName("returns true when comparing object to itself")
@@ -80,7 +70,7 @@ class WorldLayerDTOTest {
     /// Tests for the hashCode method.
     @Nested
     @DisplayName("hashCode()")
-    class HashCodeTest {
+    /* default */ class HashCodeTest {
 
         @Test
         @DisplayName("hash code is consistent across equal objects")
@@ -108,7 +98,7 @@ class WorldLayerDTOTest {
     /// Tests for the toString method.
     @Nested
     @DisplayName("toString()")
-    class ToStringTest {
+    /* default */ class ToStringTest {
 
         @Test
         @DisplayName("contains class name")

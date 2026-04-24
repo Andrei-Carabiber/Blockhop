@@ -8,8 +8,8 @@ import java.util.Objects;
 /// @spec.modifies nothing
 /// @spec.effects provides tile coordinate for delete operations
 ///
-
 public class WorldTileDeleteDTO {
+
     private int x;
     private int y;
 
@@ -24,14 +24,13 @@ public class WorldTileDeleteDTO {
         this.y = 0;
     }
 
-
     /// Constructor with specific coordinates.
     ///
     /// @param x the x-coordinate of the tile
     /// @param y the y-coordinate of the tile
     /// @spec.requires x and y are integers
     /// @spec.modifies this
-    /// @spec.effects effects initializes the DTO with the given coordinates
+    /// @spec.effects initializes the DTO with the given coordinates
     ///
     public WorldTileDeleteDTO(int x, int y) {
         this.x = x;
@@ -45,7 +44,6 @@ public class WorldTileDeleteDTO {
     /// @spec.effects returns the x coordinate of the tile to delete
     /// @return the x coordinate
     ///
-
     public int getX() {
         return x;
     }
@@ -60,7 +58,6 @@ public class WorldTileDeleteDTO {
     public void setX(int x) {
         this.x = x;
     }
-
 
     /// Returns the y coordinate.
     ///
@@ -105,10 +102,16 @@ public class WorldTileDeleteDTO {
     /// @return true if equal, false otherwise
     ///
     @Override
-    public boolean equals(Object obj) {
-        if (this == obj) return true;
-        if (!(obj instanceof WorldTileDeleteDTO other)) return false;
-        return this.x == other.x && this.y == other.y;
+    public boolean equals(final Object obj) {
+        final boolean result;
+        if (this == obj) {
+            result = true;
+        } else if (!(obj instanceof WorldTileDeleteDTO other)) {
+            result = false;
+        } else {
+            result = this.x == other.x && this.y == other.y;
+        }
+        return result;
     }
 
     /// Returns a hash code based on x and y.
