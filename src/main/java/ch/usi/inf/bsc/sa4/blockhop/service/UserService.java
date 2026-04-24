@@ -14,14 +14,27 @@ import ch.usi.inf.bsc.sa4.blockhop.repository.AttemptRepository;
 import ch.usi.inf.bsc.sa4.blockhop.repository.LevelRepository;
 import ch.usi.inf.bsc.sa4.blockhop.repository.UserRepository;
 
+/// Service for managing and manipulating users
+/// provides functionalities to add and retrieve users
+/// @author  Matteo Garzon
+///
 @Service
 public class UserService {
 
+    /// repository for operations on users
     private final UserRepository userRepository;
+    /// repository for operations on attempts
     private final AttemptRepository attemptRepository;
+    /// repository for operations on level
     private final LevelRepository levelRepository;
 
-    public UserService(UserRepository userRepository, AttemptRepository attemptRepository, LevelRepository levelRepository) {
+
+    /// Constructs an ObjectLayerService with the required dependencies.
+    ///
+    /// @param userRepository the repository for user data
+    /// @param attemptRepository the repository for attempt data
+    /// @param levelRepository the repository for level data
+    public UserService(final UserRepository userRepository, final AttemptRepository attemptRepository, final LevelRepository levelRepository) {
         this.userRepository = userRepository;
         this.attemptRepository = attemptRepository;
         this.levelRepository = levelRepository;
@@ -31,20 +44,17 @@ public class UserService {
     ///
     /// @spec.requires switchId and username must not be null
     /// @spec.modifies the database if a new user is created
-    /// @spec.effects retrieves an existing user by switchId or creates a new user if not found
+    /// @spec.effects retrieves existing user by switchId or creates new user
     /// @param switchId the Switch authentication ID of the user
     /// @param username the username of the user
     /// @return the user object
     ///
-    public User getOrCreateUserAfterLogin(String switchId, String username) {
-        Optional<User> userOptional = userRepository.findById(switchId);
+    public User getOrCreateUserAfterLogin(final String switchId, final String username) {
+        final Optional<User> userOptional = userRepository.findById(switchId);
 
-        if (userOptional.isPresent()) {
-            return userOptional.get();
-        }
-
-        User newUser = new User(switchId, username);
-        return userRepository.save(newUser);
+        User toSave = userOptional.orElseGet(() -> new User(switchId, username));
+        
+        return userRepository.save(toSave);
     }
 
     /// Returns the profile information of the authenticated user.
