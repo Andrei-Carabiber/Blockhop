@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.*;
 /// @spec.effects verifies the behaviour of WorldTileDeleteDTO
 ///
 @DisplayName("In the WorldTileDeleteDTO class")
-public class WorldTileDeleteDTOTest {
+class WorldTileDeleteDTOTest {
 
     @Test
     @DisplayName("default constructor creates a DTO with x equal to 0")
