@@ -35,6 +35,7 @@ import static org.mockito.Mockito.when;
 ///
 @SpringBootTest
 @DisplayName("The LevelMapper")
+
 class LevelMapperTest {
 
     /// The LevelMapper under test.
@@ -56,13 +57,13 @@ class LevelMapperTest {
     private ClearCondition mockClearCondition;
 
     /// The creator switch ID used across tests.
-    private static /* default */ final String CREATOR_ID = "creator-123";
+    private static final String CREATOR_ID = "creator-123";
 
     /// The plain username used across tests.
-    private static /* default */ final String USERNAME = "shasvi";
+    private static final String USERNAME = "shasvi";
 
     /// The email used across tests.
-    private static /* default */ final String EMAIL = "shasvi@example.com";
+    private static  final String EMAIL = "shasvi@example.com";
 
     ///
     /// Sets up the test fixtures before each test.
