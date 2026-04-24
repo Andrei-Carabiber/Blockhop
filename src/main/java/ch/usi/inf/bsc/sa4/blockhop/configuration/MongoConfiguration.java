@@ -1,6 +1,9 @@
 package ch.usi.inf.bsc.sa4.blockhop.configuration;
 
-import ch.usi.inf.bsc.sa4.blockhop.model.*;
+import ch.usi.inf.bsc.sa4.blockhop.model.ObjectLayer;
+import ch.usi.inf.bsc.sa4.blockhop.model.ObjectType;
+import ch.usi.inf.bsc.sa4.blockhop.model.PlacedObject;
+import ch.usi.inf.bsc.sa4.blockhop.model.Position;
 import org.bson.Document;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -13,6 +16,7 @@ import java.util.*;
 
 @Configuration
 public class MongoConfiguration {
+
 
     /**
      * Registers custom MongoDB converters for ObjectLayer serialization.
@@ -52,7 +56,7 @@ public class MongoConfiguration {
         }
     }
 
-    /**
+     /**
      * Converts MongoDB Document back to an ObjectLayer.
      */
     @ReadingConverter
@@ -63,28 +67,37 @@ public class MongoConfiguration {
 
             final Map<Position, PlacedObject> objects = new HashMap<>();
 
-            if (source != null) {
-                final Object objectsRaw = source.get("objects");
+            if (source == null) {
+                return new ObjectLayer(objects);
+            }
 
-                if (objectsRaw instanceof Document objectsDoc) {
+            final Object objectsRaw = source.get("objects");
 
-                    for (final Map.Entry<String, Object> entry : objectsDoc.entrySet()) {
+            if (!(objectsRaw instanceof Document objectsDoc)) {
+                return new ObjectLayer(objects);
+            }
 
-                        try {
-                            final Position pos = parsePositionKey(entry.getKey());
+            for (final Map.Entry<String, Object> entry : objectsDoc.entrySet()) {
 
-                            if (entry.getValue() instanceof Document objDoc) {
+                final Object value = entry.getValue();
+                if (!(value instanceof Document objDoc)) {
+                    continue;
+                }
 
-                                final ObjectType type = ObjectType.valueOf(objDoc.getString("type"));
-                                final ObjectType content = ObjectType.valueOf(objDoc.getString("content"));
+                try {
+                    final Position pos = parsePositionKey(entry.getKey());
 
-                                objects.put(pos, new PlacedObject(type, content));
-                            }
+                    
 
-                        } catch (IllegalArgumentException e) {
-                            // skip malformed entries safely
-                        }
-                    }
+                    final ObjectType type = ObjectType.valueOf(objDoc.getString("type"));
+                    final ObjectType content = ObjectType.valueOf(objDoc.getString("content"));
+
+                    objects.put(pos, new PlacedObject(type, content));
+
+
+                } catch (IllegalArgumentException e) {
+                    // malformed entry ignored
+
                 }
             }
 

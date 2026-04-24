@@ -20,7 +20,8 @@ import org.springframework.security.config.Customizer;
  * Security configuration for the Blockhop application.
  *
  * This class configures Spring Security with OAuth2 login and CORS support.
- * It defines authorization rules for API endpoints and establishes CORS policies
+ * It defines authorization rules for API endpoints and establishes CORS
+ * policies
  * to allow cross-origin requests from the frontend application.
  *
  */
@@ -28,7 +29,7 @@ import org.springframework.security.config.Customizer;
 @EnableWebSecurity
 public class SecurityConfiguration {
 
-/**
+    /**
      * Configures the security filter chain for HTTP requests.
      *
      * Authorization rules:
@@ -43,29 +44,31 @@ public class SecurityConfiguration {
      * @throws Exception if an error occurs while configuring security
      */
     @Bean
-    public SecurityFilterChain filterChain(final HttpSecurity http) throws Exception {
+    public SecurityFilterChain filterChain(final HttpSecurity http) {
+        try {
+            http.cors(Customizer.withDefaults())
+                    // CSRF disabled because this backend serves a stateless API
+                    .csrf(csrf -> csrf.disable())
+                    .authorizeHttpRequests(auth -> auth
+                            .requestMatchers("/me/**").authenticated()
+                            .anyRequest().authenticated())
+                    .exceptionHandling(ex -> ex
+                            .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
+                    .oauth2Login(oauth2 -> oauth2
+                            .defaultSuccessUrl("http://localhost:3000/", true))
+                    .logout(logout -> logout
+                            .deleteCookies("JSESSIONID")
+                            .logoutSuccessHandler(
+                                    (request, response, authentication) -> response.setStatus(HttpStatus.OK.value())));
 
-        http.cors(Customizer.withDefaults())
-            // CSRF disabled because this backend serves a stateless API
-            .csrf(csrf -> csrf.disable())
-            .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/me/**").authenticated()
-                .anyRequest().authenticated())
-            .exceptionHandling(ex -> ex
-                .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
-            .oauth2Login(oauth2 -> oauth2
-                .defaultSuccessUrl("http://localhost:3000/", true))
-            .logout(logout -> logout
-                .deleteCookies("JSESSIONID")
-                .logoutSuccessHandler((request, response, authentication) ->
-                    response.setStatus(HttpStatus.OK.value())
-                )
-            );
+            return http.build();
 
-        return http.build();
+        } catch (Exception e) {
+            throw new IllegalStateException("Failed to configure security filter chain", e);
+        }
     }
 
- /**
+    /**
      * Configures CORS (Cross-Origin Resource Sharing) settings.
      *
      * CORS is enabled for all endpoints (/**, allowing requests from:
