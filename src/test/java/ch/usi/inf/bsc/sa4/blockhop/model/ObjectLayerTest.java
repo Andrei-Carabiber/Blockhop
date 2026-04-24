@@ -12,11 +12,8 @@ import java.util.NoSuchElementException;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Stream;
 
-import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.Assertions;
 
-/**
- * Test class for the ObjectLayer model class.
- */
 @DisplayName("In the ObjectLayer class")
 class ObjectLayerTest { /* default */
 
@@ -24,7 +21,7 @@ class ObjectLayerTest { /* default */
     @DisplayName("Mock test to prevent 0 tests warning when class only has nested tests")
     void mockTest() {
         // This test ensures the class is not considered to have zero tests
-        assertNotNull(new Object(), "Mock test to prevent 0 tests warning");
+        Assertions.assertNotNull(new Object(), "Mock test to prevent 0 tests warning");
     }
 
     /**
@@ -39,14 +36,14 @@ class ObjectLayerTest { /* default */
         void testObjectLayerEmpty() {
             ObjectLayer objectLayer = new ObjectLayer();
 
-            assertTrue(objectLayer.getObjects().isEmpty());
+            Assertions.assertTrue(objectLayer.getObjects().isEmpty());
         }
 
         /**
          * Provide test data for the ObjectLayer(Map<Position, 
          * PlacedObject> objects) constructor
          */
-        static Stream<Arguments> mapConstructorTestProvider() { /* default */
+        private static Stream<Arguments> mapConstructorTestProvider() {
             return Stream.of(
                     Arguments.of(new Position(0,0),
                             new Position(1,0),
@@ -74,11 +71,11 @@ class ObjectLayerTest { /* default */
 
             final ObjectLayer objectLayer = new ObjectLayer(objects);
 
-            assertAll(
-                () -> assertFalse(objectLayer.getObjects().isEmpty()),
-                () -> assertEquals(objects, objectLayer.getObjects()),
-                () -> assertEquals(placedObject, objectLayer.getObjects().get(position)),
-                () -> assertEquals(placedObject2, objectLayer.getObjects().get(position2))
+            Assertions.assertAll(
+                () -> Assertions.assertFalse(objectLayer.getObjects().isEmpty()),
+                () -> Assertions.assertEquals(objects, objectLayer.getObjects()),
+                () -> Assertions.assertEquals(placedObject, objectLayer.getObjects().get(position)),
+                () -> Assertions.assertEquals(placedObject2, objectLayer.getObjects().get(position2))
             );
         }
 
@@ -99,18 +96,18 @@ class ObjectLayerTest { /* default */
             final PlacedObject originalPlacedObject = originalObjects.values().iterator().next();
             final PlacedObject copiedPlacedObject = copiedObjects.values().iterator().next();
 
-            assertAll(
-                () -> assertEquals(original, copy),
-                () -> assertNotSame(original, copy),
+            Assertions.assertAll(
+                () -> Assertions.assertEquals(original, copy),
+                () -> Assertions.assertNotSame(original, copy),
     
-                () -> assertEquals(originalObjects, copiedObjects),
-                () -> assertNotSame(originalObjects, copiedObjects),
+                () -> Assertions.assertEquals(originalObjects, copiedObjects),
+                () -> Assertions.assertNotSame(originalObjects, copiedObjects),
     
-                () -> assertEquals(originalPosition, copiedPosition),
-                () -> assertNotSame(originalPosition, copiedPosition),
+                () -> Assertions.assertEquals(originalPosition, copiedPosition),
+                () -> Assertions.assertNotSame(originalPosition, copiedPosition),
                 
-                () -> assertEquals(originalPlacedObject, copiedPlacedObject),
-                () -> assertNotSame(originalPlacedObject, copiedPlacedObject)
+                () -> Assertions.assertEquals(originalPlacedObject, copiedPlacedObject),
+                () -> Assertions.assertNotSame(originalPlacedObject, copiedPlacedObject)
             );
         }
     }
@@ -133,11 +130,11 @@ class ObjectLayerTest { /* default */
 
             final Map<Position, PlacedObject> gotObjects = objectLayer.getObjects();
             
-            assertAll(
-                () -> assertEquals(objects, gotObjects),
+            Assertions.assertAll(
+                () -> Assertions.assertEquals(objects, gotObjects),
                 () -> {
                     objects.clear();
-                    assertFalse(objectLayer.getObjects().isEmpty());
+                    Assertions.assertFalse(objectLayer.getObjects().isEmpty());
                 }
             );
 
@@ -154,20 +151,20 @@ class ObjectLayerTest { /* default */
             final Position copiedPosition = result.keySet().iterator().next();
             final PlacedObject copiedPlacedObject = result.values().iterator().next();
             
-            assertAll(
-                () -> assertEquals(objects, result),
-                () -> assertNotSame(objects, result),
-                () -> assertEquals(position, copiedPosition),
-                () -> assertNotSame(position, copiedPosition),
-                () -> assertEquals(placedObject, copiedPlacedObject),
-                () -> assertNotSame(placedObject, copiedPlacedObject)
+            Assertions.assertAll(
+                () -> Assertions.assertEquals(objects, result),
+                () -> Assertions.assertNotSame(objects, result),
+                () -> Assertions.assertEquals(position, copiedPosition),
+                () -> Assertions.assertNotSame(position, copiedPosition),
+                () -> Assertions.assertEquals(placedObject, copiedPlacedObject),
+                () -> Assertions.assertNotSame(placedObject, copiedPlacedObject)
             );
         }
 
         /**
          * Provide test data for the getObjectAt() method.
          */
-        static Stream<Arguments> getObjectAtTestProvider() { /* default */
+        private static Stream<Arguments> getObjectAtTestProvider() {
             return Stream.of(
                 Arguments.of(
                     new ObjectLayer(Map.of(
@@ -184,7 +181,7 @@ class ObjectLayerTest { /* default */
         @MethodSource("getObjectAtTestProvider")
         void testGetObjectAt(final ObjectLayer objectLayer, final Position position, final PlacedObject expectedResult) {
             final PlacedObject result = objectLayer.getObjectAt(position);
-            assertEquals(expectedResult, result);
+            Assertions.assertEquals(expectedResult, result);
         }
 
         @Test
@@ -196,16 +193,16 @@ class ObjectLayerTest { /* default */
 
             final PlacedObject result = objectLayer.getObjectAt(position);
 
-            assertAll(
-                () -> assertEquals(originalObject, result),
-                () -> assertNotSame(originalObject, result)
+            Assertions.assertAll(
+                () -> Assertions.assertEquals(originalObject, result),
+                () -> Assertions.assertNotSame(originalObject, result)
             );
         }
 
         /**
          * Provide test data for the testGetObjectAtInvalidPosition test.
          */
-        static Stream<Arguments> getObjectAtInvalidProvider() { /* default */
+        private static Stream<Arguments> getObjectAtInvalidProvider() {
             return Stream.of(
                 Arguments.of(new ObjectLayer(Map.of()), new Position(1, 1)),
                 Arguments.of(
@@ -220,7 +217,7 @@ class ObjectLayerTest { /* default */
         @ParameterizedTest(name = "getObjectAt(Position {1}) should throw an NoSuchElementException")
         @MethodSource("getObjectAtInvalidProvider")
         void testGetObjectAtInvalidPosition(final ObjectLayer objectLayer, final Position position) {
-            assertThrows(NoSuchElementException.class, () -> objectLayer.getObjectAt(position));
+            Assertions.assertThrows(NoSuchElementException.class, () -> objectLayer.getObjectAt(position));
         }
     }
 
@@ -234,7 +231,7 @@ class ObjectLayerTest { /* default */
         /**
          * Provide test data for the equals() method.
          */
-        static Stream<Arguments> equalsTestProvider() { /* default */
+        private static Stream<Arguments> equalsTestProvider() {
             final ObjectLayer objectLayer = new ObjectLayer();
 
             return Stream.of(
@@ -272,7 +269,7 @@ class ObjectLayerTest { /* default */
         @ParameterizedTest(name = "calling equals(Object {1}) on {0} should return {2}")
         @MethodSource("equalsTestProvider")
         void testEquals(final ObjectLayer objectLayer, final Object object, final boolean expected) {
-            assertEquals(expected, objectLayer.equals(object));
+            Assertions.assertEquals(expected, objectLayer.equals(object));
         }
 
 
@@ -286,10 +283,10 @@ class ObjectLayerTest { /* default */
 
             final String result = objectLayer.toString();
 
-            assertAll(
-                () -> assertTrue(result.startsWith("ObjectLayer{objects=")),
-                () ->  assertTrue(result.contains("Position{x=1, y=1}=PlacedObject{type=BOX, content=COIN_SILVER}")),
-                () ->  assertTrue(result.contains("Position{x=1, y=2}=PlacedObject{type=BOX, content=COIN_GOLD}"))
+            Assertions.assertAll(
+                () -> Assertions.assertTrue(result.startsWith("ObjectLayer{objects=")),
+                () ->  Assertions.assertTrue(result.contains("Position{x=1, y=1}=PlacedObject{type=BOX, content=COIN_SILVER}")),
+                () ->  Assertions.assertTrue(result.contains("Position{x=1, y=2}=PlacedObject{type=BOX, content=COIN_GOLD}"))
             );
         }
 
@@ -304,9 +301,9 @@ class ObjectLayerTest { /* default */
             final ObjectLayer objectLayer = new ObjectLayer(objects);
             final ObjectLayer objectLayer2 = new ObjectLayer(objects);
 
-            assertAll(
-                () -> assertEquals(objectLayer, objectLayer2),
-                () -> assertEquals(objectLayer.hashCode(), objectLayer2.hashCode())
+            Assertions.assertAll(
+                () -> Assertions.assertEquals(objectLayer, objectLayer2),
+                () -> Assertions.assertEquals(objectLayer.hashCode(), objectLayer2.hashCode())
             );
         }
     }

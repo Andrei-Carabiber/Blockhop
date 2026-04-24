@@ -19,13 +19,10 @@ import java.util.NoSuchElementException;
 import java.util.Random;
 import java.util.stream.Stream;
 
-import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.Assertions;
 
-/**
- * Test class for the WorldLayerService class.
- */
 @SpringBootTest(classes = WorldLayerService.class)
-@DisplayName("The WorldLayer Service")
+@DisplayName("In the WorldLayer Service class")
 class WorldLayerServiceTest {
 
     @Autowired
@@ -52,7 +49,7 @@ class WorldLayerServiceTest {
 
             final int result = service.getTileAt(world, pos);
 
-            assertEquals(7, result);
+            Assertions.assertEquals(7, result);
 
         }
 
@@ -63,11 +60,11 @@ class WorldLayerServiceTest {
             final WorldLayer world = new WorldLayer();
             final Position pos = new Position(WorldLayer.WIDTH, WorldLayer.HEIGHT);
 
-            IllegalArgumentException exception = assertThrows(
+            IllegalArgumentException exception = Assertions.assertThrows(
                     IllegalArgumentException.class,
                     () -> service.getTileAt(world, pos));
 
-            assertEquals("Position " + pos + " is outside the map boundaries.", exception.getMessage());
+            Assertions.assertEquals("Position " + pos + " is outside the map boundaries.", exception.getMessage());
 
         }
 
@@ -79,7 +76,7 @@ class WorldLayerServiceTest {
     @Nested
     @DisplayName("validateCoordinates")
     class validateCoordinatesTests {
-        static final Random random = new Random();
+        private static final Random random = new Random();
 
         static final Stream<Arguments> coordinateProvider() {
             return Stream.of(
@@ -94,7 +91,7 @@ class WorldLayerServiceTest {
         @ParameterizedTest(name = "validateCoordinates({0}) should return {1}")
         @MethodSource("coordinateProvider")
         void testValidateCoordinates(final Position pos, final boolean expected) {
-            assertEquals(expected, service.validateCoordinates(pos));
+            Assertions.assertEquals(expected, service.validateCoordinates(pos));
         }
 
     }
@@ -114,10 +111,10 @@ class WorldLayerServiceTest {
 
             final WorldLayer updated = service.setTileAt(world, pos, 9);
 
-            assertAll(
-                () -> assertNotSame(world, updated),
-                () -> assertEquals(9, updated.getTile(4, 4)),
-                () -> assertEquals(0, world.getTile(4, 4))
+            Assertions.assertAll(
+                () -> Assertions.assertNotSame(world, updated),
+                () -> Assertions.assertEquals(9, updated.getTile(4, 4)),
+                () -> Assertions.assertEquals(0, world.getTile(4, 4))
             );
 
         }
@@ -129,11 +126,11 @@ class WorldLayerServiceTest {
             final Position pos = new Position(WorldLayer.WIDTH, WorldLayer.HEIGHT);
             final int gid = 14;
 
-            final IllegalArgumentException exception = assertThrows(
+            final IllegalArgumentException exception = Assertions.assertThrows(
                     IllegalArgumentException.class,
                     () -> service.setTileAt(world, pos, gid));
 
-            assertEquals("Position " + pos + " is outside the map boundaries.", exception.getMessage());
+            Assertions.assertEquals("Position " + pos + " is outside the map boundaries.", exception.getMessage());
 
         }
     }
@@ -155,10 +152,10 @@ class WorldLayerServiceTest {
 
             final WorldLayer cleared = service.clearTileAt(world, pos);
 
-            assertAll(
-                () -> assertNotSame(world, cleared),
-                () -> assertEquals(0, cleared.getTile(3, 3)),
-                () -> assertEquals(5, world.getTile(3, 3))
+            Assertions.assertAll(
+                () -> Assertions.assertNotSame(world, cleared),
+                () -> Assertions.assertEquals(0, cleared.getTile(3, 3)),
+                () -> Assertions.assertEquals(5, world.getTile(3, 3))
             );
 
         }
@@ -169,11 +166,11 @@ class WorldLayerServiceTest {
             final WorldLayer world = new WorldLayer();
             final Position pos = new Position(WorldLayer.WIDTH, WorldLayer.HEIGHT);
 
-            final IllegalArgumentException exception = assertThrows(
+            final IllegalArgumentException exception = Assertions.assertThrows(
                     IllegalArgumentException.class,
                     () -> service.clearTileAt(world, pos));
 
-            assertEquals("Position " + pos + " is outside the map boundaries.", exception.getMessage());
+            Assertions.assertEquals("Position " + pos + " is outside the map boundaries.", exception.getMessage());
 
         }
     }
@@ -213,9 +210,9 @@ class WorldLayerServiceTest {
 
             final WorldLayer result = service.updateWorldLayerTileForLevel(levelId, userId, pos, gid);
 
-            assertAll(
-                () -> assertEquals(gid, result.getTile(1, 1)),
-                () -> assertTrue(level.needsRecompletionBeforePublish())
+            Assertions.assertAll(
+                () -> Assertions.assertEquals(gid, result.getTile(1, 1)),
+                () -> Assertions.assertTrue(level.needsRecompletionBeforePublish())
             );
 
             Mockito.verify(levelRepository).save(level);
@@ -228,7 +225,7 @@ class WorldLayerServiceTest {
             Mockito.when(levelRepository.findById("missing"))
                     .thenReturn(java.util.Optional.empty());
 
-            assertThrows(NoSuchElementException.class, () ->
+            Assertions.assertThrows(NoSuchElementException.class, () ->
                     service.updateWorldLayerTileForLevel("missing", "user", new Position(0, 0), 1));
         }
 
@@ -242,7 +239,7 @@ class WorldLayerServiceTest {
             Mockito.when(levelRepository.findById("id"))
                     .thenReturn(java.util.Optional.of(level));
 
-            assertThrows(IllegalStateException.class, () ->
+            Assertions.assertThrows(IllegalStateException.class, () ->
                     service.updateWorldLayerTileForLevel("id", "user", new Position(0, 0), 1));
         }
 
@@ -256,7 +253,7 @@ class WorldLayerServiceTest {
             Mockito.when(levelRepository.findById("id"))
                     .thenReturn(java.util.Optional.of(level));
 
-            assertThrows(SecurityException.class, () ->
+            Assertions.assertThrows(SecurityException.class, () ->
                     service.updateWorldLayerTileForLevel("id", "otherUser", new Position(0, 0), 1));
         }
 
@@ -271,7 +268,7 @@ class WorldLayerServiceTest {
 
             Position invalid = new Position(WorldLayer.WIDTH, WorldLayer.HEIGHT);
 
-            assertThrows(IllegalArgumentException.class, () ->
+            Assertions.assertThrows(IllegalArgumentException.class, () ->
                     service.updateWorldLayerTileForLevel("id", "user", invalid, 1));
         }
 
@@ -284,7 +281,7 @@ class WorldLayerServiceTest {
             Mockito.when(levelRepository.findById("id"))
                     .thenReturn(java.util.Optional.of(level));
 
-            assertThrows(IllegalArgumentException.class, () ->
+            Assertions.assertThrows(IllegalArgumentException.class, () ->
                     service.updateWorldLayerTileForLevel("id", "user", new Position(0, 0), 60));
         }
 
@@ -299,7 +296,7 @@ class WorldLayerServiceTest {
 
             final WorldLayer result = service.getWorldLayerForLevel("id", "user");
 
-            assertNotNull(result);
+            Assertions.assertNotNull(result);
         }
 
         @Test
@@ -312,7 +309,7 @@ class WorldLayerServiceTest {
             Mockito.when(levelRepository.findById("id"))
                     .thenReturn(java.util.Optional.of(level));
 
-            assertThrows(IllegalStateException.class, () -> service.getWorldLayerForLevel("id", "otherUser"));
+            Assertions.assertThrows(IllegalStateException.class, () -> service.getWorldLayerForLevel("id", "otherUser"));
         }
 
         @Test
@@ -325,7 +322,7 @@ class WorldLayerServiceTest {
             Mockito.when(levelRepository.findById("id"))
                     .thenReturn(java.util.Optional.of(level));
 
-            assertThrows(SecurityException.class, () ->
+            Assertions.assertThrows(SecurityException.class, () ->
                     service.getWorldLayerForLevel("id", "otherUser"));
         }
 
@@ -348,9 +345,9 @@ class WorldLayerServiceTest {
 
             final WorldLayer updated = level.getWorldLayer();
 
-            assertAll(
-                () -> assertEquals(0, updated.getTile(2, 2)),
-                () -> assertTrue(level.needsRecompletionBeforePublish())
+            Assertions.assertAll(
+                () -> Assertions.assertEquals(0, updated.getTile(2, 2)),
+                () -> Assertions.assertTrue(level.needsRecompletionBeforePublish())
             );
 
             Mockito.verify(levelRepository).save(level);
@@ -365,7 +362,7 @@ class WorldLayerServiceTest {
             Mockito.when(levelRepository.findById("id"))
                     .thenReturn(java.util.Optional.of(level));
 
-            assertThrows(SecurityException.class, () ->
+            Assertions.assertThrows(SecurityException.class, () ->
                     service.clearWorldLayerTileForLevel("id", new WorldTileDeleteDTO(0, 0), "user"));
         }
 
@@ -379,7 +376,7 @@ class WorldLayerServiceTest {
             Mockito.when(levelRepository.findById("id"))
                     .thenReturn(java.util.Optional.of(level));
 
-            assertThrows(IllegalStateException.class, () ->
+            Assertions.assertThrows(IllegalStateException.class, () ->
                     service.clearWorldLayerTileForLevel("id", new WorldTileDeleteDTO(0, 0), "user"));
         }
     }

@@ -13,13 +13,11 @@ import org.mockito.ArgumentCaptor;
 
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.Assertions;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
-/**
- * Test class for the UserService class.
- */
+@DisplayName("In the UserService class")
 class UserServiceTest {
 
     private final UserRepository userRepository = mock(UserRepository.class);
@@ -42,7 +40,7 @@ class UserServiceTest {
 
             final User result = userService.getOrCreateUserAfterLogin("switch-123", "loris");
 
-            assertEquals(existingUser, result);
+            Assertions.assertEquals(existingUser, result);
             verify(userRepository).findById("switch-123");
             verify(userRepository, never()).save(any(User.class));
         }
@@ -57,17 +55,17 @@ class UserServiceTest {
 
             final User result = userService.getOrCreateUserAfterLogin("switch-456", "jk67");
 
-            assertAll(
-                () -> assertEquals("switch-456", result.getSwitchId()),
-                () -> assertEquals("jk67", result.getUsername()),
+            Assertions.assertAll(
+                () -> Assertions.assertEquals("switch-456", result.getSwitchId()),
+                () -> Assertions.assertEquals("jk67", result.getUsername()),
                 
                 () -> {
                     ArgumentCaptor<User> userCaptor = ArgumentCaptor.forClass(User.class);
                     verify(userRepository).save(userCaptor.capture());
         
                     final User capturedUser = userCaptor.getValue();
-                    assertEquals("switch-456", capturedUser.getSwitchId());
-                    assertEquals("jk67", capturedUser.getUsername());
+                    Assertions.assertEquals("switch-456", capturedUser.getSwitchId());
+                    Assertions.assertEquals("jk67", capturedUser.getUsername());
                 }
             );
 
@@ -89,9 +87,9 @@ class UserServiceTest {
 
             final UserProfileDto result = userService.getUserProfile("switch-789").get();
 
-            assertAll(
-                () -> assertEquals("switch-789", result.getSwitchId()),
-                () -> assertEquals("lmaooo", result.getUsername())
+            Assertions.assertAll(
+                () -> Assertions.assertEquals("switch-789", result.getSwitchId()),
+                () -> Assertions.assertEquals("lmaooo", result.getUsername())
             );
             verify(userRepository).findById("switch-789");
         }
@@ -101,7 +99,7 @@ class UserServiceTest {
         void returnsEmptyOptionalWhenUserDoesNotExist() {
             when(userRepository.findById("missing-user")).thenReturn(Optional.empty());
 
-            assertEquals(Optional.empty(), userService.getUserProfile("missing-user"));
+            Assertions.assertEquals(Optional.empty(), userService.getUserProfile("missing-user"));
             verify(userRepository).findById("missing-user");
         }
     }
@@ -121,9 +119,9 @@ class UserServiceTest {
 
             final AuthenticatedUserDto result = userService.getAuthenticatedUser("switch-999").get();
 
-            assertAll(
-                () -> assertEquals("switch-999", result.getSwitchId()),
-                () -> assertEquals("alboda", result.getUsername())
+            Assertions.assertAll(
+                () -> Assertions.assertEquals("switch-999", result.getSwitchId()),
+                () -> Assertions.assertEquals("alboda", result.getUsername())
             );
             verify(userRepository).findById("switch-999");
         }
@@ -133,7 +131,7 @@ class UserServiceTest {
         void returnsEmptyOptionalWhenAuthenticatedUserDoesNotExist() {
             when(userRepository.findById("unknown-user")).thenReturn(Optional.empty());
 
-            assertEquals(Optional.empty(), userService.getAuthenticatedUser("unknown-user"));
+            Assertions.assertEquals(Optional.empty(), userService.getAuthenticatedUser("unknown-user"));
             verify(userRepository).findById("unknown-user");
         }
     }

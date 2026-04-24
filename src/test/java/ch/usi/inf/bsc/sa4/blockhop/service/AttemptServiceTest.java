@@ -18,13 +18,11 @@ import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.stream.Stream;
 
-import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.Assertions;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
-/**
- * Test class for the AttemptService class.
- */
+
 @DisplayName("In the AttemptService class")
 class AttemptServiceTest {
 
@@ -81,10 +79,10 @@ class AttemptServiceTest {
     
             final Attempt result = attemptService.startAttempt(USER_ID, publishedLevel);
     
-            assertAll(
-                () -> assertEquals(USER_ID, result.getUserId()),
-                () -> assertFalse(result.isCompleted()),
-                () -> assertTrue(result.getEndedAt().isEmpty())
+            Assertions.assertAll(
+                () -> Assertions.assertEquals(USER_ID, result.getUserId()),
+                () -> Assertions.assertFalse(result.isCompleted()),
+                () -> Assertions.assertTrue(result.getEndedAt().isEmpty())
             );
         }
     
@@ -94,13 +92,13 @@ class AttemptServiceTest {
             final Attempt saved = new Attempt(USER_ID, LEVEL_ID, START);
             when(attemptRepository.save(any(Attempt.class))).thenReturn(saved);
     
-            assertDoesNotThrow(() -> attemptService.startAttempt(USER_ID, unpublishedLevelByCreator));
+            Assertions.assertDoesNotThrow(() -> attemptService.startAttempt(USER_ID, unpublishedLevelByCreator));
         }
     
         @Test
         @DisplayName("throws when a non-creator attempts an unpublished level")
         void testStartAttemptNonCreatorOnUnpublishedLevel() {
-            assertThrows(IllegalArgumentException.class,
+            Assertions.assertThrows(IllegalArgumentException.class,
                     () -> attemptService.startAttempt(USER_ID, unpublishedLevel));
         }
     }
@@ -121,9 +119,9 @@ class AttemptServiceTest {
 
             final Attempt result = attemptService.completeAttempt("attempt-1", publishedLevel, END, true, 0, 0, 0, 0);
 
-            assertAll(
-                () -> assertTrue(result.isCompleted()),
-                () -> assertEquals(Optional.of(END), result.getEndedAt())
+            Assertions.assertAll(
+                () -> Assertions.assertTrue(result.isCompleted()),
+                () -> Assertions.assertEquals(Optional.of(END), result.getEndedAt())
             );
         }
 
@@ -132,7 +130,7 @@ class AttemptServiceTest {
         void testCompleteAttemptNotFound() {
             when(attemptRepository.findById("missing")).thenReturn(Optional.empty());
 
-            assertThrows(NoSuchElementException.class,
+            Assertions.assertThrows(NoSuchElementException.class,
                     () -> attemptService.completeAttempt("missing", publishedLevel, END, true, 0, 0, 0, 0));
         }
 
@@ -145,7 +143,7 @@ class AttemptServiceTest {
             when(attemptRepository.save(any(Attempt.class))).thenAnswer(i -> i.getArgument(0));
 
             final Attempt result = attemptService.completeAttempt("attempt-1", publishedLevel, END, false, 0, 0, 0, 0);
-            assertTrue(result.isCompleted());
+            Assertions.assertTrue(result.isCompleted());
         }
 
         @Test
@@ -154,7 +152,7 @@ class AttemptServiceTest {
             final Attempt attempt = new Attempt(USER_ID, "other-level", START);
             when(attemptRepository.findById("attempt-1")).thenReturn(Optional.of(attempt));
 
-            assertThrows(IllegalArgumentException.class,
+            Assertions.assertThrows(IllegalArgumentException.class,
                     () -> attemptService.completeAttempt("attempt-1", publishedLevel, END, true, 0, 0, 0, 0));
         }
 
@@ -170,10 +168,11 @@ class AttemptServiceTest {
 
             final Attempt result = attemptService.completeAttempt("attempt-1", unpublishedLevelByCreator, END, true, 0, 0, 3, 0);
 
-            assertAll(
-                () -> assertTrue(result.isCompleted()),
-                () -> assertEquals(Optional.of(END), result.getEndedAt())
+            Assertions.assertAll(
+                () -> Assertions.assertTrue(result.isCompleted()),
+                () -> Assertions.assertEquals(Optional.of(END), result.getEndedAt())
             );
+
             Mockito.verify(unpublishedLevelByCreator).setNeedsRecompletionBeforePublish(false);
             Mockito.verify(levelRepository).save(unpublishedLevelByCreator);
         }
@@ -190,7 +189,7 @@ class AttemptServiceTest {
 
             final Attempt result = attemptService.completeAttempt("attempt-1", unpublishedLevelByCreator, END, true, 0, 0, 2, 0);
 
-            assertTrue(result.isCompleted());
+            Assertions.assertTrue(result.isCompleted());
             Mockito.verify(unpublishedLevelByCreator, Mockito.never()).setNeedsRecompletionBeforePublish(false);
             Mockito.verify(levelRepository, Mockito.never()).save(unpublishedLevelByCreator);
         }
@@ -213,7 +212,7 @@ class AttemptServiceTest {
     
             final List<Attempt> result = attemptService.getAttemptsForUserAndLevel(USER_ID, LEVEL_ID);
     
-            assertEquals(2, result.size());
+            Assertions.assertEquals(2, result.size());
         }
     
         @Test
@@ -224,7 +223,7 @@ class AttemptServiceTest {
     
             final List<Attempt> result = attemptService.getAttemptsForUserAndLevel(USER_ID, LEVEL_ID);
     
-            assertTrue(result.isEmpty());
+            Assertions.assertTrue(result.isEmpty());
         }
     }
 
@@ -241,7 +240,7 @@ class AttemptServiceTest {
         void testCreatorCompletedFromScratch() {
             when(publishedLevel.needsRecompletionBeforePublish()).thenReturn(false);
     
-            assertTrue(attemptService.hasCreatorCompletedLevelFromScratch(publishedLevel));
+            Assertions.assertTrue(attemptService.hasCreatorCompletedLevelFromScratch(publishedLevel));
         }
     
         @Test
@@ -249,7 +248,7 @@ class AttemptServiceTest {
         void testCreatorHasNotCompletedFromScratch() {
             when(publishedLevel.needsRecompletionBeforePublish()).thenReturn(true);
     
-            assertFalse(attemptService.hasCreatorCompletedLevelFromScratch(publishedLevel));
+            Assertions.assertFalse(attemptService.hasCreatorCompletedLevelFromScratch(publishedLevel));
         }
     }
 
@@ -267,7 +266,7 @@ class AttemptServiceTest {
             when(levelRepository.findById(LEVEL_ID)).thenReturn(Optional.of(publishedLevel));
             when(publishedLevel.getClearCondition()).thenReturn(new ClearCondition(ClearConditionType.NONE, 0));
     
-            assertTrue(attemptService.isSuccessful(attempt));
+            Assertions.assertTrue(attemptService.isSuccessful(attempt));
         }
     
         @Test
@@ -277,7 +276,7 @@ class AttemptServiceTest {
             when(levelRepository.findById(LEVEL_ID)).thenReturn(Optional.of(publishedLevel));
             when(publishedLevel.getClearCondition()).thenReturn(new ClearCondition(ClearConditionType.NONE, 0));
     
-            assertFalse(attemptService.isSuccessful(attempt));
+            Assertions.assertFalse(attemptService.isSuccessful(attempt));
         }
     
         @Test
@@ -286,7 +285,7 @@ class AttemptServiceTest {
             final Attempt attempt = new Attempt(USER_ID, LEVEL_ID, true, START, Optional.of(END));
             when(levelRepository.findById(LEVEL_ID)).thenReturn(Optional.empty());
     
-            assertThrows(NoSuchElementException.class, () -> attemptService.isSuccessful(attempt));
+            Assertions.assertThrows(NoSuchElementException.class, () -> attemptService.isSuccessful(attempt));
         }
     }
 
@@ -300,7 +299,7 @@ class AttemptServiceTest {
         /**
          * Provider for the isSuccessful(Attempt, Level) test.
          */
-        static Stream<Arguments> isSuccessfulProvider() {
+        private static Stream<Arguments> isSuccessfulProvider() {
             LocalDateTime start = LocalDateTime.of(2024, 1, 1, 10, 0, 0);
             LocalDateTime end   = LocalDateTime.of(2024, 1, 1, 11, 0, 0);
     
@@ -343,7 +342,7 @@ class AttemptServiceTest {
         void testIsSuccessful(final Attempt attempt, final ClearCondition clearCondition,
                                      final boolean expected, final String description) {
             when(publishedLevel.getClearCondition()).thenReturn(clearCondition);
-            assertEquals(expected, attemptService.isSuccessful(attempt, publishedLevel));
+            Assertions.assertEquals(expected, attemptService.isSuccessful(attempt, publishedLevel));
         }
     }
 
@@ -357,7 +356,7 @@ class AttemptServiceTest {
         /**
          * Provider for the matchesClearCondition test.
          */
-        static Stream<Arguments> matchesClearConditionProvider() {
+        private static Stream<Arguments> matchesClearConditionProvider() {
             LocalDateTime start = LocalDateTime.of(2024, 1, 1, 10, 0, 0);
     
             Attempt coinsEnough = new Attempt(USER_ID, LEVEL_ID, start);
@@ -402,7 +401,7 @@ class AttemptServiceTest {
         @MethodSource("matchesClearConditionProvider")
         void testMatchesClearCondition(final Attempt attempt, final ClearCondition clearCondition,
                                               final boolean expected, final String description) {
-            assertEquals(expected, attemptService.matchesClearCondition(attempt, clearCondition));
+            Assertions.assertEquals(expected, attemptService.matchesClearCondition(attempt, clearCondition));
         }
     }
 
@@ -411,24 +410,24 @@ class AttemptServiceTest {
      */
     @Nested
     @DisplayName("validateAttempt")
-    class validateAttempt {
+    class ValidateAttempt {
         @Test
         @DisplayName("throws when a non-creator attempts an unpublished level")
         void testValidateAttemptUnpublishedNonCreator() {
-            assertThrows(IllegalArgumentException.class,
+            Assertions.assertThrows(IllegalArgumentException.class,
                     () -> attemptService.validateAttempt(USER_ID, unpublishedLevel));
         }
     
         @Test
         @DisplayName("does not throw for a published level")
         void testValidateAttemptPublished() {
-            assertDoesNotThrow(() -> attemptService.validateAttempt(USER_ID, publishedLevel));
+            Assertions.assertDoesNotThrow(() -> attemptService.validateAttempt(USER_ID, publishedLevel));
         }
     
         @Test
         @DisplayName("does not throw when the creator attempts their own unpublished level")
         void testValidateAttemptCreatorUnpublished() {
-            assertDoesNotThrow(() -> attemptService.validateAttempt(USER_ID, unpublishedLevelByCreator));
+            Assertions.assertDoesNotThrow(() -> attemptService.validateAttempt(USER_ID, unpublishedLevelByCreator));
         }
         
     }
@@ -438,7 +437,7 @@ class AttemptServiceTest {
      */
     @Nested
     @DisplayName("getLevelsPlayedByUserId")
-    class getLevelsPlayedByUserId {
+    class GetLevelsPlayedByUserId {
 
         @Test
         @DisplayName("returns the count of distinct levels played by a user")
@@ -447,7 +446,7 @@ class AttemptServiceTest {
 
             final int result = attemptService.getLevelsPlayedByUserId(USER_ID);
 
-            assertEquals(5, result);
+            Assertions.assertEquals(5, result);
         }
 
         @Test
@@ -457,7 +456,7 @@ class AttemptServiceTest {
 
             final int result = attemptService.getLevelsPlayedByUserId(USER_ID);
 
-            assertEquals(0, result);
+            Assertions.assertEquals(0, result);
         }
     }
     
@@ -466,7 +465,7 @@ class AttemptServiceTest {
      */
     @Nested
     @DisplayName("getLevelsCompletedByUserId")
-    class getLevelsCompletedByUserId {
+    class GetLevelsCompletedByUserId {
         @Test
         @DisplayName("returns the count of distinct levels completed by a user")
         void testGetLevelsCompletedByUserId() {
@@ -474,7 +473,7 @@ class AttemptServiceTest {
     
             final int result = attemptService.getLevelsCompletedByUserId(USER_ID);
     
-            assertEquals(3, result);
+            Assertions.assertEquals(3, result);
         }
     
         @Test
@@ -484,7 +483,7 @@ class AttemptServiceTest {
     
             final int result = attemptService.getLevelsCompletedByUserId(USER_ID);
     
-            assertEquals(0, result);
+            Assertions.assertEquals(0, result);
         }
     
         @Test
@@ -496,7 +495,7 @@ class AttemptServiceTest {
             final int levelsPlayed = attemptService.getLevelsPlayedByUserId(USER_ID);
             final int levelsCompleted = attemptService.getLevelsCompletedByUserId(USER_ID);
     
-            assertTrue(levelsCompleted < levelsPlayed);
+            Assertions.assertTrue(levelsCompleted < levelsPlayed);
         }
     }
 }

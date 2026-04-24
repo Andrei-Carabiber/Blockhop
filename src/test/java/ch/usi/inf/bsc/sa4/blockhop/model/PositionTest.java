@@ -1,7 +1,4 @@
 package ch.usi.inf.bsc.sa4.blockhop.model;
-import static org.junit.jupiter.api.Assertions.assertAll;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.params.provider.Arguments.arguments;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
@@ -10,14 +7,11 @@ import org.junit.jupiter.api.function.Executable;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertNotSame;
+import org.junit.jupiter.api.Assertions;
 
-/**
- * Test class for the Position model class.
- */
+@DisplayName("In the Position class")
 class PositionTest { /* default */
-    static Stream<Arguments> validPositionsProvider(){ /* default */
+    private static Stream<Arguments> validPositionsProvider(){
         return Stream.of(
             arguments(0, 0),
             arguments(1, 2),
@@ -25,7 +19,7 @@ class PositionTest { /* default */
         );
     }
 
-    static Stream<Arguments> invalidPositionsProvider(){ /* default */
+    private static Stream<Arguments> invalidPositionsProvider(){
         return Stream.of(
             arguments(-1, 0),
             arguments(0, -1),
@@ -38,9 +32,9 @@ class PositionTest { /* default */
     void defaultConstructorCreatesOriginalPosition(){
         final Position position = new Position();
 
-        assertAll(
-            () -> assertEquals(0, position.getX(), () -> "Default constructor didn't set x to 0"),
-            () -> assertEquals(0, position.getY(), () -> "Default constructor didn't set y to 0")    
+        Assertions.assertAll(
+            () -> Assertions.assertEquals(0, position.getX(), () -> "Default constructor didn't set x to 0"),
+            () -> Assertions.assertEquals(0, position.getY(), () -> "Default constructor didn't set y to 0")    
         );
     }
 
@@ -50,9 +44,9 @@ class PositionTest { /* default */
     void parameterizedConstructorCreatesValidPosition(int x, int y){
         final Position position = new Position(x, y);
 
-        assertAll(
-            () -> assertEquals(x, position.getX(), () -> "Constructor didn't set x correctly"),
-            () -> assertEquals(y, position.getY(), () -> "Constructor didn't set y correctly")
+        Assertions.assertAll(
+            () -> Assertions.assertEquals(x, position.getX(), () -> "Constructor didn't set x correctly"),
+            () -> Assertions.assertEquals(y, position.getY(), () -> "Constructor didn't set y correctly")
         );
     }
      
@@ -60,9 +54,11 @@ class PositionTest { /* default */
     @MethodSource("invalidPositionsProvider")
     @DisplayName("Constructor doesn't create a position with negative coordinates")
     void constructorDoesNotCreatePositionWithNegativeCoordinates(int x, int y){
-        final Executable executable = () -> new Position(x, y);
+        final Executable executable = () -> {
+            Position _ = new Position(x, y);
+        };
 
-        assertThrows(
+        Assertions.assertThrows(
             IllegalArgumentException.class,
             executable,
             () -> "Constructor accepted invalid coordinates x=" + x + ", y=" + y);
@@ -74,11 +70,11 @@ class PositionTest { /* default */
         final Position original = new Position(3, 5);
         final Position copy = new Position(original);
 
-        assertAll(
-            () -> assertEquals(original, copy, 
+        Assertions.assertAll(
+            () -> Assertions.assertEquals(original, copy, 
                 () -> "Copy constructor should create an equal position"
             ),
-            () -> assertNotSame(original, copy, 
+            () -> Assertions.assertNotSame(original, copy, 
                 () -> "Copy constructor should create a distinct object"
             )
         );
@@ -89,9 +85,9 @@ class PositionTest { /* default */
     void gettersReturnCurrentCoordinates(){
         final Position position = new Position(3, 5);
 
-        assertAll(
-            () -> assertEquals(3, position.getX(), () -> "getX() didn't return the expected value"),
-            () -> assertEquals(5, position.getY(), () -> "getY() didn't return the expected value")
+        Assertions.assertAll(
+            () -> Assertions.assertEquals(3, position.getX(), () -> "getX() didn't return the expected value"),
+            () -> Assertions.assertEquals(5, position.getY(), () -> "getY() didn't return the expected value")
         );
     }
 
@@ -99,7 +95,7 @@ class PositionTest { /* default */
     @DisplayName("toString() returns the expected string representation")
     void toStringReturnsExpectedRepresentation(){
         final Position position = new Position(3, 5);
-        assertEquals("Position{x=3, y=5}", position.toString(),
+        Assertions.assertEquals("Position{x=3, y=5}", position.toString(),
         () -> "toString() didn't return the expected representation");
     }
     
@@ -108,7 +104,7 @@ class PositionTest { /* default */
     void equalsReturnsTrueForSameCoordinates(){
         final Position first = new Position(3, 5);
         final Position second = new Position(3, 5);
-        assertEquals(first, second, 
+        Assertions.assertEquals(first, second, 
             () -> "Two positions with the same coordinates should be equal"
         );
     }
@@ -118,7 +114,7 @@ class PositionTest { /* default */
     void equalsReturnsFalseForDifferentCoordinates(){
         final Position first = new Position(3, 5);
         final Position second = new Position(5, 3);
-        assertNotEquals(first, second, 
+        Assertions.assertNotEquals(first, second, 
             () -> "Two positions with different coordinates shouldn't be equal"
         );
     }
@@ -128,7 +124,7 @@ class PositionTest { /* default */
     void hashCodeIsConsistentWithEquals(){
         final Position first = new Position(3, 5);
         final Position second = new Position(3, 5);
-        assertEquals(first.hashCode(), second.hashCode(), 
+        Assertions.assertEquals(first.hashCode(), second.hashCode(), 
             () -> "Equal positions should have the same hash code");
     }
 }

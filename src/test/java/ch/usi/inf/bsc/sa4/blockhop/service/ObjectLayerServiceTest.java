@@ -16,13 +16,10 @@ import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.stream.Stream;
 
-import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.Assertions;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
-/**
- * Test class for the ObjectLayerService class.
- */
 @SpringBootTest(classes = ObjectLayerService.class)
 @DisplayName("In the ObjectLayerService class")
 class ObjectLayerServiceTest {
@@ -45,7 +42,7 @@ class ObjectLayerServiceTest {
         /**
          * Provider for the validateCoordinates test.
          */
-        static Stream<Arguments> objectLayerValidateCoordinatesTestProvider() {
+        private static Stream<Arguments> objectLayerValidateCoordinatesTestProvider() {
             return Stream.of(
                     Arguments.of(new Position(0, 0), true),
                     Arguments.of(new Position(255, 13), true),
@@ -59,7 +56,7 @@ class ObjectLayerServiceTest {
         @MethodSource("objectLayerValidateCoordinatesTestProvider")
         void testValidateCoordinates(final Position position, final boolean expected) {
 
-            assertEquals(expected, objectLayerService.validateCoordinates(position));
+            Assertions.assertEquals(expected, objectLayerService.validateCoordinates(position));
         }
     }
 
@@ -71,7 +68,7 @@ class ObjectLayerServiceTest {
         /**
          * Provider for the existsObjectAt test.
          */
-        static Stream<Arguments> objectLayerExistsObjectAtTestProvider() {
+        private static Stream<Arguments> objectLayerExistsObjectAtTestProvider() {
             return Stream.of(
                     Arguments.of(
                             new ObjectLayer(Map.of(
@@ -104,13 +101,13 @@ class ObjectLayerServiceTest {
         @MethodSource("objectLayerExistsObjectAtTestProvider")
         void testExistsObjectAt(final ObjectLayer objectLayer, final int x, final int y, final boolean expected) {
 
-            assertEquals(expected, objectLayerService.existsObjectAt(objectLayer, x, y));
+            Assertions.assertEquals(expected, objectLayerService.existsObjectAt(objectLayer, x, y));
         }
 
         @Test
         void testExistsObjectAtWithInvalidPosition() {
             final ObjectLayer objectLayer = new ObjectLayer(Map.of());
-            assertThrows(IllegalArgumentException.class, () -> {
+            Assertions.assertThrows(IllegalArgumentException.class, () -> {
                 objectLayerService.existsObjectAt(objectLayer, 1, 14);
             });
         }
@@ -140,7 +137,7 @@ class ObjectLayerServiceTest {
             when(levelService.getLevelById("level-1")).thenReturn(level);
 
             final ObjectLayer result = objectLayerService.getObjectLayerFromLevel("level-1", "creator");
-            assertEquals(level.getObjectLayer(), result);
+            Assertions.assertEquals(level.getObjectLayer(), result);
         }
 
         @Test
@@ -148,7 +145,7 @@ class ObjectLayerServiceTest {
         void testGetObjectLayerFromLevelWhenLevelDoesNotExist() {
             when(levelService.getLevelById("level-1")).thenThrow(NoSuchElementException.class);
 
-            assertThrows(NoSuchElementException.class, () -> {
+            Assertions.assertThrows(NoSuchElementException.class, () -> {
                 objectLayerService.getObjectLayerFromLevel("level-1", "creator");
             });
         }
@@ -170,7 +167,7 @@ class ObjectLayerServiceTest {
             level.setPublished(true);
             when(levelService.getLevelById("level-1")).thenReturn(level);
 
-            assertThrows(IllegalStateException.class, () -> {
+            Assertions.assertThrows(IllegalStateException.class, () -> {
                 objectLayerService.getObjectLayerFromLevel("level-1", "creator");
             });
         }
@@ -191,7 +188,7 @@ class ObjectLayerServiceTest {
             );
             when(levelService.getLevelById("level-1")).thenReturn(level);
 
-            assertThrows(SecurityException.class, () -> {
+            Assertions.assertThrows(SecurityException.class, () -> {
                 objectLayerService.getObjectLayerFromLevel("level-1", "other-creator");
             });
         }
@@ -206,7 +203,7 @@ class ObjectLayerServiceTest {
         /**
          * Provider for the testGetObjectAt test.
          */
-        static Stream<Arguments> objectLayerGetObjectAtTestProvider() {
+        private static Stream<Arguments> objectLayerGetObjectAtTestProvider() {
             return Stream.of(
                     Arguments.of(
                             new ObjectLayer(Map.of(
@@ -225,7 +222,7 @@ class ObjectLayerServiceTest {
         void testGetObjectAt(final ObjectLayer objectLayer, final int x, final int y, final PlacedObject expectedResult) {
 
             final PlacedObject result = objectLayerService.getObjectAt(objectLayer, x, y);
-            assertEquals(expectedResult, result);
+            Assertions.assertEquals(expectedResult, result);
         }
 
         @Test
@@ -237,16 +234,16 @@ class ObjectLayerServiceTest {
 
             final PlacedObject result = objectLayerService.getObjectAt(objectLayer, 1, 1);
 
-            assertAll(
-                () -> assertEquals(originalObject, result),
-                () -> assertNotSame(originalObject, result)
+            Assertions.assertAll(
+                () -> Assertions.assertEquals(originalObject, result),
+                () -> Assertions.assertNotSame(originalObject, result)
             );
         }
 
         /**
          * Provider for the testGetObjectAtNoSuchElement test.
          */
-        static Stream<Arguments> objectLayerGetObjectAtNoSuchElementProvider() {
+        private static Stream<Arguments> objectLayerGetObjectAtNoSuchElementProvider() {
             return Stream.of(
                     Arguments.of(
                             new ObjectLayer(Map.of()),
@@ -267,7 +264,7 @@ class ObjectLayerServiceTest {
         @MethodSource("objectLayerGetObjectAtNoSuchElementProvider")
         void testGetObjectAtNoSuchElement(final ObjectLayer objectLayer, final int x, final int y) {
 
-            assertThrows(
+            Assertions.assertThrows(
                     NoSuchElementException.class,
                     () -> objectLayerService.getObjectAt(objectLayer, x, y)
             );
@@ -276,7 +273,7 @@ class ObjectLayerServiceTest {
         /**
          * Provider for the testGetObjectAtInvalidPosition test.
          */
-        static Stream<Arguments> objectLayerGetObjectAtInvalidPositionProvider() {
+        private static Stream<Arguments> objectLayerGetObjectAtInvalidPositionProvider() {
             return Stream.of(
                     Arguments.of(
                             new ObjectLayer(Map.of()),
@@ -297,7 +294,7 @@ class ObjectLayerServiceTest {
         @MethodSource("objectLayerGetObjectAtInvalidPositionProvider")
         void testGetObjectAtInvalidPosition(final ObjectLayer objectLayer, final int x, final int y) {
 
-            assertThrows(
+            Assertions.assertThrows(
                     IllegalArgumentException.class,
                     () -> objectLayerService.getObjectAt(objectLayer, x, y)
             );
@@ -329,9 +326,9 @@ class ObjectLayerServiceTest {
 
             final PlacedObject result = objectLayerService.getObjectAtForLevel("level-1", 1, 1);
 
-            assertAll(
-                () -> assertEquals(placedObject, result),
-                () -> assertNotSame(placedObject, result)
+            Assertions.assertAll(
+                () -> Assertions.assertEquals(placedObject, result),
+                () -> Assertions.assertNotSame(placedObject, result)
             );
         }
 
@@ -340,7 +337,7 @@ class ObjectLayerServiceTest {
         void testGetObjectAtForLevelWithMissingLevel() {
             when(levelService.getLevelById("missing-level")).thenThrow(NoSuchElementException.class);
 
-            assertThrows(
+            Assertions.assertThrows(
                     NoSuchElementException.class,
                     () -> objectLayerService.getObjectAtForLevel("missing-level", 1, 1)
             );
@@ -360,7 +357,7 @@ class ObjectLayerServiceTest {
 
             when(levelService.getLevelById("level-1")).thenReturn(level);
 
-            assertThrows(
+            Assertions.assertThrows(
                     NoSuchElementException.class,
                     () -> objectLayerService.getObjectAtForLevel("level-1", 1, 1)
             );
@@ -382,7 +379,7 @@ class ObjectLayerServiceTest {
 
             when(levelService.getLevelById("level-1")).thenReturn(level);
 
-            assertThrows(
+            Assertions.assertThrows(
                     IllegalArgumentException.class,
                     () -> objectLayerService.getObjectAtForLevel("level-1", 256, 0)
             );
@@ -404,9 +401,9 @@ class ObjectLayerServiceTest {
 
             final ObjectLayer updatedLayer = objectLayerService.addObject(objectLayer, 1, 1, placedObject);
 
-            assertAll(
-                () -> assertTrue(objectLayerService.existsObjectAt(updatedLayer, 1, 1)),
-                () -> assertEquals(placedObject, updatedLayer.getObjectAt(position))
+            Assertions.assertAll(
+                () -> Assertions.assertTrue(objectLayerService.existsObjectAt(updatedLayer, 1, 1)),
+                () -> Assertions.assertEquals(placedObject, updatedLayer.getObjectAt(position))
             );
         }
 
@@ -415,7 +412,7 @@ class ObjectLayerServiceTest {
         void testAddObjectWithInvalidPosition() {
             final ObjectLayer objectLayer = new ObjectLayer(Map.of());
             final PlacedObject placedObject = new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER);
-            assertThrows(IllegalArgumentException.class, () -> objectLayerService.addObject(objectLayer, 1, 14, placedObject));
+            Assertions.assertThrows(IllegalArgumentException.class, () -> objectLayerService.addObject(objectLayer, 1, 14, placedObject));
         }
 
         @Test
@@ -427,7 +424,7 @@ class ObjectLayerServiceTest {
             ));
             final PlacedObject newObject = new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD);
 
-            assertThrows(
+            Assertions.assertThrows(
                     IllegalStateException.class,
                     () -> objectLayerService.addObject(objectLayer, 1, 1, newObject)
             );
@@ -441,12 +438,12 @@ class ObjectLayerServiceTest {
             final ObjectLayer objectLayer = new ObjectLayer(Map.of(position, originalObject));
             final PlacedObject newObject = new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD);
 
-            assertAll(
-                () -> assertThrows(
+            Assertions.assertAll(
+                () -> Assertions.assertThrows(
                         IllegalStateException.class,
                         () -> objectLayerService.addObject(objectLayer, 1, 1, newObject)
                 ),
-                () -> assertEquals(originalObject, objectLayer.getObjectAt(position))
+                () -> Assertions.assertEquals(originalObject, objectLayer.getObjectAt(position))
             );
         }
     }
@@ -477,10 +474,10 @@ class ObjectLayerServiceTest {
             final ObjectType expectedContent = ObjectType.BOX;
             final ObjectLayer updatedObjectLayer = objectLayerService.addObjectToLevel("level-1", "creator", 1, 1, expectedContent);
             
-            assertAll(
-                () -> assertNotEquals(updatedObjectLayer, oldObjectLayer),
-                () -> assertEquals(expectedContent, updatedObjectLayer.getObjectAt(position).getType()),
-                () -> assertEquals(updatedObjectLayer, level.getObjectLayer())
+            Assertions.assertAll(
+                () -> Assertions.assertNotEquals(updatedObjectLayer, oldObjectLayer),
+                () -> Assertions.assertEquals(expectedContent, updatedObjectLayer.getObjectAt(position).getType()),
+                () -> Assertions.assertEquals(updatedObjectLayer, level.getObjectLayer())
             );
 
             verify(levelRepository).save(level);
@@ -502,7 +499,7 @@ class ObjectLayerServiceTest {
 
             when(levelService.getLevelById("level-1")).thenReturn(level);
 
-            assertThrows(IllegalStateException.class, () -> objectLayerService.addObjectToLevel(
+            Assertions.assertThrows(IllegalStateException.class, () -> objectLayerService.addObjectToLevel(
                     "level-1",
                     "creator",
                     1,
@@ -526,7 +523,7 @@ class ObjectLayerServiceTest {
 
             when(levelService.getLevelById("level-1")).thenReturn(level);
 
-            assertThrows(SecurityException.class, () -> objectLayerService.addObjectToLevel(
+            Assertions.assertThrows(SecurityException.class, () -> objectLayerService.addObjectToLevel(
                     "level-1",
                     "not-creator",
                     1,
@@ -539,7 +536,7 @@ class ObjectLayerServiceTest {
         /**
          * Provider for the testAddObjectToLevelWhenPositionIsNotValid method.
          */
-        static Stream<Arguments> addObjectToLevelTestProvider() {
+        private static Stream<Arguments> addObjectToLevelTestProvider() {
             return Stream.of(
                     Arguments.of(
                             300, 0
@@ -564,7 +561,7 @@ class ObjectLayerServiceTest {
 
             when(levelService.getLevelById("level-1")).thenReturn(level);
 
-            assertThrows(IllegalArgumentException.class, () -> objectLayerService.addObjectToLevel(
+            Assertions.assertThrows(IllegalArgumentException.class, () -> objectLayerService.addObjectToLevel(
                     "level-1",
                     "creator",
                     x,
@@ -580,7 +577,7 @@ class ObjectLayerServiceTest {
         void testAddObjectToLevelWhenLevelDoesNotExist() {
             when(levelService.getLevelById("empty-level")).thenThrow(NoSuchElementException.class);
 
-            assertThrows(NoSuchElementException.class, () -> objectLayerService.addObjectToLevel(
+            Assertions.assertThrows(NoSuchElementException.class, () -> objectLayerService.addObjectToLevel(
                     "empty-level",
                     "creator",
                     0,
@@ -606,7 +603,7 @@ class ObjectLayerServiceTest {
 
             final ObjectLayer updatedLayer = objectLayerService.removeObject(objectLayer, 1, 1);
 
-            assertFalse(objectLayerService.existsObjectAt(updatedLayer, 1, 1));
+            Assertions.assertFalse(objectLayerService.existsObjectAt(updatedLayer, 1, 1));
         }
 
         @Test
@@ -616,7 +613,7 @@ class ObjectLayerServiceTest {
                     new Position(1,1), new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER)
             ));
 
-            assertThrows(IllegalArgumentException.class, () -> objectLayerService.removeObject(objectLayer, 1 , 14));
+            Assertions.assertThrows(IllegalArgumentException.class, () -> objectLayerService.removeObject(objectLayer, 1 , 14));
         }
 
         @Test
@@ -624,7 +621,7 @@ class ObjectLayerServiceTest {
         void testRemoveObjectInvalid() {
             final ObjectLayer objectLayer = new ObjectLayer(Map.of());
 
-            assertThrows(
+            Assertions.assertThrows(
                     NoSuchElementException.class,
                     () -> objectLayerService.removeObject(objectLayer, 1, 1)
             );
@@ -657,10 +654,10 @@ class ObjectLayerServiceTest {
 
             final ObjectLayer updatedObjectLayer = objectLayerService.removeObjectFromLevel("level-1", "creator", 1, 1);
             
-            assertAll(
-                () -> assertNotEquals(updatedObjectLayer, oldObjectLayer),
-                () -> assertEquals(updatedObjectLayer, level.getObjectLayer()),
-                () -> assertTrue(updatedObjectLayer.getObjects().isEmpty())
+            Assertions.assertAll(
+                () -> Assertions.assertNotEquals(updatedObjectLayer, oldObjectLayer),
+                () -> Assertions.assertEquals(updatedObjectLayer, level.getObjectLayer()),
+                () -> Assertions.assertTrue(updatedObjectLayer.getObjects().isEmpty())
             );
 
             verify(levelRepository).save(level);
@@ -684,7 +681,7 @@ class ObjectLayerServiceTest {
 
             when(levelService.getLevelById("level-1")).thenReturn(level);
 
-            assertThrows(IllegalStateException.class, () -> objectLayerService.removeObjectFromLevel(
+            Assertions.assertThrows(IllegalStateException.class, () -> objectLayerService.removeObjectFromLevel(
                     "level-1",
                     "creator",
                     1,
@@ -709,7 +706,7 @@ class ObjectLayerServiceTest {
 
             when(levelService.getLevelById("level-1")).thenReturn(level);
 
-            assertThrows(SecurityException.class, () -> objectLayerService.removeObjectFromLevel(
+            Assertions.assertThrows(SecurityException.class, () -> objectLayerService.removeObjectFromLevel(
                     "level-1",
                     "not-creator",
                     1,
@@ -721,7 +718,7 @@ class ObjectLayerServiceTest {
         /**
          * Provider for the removeObjectFromLevel (Position) test.
          */
-        static Stream<Arguments> removeObjectFromLevelPositionTestProvider() {
+        private static Stream<Arguments> removeObjectFromLevelPositionTestProvider() {
             return Stream.of(
                     Arguments.of(
                             300, 0
@@ -748,7 +745,7 @@ class ObjectLayerServiceTest {
 
             when(levelService.getLevelById("level-1")).thenReturn(level);
 
-            assertThrows(IllegalArgumentException.class, () -> objectLayerService.removeObjectFromLevel(
+            Assertions.assertThrows(IllegalArgumentException.class, () -> objectLayerService.removeObjectFromLevel(
                     "level-1",
                     "creator",
                     x,
@@ -761,7 +758,7 @@ class ObjectLayerServiceTest {
         /**
          * Provider for the removeObjectFromLevel (ObjectLayer) test.
          */
-        static Stream<Arguments> removeObjectFromLevelObjectLayerTestProvider() {
+        private static Stream<Arguments> removeObjectFromLevelObjectLayerTestProvider() {
             return Stream.of(
                     Arguments.of(new ObjectLayer(Map.of(new Position(2,2), new PlacedObject(ObjectType.BOX, ObjectType.NONE)))),
                     Arguments.of(new ObjectLayer(Map.of()))
@@ -782,7 +779,7 @@ class ObjectLayerServiceTest {
             );
 
             when(levelService.getLevelById("level-1")).thenReturn(level);
-            assertThrows(NoSuchElementException.class, () -> objectLayerService.removeObjectFromLevel(
+            Assertions.assertThrows(NoSuchElementException.class, () -> objectLayerService.removeObjectFromLevel(
                     "level-1",
                     "creator",
                     1,
@@ -795,7 +792,7 @@ class ObjectLayerServiceTest {
         void testRemoveObjectFromLevelWhenLevelDoesNotExist() {
             when(levelService.getLevelById("empty-level")).thenThrow(NoSuchElementException.class);
 
-            assertThrows(NoSuchElementException.class, () -> objectLayerService.removeObjectFromLevel(
+            Assertions.assertThrows(NoSuchElementException.class, () -> objectLayerService.removeObjectFromLevel(
                     "empty-level",
                     "creator",
                     0,
@@ -813,7 +810,7 @@ class ObjectLayerServiceTest {
         /**
          * Provider for the updateObjectProperty test.
          */
-        static Stream<Arguments> objectLayerUpdateObjectPropertyValidProvider() {
+        private static Stream<Arguments> objectLayerUpdateObjectPropertyValidProvider() {
             return Stream.of(
                     Arguments.of(
                             new ObjectLayer(Map.of(
@@ -842,13 +839,13 @@ class ObjectLayerServiceTest {
 
             final Position position = new Position(x,y);
             final ObjectLayer updatedLayer = objectLayerService.updateObjectProperty(objectLayer, x, y, newContent);
-            assertEquals(expectedResult, updatedLayer.getObjectAt(position));
+            Assertions.assertEquals(expectedResult, updatedLayer.getObjectAt(position));
         }
 
         /**
          * Provider for the updateObjectProperty test.
          */
-        static Stream<Arguments> objectLayerUpdateObjectPropertyInvalidContentProvider() {
+        private static Stream<Arguments> objectLayerUpdateObjectPropertyInvalidContentProvider() {
             return Stream.of(
                     Arguments.of(
                             new ObjectLayer(Map.of(
@@ -873,7 +870,7 @@ class ObjectLayerServiceTest {
         @MethodSource("objectLayerUpdateObjectPropertyInvalidContentProvider")
         void testUpdateObjectPropertyWithInvalidContent(final ObjectLayer objectLayer, final int x, final int y, final ObjectType newContent) {
 
-            assertThrows(
+            Assertions.assertThrows(
                     IllegalArgumentException.class,
                     () -> objectLayerService.updateObjectProperty(objectLayer, x, y, newContent)
             );
@@ -884,7 +881,7 @@ class ObjectLayerServiceTest {
         void testUpdateObjectPropertyWithNoSuchElement() {
             final ObjectLayer objectLayer = new ObjectLayer(Map.of(new Position(1, 1), new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER)));
 
-            assertThrows(NoSuchElementException.class, () -> objectLayerService.updateObjectProperty(
+            Assertions.assertThrows(NoSuchElementException.class, () -> objectLayerService.updateObjectProperty(
                     objectLayer,
                     2,
                     2,
@@ -925,9 +922,9 @@ class ObjectLayerServiceTest {
                     "COIN_GOLD"
             );
 
-            assertAll(
-                () -> assertNotEquals(objectLayer.getObjectAt(position), updatedObject),
-                () -> assertEquals(new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD), updatedObject)
+            Assertions.assertAll(
+                () -> Assertions.assertNotEquals(objectLayer.getObjectAt(position), updatedObject),
+                () -> Assertions.assertEquals(new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD), updatedObject)
             );
             verify(levelRepository).save(level);
 
@@ -949,7 +946,7 @@ class ObjectLayerServiceTest {
 
             when(levelService.getLevelById("level-1")).thenReturn(level);
 
-            assertThrows(SecurityException.class, () -> objectLayerService.updateObjectPropertyForLevel(
+            Assertions.assertThrows(SecurityException.class, () -> objectLayerService.updateObjectPropertyForLevel(
                     "level-1",
                     "not-creator-1",
                     1,
@@ -975,7 +972,7 @@ class ObjectLayerServiceTest {
 
             when(levelService.getLevelById("level-1")).thenReturn(level);
 
-            assertThrows(IllegalStateException.class, () -> objectLayerService.updateObjectPropertyForLevel(
+            Assertions.assertThrows(IllegalStateException.class, () -> objectLayerService.updateObjectPropertyForLevel(
                     "level-1",
                     "creator-1",
                     1,
@@ -989,7 +986,7 @@ class ObjectLayerServiceTest {
         void testUpdateObjectPropertyForLevelWithMissingLevel() {
             when(levelService.getLevelById("missing-level")).thenThrow(NoSuchElementException.class);
 
-            assertThrows(
+            Assertions.assertThrows(
                     NoSuchElementException.class,
                 () -> objectLayerService.updateObjectPropertyForLevel(
                         "missing-level",
@@ -1015,7 +1012,7 @@ class ObjectLayerServiceTest {
 
             when(levelService.getLevelById("level-1")).thenReturn(level);
 
-            assertThrows(
+            Assertions.assertThrows(
                     NoSuchElementException.class,
                 () -> objectLayerService.updateObjectPropertyForLevel(
                         "level-1",
@@ -1044,7 +1041,7 @@ class ObjectLayerServiceTest {
 
             when(levelService.getLevelById("level-1")).thenReturn(level);
 
-            assertThrows(
+            Assertions.assertThrows(
                 IllegalArgumentException.class,
                 () -> objectLayerService.updateObjectPropertyForLevel(
                         "level-1",
@@ -1073,7 +1070,7 @@ class ObjectLayerServiceTest {
 
             when(levelService.getLevelById("level-1")).thenReturn(level);
 
-            assertThrows(
+            Assertions.assertThrows(
                 IllegalArgumentException.class,
                 () -> objectLayerService.updateObjectPropertyForLevel(
                         "level-1",
@@ -1102,7 +1099,7 @@ class ObjectLayerServiceTest {
 
             when(levelService.getLevelById("level-1")).thenReturn(level);
 
-            assertThrows(
+            Assertions.assertThrows(
                 IllegalArgumentException.class,
                 () -> objectLayerService.updateObjectPropertyForLevel(
                     "level-1",
