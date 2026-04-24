@@ -4,7 +4,7 @@ import java.util.Arrays;
 import java.util.Objects;
 import org.springframework.data.annotation.PersistenceCreator;
 
-public class WorldLayer {
+public final class WorldLayer {
 
     public static final int HEIGHT = 14;
     public static final int WIDTH = 256;
@@ -18,20 +18,20 @@ public class WorldLayer {
     ///
     /// @spec.requires nothing
     /// @spec.modifies this
-    /// @spec.effects creates a new WorldLayer with a HEIGHT×WIDTH tile grid initialised to 0
+    /// @spec.effects creates a new WorldLayer with a HEIGHT×WIDTH grid of 0s
     ///
     @PersistenceCreator
     public WorldLayer() {
         this.tiles = new int[HEIGHT][WIDTH];
     }
 
-    /// Creates a new WorldLayer object given some tiles.
+    /// Creates a new WorldLayer from the given tiles array.
     ///
     /// @spec.requires tiles must have dimensions HEIGHT×WIDTH
     /// @spec.modifies this
     /// @spec.effects creates a new object with a deep copy of the provided array
     /// @param tiles a two-dimensional array of tile gids
-    /// @throws IllegalArgumentException if tiles do not respect the required height or width
+    /// @throws IllegalArgumentException if tiles dimensions are invalid
     ///
     public WorldLayer(int[][] tiles) {
         validateTiles(tiles);
@@ -42,7 +42,7 @@ public class WorldLayer {
     ///
     /// @spec.requires nothing
     /// @spec.modifies this
-    /// @spec.effects creates a new WorldLayer with a deep copy of the provided WorldLayer
+    /// @spec.effects creates a new WorldLayer with a deep copy of other
     /// @param other the WorldLayer to copy
     ///
     public WorldLayer(WorldLayer other) {
@@ -57,7 +57,7 @@ public class WorldLayer {
 
     /* OBSERVERS */
 
-    /// Returns a copy of the tiles grid.
+    /// Returns a deep copy of the tiles grid.
     ///
     /// @spec.requires nothing
     /// @spec.modifies nothing
@@ -68,7 +68,7 @@ public class WorldLayer {
         return Arrays.stream(tiles).map(int[]::clone).toArray(int[][]::new);
     }
 
-    /// Returns a specific tile at position (x, y) in the grid.
+    /// Returns the tile gid at position (x, y).
     ///
     /// @spec.requires x and y must be within grid bounds
     /// @spec.modifies nothing
@@ -83,11 +83,11 @@ public class WorldLayer {
         return tiles[y][x];
     }
 
-    /// Returns whether a specific tile is empty.
+    /// Returns whether the tile at (x, y) is empty.
     ///
     /// @spec.requires x and y must be within grid bounds
     /// @spec.modifies nothing
-    /// @spec.effects returns true if the tile is empty (gid == 0), false otherwise
+    /// @spec.effects returns true if the tile gid == 0, false otherwise
     /// @param x the x coordinate
     /// @param y the y coordinate
     /// @return true if the tile is empty, false otherwise
@@ -101,15 +101,15 @@ public class WorldLayer {
 
     /* MUTATORS */
 
-    /// Modifies a specific tile at position (x, y) in the grid with a gid.
+    /// Sets the tile gid at position (x, y).
     ///
-    /// @spec.requires x and y must be within grid bounds and gid must be non-negative
+    /// @spec.requires x and y within bounds, gid must be non-negative
     /// @spec.modifies this
     /// @spec.effects sets {@code tiles[y][x]} to the given gid
     /// @param x   the x coordinate
     /// @param y   the y coordinate
     /// @param gid the tile gid to set
-    /// @throws IllegalArgumentException if the position is out of bounds or gid is negative
+    /// @throws IllegalArgumentException if position is out of bounds or gid < 0
     ///
     public void setTile(int x, int y, int gid) {
         checkBounds(x, y);
@@ -143,15 +143,17 @@ public class WorldLayer {
     /// @spec.modifies nothing
     /// @spec.effects throws if the array does not have the required dimensions
     /// @param tiles the array to validate
-    /// @throws IllegalArgumentException if the height is not HEIGHT or any row width is not WIDTH
+    /// @throws IllegalArgumentException if dimensions are not HEIGHT×WIDTH
     ///
     public static void validateTiles(int[][] tiles) {
         if (tiles.length != HEIGHT) {
-            throw new IllegalArgumentException("tiles provided do not respect system requirements: height");
+            throw new IllegalArgumentException(
+                "tiles provided do not respect system requirements: height");
         }
         for (int[] row : tiles) {
             if (row.length != WIDTH) {
-                throw new IllegalArgumentException("tiles provided do not respect system requirements: width");
+                throw new IllegalArgumentException(
+                    "tiles provided do not respect system requirements: width");
             }
         }
     }
@@ -162,7 +164,7 @@ public class WorldLayer {
     /// @spec.modifies nothing
     /// @spec.effects throws if the array does not have the required dimensions
     /// @param tiles the array to validate
-    /// @throws IllegalArgumentException if the height is not HEIGHT or any row width is not WIDTH
+    /// @throws IllegalArgumentException if dimensions are not HEIGHT×WIDTH
     ///
     public void isTilesValid(int[][] tiles) {
         validateTiles(tiles);
@@ -175,7 +177,7 @@ public class WorldLayer {
     ///
     /// @spec.requires nothing
     /// @spec.modifies nothing
-    /// @spec.effects returns a string containing the width, height, and tile grid
+    /// @spec.effects returns a string with the width, height, and tile grid
     /// @return a string containing the width, height, and the tile grid
     ///
     @Override
@@ -195,7 +197,8 @@ public class WorldLayer {
     @Override
     public boolean equals(Object obj) {
         if (this == obj) return true;
-        return (obj instanceof WorldLayer other) && Arrays.deepEquals(this.tiles, other.getTiles());
+        return (obj instanceof WorldLayer other)
+                && Arrays.deepEquals(this.tiles, other.getTiles());
     }
 
     /// Returns the hash code of this WorldLayer.
