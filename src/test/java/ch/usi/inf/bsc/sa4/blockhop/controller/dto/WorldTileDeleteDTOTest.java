@@ -15,19 +15,29 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /// @spec.effects verifies the behaviour of WorldTileDeleteDTO
 ///
 @DisplayName("In the WorldTileDeleteDTO class")
-/* default */ class WorldTileDeleteDTOTest {
+class WorldTileDeleteDTOTest {
+
+    /// Default constructor.
+    ///
+    /// @spec.requires nothing
+    /// @spec.modifies this
+    /// @spec.effects creates a new WorldTileDeleteDTOTest instance
+    ///
+    WorldTileDeleteDTOTest() {
+        // required by SonarQube: each class must declare at least one constructor
+    }
 
     @Test
     @DisplayName("default constructor creates a DTO with x equal to 0")
     void defaultConstructorCreatesWithZeroX() {
-        WorldTileDeleteDTO dto = new WorldTileDeleteDTO();
+        final WorldTileDeleteDTO dto = new WorldTileDeleteDTO();
         assertEquals(0, dto.getX());
     }
 
     @Test
     @DisplayName("default constructor creates a DTO with y equal to 0")
     void defaultConstructorCreatesWithZeroY() {
-        WorldTileDeleteDTO dto = new WorldTileDeleteDTO();
+        final WorldTileDeleteDTO dto = new WorldTileDeleteDTO();
         assertEquals(0, dto.getY());
     }
 
@@ -39,35 +49,35 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
     ///
     @Nested
     @DisplayName("the constructor")
-    /* default */ class ConstructorTest {
+    class ConstructorTest {
 
         @Test
         @DisplayName("default constructor initializes x to 0")
         void defaultConstructorInitializesXToZero() {
-            WorldTileDeleteDTO dto = new WorldTileDeleteDTO();
+            final WorldTileDeleteDTO dto = new WorldTileDeleteDTO();
             assertEquals(0, dto.getX());
         }
 
         @Test
         @DisplayName("default constructor initializes y to 0")
         void defaultConstructorInitializesYToZero() {
-            WorldTileDeleteDTO dto = new WorldTileDeleteDTO();
+            final WorldTileDeleteDTO dto = new WorldTileDeleteDTO();
             assertEquals(0, dto.getY());
         }
 
         @Test
         @DisplayName("parameterized constructor sets x correctly")
         void parameterizedConstructorSetsX() {
-            int x = 5;
-            WorldTileDeleteDTO dto = new WorldTileDeleteDTO(x, 0);
+            final int x = 5;
+            final WorldTileDeleteDTO dto = new WorldTileDeleteDTO(x, 0);
             assertEquals(x, dto.getX());
         }
 
         @Test
         @DisplayName("parameterized constructor sets y correctly")
         void parameterizedConstructorSetsY() {
-            int y = 7;
-            WorldTileDeleteDTO dto = new WorldTileDeleteDTO(0, y);
+            final int y = 7;
+            final WorldTileDeleteDTO dto = new WorldTileDeleteDTO(0, y);
             assertEquals(y, dto.getY());
         }
     }
@@ -80,13 +90,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
     ///
     @Nested
     @DisplayName("getters and setters")
-    /* default */ class GetterSetterTest {
+    class GetterSetterTest {
 
         @Test
         @DisplayName("setX updates the x coordinate")
         void setXUpdatesX() {
-            int newX = 10;
-            WorldTileDeleteDTO dto = new WorldTileDeleteDTO();
+            final int newX = 10;
+            final WorldTileDeleteDTO dto = new WorldTileDeleteDTO();
             dto.setX(newX);
             assertEquals(newX, dto.getX());
         }
@@ -94,8 +104,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
         @Test
         @DisplayName("setY updates the y coordinate")
         void setYUpdatesY() {
-            int newY = 3;
-            WorldTileDeleteDTO dto = new WorldTileDeleteDTO();
+            final int newY = 3;
+            final WorldTileDeleteDTO dto = new WorldTileDeleteDTO();
             dto.setY(newY);
             assertEquals(newY, dto.getY());
         }
@@ -109,52 +119,52 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
     ///
     @Nested
     @DisplayName("equals()")
-    /* default */ class EqualsTest {
+    class EqualsTest {
 
         @Test
         @DisplayName("returns true when comparing object to itself")
         void equalsSameObject() {
-            WorldTileDeleteDTO dto = new WorldTileDeleteDTO(1, 2);
+            final WorldTileDeleteDTO dto = new WorldTileDeleteDTO(1, 2);
             assertEquals(dto, dto);
         }
 
         @Test
         @DisplayName("returns true when x and y are identical")
         void equalsSameCoordinates() {
-            int x = 3;
-            int y = 4;
-            WorldTileDeleteDTO first = new WorldTileDeleteDTO(x, y);
-            WorldTileDeleteDTO second = new WorldTileDeleteDTO(x, y);
+            final int x = 3;
+            final int y = 4;
+            final WorldTileDeleteDTO first = new WorldTileDeleteDTO(x, y);
+            final WorldTileDeleteDTO second = new WorldTileDeleteDTO(x, y);
             assertEquals(first, second);
         }
 
         @Test
         @DisplayName("returns false when x differs")
         void equalsDifferentX() {
-            WorldTileDeleteDTO first = new WorldTileDeleteDTO(1, 4);
-            WorldTileDeleteDTO second = new WorldTileDeleteDTO(2, 4);
+            final WorldTileDeleteDTO first = new WorldTileDeleteDTO(1, 4);
+            final WorldTileDeleteDTO second = new WorldTileDeleteDTO(2, 4);
             assertNotEquals(first, second);
         }
 
         @Test
         @DisplayName("returns false when y differs")
         void equalsDifferentY() {
-            WorldTileDeleteDTO first = new WorldTileDeleteDTO(1, 4);
-            WorldTileDeleteDTO second = new WorldTileDeleteDTO(1, 5);
+            final WorldTileDeleteDTO first = new WorldTileDeleteDTO(1, 4);
+            final WorldTileDeleteDTO second = new WorldTileDeleteDTO(1, 5);
             assertNotEquals(first, second);
         }
 
         @Test
         @DisplayName("returns false when comparing with a different type")
         void equalsDifferentType() {
-            WorldTileDeleteDTO dto = new WorldTileDeleteDTO(1, 2);
+            final WorldTileDeleteDTO dto = new WorldTileDeleteDTO(1, 2);
             assertNotEquals("string", dto);
         }
 
         @Test
         @DisplayName("returns false when comparing with null")
         void equalsNull() {
-            WorldTileDeleteDTO dto = new WorldTileDeleteDTO(1, 2);
+            final WorldTileDeleteDTO dto = new WorldTileDeleteDTO(1, 2);
             assertNotEquals(null, dto);
         }
     }
@@ -167,22 +177,22 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
     ///
     @Nested
     @DisplayName("hashCode()")
-    /* default */ class HashCodeTest {
+    class HashCodeTest {
 
         @Test
         @DisplayName("hash code is consistent across calls")
         void hashCodeConsistent() {
-            WorldTileDeleteDTO dto = new WorldTileDeleteDTO(1, 2);
+            final WorldTileDeleteDTO dto = new WorldTileDeleteDTO(1, 2);
             assertEquals(dto.hashCode(), dto.hashCode());
         }
 
         @Test
         @DisplayName("equal DTOs have the same hash code")
         void equalDTOsSameHashCode() {
-            int x = 3;
-            int y = 4;
-            WorldTileDeleteDTO first = new WorldTileDeleteDTO(x, y);
-            WorldTileDeleteDTO second = new WorldTileDeleteDTO(x, y);
+            final int x = 3;
+            final int y = 4;
+            final WorldTileDeleteDTO first = new WorldTileDeleteDTO(x, y);
+            final WorldTileDeleteDTO second = new WorldTileDeleteDTO(x, y);
             assertEquals(first.hashCode(), second.hashCode());
         }
     }
@@ -195,28 +205,28 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
     ///
     @Nested
     @DisplayName("toString()")
-    /* default */ class ToStringTest {
+    class ToStringTest {
 
         @Test
-        @DisplayName("contains class name")
-        void toStringContainsClassName() {
-            WorldTileDeleteDTO dto = new WorldTileDeleteDTO(1, 2);
+        @DisplayName("string representation includes class name")
+        void stringRepresentationIncludesClassName() {
+            final WorldTileDeleteDTO dto = new WorldTileDeleteDTO(1, 2);
             assertTrue(dto.toString().contains("WorldTileDeleteDTO"));
         }
 
         @Test
-        @DisplayName("contains x coordinate")
-        void toStringContainsX() {
-            int x = 5;
-            WorldTileDeleteDTO dto = new WorldTileDeleteDTO(x, 0);
+        @DisplayName("string representation includes x coordinate")
+        void stringRepresentationIncludesX() {
+            final int x = 5;
+            final WorldTileDeleteDTO dto = new WorldTileDeleteDTO(x, 0);
             assertTrue(dto.toString().contains("x=" + x));
         }
 
         @Test
-        @DisplayName("contains y coordinate")
-        void toStringContainsY() {
-            int y = 8;
-            WorldTileDeleteDTO dto = new WorldTileDeleteDTO(0, y);
+        @DisplayName("string representation includes y coordinate")
+        void stringRepresentationIncludesY() {
+            final int y = 8;
+            final WorldTileDeleteDTO dto = new WorldTileDeleteDTO(0, y);
             assertTrue(dto.toString().contains("y=" + y));
         }
     }

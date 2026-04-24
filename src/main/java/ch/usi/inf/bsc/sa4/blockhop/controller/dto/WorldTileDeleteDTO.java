@@ -103,15 +103,7 @@ public class WorldTileDeleteDTO {
     ///
     @Override
     public boolean equals(final Object obj) {
-        final boolean result;
-        if (this == obj) {
-            result = true;
-        } else if (!(obj instanceof WorldTileDeleteDTO other)) {
-            result = false;
-        } else {
-            result = this.x == other.x && this.y == other.y;
-        }
-        return result;
+        return this == obj || (obj instanceof WorldTileDeleteDTO other && this.x == other.x && this.y == other.y);
     }
 
     /// Returns a hash code based on x and y.
