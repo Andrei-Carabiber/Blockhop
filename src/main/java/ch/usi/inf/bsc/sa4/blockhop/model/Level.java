@@ -26,6 +26,7 @@ public class Level {
     private String thumbnailUrl;
     private String thumbnailPublicId;
     private boolean needsRecompletionBeforePublish;
+    /// The timestamp when the level was last published, or null if never published.
     @Nullable
     private LocalDateTime lastPublishedAt;
 
@@ -96,7 +97,8 @@ public class Level {
         return title;
     }
 
-    /// Returns whether the creator must complete the level again before it can be published.
+    /// Returns whether the creator must complete the level again before
+    /// it can be published.
     ///
     /// @spec.requires nothing
     /// @spec.modifies nothing
@@ -188,7 +190,8 @@ public class Level {
     ///
     /// @spec.requires nothing
     /// @spec.modifies nothing
-    /// @spec.effects returns the last published timestamp, or null if never published
+    /// @spec.effects returns the last published timestamp, or null if never
+    ///              published
     /// @return the last published timestamp, or null
     ///
     @Nullable
@@ -234,7 +237,8 @@ public class Level {
     ///
     /// @spec.requires nothing
     /// @spec.modifies this
-    /// @spec.effects updates the world layer and sets needsRecompletionBeforePublish to true
+    /// @spec.effects updates the world layer and sets
+    ///              needsRecompletionBeforePublish to true
     /// @param worldLayer the new worldLayer object
     ///
     public void setWorldLayer(WorldLayer worldLayer) {
@@ -242,11 +246,13 @@ public class Level {
         this.needsRecompletionBeforePublish = true;
     }
 
-    /// Sets the clear condition of the level and marks it as needing recompletion.
+    /// Sets the clear condition of the level and marks it as needing
+    /// recompletion.
     ///
     /// @spec.requires nothing
     /// @spec.modifies this
-    /// @spec.effects updates the clear condition and sets needsRecompletionBeforePublish to true
+    /// @spec.effects updates the clear condition and sets
+    ///              needsRecompletionBeforePublish to true
     /// @param clearCondition the new clear condition of the level
     ///
     public void setClearCondition(ClearCondition clearCondition) {
@@ -258,7 +264,8 @@ public class Level {
     ///
     /// @spec.requires nothing
     /// @spec.modifies this
-    /// @spec.effects updates the object layer and sets needsRecompletionBeforePublish to true
+    /// @spec.effects updates the object layer and sets
+    ///              needsRecompletionBeforePublish to true
     /// @param objectLayer the new objectLayer object
     ///
     public void setObjectLayer(ObjectLayer objectLayer) {
@@ -299,12 +306,13 @@ public class Level {
         this.published = published;
     }
 
-    /// Sets whether the level needs to be recompleted before it can be published.
+    /// Sets whether the level needs to be recompleted before publishing.
     ///
     /// @spec.requires nothing
     /// @spec.modifies this
     /// @spec.effects updates the needsRecompletionBeforePublish flag
-    /// @param needsRecompletionBeforePublish true if recompletion is needed, false otherwise
+    /// @param needsRecompletionBeforePublish true if recompletion is needed,
+    ///                                       false otherwise
     ///
     public void setNeedsRecompletionBeforePublish(boolean needsRecompletionBeforePublish) {
         this.needsRecompletionBeforePublish = needsRecompletionBeforePublish;
@@ -322,8 +330,8 @@ public class Level {
     }
 
     /// Returns whether the level can be published.
-    /// A level is publishable if it is not already published, does not need recompletion,
-    /// and has a thumbnail.
+    /// A level is publishable if it is not already published, does not need
+    /// recompletion, and has a thumbnail.
     ///
     /// @spec.requires nothing
     /// @spec.modifies nothing
@@ -339,8 +347,8 @@ public class Level {
     ///
     /// @spec.requires nothing
     /// @spec.modifies nothing
-    /// @spec.effects returns a string containing the level fields
-    /// @return a string containing the level title, world layer, object layer, and clear condition
+    /// @spec.effects returns a string containing the level's key fields
+    /// @return a string with the level title, layers, and clear condition
     ///
     @Override
     public String toString() {
@@ -355,12 +363,12 @@ public class Level {
                 ", needsRecompletionBeforePublish=" + needsRecompletionBeforePublish + '}';
     }
 
-    /// Compares Level with another object.
+    /// Compares this Level with another object.
     ///
     /// @spec.requires nothing
     /// @spec.modifies nothing
     /// @spec.effects returns true if the objects are equal, false otherwise
-    /// @param o the object to compare with the level
+    /// @param o the object to compare with this level
     /// @return true if the objects are equal, false otherwise
     ///
     @Override
