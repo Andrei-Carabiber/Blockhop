@@ -139,9 +139,8 @@ public class ClearCondition {
     ///
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof ClearCondition that)) return false;
-        return value == that.value && type == that.type;
+        return this == o || (o instanceof ClearCondition that
+                && value == that.value && type == that.type);
     }
 
     /// Generates a hash code for this clear condition.
@@ -164,7 +163,7 @@ public class ClearCondition {
     /// @param type the condition type to check
     /// @return true if the type is KILL_SNAILS, KILL_SLIMES, or KILL_ENEMIES
     ///
-    private static boolean isEnemyType(ClearConditionType type) {
+    private static boolean isEnemyType(final ClearConditionType type) {
         return type.isEnemyType();
     }
 }
