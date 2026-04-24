@@ -40,9 +40,9 @@ public final class WorldLayer {
     /// @return a new WorldLayer built from the given tiles
     /// @throws IllegalArgumentException if tiles dimensions are invalid
     ///
-    public static WorldLayer fromTiles(int[][] tiles) {
+    public static WorldLayer fromTiles(final int[]... tiles) {
         validateTiles(tiles);
-        WorldLayer wl = new WorldLayer();
+        final WorldLayer wl = new WorldLayer();
         wl.tiles = Arrays.stream(tiles).map(int[]::clone).toArray(int[][]::new);
         return wl;
     }
@@ -81,13 +81,13 @@ public final class WorldLayer {
     ///
     /// @spec.requires x and y must be within grid bounds
     /// @spec.modifies nothing
-    /// @spec.effects returns the tile at {@code tiles[y][x]}
+    /// @spec.effects returns the tile at `tiles[y][x]`
     /// @param x the x coordinate
     /// @param y the y coordinate
     /// @return an integer representing the gid of the tile
     /// @throws IllegalArgumentException if the position is out of bounds
     ///
-    public int getTile(int x, int y) {
+    public int getTile(final int x, final int y) {
         checkBounds(x, y);
         return tiles[y][x];
     }
@@ -114,7 +114,7 @@ public final class WorldLayer {
     ///
     /// @spec.requires x and y within bounds, gid must be non-negative
     /// @spec.modifies this
-    /// @spec.effects sets {@code tiles[y][x]} to the given gid
+    /// @spec.effects sets `tiles[y][x]` to the given gid
     /// @param x   the x coordinate
     /// @param y   the y coordinate
     /// @param gid the tile gid to set
@@ -154,12 +154,12 @@ public final class WorldLayer {
     /// @param tiles the array to validate
     /// @throws IllegalArgumentException if dimensions are not HEIGHT×WIDTH
     ///
-    public static void validateTiles(int[][] tiles) {
+    public static void validateTiles(final int[]... tiles) {
         if (tiles.length != HEIGHT) {
             throw new IllegalArgumentException(
                 "tiles provided do not respect system requirements: height");
         }
-        for (int[] row : tiles) {
+        for (final int[] row : tiles) {
             if (row.length != WIDTH) {
                 throw new IllegalArgumentException(
                     "tiles provided do not respect system requirements: width");
@@ -175,7 +175,7 @@ public final class WorldLayer {
     /// @param tiles the array to validate
     /// @throws IllegalArgumentException if dimensions are not HEIGHT×WIDTH
     ///
-    public void isTilesValid(int[][] tiles) {
+    public void isTilesValid(final int[]... tiles) {
         validateTiles(tiles);
     }
 

@@ -102,14 +102,14 @@ public class WorldLayerDTOTest {
 
         @Test
         @DisplayName("contains class name")
-        void toStringContainsClassName() {
+        void stringRepresentationContainsClassName() {
             final WorldLayerDTO dto = new WorldLayerDTO(tiles);
             Assertions.assertTrue(dto.toString().contains("WorldLayerDTO"));
         }
 
         @Test
         @DisplayName("contains tiles field")
-        void toStringContainsTilesField() {
+        void stringRepresentationContainsTilesField() {
             final WorldLayerDTO dto = new WorldLayerDTO(tiles);
             Assertions.assertTrue(dto.toString().contains("tiles="));
         }

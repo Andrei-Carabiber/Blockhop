@@ -115,15 +115,14 @@ public class PlacedObject {
     ///
     /// @spec.requires nothing
     /// @spec.modifies nothing
-    /// @spec.effects returns true if obj is an identical PlacedObject 
+    /// @spec.effects returns true if obj is an identical PlacedObject
     /// @param obj the object to compare with this placed object
     /// @return true if this placed object and obj are equal, false otherwise
     ///
     @Override
     public boolean equals(Object obj) {
-        if (this == obj) return true;
-        if (!(obj instanceof PlacedObject other)) return false;
-        return this.type == other.type && this.content == other.content;
+        return this == obj || (obj instanceof PlacedObject other
+                && this.type == other.type && this.content == other.content);
     }
 
     /// Returns the hash code of this placed object.
