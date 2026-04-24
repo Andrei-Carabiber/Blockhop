@@ -6,8 +6,12 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Assertions;
 
+/// Tests for the WorldLayer class.
 @DisplayName("In the WorldLayer class")
 public class WorldLayerTest {
+
+    private static final int HEIGHT = WorldLayer.HEIGHT;
+    private static final int WIDTH = WorldLayer.WIDTH;
 
     @Nested
     @DisplayName("the constructor")
@@ -17,7 +21,7 @@ public class WorldLayerTest {
 
         @BeforeEach
         void setUp() {
-            validTiles = new int[WorldLayer.HEIGHT][WorldLayer.WIDTH];
+            validTiles = new int[HEIGHT][WIDTH];
         }
 
         @Test
@@ -26,11 +30,11 @@ public class WorldLayerTest {
             final WorldLayer layer = new WorldLayer();
             final int[][] tiles = layer.getTiles();
 
-            Assertions.assertEquals(WorldLayer.HEIGHT, tiles.length);
-            Assertions.assertEquals(WorldLayer.WIDTH, tiles[0].length);
+            Assertions.assertEquals(HEIGHT, tiles.length);
+            Assertions.assertEquals(WIDTH, tiles[0].length);
 
-            for (int y = 0; y < WorldLayer.HEIGHT; y++) {
-                for (int x = 0; x < WorldLayer.WIDTH; x++) {
+            for (int y = 0; y < HEIGHT; y++) {
+                for (int x = 0; x < WIDTH; x++) {
                     Assertions.assertEquals(0, tiles[y][x]);
                 }
             }
@@ -48,7 +52,7 @@ public class WorldLayerTest {
         @Test
         @DisplayName("constructor throws exception when height is invalid")
         void constructorThrowsWhenHeightIsInvalid() {
-            final int[][] invalid = new int[1][WorldLayer.WIDTH];
+            final int[][] invalid = new int[1][WIDTH];
 
             Assertions.assertThrows(IllegalArgumentException.class,
                     () -> WorldLayer.fromTiles(invalid));
@@ -57,7 +61,7 @@ public class WorldLayerTest {
         @Test
         @DisplayName("constructor throws exception when width is invalid")
         void constructorThrowsWhenWidthIsInvalid() {
-            final int[][] invalid = new int[WorldLayer.HEIGHT][1];
+            final int[][] invalid = new int[HEIGHT][1];
 
             Assertions.assertThrows(IllegalArgumentException.class,
                     () -> WorldLayer.fromTiles(invalid));
@@ -80,7 +84,7 @@ public class WorldLayerTest {
         @Test
         @DisplayName("constructor performs defensive copy of tiles array")
         void constructorDefensiveCopy() {
-            final int[][] tiles = new int[WorldLayer.HEIGHT][WorldLayer.WIDTH];
+            final int[][] tiles = new int[HEIGHT][WIDTH];
             tiles[2][2] = 5;
 
             final WorldLayer layer = WorldLayer.fromTiles(tiles);
@@ -109,8 +113,8 @@ public class WorldLayerTest {
             final String result = layer.toString();
 
             Assertions.assertTrue(result.contains("WorldLayer"));
-            Assertions.assertTrue(result.contains("width=" + WorldLayer.WIDTH));
-            Assertions.assertTrue(result.contains("height=" + WorldLayer.HEIGHT));
+            Assertions.assertTrue(result.contains("width=" + WIDTH));
+            Assertions.assertTrue(result.contains("height=" + HEIGHT));
             Assertions.assertTrue(result.contains("tiles="));
         }
     }
@@ -122,7 +126,7 @@ public class WorldLayerTest {
 
         @BeforeEach
         void setUp() {
-            tiles = new int[WorldLayer.HEIGHT][WorldLayer.WIDTH];
+            tiles = new int[HEIGHT][WIDTH];
         }
 
         @Test
@@ -147,8 +151,8 @@ public class WorldLayerTest {
         @Test
         @DisplayName("returns false when tile grids differ")
         void equalsDifferentTiles() {
-            final int[][] tiles1 = new int[WorldLayer.HEIGHT][WorldLayer.WIDTH];
-            final int[][] tiles2 = new int[WorldLayer.HEIGHT][WorldLayer.WIDTH];
+            final int[][] tiles1 = new int[HEIGHT][WIDTH];
+            final int[][] tiles2 = new int[HEIGHT][WIDTH];
 
             tiles1[1][1] = 2;
             tiles2[1][1] = 6;
@@ -183,8 +187,8 @@ public class WorldLayerTest {
         void getTilesReturnsCorrectDimensions() {
             final int[][] tiles = layer.getTiles();
 
-            Assertions.assertEquals(WorldLayer.HEIGHT, tiles.length);
-            Assertions.assertEquals(WorldLayer.WIDTH, tiles[0].length);
+            Assertions.assertEquals(HEIGHT, tiles.length);
+            Assertions.assertEquals(WIDTH, tiles[0].length);
         }
 
         @Test
@@ -241,18 +245,21 @@ public class WorldLayerTest {
         }
 
         @Test
-        @DisplayName("hashcode must be consistent")
+        @DisplayName("hashcode must be consistent across equal objects")
         void hashCodeConsistent() {
-            final int first = layer.hashCode();
-            final int second = layer.hashCode();
+            final int[][] tiles = new int[HEIGHT][WIDTH];
+            tiles[4][10] = 3;
 
-            Assertions.assertEquals(first, second);
+            final WorldLayer first = WorldLayer.fromTiles(tiles);
+            final WorldLayer second = WorldLayer.fromTiles(tiles);
+
+            Assertions.assertEquals(first.hashCode(), second.hashCode());
         }
 
         @Test
         @DisplayName("equal objects must have same hashcode")
         void sameTilesSameHashCode() {
-            final int[][] tiles = new int[WorldLayer.HEIGHT][WorldLayer.WIDTH];
+            final int[][] tiles = new int[HEIGHT][WIDTH];
             tiles[4][10] = 3;
 
             final WorldLayer first = WorldLayer.fromTiles(tiles);
@@ -291,14 +298,14 @@ public class WorldLayerTest {
         @DisplayName("throws exception when x is out of bounds")
         void setTileXOutOfBounds() {
             Assertions.assertThrows(IllegalArgumentException.class,
-                    () -> layer.setTile(WorldLayer.WIDTH, 5, 1));
+                    () -> layer.setTile(WIDTH, 5, 1));
         }
 
         @Test
         @DisplayName("throws exception when y is out of bounds")
         void setTileYOutOfBounds() {
             Assertions.assertThrows(IllegalArgumentException.class,
-                    () -> layer.setTile(5, WorldLayer.HEIGHT, 1));
+                    () -> layer.setTile(5, HEIGHT, 1));
         }
 
         @Test
@@ -309,6 +316,7 @@ public class WorldLayerTest {
         }
     }
 
+    /// Tests for the checkBounds method.
     @Nested
     @DisplayName("checkBounds()")
     class CheckBoundsTest {
@@ -324,7 +332,7 @@ public class WorldLayerTest {
         void validCoordinates() {
             Assertions.assertDoesNotThrow(() -> layer.checkBounds(0, 0));
             Assertions.assertDoesNotThrow(
-                    () -> layer.checkBounds(WorldLayer.WIDTH - 1, WorldLayer.HEIGHT - 1));
+                    () -> layer.checkBounds(WIDTH - 1, HEIGHT - 1));
         }
 
         @Test
@@ -345,17 +353,18 @@ public class WorldLayerTest {
         @DisplayName("throws exception when x >= WIDTH")
         void xTooLarge() {
             Assertions.assertThrows(IllegalArgumentException.class,
-                    () -> layer.checkBounds(WorldLayer.WIDTH, 0));
+                    () -> layer.checkBounds(WIDTH, 0));
         }
 
         @Test
         @DisplayName("throws exception when y >= HEIGHT")
         void yTooLarge() {
             Assertions.assertThrows(IllegalArgumentException.class,
-                    () -> layer.checkBounds(0, WorldLayer.HEIGHT));
+                    () -> layer.checkBounds(0, HEIGHT));
         }
     }
 
+    /// Tests for the isTilesValid method.
     @Nested
     @DisplayName("isTilesValid()")
     class IsTilesValidTest {
@@ -369,7 +378,7 @@ public class WorldLayerTest {
         @Test
         @DisplayName("does not throw for valid tiles array")
         void validTiles() {
-            final int[][] validTiles = new int[WorldLayer.HEIGHT][WorldLayer.WIDTH];
+            final int[][] validTiles = new int[HEIGHT][WIDTH];
 
             Assertions.assertDoesNotThrow(() -> layer.isTilesValid(validTiles));
         }
@@ -377,7 +386,7 @@ public class WorldLayerTest {
         @Test
         @DisplayName("throws exception when height is incorrect")
         void invalidHeight() {
-            final int[][] invalid = new int[10][WorldLayer.WIDTH];
+            final int[][] invalid = new int[10][WIDTH];
 
             Assertions.assertThrows(IllegalArgumentException.class,
                     () -> layer.isTilesValid(invalid));
@@ -386,7 +395,7 @@ public class WorldLayerTest {
         @Test
         @DisplayName("throws exception when width is incorrect")
         void invalidWidth() {
-            final int[][] invalid = new int[WorldLayer.HEIGHT][10];
+            final int[][] invalid = new int[HEIGHT][10];
 
             Assertions.assertThrows(IllegalArgumentException.class,
                     () -> layer.isTilesValid(invalid));
