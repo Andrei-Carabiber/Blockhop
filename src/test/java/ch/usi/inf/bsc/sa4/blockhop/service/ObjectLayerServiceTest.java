@@ -17,11 +17,15 @@ import java.util.NoSuchElementException;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
+/**
+ * Test class for the ObjectLayerService class.
+ */
 @SpringBootTest(classes = ObjectLayerService.class)
 @DisplayName("In the ObjectLayerService class")
-public class ObjectLayerServiceTest {
+class ObjectLayerServiceTest {
 
     @Autowired
     private ObjectLayerService objectLayerService;
@@ -32,9 +36,16 @@ public class ObjectLayerServiceTest {
     @MockitoBean
     private LevelService levelService;
 
+    /**
+     * Test class for the validateCoordinates method.
+     */
     @Nested
-    public class ValidateCoordinates {
-        public static Stream<Arguments> objectLayerValidateCoordinatesTestProvider() {
+    class ValidateCoordinates {
+
+        /**
+         * Provider for the validateCoordinates test.
+         */
+        static Stream<Arguments> objectLayerValidateCoordinatesTestProvider() {
             return Stream.of(
                     Arguments.of(new Position(0, 0), true),
                     Arguments.of(new Position(255, 13), true),
@@ -46,15 +57,21 @@ public class ObjectLayerServiceTest {
 
         @ParameterizedTest(name = "validateCoordinates(Position {0}) should return {1}")
         @MethodSource("objectLayerValidateCoordinatesTestProvider")
-        public void testValidateCoordinates(Position position, boolean expected) {
+        void testValidateCoordinates(final Position position, final boolean expected) {
 
             assertEquals(expected, objectLayerService.validateCoordinates(position));
         }
     }
 
+    /**
+     * Test class for the existsObjectAt method.
+     */
     @Nested
-    public class ExistsObjectAt {
-        public static Stream<Arguments> objectLayerExistsObjectAtTestProvider() {
+    class ExistsObjectAt {
+        /**
+         * Provider for the existsObjectAt test.
+         */
+        static Stream<Arguments> objectLayerExistsObjectAtTestProvider() {
             return Stream.of(
                     Arguments.of(
                             new ObjectLayer(Map.of(
@@ -85,14 +102,14 @@ public class ObjectLayerServiceTest {
 
         @ParameterizedTest(name = "existsObjectAt(ObjectLayer, x: {1}, y: {2}) should return {3}")
         @MethodSource("objectLayerExistsObjectAtTestProvider")
-        public void testExistsObjectAt(ObjectLayer objectLayer, int x, int y, boolean expected) {
+        void testExistsObjectAt(final ObjectLayer objectLayer, final int x, final int y, final boolean expected) {
 
             assertEquals(expected, objectLayerService.existsObjectAt(objectLayer, x, y));
         }
 
         @Test
-        public void testExistsObjectAtWithInvalidPosition() {
-            ObjectLayer objectLayer = new ObjectLayer(Map.of());
+        void testExistsObjectAtWithInvalidPosition() {
+            final ObjectLayer objectLayer = new ObjectLayer(Map.of());
             assertThrows(IllegalArgumentException.class, () -> {
                 objectLayerService.existsObjectAt(objectLayer, 1, 14);
             });
@@ -100,13 +117,16 @@ public class ObjectLayerServiceTest {
 
     }
 
+    /**
+     * Test class for the getObjectLayerFromLevel method.
+     */
     @Nested
-    public class GetObjectLayerFromLevel {
+    class GetObjectLayerFromLevel {
 
         @Test
         @DisplayName("getObjectLayerFromLevel() should return the correct object layer")
-        public void testGetObjectLayerFromLevel() {
-            Level level = new Level(
+        void testGetObjectLayerFromLevel() {
+            final Level level = new Level(
                     "Test level",
                     "creator",
                     "description",
@@ -119,13 +139,13 @@ public class ObjectLayerServiceTest {
             );
             when(levelService.getLevelById("level-1")).thenReturn(level);
 
-            ObjectLayer result = objectLayerService.getObjectLayerFromLevel("level-1", "creator");
+            final ObjectLayer result = objectLayerService.getObjectLayerFromLevel("level-1", "creator");
             assertEquals(level.getObjectLayer(), result);
         }
 
         @Test
         @DisplayName("getObjectLayerFromLevel() should throw a NoSuchElementException if the level does not exist")
-        public void testGetObjectLayerFromLevelWhenLevelDoesNotExist() {
+        void testGetObjectLayerFromLevelWhenLevelDoesNotExist() {
             when(levelService.getLevelById("level-1")).thenThrow(NoSuchElementException.class);
 
             assertThrows(NoSuchElementException.class, () -> {
@@ -135,8 +155,8 @@ public class ObjectLayerServiceTest {
 
         @Test
         @DisplayName("getObjectLayerFromLevel should throw an IllegalStateException if the level is published")
-        public void testGetObjectLayerFromLevelWhenLevelIsPublished() {
-            Level level = new Level(
+        void testGetObjectLayerFromLevelWhenLevelIsPublished() {
+            final Level level = new Level(
                     "Test level",
                     "creator",
                     "description",
@@ -157,8 +177,8 @@ public class ObjectLayerServiceTest {
 
         @Test
         @DisplayName("getObjectLayerFromLevel should throw a SecurityException if the user is not the creator of the level")
-        public void testGetObjectLayerFromLevelWhenUserIsNotTheCreatorOfTheLevel() {
-            Level level = new Level(
+        void testGetObjectLayerFromLevelWhenUserIsNotTheCreatorOfTheLevel() {
+            final Level level = new Level(
                     "Test level",
                     "creator",
                     "description",
@@ -177,10 +197,16 @@ public class ObjectLayerServiceTest {
         }
     }
 
+    /**
+     * Test class for the getObjectAt method.
+     */
     @Nested
-    public class GetObjectAt {
+    class GetObjectAt {
 
-        public static Stream<Arguments> objectLayerGetObjectAtTestProvider() {
+        /**
+         * Provider for the testGetObjectAt test.
+         */
+        static Stream<Arguments> objectLayerGetObjectAtTestProvider() {
             return Stream.of(
                     Arguments.of(
                             new ObjectLayer(Map.of(
@@ -196,26 +222,31 @@ public class ObjectLayerServiceTest {
 
         @ParameterizedTest(name = "getObjectAt(ObjectLayer, x: {1}, y: {2}) should return {3}")
         @MethodSource("objectLayerGetObjectAtTestProvider")
-        public void testGetObjectAt(ObjectLayer objectLayer, int x, int y, PlacedObject expectedResult) {
+        void testGetObjectAt(final ObjectLayer objectLayer, final int x, final int y, final PlacedObject expectedResult) {
 
-            PlacedObject result = objectLayerService.getObjectAt(objectLayer, x, y);
+            final PlacedObject result = objectLayerService.getObjectAt(objectLayer, x, y);
             assertEquals(expectedResult, result);
         }
 
         @Test
         @DisplayName("getObjectAt() in the service returns an equal but distinct placed object")
-        public void testServiceGetObjectAtReturnsCopy() {
-            Position position = new Position(1, 1);
-            PlacedObject originalObject = new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD);
-            ObjectLayer objectLayer = new ObjectLayer(Map.of(position, originalObject));
+        void testServiceGetObjectAtReturnsCopy() {
+            final Position position = new Position(1, 1);
+            final PlacedObject originalObject = new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD);
+            final ObjectLayer objectLayer = new ObjectLayer(Map.of(position, originalObject));
 
-            PlacedObject result = objectLayerService.getObjectAt(objectLayer, 1, 1);
+            final PlacedObject result = objectLayerService.getObjectAt(objectLayer, 1, 1);
 
-            assertEquals(originalObject, result);
-            assertNotSame(originalObject, result);
+            assertAll(
+                () -> assertEquals(originalObject, result),
+                () -> assertNotSame(originalObject, result)
+            );
         }
 
-        public static Stream<Arguments> objectLayerGetObjectAtNoSuchElementProvider() {
+        /**
+         * Provider for the testGetObjectAtNoSuchElement test.
+         */
+        static Stream<Arguments> objectLayerGetObjectAtNoSuchElementProvider() {
             return Stream.of(
                     Arguments.of(
                             new ObjectLayer(Map.of()),
@@ -234,7 +265,7 @@ public class ObjectLayerServiceTest {
 
         @ParameterizedTest(name = "getObjectAt(ObjectLayer, x: {1}, y: {2}) should throw a NoSuchElementException")
         @MethodSource("objectLayerGetObjectAtNoSuchElementProvider")
-        public void testGetObjectAtNoSuchElement(ObjectLayer objectLayer, int x, int y) {
+        void testGetObjectAtNoSuchElement(final ObjectLayer objectLayer, final int x, final int y) {
 
             assertThrows(
                     NoSuchElementException.class,
@@ -242,7 +273,10 @@ public class ObjectLayerServiceTest {
             );
         }
 
-        public static Stream<Arguments> objectLayerGetObjectAtInvalidPositionProvider() {
+        /**
+         * Provider for the testGetObjectAtInvalidPosition test.
+         */
+        static Stream<Arguments> objectLayerGetObjectAtInvalidPositionProvider() {
             return Stream.of(
                     Arguments.of(
                             new ObjectLayer(Map.of()),
@@ -261,7 +295,7 @@ public class ObjectLayerServiceTest {
 
         @ParameterizedTest(name = "getObjectAt(ObjectLayer, x: {1}, y: {2}) should throw an IllegalArgumentException")
         @MethodSource("objectLayerGetObjectAtInvalidPositionProvider")
-        public void testGetObjectAtInvalidPosition(ObjectLayer objectLayer, int x, int y) {
+        void testGetObjectAtInvalidPosition(final ObjectLayer objectLayer, final int x, final int y) {
 
             assertThrows(
                     IllegalArgumentException.class,
@@ -270,16 +304,19 @@ public class ObjectLayerServiceTest {
         }
     }
 
+    /**
+     * Test class for the getObjectAtForLevel method.
+     */
     @Nested
-    public class GetObjectAtForLevel {
+    class GetObjectAtForLevel {
 
         @Test
         @DisplayName("getObjectAtForLevel() should return the object at the given position in the level")
-        public void testGetObjectAtForLevel() {
-            Position position = new Position(1, 1);
-            PlacedObject placedObject = new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER);
-            ObjectLayer objectLayer = new ObjectLayer(Map.of(position, placedObject));
-            Level level = new Level(
+        void testGetObjectAtForLevel() {
+            final Position position = new Position(1, 1);
+            final PlacedObject placedObject = new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER);
+            final ObjectLayer objectLayer = new ObjectLayer(Map.of(position, placedObject));
+            final Level level = new Level(
                     "Test level",
                     "creator-1",
                     "description",
@@ -290,15 +327,17 @@ public class ObjectLayerServiceTest {
 
             when(levelService.getLevelById("level-1")).thenReturn(level);
 
-            PlacedObject result = objectLayerService.getObjectAtForLevel("level-1", 1, 1);
+            final PlacedObject result = objectLayerService.getObjectAtForLevel("level-1", 1, 1);
 
-            assertEquals(placedObject, result);
-            assertNotSame(placedObject, result);
+            assertAll(
+                () -> assertEquals(placedObject, result),
+                () -> assertNotSame(placedObject, result)
+            );
         }
 
         @Test
         @DisplayName("getObjectAtForLevel() should throw an NoSuchElementException if the level does not exist")
-        public void testGetObjectAtForLevelWithMissingLevel() {
+        void testGetObjectAtForLevelWithMissingLevel() {
             when(levelService.getLevelById("missing-level")).thenThrow(NoSuchElementException.class);
 
             assertThrows(
@@ -309,8 +348,8 @@ public class ObjectLayerServiceTest {
 
         @Test
         @DisplayName("getObjectAtForLevel() should throw an NoSuchElementException if no object exists at the given position")
-        public void testGetObjectAtForLevelWithMissingObject() {
-            Level level = new Level(
+        void testGetObjectAtForLevelWithMissingObject() {
+            final Level level = new Level(
                     "Test level",
                     "creator-1",
                     "description",
@@ -329,8 +368,8 @@ public class ObjectLayerServiceTest {
 
         @Test
         @DisplayName("getObjectAtForLevel() should throw an IllegalArgumentException for invalid coordinates")
-        public void testGetObjectAtForLevelWithInvalidCoordinates() {
-            Level level = new Level(
+        void testGetObjectAtForLevelWithInvalidCoordinates() {
+            final Level level = new Level(
                     "Test level",
                     "creator-1",
                     "description",
@@ -350,38 +389,43 @@ public class ObjectLayerServiceTest {
         }
     }
 
+    /**
+     * Test class for the addObject method.
+     */
     @Nested
-    public class AddObject {
+    class AddObject {
 
         @Test
         @DisplayName("addObject() should return a layer containing the new object")
-        public void testAddObject() {
-            ObjectLayer objectLayer = new ObjectLayer();
-            Position position = new Position(1, 1);
-            PlacedObject placedObject = new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER);
+        void testAddObject() {
+            final ObjectLayer objectLayer = new ObjectLayer();
+            final Position position = new Position(1, 1);
+            final PlacedObject placedObject = new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER);
 
-            ObjectLayer updatedLayer = objectLayerService.addObject(objectLayer, 1, 1, placedObject);
+            final ObjectLayer updatedLayer = objectLayerService.addObject(objectLayer, 1, 1, placedObject);
 
-            assertTrue(objectLayerService.existsObjectAt(updatedLayer, 1, 1));
-            assertEquals(placedObject, updatedLayer.getObjectAt(position));
+            assertAll(
+                () -> assertTrue(objectLayerService.existsObjectAt(updatedLayer, 1, 1)),
+                () -> assertEquals(placedObject, updatedLayer.getObjectAt(position))
+            );
         }
 
         @Test
         @DisplayName("addObject() should throw an IllegalArgumentException if the given position is outside the boundaries")
-        public void testAddObjectWithInvalidPosition() {
-            ObjectLayer objectLayer = new ObjectLayer(Map.of());
-            PlacedObject placedObject = new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER);
+        void testAddObjectWithInvalidPosition() {
+            final ObjectLayer objectLayer = new ObjectLayer(Map.of());
+            final PlacedObject placedObject = new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER);
             assertThrows(IllegalArgumentException.class, () -> objectLayerService.addObject(objectLayer, 1, 14, placedObject));
         }
 
         @Test
         @DisplayName("addObject() should throw an IllegalStateException for an occupied position")
-        public void testAddObjectDuplicatePosition() {
-            Position position = new Position(1, 1);
-            ObjectLayer objectLayer = new ObjectLayer(Map.of(
+        void testAddObjectDuplicatePosition() {
+            final Position position = new Position(1, 1);
+            final ObjectLayer objectLayer = new ObjectLayer(Map.of(
                     position, new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER)
             ));
-            PlacedObject newObject = new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD);
+            final PlacedObject newObject = new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD);
 
             assertThrows(
                     IllegalStateException.class,
@@ -391,27 +435,31 @@ public class ObjectLayerServiceTest {
 
         @Test
         @DisplayName("addObject() should not modify the original layer when the position is occupied")
-        public void testAddObjectDuplicatePositionDoesNotChangeOriginalLayer() {
-            Position position = new Position(1, 1);
-            PlacedObject originalObject = new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER);
-            ObjectLayer objectLayer = new ObjectLayer(Map.of(position, originalObject));
-            PlacedObject newObject = new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD);
+        void testAddObjectDuplicatePositionDoesNotChangeOriginalLayer() {
+            final Position position = new Position(1, 1);
+            final PlacedObject originalObject = new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER);
+            final ObjectLayer objectLayer = new ObjectLayer(Map.of(position, originalObject));
+            final PlacedObject newObject = new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD);
 
-            assertThrows(
-                    IllegalStateException.class,
-                    () -> objectLayerService.addObject(objectLayer, 1, 1, newObject)
+            assertAll(
+                () -> assertThrows(
+                        IllegalStateException.class,
+                        () -> objectLayerService.addObject(objectLayer, 1, 1, newObject)
+                ),
+                () -> assertEquals(originalObject, objectLayer.getObjectAt(position))
             );
-
-            assertEquals(originalObject, objectLayer.getObjectAt(position));
         }
     }
 
+    /**
+     * Test class for the addObjectToLevel method.
+     */
     @Nested
-    public class AddObjectToLevelMethod {
+    class AddObjectToLevelMethod {
         @Test
         @DisplayName("addObjectToLevel() should return the updated object layer of the level with the new placed object")
-        public void testAddObjectToLevel() {
-            Level level = new Level(
+        void testAddObjectToLevel() {
+            final Level level = new Level(
                     "Test level",
                     "creator",
                     "description",
@@ -420,25 +468,28 @@ public class ObjectLayerServiceTest {
                     new ClearCondition()
             );
 
-            ObjectLayer oldObjectLayer = level.getObjectLayer();
+            final ObjectLayer oldObjectLayer = level.getObjectLayer();
 
             when(levelService.getLevelById("level-1")).thenReturn(level);
 
-            Position position = new Position(1, 1);
+            final Position position = new Position(1, 1);
 
-            ObjectType expectedContent = ObjectType.BOX;
-            ObjectLayer updatedObjectLayer = objectLayerService.addObjectToLevel("level-1", "creator", 1, 1, expectedContent);
-            assertNotEquals(updatedObjectLayer, oldObjectLayer);
-            assertEquals(expectedContent, updatedObjectLayer.getObjectAt(position).getType());
-            assertEquals(updatedObjectLayer, level.getObjectLayer());
+            final ObjectType expectedContent = ObjectType.BOX;
+            final ObjectLayer updatedObjectLayer = objectLayerService.addObjectToLevel("level-1", "creator", 1, 1, expectedContent);
+            
+            assertAll(
+                () -> assertNotEquals(updatedObjectLayer, oldObjectLayer),
+                () -> assertEquals(expectedContent, updatedObjectLayer.getObjectAt(position).getType()),
+                () -> assertEquals(updatedObjectLayer, level.getObjectLayer())
+            );
 
             verify(levelRepository).save(level);
         }
 
         @Test
         @DisplayName("addObjectToLevel() should throw an IllegalStateException if the level is published")
-        public void testAddObjectToLevelWhenLevelIsPublished() {
-            Level level = new Level(
+        void testAddObjectToLevelWhenLevelIsPublished() {
+            final Level level = new Level(
                     "Test level",
                     "creator",
                     "description",
@@ -463,8 +514,8 @@ public class ObjectLayerServiceTest {
 
         @Test
         @DisplayName("addObjectToLevel() should throw a SecurityException if the user is not the creator of the level")
-        public void testAddObjectToLevelWhenUserIsNotTheCreatorOfTheLevel() {
-            Level level = new Level(
+        void testAddObjectToLevelWhenUserIsNotTheCreatorOfTheLevel() {
+            final Level level = new Level(
                     "Test level",
                     "creator",
                     "description",
@@ -485,7 +536,10 @@ public class ObjectLayerServiceTest {
             verify(levelRepository, never()).save(any());
         }
 
-        public static Stream<Arguments> addObjectToLevelTestProvider() {
+        /**
+         * Provider for the testAddObjectToLevelWhenPositionIsNotValid method.
+         */
+        static Stream<Arguments> addObjectToLevelTestProvider() {
             return Stream.of(
                     Arguments.of(
                             300, 0
@@ -498,8 +552,8 @@ public class ObjectLayerServiceTest {
 
         @ParameterizedTest(name = "addObjectToLevel() should throw an IllegalArgumentException with the invalid position: {0}")
         @MethodSource("addObjectToLevelTestProvider")
-        public void testAddObjectToLevelWhenPositionIsNotValid(int x, int y) {
-            Level level = new Level(
+        void testAddObjectToLevelWhenPositionIsNotValid(final int x, final int y) {
+            final Level level = new Level(
                     "Test level",
                     "creator",
                     "description",
@@ -523,7 +577,7 @@ public class ObjectLayerServiceTest {
 
         @Test
         @DisplayName("addObjectToLevel() should throw a NoSuchElementException if the level doesn't exist")
-        public void testAddObjectToLevelWhenLevelDoesNotExist() {
+        void testAddObjectToLevelWhenLevelDoesNotExist() {
             when(levelService.getLevelById("empty-level")).thenThrow(NoSuchElementException.class);
 
             assertThrows(NoSuchElementException.class, () -> objectLayerService.addObjectToLevel(
@@ -536,26 +590,29 @@ public class ObjectLayerServiceTest {
         }
     }
 
+    /**
+     * Test class for the removeObject method.
+     */
     @Nested
-    public class RemoveObject {
+    class RemoveObject {
 
         @Test
         @DisplayName("removeObject() should return a layer without the removed object")
-        public void testRemoveObject() {
-            Position position = new Position(1, 1);
-            ObjectLayer objectLayer = new ObjectLayer(Map.of(
+        void testRemoveObject() {
+            final Position position = new Position(1, 1);
+            final ObjectLayer objectLayer = new ObjectLayer(Map.of(
                     position, new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER)
             ));
 
-            ObjectLayer updatedLayer = objectLayerService.removeObject(objectLayer, 1, 1);
+            final ObjectLayer updatedLayer = objectLayerService.removeObject(objectLayer, 1, 1);
 
             assertFalse(objectLayerService.existsObjectAt(updatedLayer, 1, 1));
         }
 
         @Test
         @DisplayName("removeObject() should throw an IllegalArgumentException if the given position is outside the boundaries")
-        public void testRemoveObjectWhenPositionIsOutsideBoundaries() {
-            ObjectLayer objectLayer = new ObjectLayer(Map.of(
+        void testRemoveObjectWhenPositionIsOutsideBoundaries() {
+            final ObjectLayer objectLayer = new ObjectLayer(Map.of(
                     new Position(1,1), new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER)
             ));
 
@@ -564,8 +621,8 @@ public class ObjectLayerServiceTest {
 
         @Test
         @DisplayName("removeObject() should throw a NoSuchElementException for missing mapping")
-        public void testRemoveObjectInvalid() {
-            ObjectLayer objectLayer = new ObjectLayer(Map.of());
+        void testRemoveObjectInvalid() {
+            final ObjectLayer objectLayer = new ObjectLayer(Map.of());
 
             assertThrows(
                     NoSuchElementException.class,
@@ -574,13 +631,16 @@ public class ObjectLayerServiceTest {
         }
     }
 
+    /**
+     * Test class for the removeObjectFromLevel method.
+     */
     @Nested
-    public class RemoveObjectFromLevelMethod {
+    class RemoveObjectFromLevelMethod {
         @Test
         @DisplayName("removeObjectFromLevel() should return the updated object layer of the level that should not contain" +
                 "the placed object at the given position")
-        public void testRemoveObjectFromLevel() {
-            Level level = new Level(
+        void testRemoveObjectFromLevel() {
+            final Level level = new Level(
                     "Test level",
                     "creator",
                     "description",
@@ -591,22 +651,25 @@ public class ObjectLayerServiceTest {
                     new ClearCondition()
             );
 
-            ObjectLayer oldObjectLayer = level.getObjectLayer();
+            final ObjectLayer oldObjectLayer = level.getObjectLayer();
 
             when(levelService.getLevelById("level-1")).thenReturn(level);
 
-            ObjectLayer updatedObjectLayer = objectLayerService.removeObjectFromLevel("level-1", "creator", 1, 1);
-            assertNotEquals(updatedObjectLayer, oldObjectLayer);
-            assertEquals(updatedObjectLayer, level.getObjectLayer());
-            assertTrue(updatedObjectLayer.getObjects().isEmpty());
+            final ObjectLayer updatedObjectLayer = objectLayerService.removeObjectFromLevel("level-1", "creator", 1, 1);
+            
+            assertAll(
+                () -> assertNotEquals(updatedObjectLayer, oldObjectLayer),
+                () -> assertEquals(updatedObjectLayer, level.getObjectLayer()),
+                () -> assertTrue(updatedObjectLayer.getObjects().isEmpty())
+            );
 
             verify(levelRepository).save(level);
         }
 
         @Test
         @DisplayName("removeObjectFromLevel() should throw an IllegalStateException if the level is published")
-        public void testRemoveObjectFromLevelWhenLevelIsPublished() {
-            Level level = new Level(
+        void testRemoveObjectFromLevelWhenLevelIsPublished() {
+            final Level level = new Level(
                     "Test level",
                     "creator",
                     "description",
@@ -632,8 +695,8 @@ public class ObjectLayerServiceTest {
 
         @Test
         @DisplayName("removeObjectFromLevel() should throw a SecurityException if the user is not the creator of the level")
-        public void testRemoveObjectFromLevelWhenUserIsNotTheCreatorOfTheLevel() {
-            Level level = new Level(
+        void testRemoveObjectFromLevelWhenUserIsNotTheCreatorOfTheLevel() {
+            final Level level = new Level(
                     "Test level",
                     "creator",
                     "description",
@@ -655,7 +718,10 @@ public class ObjectLayerServiceTest {
             verify(levelRepository, never()).save(any());
         }
 
-        public static Stream<Arguments> removeObjectFromLevelPositionTestProvider() {
+        /**
+         * Provider for the removeObjectFromLevel (Position) test.
+         */
+        static Stream<Arguments> removeObjectFromLevelPositionTestProvider() {
             return Stream.of(
                     Arguments.of(
                             300, 0
@@ -668,8 +734,8 @@ public class ObjectLayerServiceTest {
 
         @ParameterizedTest(name = "removeObjectFromLevel() should throw an IllegalArgumentException with the invalid x: {0} and y: {1}")
         @MethodSource("removeObjectFromLevelPositionTestProvider")
-        public void testRemoveObjectFromLevelWhenPositionIsNotValid(int x, int y) {
-            Level level = new Level(
+        void testRemoveObjectFromLevelWhenPositionIsNotValid(final int x, final int y) {
+            final Level level = new Level(
                     "Test level",
                     "creator",
                     "description",
@@ -692,7 +758,10 @@ public class ObjectLayerServiceTest {
             verify(levelRepository, never()).save(any());
         }
 
-        public static Stream<Arguments> removeObjectFromLevelObjectLayerTestProvider() {
+        /**
+         * Provider for the removeObjectFromLevel (ObjectLayer) test.
+         */
+        static Stream<Arguments> removeObjectFromLevelObjectLayerTestProvider() {
             return Stream.of(
                     Arguments.of(new ObjectLayer(Map.of(new Position(2,2), new PlacedObject(ObjectType.BOX, ObjectType.NONE)))),
                     Arguments.of(new ObjectLayer(Map.of()))
@@ -702,8 +771,8 @@ public class ObjectLayerServiceTest {
         @ParameterizedTest(name = "removeObjectFromLevel() should throw an NoSuchElementException with {0} as ObjectLayer of the level" +
                 "and position = new Position(1,1)")
         @MethodSource("removeObjectFromLevelObjectLayerTestProvider")
-        public void testRemoveObjectFromLevelWhenObjectLayerMapContainsNoMapping(ObjectLayer objectLayer) {
-            Level level = new Level(
+        void testRemoveObjectFromLevelWhenObjectLayerMapContainsNoMapping(final ObjectLayer objectLayer) {
+            final Level level = new Level(
                     "Test level",
                     "creator",
                     "description",
@@ -723,7 +792,7 @@ public class ObjectLayerServiceTest {
 
         @Test
         @DisplayName("removeObjectFromLevel() should throw an NoSuchElementException if the level doesn't exist")
-        public void testRemoveObjectFromLevelWhenLevelDoesNotExist() {
+        void testRemoveObjectFromLevelWhenLevelDoesNotExist() {
             when(levelService.getLevelById("empty-level")).thenThrow(NoSuchElementException.class);
 
             assertThrows(NoSuchElementException.class, () -> objectLayerService.removeObjectFromLevel(
@@ -735,10 +804,16 @@ public class ObjectLayerServiceTest {
         }
     }
 
+    /**
+     * Test class for the updateObjectProperty method.
+     */
     @Nested
-    public class UpdateObjectProperty {
+    class UpdateObjectProperty {
 
-        public static Stream<Arguments> objectLayerUpdateObjectPropertyValidProvider() {
+        /**
+         * Provider for the updateObjectProperty test.
+         */
+        static Stream<Arguments> objectLayerUpdateObjectPropertyValidProvider() {
             return Stream.of(
                     Arguments.of(
                             new ObjectLayer(Map.of(
@@ -763,14 +838,17 @@ public class ObjectLayerServiceTest {
 
         @ParameterizedTest(name = "updateObjectProperty(ObjectLayer, Position {1}, ObjectType {2}) should update the object to {3}")
         @MethodSource("objectLayerUpdateObjectPropertyValidProvider")
-        public void testUpdateObjectPropertyValid(ObjectLayer objectLayer, int x, int y, ObjectType newContent, PlacedObject expectedResult) {
+        void testUpdateObjectPropertyValid(final ObjectLayer objectLayer, final int x, final int y, final ObjectType newContent, final PlacedObject expectedResult) {
 
-            Position position = new Position(x,y);
-            ObjectLayer updatedLayer = objectLayerService.updateObjectProperty(objectLayer, x, y, newContent);
+            final Position position = new Position(x,y);
+            final ObjectLayer updatedLayer = objectLayerService.updateObjectProperty(objectLayer, x, y, newContent);
             assertEquals(expectedResult, updatedLayer.getObjectAt(position));
         }
 
-        public static Stream<Arguments> objectLayerUpdateObjectPropertyInvalidContentProvider() {
+        /**
+         * Provider for the updateObjectProperty test.
+         */
+        static Stream<Arguments> objectLayerUpdateObjectPropertyInvalidContentProvider() {
             return Stream.of(
                     Arguments.of(
                             new ObjectLayer(Map.of(
@@ -793,7 +871,7 @@ public class ObjectLayerServiceTest {
 
         @ParameterizedTest(name = "updateObjectProperty(ObjectLayer, Position {1}, ObjectType {2}) should throw an IllegalArgumentException")
         @MethodSource("objectLayerUpdateObjectPropertyInvalidContentProvider")
-        public void testUpdateObjectPropertyWithInvalidContent(ObjectLayer objectLayer, int x, int y, ObjectType newContent) {
+        void testUpdateObjectPropertyWithInvalidContent(final ObjectLayer objectLayer, final int x, final int y, final ObjectType newContent) {
 
             assertThrows(
                     IllegalArgumentException.class,
@@ -803,8 +881,8 @@ public class ObjectLayerServiceTest {
 
         @Test
         @DisplayName("updateObjectProperty() should throw a NoSuchElementException if there are no mappings with the given position.")
-        public void testUpdateObjectPropertyWithNoSuchElement() {
-            ObjectLayer objectLayer = new ObjectLayer(Map.of(new Position(1, 1), new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER)));
+        void testUpdateObjectPropertyWithNoSuchElement() {
+            final ObjectLayer objectLayer = new ObjectLayer(Map.of(new Position(1, 1), new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER)));
 
             assertThrows(NoSuchElementException.class, () -> objectLayerService.updateObjectProperty(
                     objectLayer,
@@ -816,16 +894,19 @@ public class ObjectLayerServiceTest {
     }
 
 
+    /**
+     * Test class for the updateObjectPropertyForLevel method.
+     */
     @Nested
-    public class UpdateObjectPropertyForLevel {
+    class UpdateObjectPropertyForLevel {
 
         @Test
         @DisplayName("updateObjectPropertyForLevel() should update the object property")
-        public void testUpdateObjectPropertyForLevel() {
-            Position position = new Position(1, 1);
-            PlacedObject originalObject = new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER);
-            ObjectLayer objectLayer = new ObjectLayer(Map.of(position, originalObject));
-            Level level = new Level(
+        void testUpdateObjectPropertyForLevel() {
+            final Position position = new Position(1, 1);
+            final PlacedObject originalObject = new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER);
+            final ObjectLayer objectLayer = new ObjectLayer(Map.of(position, originalObject));
+            final Level level = new Level(
                     "Test level",
                     "creator-1",
                     "description",
@@ -836,7 +917,7 @@ public class ObjectLayerServiceTest {
 
             when(levelService.getLevelById("level-1")).thenReturn(level);
 
-            PlacedObject updatedObject = objectLayerService.updateObjectPropertyForLevel(
+            final PlacedObject updatedObject = objectLayerService.updateObjectPropertyForLevel(
                     "level-1",
                     "creator-1",
                     1,
@@ -844,18 +925,20 @@ public class ObjectLayerServiceTest {
                     "COIN_GOLD"
             );
 
-            assertNotEquals(objectLayer.getObjectAt(position), updatedObject);
-            assertEquals(new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD), updatedObject);
+            assertAll(
+                () -> assertNotEquals(objectLayer.getObjectAt(position), updatedObject),
+                () -> assertEquals(new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD), updatedObject)
+            );
             verify(levelRepository).save(level);
 
         }
 
         @Test
         @DisplayName("updateObjectPropertyForLevel() should throw a SecurityException if the user is not the creator")
-        public void testUpdateObjectPropertyForLevelWithWrongUser() {
-            Position position = new Position(1, 1);
-            PlacedObject originalObject = new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER);
-            Level level = new Level(
+        void testUpdateObjectPropertyForLevelWithWrongUser() {
+            final Position position = new Position(1, 1);
+            final PlacedObject originalObject = new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER);
+            final Level level = new Level(
                     "test-level",
                     "creator-1",
                     "description",
@@ -877,10 +960,10 @@ public class ObjectLayerServiceTest {
 
         @Test
         @DisplayName("updateObjectPropertyForLevel() should throw an IllegalStateException if the level is published")
-        public void testUpdateObjectPropertyForLevelWithPublishedLevel() {
-            Position position = new Position(1, 1);
-            PlacedObject originalObject = new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER);
-            Level level = new Level(
+        void testUpdateObjectPropertyForLevelWithPublishedLevel() {
+            final Position position = new Position(1, 1);
+            final PlacedObject originalObject = new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER);
+            final Level level = new Level(
                     "Test level",
                     "creator-1",
                     "description",
@@ -903,7 +986,7 @@ public class ObjectLayerServiceTest {
 
         @Test
         @DisplayName("updateObjectPropertyForLevel() should throw an NoSuchElementException if the level does not exist")
-        public void testUpdateObjectPropertyForLevelWithMissingLevel() {
+        void testUpdateObjectPropertyForLevelWithMissingLevel() {
             when(levelService.getLevelById("missing-level")).thenThrow(NoSuchElementException.class);
 
             assertThrows(
@@ -920,8 +1003,8 @@ public class ObjectLayerServiceTest {
 
         @Test
         @DisplayName("updateObjectPropertyForLevel() should throw an NoSuchElementException if no object exists at the given position")
-        public void testUpdateObjectPropertyForLevelWithMissingObject() {
-            Level level = new Level(
+        void testUpdateObjectPropertyForLevelWithMissingObject() {
+            final Level level = new Level(
                     "Test level",
                     "creator-1",
                     "description",
@@ -946,9 +1029,9 @@ public class ObjectLayerServiceTest {
 
         @Test
         @DisplayName("updateObjectPropertyForLevel() should throw an IllegalArgumentException for invalid content")
-        public void testUpdateObjectPropertyForLevelWithInvalidContent() {
-            Position position = new Position(1, 1);
-            Level level = new Level(
+        void testUpdateObjectPropertyForLevelWithInvalidContent() {
+            final Position position = new Position(1, 1);
+            final Level level = new Level(
                     "Test level",
                     "creator-1",
                     "description",
@@ -975,9 +1058,9 @@ public class ObjectLayerServiceTest {
 
         @Test
         @DisplayName("updateObjectPropertyForLevel() should throw an IllegalArgumentException for invalid coordinates")
-        public void testUpdateObjectPropertyForLevelWithInvalidCoordinates() {
-            Position validPosition = new Position(1, 1);
-            Level level = new Level(
+        void testUpdateObjectPropertyForLevelWithInvalidCoordinates() {
+            final Position validPosition = new Position(1, 1);
+            final Level level = new Level(
                     "Test level",
                     "creator-1",
                     "description",
@@ -1004,9 +1087,9 @@ public class ObjectLayerServiceTest {
 
         @Test
         @DisplayName("updateObjectPropertyForLevel() should throw an IllegalArgumentException for an unknown content string")
-        public void testUpdateObjectPropertyForLevelWithUnknownContentString(){
-            Position position = new Position(1, 1);
-            Level level = new Level(
+        void testUpdateObjectPropertyForLevelWithUnknownContentString(){
+            final Position position = new Position(1, 1);
+            final Level level = new Level(
                 "Test level",
                 "creator-1",
                 "description",
