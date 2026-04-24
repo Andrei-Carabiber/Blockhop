@@ -2,6 +2,15 @@ package ch.usi.inf.bsc.sa4.blockhop.controller.dto;
 
 import ch.usi.inf.bsc.sa4.blockhop.model.WorldLayer;
 
+/// Data Transfer Object containing the data needed to play a level.
+///
+/// @param worldLayer     the world layer of the level
+/// @param objectLayer    the object layer of the level
+/// @param clearCondition the clear condition of the level
+/// @spec.requires nothing
+/// @spec.modifies nothing
+/// @spec.effects provides level play data for API responses
+///
 public record LevelPlayDto(
         WorldLayer worldLayer,
         ObjectLayerDto objectLayer,
