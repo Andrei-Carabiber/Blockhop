@@ -15,10 +15,10 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.util.NoSuchElementException;
+import java.util.Random;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.junit.jupiter.params.provider.Arguments.arguments;
 
 @SpringBootTest(classes = WorldLayerService.class)
 @DisplayName("The WorldLayer Service")
@@ -80,15 +80,16 @@ class WorldLayerServiceTest {
     @Nested
     @DisplayName("validateCoordinates")
     class ValidateCoordinatesTests {
+        static Random random = new Random();
 
         static Stream<Arguments> coordinateProvider() {
             return Stream.of(
-                    arguments(new Position(0, 0), true),
-                    arguments(new Position(WorldLayer.WIDTH - 1, WorldLayer.HEIGHT - 1), true),
-                    arguments(new Position(WorldLayer.WIDTH, WorldLayer.HEIGHT), false),
-                    arguments(new Position(5, 5), true),
-                    arguments(new Position(WorldLayer.WIDTH, 0), false),
-                    arguments(new Position(0, WorldLayer.HEIGHT), false));
+                    Arguments.of(new Position(0, 0), true),
+                    Arguments.of(new Position(WorldLayer.WIDTH - 1, WorldLayer.HEIGHT - 1), true),
+                    Arguments.of(new Position(WorldLayer.WIDTH, WorldLayer.HEIGHT), false),
+                    Arguments.of(new Position(random.nextInt(256), random.nextInt(14)), true),
+                    Arguments.of(new Position(WorldLayer.WIDTH, 0), false),
+                    Arguments.of(new Position(0, WorldLayer.HEIGHT), false));
         }
 
         @ParameterizedTest(name = "validateCoordinates({0}) should return {1}")
@@ -98,6 +99,7 @@ class WorldLayerServiceTest {
         }
 
     }
+
 
     /// Tests for withTileAt behavior.
     @Nested
