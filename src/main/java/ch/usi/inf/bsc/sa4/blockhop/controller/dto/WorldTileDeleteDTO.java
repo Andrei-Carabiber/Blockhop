@@ -18,6 +18,8 @@ public class WorldTileDeleteDTO {
     /// @spec.effects initializes the DTO with default values
     ///
     public WorldTileDeleteDTO() {
+        this.x = 0;
+        this.y = 0;
     }
 
 
