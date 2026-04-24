@@ -40,7 +40,7 @@ public class WorldLayerTest {
         @DisplayName("constructor with tiles copies grid correctly")
         void constructorCopiesTilesCorrectly() {
             validTiles[3][5] = 7;
-            WorldLayer layer = new WorldLayer(validTiles);
+            WorldLayer layer = WorldLayer.fromTiles(validTiles);
 
             assertEquals(7, layer.getTile(5, 3));
         }
@@ -51,7 +51,7 @@ public class WorldLayerTest {
             int[][] invalid = new int[1][WorldLayer.WIDTH];
 
             assertThrows(IllegalArgumentException.class,
-                    () -> new WorldLayer(invalid));
+                    () -> WorldLayer.fromTiles(invalid));
         }
 
         @Test
@@ -60,7 +60,7 @@ public class WorldLayerTest {
             int[][] invalid = new int[WorldLayer.HEIGHT][1];
 
             assertThrows(IllegalArgumentException.class,
-                    () -> new WorldLayer(invalid));
+                    () -> WorldLayer.fromTiles(invalid));
         }
 
         @Test
@@ -83,7 +83,7 @@ public class WorldLayerTest {
             int[][] tiles = new int[WorldLayer.HEIGHT][WorldLayer.WIDTH];
             tiles[2][2] = 5;
 
-            WorldLayer layer = new WorldLayer(tiles);
+            WorldLayer layer = WorldLayer.fromTiles(tiles);
 
             // modify original array AFTER construction
             tiles[2][2] = 99;
@@ -139,8 +139,8 @@ public class WorldLayerTest {
         void equalsSameTiles() {
             tiles[2][4] = 9;
 
-            WorldLayer firstLayer = new WorldLayer(tiles);
-            WorldLayer secondLayer = new WorldLayer(tiles);
+            WorldLayer firstLayer = WorldLayer.fromTiles(tiles);
+            WorldLayer secondLayer = WorldLayer.fromTiles(tiles);
 
             assertEquals(firstLayer, secondLayer);
         }
@@ -154,8 +154,8 @@ public class WorldLayerTest {
             tiles1[1][1] = 2;
             tiles2[1][1] = 6;
 
-            WorldLayer firstLayer = new WorldLayer(tiles1);
-            WorldLayer secondLayer = new WorldLayer(tiles2);
+            WorldLayer firstLayer = WorldLayer.fromTiles(tiles1);
+            WorldLayer secondLayer = WorldLayer.fromTiles(tiles2);
 
             assertNotEquals(firstLayer, secondLayer);
         }
@@ -256,8 +256,8 @@ public class WorldLayerTest {
             int[][] tiles = new int[WorldLayer.HEIGHT][WorldLayer.WIDTH];
             tiles[4][10] = 3;
 
-            WorldLayer first = new WorldLayer(tiles);
-            WorldLayer second = new WorldLayer(tiles);
+            WorldLayer first = WorldLayer.fromTiles(tiles);
+            WorldLayer second = WorldLayer.fromTiles(tiles);
 
             assertEquals(first.hashCode(), second.hashCode());
         }
