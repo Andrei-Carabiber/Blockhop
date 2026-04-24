@@ -25,17 +25,20 @@ public final class WorldLayer {
         this.tiles = new int[HEIGHT][WIDTH];
     }
 
-    /// Creates a new WorldLayer from the given tiles array.
+    /// Static factory method that creates a WorldLayer from a tiles array.
     ///
     /// @spec.requires tiles must have dimensions HEIGHT×WIDTH
-    /// @spec.modifies this
-    /// @spec.effects creates a new object with a deep copy of the provided array
+    /// @spec.modifies nothing
+    /// @spec.effects returns a new WorldLayer with a deep copy of the array
     /// @param tiles a two-dimensional array of tile gids
+    /// @return a new WorldLayer built from the given tiles
     /// @throws IllegalArgumentException if tiles dimensions are invalid
     ///
-    public WorldLayer(int[][] tiles) {
+    public static WorldLayer fromTiles(int[][] tiles) {
         validateTiles(tiles);
-        this.tiles = Arrays.stream(tiles).map(int[]::clone).toArray(int[][]::new);
+        WorldLayer wl = new WorldLayer();
+        wl.tiles = Arrays.stream(tiles).map(int[]::clone).toArray(int[][]::new);
+        return wl;
     }
 
     /// Copy constructor for WorldLayer.
@@ -196,9 +199,8 @@ public final class WorldLayer {
     ///
     @Override
     public boolean equals(Object obj) {
-        if (this == obj) return true;
-        return (obj instanceof WorldLayer other)
-                && Arrays.deepEquals(this.tiles, other.getTiles());
+        return this == obj || (obj instanceof WorldLayer other
+                && Arrays.deepEquals(this.tiles, other.getTiles()));
     }
 
     /// Returns the hash code of this WorldLayer.
