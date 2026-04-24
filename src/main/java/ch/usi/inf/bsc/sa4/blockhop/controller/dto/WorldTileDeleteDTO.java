@@ -1,5 +1,7 @@
 package ch.usi.inf.bsc.sa4.blockhop.controller.dto;
 
+import java.util.Objects;
+
 /// Data Transfer Object for deleting a tile from the world layer
 ///
 /// @spec.requires nothing
@@ -80,5 +82,44 @@ public class WorldTileDeleteDTO {
     ///
     public void setY(int y) {
         this.y = y;
+    }
+
+    /// Returns a string representation of this DTO.
+    ///
+    /// @spec.requires nothing
+    /// @spec.modifies nothing
+    /// @spec.effects returns a string with the x and y coordinates
+    /// @return string representation of this DTO
+    ///
+    @Override
+    public String toString() {
+        return "WorldTileDeleteDTO{x=" + x + ", y=" + y + "}";
+    }
+
+    /// Checks equality based on x and y coordinates.
+    ///
+    /// @spec.requires nothing
+    /// @spec.modifies nothing
+    /// @spec.effects returns true if obj is a WorldTileDeleteDTO with the same coordinates
+    /// @param obj the object to compare
+    /// @return true if equal, false otherwise
+    ///
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        if (!(obj instanceof WorldTileDeleteDTO other)) return false;
+        return this.x == other.x && this.y == other.y;
+    }
+
+    /// Returns a hash code based on x and y.
+    ///
+    /// @spec.requires nothing
+    /// @spec.modifies nothing
+    /// @spec.effects returns a hash code consistent with equals
+    /// @return the hash code
+    ///
+    @Override
+    public int hashCode() {
+        return Objects.hash(x, y);
     }
 }
