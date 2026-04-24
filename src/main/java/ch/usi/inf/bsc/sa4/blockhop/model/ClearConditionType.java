@@ -12,7 +12,7 @@ public enum ClearConditionType {
     ///
     /// @spec.requires nothing
     /// @spec.modifies nothing
-    /// @spec.effects returns true if this type is KILL_SNAILS, KILL_SLIMES, or KILL_ENEMIES
+    /// @spec.effects returns true if type is a ClearConditionType
     /// @return true if this is an enemy condition type, false otherwise
     ///
     public boolean isEnemyType() {
