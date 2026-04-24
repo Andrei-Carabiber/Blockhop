@@ -21,9 +21,7 @@ public record WorldLayerDTO(
     ///
     @Override
     public boolean equals(Object obj) {
-        if (this == obj) return true;
-        if (!(obj instanceof WorldLayerDTO other)) return false;
-        return Arrays.deepEquals(this.tiles, other.tiles);
+        return this == obj || (obj instanceof WorldLayerDTO other && Arrays.deepEquals(this.tiles, other.tiles));
     }
 
     /// Returns a hash code based on deep array content.
