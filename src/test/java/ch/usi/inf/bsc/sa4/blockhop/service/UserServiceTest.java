@@ -30,16 +30,6 @@ class UserServiceTest {
     private UserRepository userRepository;
 
     /**
-     * The AttemptRepository to mock.
-     */
-    private AttemptRepository attemptRepository;
-
-    /**
-     * The LevelRepository to mock.
-     */
-    private LevelRepository levelRepository;
-    
-    /**
      * The UserService to test.
      */
     private UserService userService;
@@ -61,13 +51,18 @@ class UserServiceTest {
      * A sample switch ID: "switch-999".
      */
     private static final String SWITCH_ID_4 = "switch-999";
+    /**
+     * A sample username: "jk67".
+     */
+    private static final String USERNAME = "jk67";
 
 
     @BeforeEach
     void setUp() {
-        this.userRepository = Mockito.mock(UserRepository.class);
-        this.attemptRepository = Mockito.mock(AttemptRepository.class);
-        this.levelRepository = Mockito.mock(LevelRepository.class);
+    
+        userRepository = Mockito.mock(UserRepository.class);
+        final AttemptRepository attemptRepository = Mockito.mock(AttemptRepository.class);
+        final LevelRepository levelRepository = Mockito.mock(LevelRepository.class);
         this.userService = new UserService(userRepository, attemptRepository, levelRepository);
     }
 
@@ -96,14 +91,14 @@ class UserServiceTest {
         void createsAndSavesNewUserWhenUserDoesNotExist() {
             Mockito.when(userRepository.findById(SWITCH_ID_2)).thenReturn(Optional.empty());
 
-            final User savedUser = new User(SWITCH_ID_2, "jk67");
+            final User savedUser = new User(SWITCH_ID_2, USERNAME);
             Mockito.when(userRepository.save(ArgumentMatchers.any(User.class))).thenReturn(savedUser);
 
-            final User result = userService.getOrCreateUserAfterLogin(SWITCH_ID_2, "jk67");
+            final User result = userService.getOrCreateUserAfterLogin(SWITCH_ID_2, USERNAME);
 
             Assertions.assertAll(
                 () -> Assertions.assertEquals(SWITCH_ID_2, result.getSwitchId()),
-                () -> Assertions.assertEquals("jk67", result.getUsername()),
+                () -> Assertions.assertEquals(USERNAME, result.getUsername()),
                 
                 () -> {
                     ArgumentCaptor<User> userCaptor = ArgumentCaptor.forClass(User.class);
@@ -111,7 +106,7 @@ class UserServiceTest {
         
                     final User capturedUser = userCaptor.getValue();
                     Assertions.assertEquals(SWITCH_ID_2, capturedUser.getSwitchId());
-                    Assertions.assertEquals("jk67", capturedUser.getUsername());
+                    Assertions.assertEquals(USERNAME, capturedUser.getUsername());
                 }
             );
 

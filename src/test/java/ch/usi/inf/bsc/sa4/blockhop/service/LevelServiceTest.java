@@ -223,7 +223,7 @@ class LevelServiceTest {
             final String id = "level-123";
             final String userId = "User1";
             final String newTitle = "New Title";
-            final String newDescription = "New Description";
+            final String newDescription = NEW_DESCRIPTION;
 
             Mockito.when(levelRepository.save(ArgumentMatchers.any(Level.class))).thenReturn(sampleLevel);
 
@@ -276,7 +276,7 @@ class LevelServiceTest {
             final String id = "level-123";
             final String userId = "User1";
             final String newTitle = "New Title";
-            final String newDescription = "New Description";
+            final String newDescription = NEW_DESCRIPTION;
 
             Mockito.when(levelRepository.save(ArgumentMatchers.any(Level.class))).thenReturn(sampleLevel);
 
@@ -298,7 +298,7 @@ class LevelServiceTest {
             final String id = "level-123";
             final String userId = "User1";
             final String newTitle = "New Title";
-            final String newDescription = "New Description";
+            final String newDescription = NEW_DESCRIPTION;
             Assertions.assertThrows(IllegalArgumentException.class, () -> levelService.updateLevelProperties(id, userId, newTitle, newDescription, "INVALID", 1));
         }
 

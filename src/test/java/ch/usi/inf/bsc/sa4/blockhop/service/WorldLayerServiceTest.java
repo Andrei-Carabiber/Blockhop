@@ -28,6 +28,11 @@ import org.junit.jupiter.api.Assertions;
 @DisplayName("In the WorldLayer Service class")
 class WorldLayerServiceTest {
 
+     /**
+     * The layer to get the width and height.
+     */
+    private static final WorldLayer worldLayer = new WorldLayer();
+
     /**
      * Owner of the level.
      */
@@ -66,7 +71,7 @@ class WorldLayerServiceTest {
         void throwsIfCoordinatesInvalid() {
 
             final WorldLayer world = new WorldLayer();
-            final Position pos = new Position(WorldLayer.WIDTH, WorldLayer.HEIGHT);
+            final Position pos = new Position(world.getWidth(), world.getHeight());
 
             final IllegalArgumentException exception = Assertions.assertThrows(
                     IllegalArgumentException.class,
@@ -92,11 +97,11 @@ class WorldLayerServiceTest {
         private static Stream<Arguments> coordinateProvider() {
             return Stream.of(
                     Arguments.of(new Position(0, 0), Boolean.TRUE),
-                    Arguments.of(new Position(WorldLayer.WIDTH - 1, WorldLayer.HEIGHT - 1), Boolean.TRUE),
-                    Arguments.of(new Position(WorldLayer.WIDTH, WorldLayer.HEIGHT), Boolean.FALSE),
+                    Arguments.of(new Position(worldLayer.getWidth() - 1, worldLayer.getHeight() - 1), Boolean.TRUE),
+                    Arguments.of(new Position(worldLayer.getWidth(), worldLayer.getHeight()), Boolean.FALSE),
                     Arguments.of(new Position(RANDOM.nextInt(256), RANDOM.nextInt(14)), Boolean.TRUE),
-                    Arguments.of(new Position(WorldLayer.WIDTH, 0), Boolean.FALSE),
-                    Arguments.of(new Position(0, WorldLayer.HEIGHT), Boolean.FALSE));
+                    Arguments.of(new Position(worldLayer.getWidth(), 0), Boolean.FALSE),
+                    Arguments.of(new Position(0, worldLayer.getHeight()), Boolean.FALSE));
         }
 
         @ParameterizedTest(name = "validateCoordinates({0}) should return {1}")
@@ -104,7 +109,6 @@ class WorldLayerServiceTest {
         void testValidateCoordinates(final Position pos, final boolean expected) {
             Assertions.assertEquals(expected, service.validateCoordinates(pos));
         }
-
     }
 
     /**
@@ -134,7 +138,7 @@ class WorldLayerServiceTest {
         @DisplayName("throws IllegalArgumentException if coordinates are invalid")
         void throwsIfCoordinatesInvalid() {
             final WorldLayer world = new WorldLayer();
-            final Position pos = new Position(WorldLayer.WIDTH, WorldLayer.HEIGHT);
+            final Position pos = new Position(world.getWidth(), world.getHeight());
             final int gid = 14;
 
             final IllegalArgumentException exception = Assertions.assertThrows(
@@ -175,7 +179,7 @@ class WorldLayerServiceTest {
         @DisplayName("throws RuntimeException if coordinates are invalid")
         void throwsIfCoordinatesInvalid() {
             final WorldLayer world = new WorldLayer();
-            final Position pos = new Position(WorldLayer.WIDTH, WorldLayer.HEIGHT);
+            final Position pos = new Position(world.getWidth(), world.getHeight());
 
             final IllegalArgumentException exception = Assertions.assertThrows(
                     IllegalArgumentException.class,
@@ -277,7 +281,7 @@ class WorldLayerServiceTest {
             Mockito.when(levelRepository.findById("id"))
                     .thenReturn(java.util.Optional.of(level));
 
-            Position invalid = new Position(WorldLayer.WIDTH, WorldLayer.HEIGHT);
+            Position invalid = new Position(worldLayer.getWidth(), worldLayer.getHeight());
 
             Assertions.assertThrows(IllegalArgumentException.class, () ->
                     service.updateWorldLayerTileForLevel("id", "user", invalid, 1));
