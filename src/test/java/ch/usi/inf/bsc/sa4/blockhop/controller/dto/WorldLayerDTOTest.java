@@ -8,7 +8,17 @@ import org.junit.jupiter.api.Assertions;
 
 /// Tests for the WorldLayerDTO class.
 @DisplayName("In the WorldLayerDTO class")
-public class WorldLayerDTOTest {
+class WorldLayerDTOTest {
+
+    /// Default constructor.
+    ///
+    /// @spec.requires nothing
+    /// @spec.modifies this
+    /// @spec.effects creates a new WorldLayerDTOTest instance
+    ///
+    WorldLayerDTOTest() {
+        // required by SonarQube: each class must declare at least one constructor
+    }
 
     /// Shared tile grid used across tests.
     private int[][] tiles;
