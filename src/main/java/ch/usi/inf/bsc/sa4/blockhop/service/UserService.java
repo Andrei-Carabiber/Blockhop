@@ -52,9 +52,8 @@ public class UserService {
     public User getOrCreateUserAfterLogin(final String switchId, final String username) {
         final Optional<User> userOptional = userRepository.findById(switchId);
 
-        User toSave = userOptional.orElseGet(() -> new User(switchId, username));
-        
-        return userRepository.save(toSave);
+        User newUser = new User(switchId, username);
+        return userOptional.orElseGet(() -> userRepository.save(newUser));
     }
 
     /// Returns the profile information of the authenticated user.
