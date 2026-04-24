@@ -1,11 +1,11 @@
 package ch.usi.inf.bsc.sa4.blockhop.model;
-import static org.junit.jupiter.params.provider.Arguments.arguments;
+import org.junit.jupiter.params.provider.Arguments;
+
 import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
 import org.junit.jupiter.api.Assertions;
@@ -20,16 +20,16 @@ class PlacedObjectTest{ /* default */
     private static Stream<Arguments> validContentsProvider(){
         return Stream.of(
             // Valid box contents
-            arguments(ObjectType.BOX, ObjectType.NONE),
-            arguments(ObjectType.BOX, ObjectType.COIN_BRONZE),
-            arguments(ObjectType.BOX, ObjectType.COIN_SILVER),
-            arguments(ObjectType.BOX, ObjectType.COIN_GOLD),
+            Arguments.arguments(ObjectType.BOX, ObjectType.NONE),
+            Arguments.arguments(ObjectType.BOX, ObjectType.COIN_BRONZE),
+            Arguments.arguments(ObjectType.BOX, ObjectType.COIN_SILVER),
+            Arguments.arguments(ObjectType.BOX, ObjectType.COIN_GOLD),
 
             // Valid non-box contents
-            arguments(ObjectType.KEY, ObjectType.NONE),
-            arguments(ObjectType.EXIT, ObjectType.NONE),
-            arguments(ObjectType.DECORATION, ObjectType.NONE),
-            arguments(ObjectType.ENEMY_SLIME, ObjectType.NONE)
+            Arguments.arguments(ObjectType.KEY, ObjectType.NONE),
+            Arguments.arguments(ObjectType.EXIT, ObjectType.NONE),
+            Arguments.arguments(ObjectType.DECORATION, ObjectType.NONE),
+            Arguments.arguments(ObjectType.ENEMY_SLIME, ObjectType.NONE)
         );
     }
 
@@ -39,12 +39,12 @@ class PlacedObjectTest{ /* default */
      */
     private static Stream<Arguments> invalidBoxContentsProvider(){
         return Stream.of(
-            arguments(ObjectType.BOX, ObjectType.BOX),
-            arguments(ObjectType.BOX, ObjectType.KEY),
-            arguments(ObjectType.BOX, ObjectType.EXIT),
-            arguments(ObjectType.BOX, ObjectType.DECORATION),
-            arguments(ObjectType.BOX, ObjectType.ENEMY_SLIME),
-            arguments(ObjectType.BOX, ObjectType.ENEMY_SNAIL)
+            Arguments.arguments(ObjectType.BOX, ObjectType.BOX),
+            Arguments.arguments(ObjectType.BOX, ObjectType.KEY),
+            Arguments.arguments(ObjectType.BOX, ObjectType.EXIT),
+            Arguments.arguments(ObjectType.BOX, ObjectType.DECORATION),
+            Arguments.arguments(ObjectType.BOX, ObjectType.ENEMY_SLIME),
+            Arguments.arguments(ObjectType.BOX, ObjectType.ENEMY_SNAIL)
         );
     }
 
@@ -54,11 +54,11 @@ class PlacedObjectTest{ /* default */
      */
     private static Stream<Arguments> invalidNonBoxObjectsProvider(){
         return Stream.of(
-            arguments(ObjectType.KEY, ObjectType.COIN_BRONZE),
-            arguments(ObjectType.EXIT, ObjectType.KEY),
-            arguments(ObjectType.DECORATION, ObjectType.COIN_GOLD),
-            arguments(ObjectType.ENEMY_SLIME, ObjectType.BOX),
-            arguments(ObjectType.ENEMY_SNAIL, ObjectType.EXIT)
+            Arguments.arguments(ObjectType.KEY, ObjectType.COIN_BRONZE),
+            Arguments.arguments(ObjectType.EXIT, ObjectType.KEY),
+            Arguments.arguments(ObjectType.DECORATION, ObjectType.COIN_GOLD),
+            Arguments.arguments(ObjectType.ENEMY_SLIME, ObjectType.BOX),
+            Arguments.arguments(ObjectType.ENEMY_SNAIL, ObjectType.EXIT)
         );
     }
 

@@ -1,8 +1,5 @@
 package ch.usi.inf.bsc.sa4.blockhop.model;
 
-import static ch.usi.inf.bsc.sa4.blockhop.model.ClearCondition.MAX_ENEMIES_TARGET;
-import static org.junit.jupiter.api.Assertions.assertAll;
-
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -76,7 +73,7 @@ class ClearConditionTest { /* default */
         @DisplayName("Test for Target Valid Boundary")
         void testEnemyTargetValidBoundary() {
             // Testing the exact maximum allowed boundary (100)
-            Assertions.assertDoesNotThrow(() -> new ClearCondition(ClearConditionType.KILL_SLIMES, MAX_ENEMIES_TARGET),
+            Assertions.assertDoesNotThrow(() -> new ClearCondition(ClearConditionType.KILL_SLIMES, ClearCondition.MAX_ENEMIES_TARGET),
                     "Constructor should accept the exact maximum allowed enemy target.");
         }
 
@@ -84,13 +81,13 @@ class ClearConditionTest { /* default */
         @DisplayName("Tests for target value too high")
         void testEnemyTargetThrowsOnTooHighValue() {
 
-            assertAll(
+            Assertions.assertAll(
                 () -> {
                     // Testing just above the boundary (101)
                     final IllegalArgumentException exceptionBoundary = Assertions.assertThrows(
                             IllegalArgumentException.class,
                             () -> {
-                                ClearCondition _ = new ClearCondition(ClearConditionType.KILL_SLIMES, MAX_ENEMIES_TARGET + 1);
+                                ClearCondition _ = new ClearCondition(ClearConditionType.KILL_SLIMES, ClearCondition.MAX_ENEMIES_TARGET + 1);
                             } 
                     );
                

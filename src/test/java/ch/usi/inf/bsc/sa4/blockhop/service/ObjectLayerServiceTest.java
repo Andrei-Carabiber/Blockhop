@@ -12,13 +12,18 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Assertions;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
+import org.mockito.ArgumentMatchers;
+import org.mockito.Mockito;
 
 @SpringBootTest(classes = ObjectLayerService.class)
 @DisplayName("In the ObjectLayerService class")
@@ -134,7 +139,7 @@ class ObjectLayerServiceTest {
                     )),
                     new ClearCondition()
             );
-            when(levelService.getLevelById("level-1")).thenReturn(level);
+            Mockito.when(levelService.getLevelById("level-1")).thenReturn(level);
 
             final ObjectLayer result = objectLayerService.getObjectLayerFromLevel("level-1", "creator");
             Assertions.assertEquals(level.getObjectLayer(), result);
@@ -143,7 +148,7 @@ class ObjectLayerServiceTest {
         @Test
         @DisplayName("getObjectLayerFromLevel() should throw a NoSuchElementException if the level does not exist")
         void testGetObjectLayerFromLevelWhenLevelDoesNotExist() {
-            when(levelService.getLevelById("level-1")).thenThrow(NoSuchElementException.class);
+            Mockito.when(levelService.getLevelById("level-1")).thenThrow(NoSuchElementException.class);
 
             Assertions.assertThrows(NoSuchElementException.class, () -> {
                 objectLayerService.getObjectLayerFromLevel("level-1", "creator");
@@ -165,7 +170,7 @@ class ObjectLayerServiceTest {
                     new ClearCondition()
             );
             level.setPublished(true);
-            when(levelService.getLevelById("level-1")).thenReturn(level);
+            Mockito.when(levelService.getLevelById("level-1")).thenReturn(level);
 
             Assertions.assertThrows(IllegalStateException.class, () -> {
                 objectLayerService.getObjectLayerFromLevel("level-1", "creator");
@@ -186,7 +191,7 @@ class ObjectLayerServiceTest {
                     )),
                     new ClearCondition()
             );
-            when(levelService.getLevelById("level-1")).thenReturn(level);
+            Mockito.when(levelService.getLevelById("level-1")).thenReturn(level);
 
             Assertions.assertThrows(SecurityException.class, () -> {
                 objectLayerService.getObjectLayerFromLevel("level-1", "other-creator");
@@ -322,7 +327,7 @@ class ObjectLayerServiceTest {
                     new ClearCondition()
             );
 
-            when(levelService.getLevelById("level-1")).thenReturn(level);
+            Mockito.when(levelService.getLevelById("level-1")).thenReturn(level);
 
             final PlacedObject result = objectLayerService.getObjectAtForLevel("level-1", 1, 1);
 
@@ -335,7 +340,7 @@ class ObjectLayerServiceTest {
         @Test
         @DisplayName("getObjectAtForLevel() should throw an NoSuchElementException if the level does not exist")
         void testGetObjectAtForLevelWithMissingLevel() {
-            when(levelService.getLevelById("missing-level")).thenThrow(NoSuchElementException.class);
+            Mockito.when(levelService.getLevelById("missing-level")).thenThrow(NoSuchElementException.class);
 
             Assertions.assertThrows(
                     NoSuchElementException.class,
@@ -355,7 +360,7 @@ class ObjectLayerServiceTest {
                     new ClearCondition()
             );
 
-            when(levelService.getLevelById("level-1")).thenReturn(level);
+            Mockito.when(levelService.getLevelById("level-1")).thenReturn(level);
 
             Assertions.assertThrows(
                     NoSuchElementException.class,
@@ -377,7 +382,7 @@ class ObjectLayerServiceTest {
                     new ClearCondition()
             );
 
-            when(levelService.getLevelById("level-1")).thenReturn(level);
+            Mockito.when(levelService.getLevelById("level-1")).thenReturn(level);
 
             Assertions.assertThrows(
                     IllegalArgumentException.class,
@@ -467,7 +472,7 @@ class ObjectLayerServiceTest {
 
             final ObjectLayer oldObjectLayer = level.getObjectLayer();
 
-            when(levelService.getLevelById("level-1")).thenReturn(level);
+            Mockito.when(levelService.getLevelById("level-1")).thenReturn(level);
 
             final Position position = new Position(1, 1);
 
@@ -497,7 +502,7 @@ class ObjectLayerServiceTest {
 
             level.setPublished(true);
 
-            when(levelService.getLevelById("level-1")).thenReturn(level);
+            Mockito.when(levelService.getLevelById("level-1")).thenReturn(level);
 
             Assertions.assertThrows(IllegalStateException.class, () -> objectLayerService.addObjectToLevel(
                     "level-1",
@@ -521,7 +526,7 @@ class ObjectLayerServiceTest {
                     new ClearCondition()
             );
 
-            when(levelService.getLevelById("level-1")).thenReturn(level);
+            Mockito.when(levelService.getLevelById("level-1")).thenReturn(level);
 
             Assertions.assertThrows(SecurityException.class, () -> objectLayerService.addObjectToLevel(
                     "level-1",
@@ -559,7 +564,7 @@ class ObjectLayerServiceTest {
                     new ClearCondition()
             );
 
-            when(levelService.getLevelById("level-1")).thenReturn(level);
+            Mockito.when(levelService.getLevelById("level-1")).thenReturn(level);
 
             Assertions.assertThrows(IllegalArgumentException.class, () -> objectLayerService.addObjectToLevel(
                     "level-1",
@@ -575,7 +580,7 @@ class ObjectLayerServiceTest {
         @Test
         @DisplayName("addObjectToLevel() should throw a NoSuchElementException if the level doesn't exist")
         void testAddObjectToLevelWhenLevelDoesNotExist() {
-            when(levelService.getLevelById("empty-level")).thenThrow(NoSuchElementException.class);
+            Mockito.when(levelService.getLevelById("empty-level")).thenThrow(NoSuchElementException.class);
 
             Assertions.assertThrows(NoSuchElementException.class, () -> objectLayerService.addObjectToLevel(
                     "empty-level",
@@ -650,7 +655,7 @@ class ObjectLayerServiceTest {
 
             final ObjectLayer oldObjectLayer = level.getObjectLayer();
 
-            when(levelService.getLevelById("level-1")).thenReturn(level);
+            Mockito.when(levelService.getLevelById("level-1")).thenReturn(level);
 
             final ObjectLayer updatedObjectLayer = objectLayerService.removeObjectFromLevel("level-1", "creator", 1, 1);
             
@@ -679,7 +684,7 @@ class ObjectLayerServiceTest {
 
             level.setPublished(true);
 
-            when(levelService.getLevelById("level-1")).thenReturn(level);
+            Mockito.when(levelService.getLevelById("level-1")).thenReturn(level);
 
             Assertions.assertThrows(IllegalStateException.class, () -> objectLayerService.removeObjectFromLevel(
                     "level-1",
@@ -704,7 +709,7 @@ class ObjectLayerServiceTest {
                     new ClearCondition()
             );
 
-            when(levelService.getLevelById("level-1")).thenReturn(level);
+            Mockito.when(levelService.getLevelById("level-1")).thenReturn(level);
 
             Assertions.assertThrows(SecurityException.class, () -> objectLayerService.removeObjectFromLevel(
                     "level-1",
@@ -743,7 +748,7 @@ class ObjectLayerServiceTest {
                     new ClearCondition()
             );
 
-            when(levelService.getLevelById("level-1")).thenReturn(level);
+            Mockito.when(levelService.getLevelById("level-1")).thenReturn(level);
 
             Assertions.assertThrows(IllegalArgumentException.class, () -> objectLayerService.removeObjectFromLevel(
                     "level-1",
@@ -778,7 +783,7 @@ class ObjectLayerServiceTest {
                     new ClearCondition()
             );
 
-            when(levelService.getLevelById("level-1")).thenReturn(level);
+            Mockito.when(levelService.getLevelById("level-1")).thenReturn(level);
             Assertions.assertThrows(NoSuchElementException.class, () -> objectLayerService.removeObjectFromLevel(
                     "level-1",
                     "creator",
@@ -790,7 +795,7 @@ class ObjectLayerServiceTest {
         @Test
         @DisplayName("removeObjectFromLevel() should throw an NoSuchElementException if the level doesn't exist")
         void testRemoveObjectFromLevelWhenLevelDoesNotExist() {
-            when(levelService.getLevelById("empty-level")).thenThrow(NoSuchElementException.class);
+            Mockito.when(levelService.getLevelById("empty-level")).thenThrow(NoSuchElementException.class);
 
             Assertions.assertThrows(NoSuchElementException.class, () -> objectLayerService.removeObjectFromLevel(
                     "empty-level",
@@ -912,7 +917,7 @@ class ObjectLayerServiceTest {
                     new ClearCondition()
             );
 
-            when(levelService.getLevelById("level-1")).thenReturn(level);
+            Mockito.when(levelService.getLevelById("level-1")).thenReturn(level);
 
             final PlacedObject updatedObject = objectLayerService.updateObjectPropertyForLevel(
                     "level-1",
@@ -944,7 +949,7 @@ class ObjectLayerServiceTest {
                     new ClearCondition()
             );
 
-            when(levelService.getLevelById("level-1")).thenReturn(level);
+            Mockito.when(levelService.getLevelById("level-1")).thenReturn(level);
 
             Assertions.assertThrows(SecurityException.class, () -> objectLayerService.updateObjectPropertyForLevel(
                     "level-1",
@@ -970,7 +975,7 @@ class ObjectLayerServiceTest {
             );
             level.setPublished(true);
 
-            when(levelService.getLevelById("level-1")).thenReturn(level);
+            Mockito.when(levelService.getLevelById("level-1")).thenReturn(level);
 
             Assertions.assertThrows(IllegalStateException.class, () -> objectLayerService.updateObjectPropertyForLevel(
                     "level-1",
@@ -984,7 +989,7 @@ class ObjectLayerServiceTest {
         @Test
         @DisplayName("updateObjectPropertyForLevel() should throw an NoSuchElementException if the level does not exist")
         void testUpdateObjectPropertyForLevelWithMissingLevel() {
-            when(levelService.getLevelById("missing-level")).thenThrow(NoSuchElementException.class);
+            Mockito.when(levelService.getLevelById("missing-level")).thenThrow(NoSuchElementException.class);
 
             Assertions.assertThrows(
                     NoSuchElementException.class,
@@ -1010,7 +1015,7 @@ class ObjectLayerServiceTest {
                     new ClearCondition()
             );
 
-            when(levelService.getLevelById("level-1")).thenReturn(level);
+            Mockito.when(levelService.getLevelById("level-1")).thenReturn(level);
 
             Assertions.assertThrows(
                     NoSuchElementException.class,
@@ -1039,7 +1044,7 @@ class ObjectLayerServiceTest {
                     new ClearCondition()
             );
 
-            when(levelService.getLevelById("level-1")).thenReturn(level);
+            Mockito.when(levelService.getLevelById("level-1")).thenReturn(level);
 
             Assertions.assertThrows(
                 IllegalArgumentException.class,
@@ -1068,7 +1073,7 @@ class ObjectLayerServiceTest {
                     new ClearCondition()
             );
 
-            when(levelService.getLevelById("level-1")).thenReturn(level);
+            Mockito.when(levelService.getLevelById("level-1")).thenReturn(level);
 
             Assertions.assertThrows(
                 IllegalArgumentException.class,
@@ -1097,7 +1102,7 @@ class ObjectLayerServiceTest {
                 new ClearCondition()
             );
 
-            when(levelService.getLevelById("level-1")).thenReturn(level);
+            Mockito.when(levelService.getLevelById("level-1")).thenReturn(level);
 
             Assertions.assertThrows(
                 IllegalArgumentException.class,

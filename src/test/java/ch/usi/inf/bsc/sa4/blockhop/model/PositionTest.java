@@ -1,5 +1,4 @@
 package ch.usi.inf.bsc.sa4.blockhop.model;
-import static org.junit.jupiter.params.provider.Arguments.arguments;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -13,17 +12,17 @@ import org.junit.jupiter.api.Assertions;
 class PositionTest { /* default */
     private static Stream<Arguments> validPositionsProvider(){
         return Stream.of(
-            arguments(0, 0),
-            arguments(1, 2),
-            arguments(10, 20)
+            Arguments.arguments(0, 0),
+            Arguments.arguments(1, 2),
+            Arguments.arguments(10, 20)
         );
     }
 
     private static Stream<Arguments> invalidPositionsProvider(){
         return Stream.of(
-            arguments(-1, 0),
-            arguments(0, -1),
-            arguments(-1, -1)
+            Arguments.arguments(-1, 0),
+            Arguments.arguments(0, -1),
+            Arguments.arguments(-1, -1)
         );
     }
 
