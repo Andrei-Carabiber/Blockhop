@@ -8,6 +8,7 @@ import com.cloudinary.utils.ObjectUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ServerErrorException;
 
 import java.time.LocalDateTime;
 import java.util.*;
@@ -293,7 +294,7 @@ public class LevelService {
                 level.setThumbnailPublicId("");
                 level.setThumbnailUrl("");
             } catch (Exception e) {
-                throw new RuntimeException("Failed to delete thumbnail.", e);
+                throw new ServerErrorException("Failed to delete thumbnail.", e);
             }
         }
 
@@ -358,7 +359,7 @@ public class LevelService {
             levelRepository.save(level);
 
         } catch (Exception e) {
-            throw new RuntimeException("Failed uploading the thumbnail.", e);
+            throw new ServerErrorException("Failed uploading the thumbnail.", e);
         }
 
         return level;
