@@ -4,12 +4,13 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Assertions;
 
-import static org.junit.jupiter.api.Assertions.*;
-
+/// Tests for the WorldLayerDTO class.
 @DisplayName("In the WorldLayerDTO class")
 public class WorldLayerDTOTest {
 
+    /// Shared tile grid used across tests.
     private int[][] tiles;
 
     @BeforeEach
@@ -17,6 +18,7 @@ public class WorldLayerDTOTest {
         tiles = new int[14][256];
     }
 
+    /// Tests for the equals method.
     @Nested
     @DisplayName("equals()")
     class EqualsTest {
@@ -24,77 +26,92 @@ public class WorldLayerDTOTest {
         @Test
         @DisplayName("returns true when comparing object to itself")
         void equalsSameObject() {
-            WorldLayerDTO dto = new WorldLayerDTO(tiles);
-            assertEquals(dto, dto);
+            final WorldLayerDTO dto = new WorldLayerDTO(tiles);
+            Assertions.assertEquals(dto, dto);
         }
 
         @Test
         @DisplayName("returns true when tile contents are identical")
         void equalsSameTileContent() {
-            tiles[2][4] = 9;
-            WorldLayerDTO first = new WorldLayerDTO(tiles);
-            WorldLayerDTO second = new WorldLayerDTO(tiles);
-            assertEquals(first, second);
+            final int tileY = 2;
+            final int tileX = 4;
+            tiles[tileY][tileX] = 9;
+            final WorldLayerDTO first = new WorldLayerDTO(tiles);
+            final WorldLayerDTO second = new WorldLayerDTO(tiles);
+            Assertions.assertEquals(first, second);
         }
 
         @Test
         @DisplayName("returns false when tile contents differ")
         void equalsDifferentTileContent() {
-            int[][] otherTiles = new int[14][256];
+            final int[][] otherTiles = new int[14][256];
             tiles[0][0] = 1;
             otherTiles[0][0] = 2;
-            WorldLayerDTO first = new WorldLayerDTO(tiles);
-            WorldLayerDTO second = new WorldLayerDTO(otherTiles);
-            assertNotEquals(first, second);
+            final WorldLayerDTO first = new WorldLayerDTO(tiles);
+            final WorldLayerDTO second = new WorldLayerDTO(otherTiles);
+            Assertions.assertNotEquals(first, second);
         }
 
         @Test
         @DisplayName("returns false when comparing with a different type")
         void equalsDifferentType() {
-            WorldLayerDTO dto = new WorldLayerDTO(tiles);
-            assertNotEquals("string", dto);
+            final WorldLayerDTO dto = new WorldLayerDTO(tiles);
+            Assertions.assertNotEquals("string", dto);
         }
 
         @Test
         @DisplayName("returns false when comparing with null")
         void equalsNull() {
-            WorldLayerDTO dto = new WorldLayerDTO(tiles);
-            assertNotEquals(null, dto);
+            final WorldLayerDTO dto = new WorldLayerDTO(tiles);
+            Assertions.assertNotEquals(null, dto);
         }
     }
 
+    /// Tests for the hashCode method.
     @Nested
     @DisplayName("hashCode()")
     class HashCodeTest {
 
         @Test
-        @DisplayName("hash code is consistent across calls")
+        @DisplayName("hash code is consistent across equal objects")
         void hashCodeConsistent() {
-            WorldLayerDTO dto = new WorldLayerDTO(tiles);
-            assertEquals(dto.hashCode(), dto.hashCode());
+            final int tileY = 1;
+            final int tileX = 3;
+            tiles[tileY][tileX] = 5;
+            final WorldLayerDTO first = new WorldLayerDTO(tiles);
+            final WorldLayerDTO second = new WorldLayerDTO(tiles);
+            Assertions.assertEquals(first.hashCode(), second.hashCode());
         }
 
         @Test
         @DisplayName("equal DTOs have the same hash code")
         void equalDTOsSameHashCode() {
-            tiles[1][3] = 5;
-            WorldLayerDTO first = new WorldLayerDTO(tiles);
-            WorldLayerDTO second = new WorldLayerDTO(tiles);
-            assertEquals(first.hashCode(), second.hashCode());
+            final int tileY = 1;
+            final int tileX = 3;
+            tiles[tileY][tileX] = 5;
+            final WorldLayerDTO first = new WorldLayerDTO(tiles);
+            final WorldLayerDTO second = new WorldLayerDTO(tiles);
+            Assertions.assertEquals(first.hashCode(), second.hashCode());
         }
     }
 
+    /// Tests for the toString method.
     @Nested
     @DisplayName("toString()")
     class ToStringTest {
 
         @Test
-        @DisplayName("contains class name and tiles field")
-        void toStringContainsExpectedContent() {
-            WorldLayerDTO dto = new WorldLayerDTO(tiles);
-            String result = dto.toString();
-            assertTrue(result.contains("WorldLayerDTO"));
-            assertTrue(result.contains("tiles="));
+        @DisplayName("contains class name")
+        void toStringContainsClassName() {
+            final WorldLayerDTO dto = new WorldLayerDTO(tiles);
+            Assertions.assertTrue(dto.toString().contains("WorldLayerDTO"));
+        }
+
+        @Test
+        @DisplayName("contains tiles field")
+        void toStringContainsTilesField() {
+            final WorldLayerDTO dto = new WorldLayerDTO(tiles);
+            Assertions.assertTrue(dto.toString().contains("tiles="));
         }
     }
 }
