@@ -76,7 +76,7 @@ public class ClearCondition {
     /// @spec.modifies this
     /// @spec.effects updates the condition type; resets value to 0 if type is NONE
     /// @param type the new condition type
-    /// @throws IllegalArgumentException if current value is too high for an enemy condition
+    /// @throws IllegalArgumentException if current value is too high
     ///
     public void setType(ClearConditionType type) {
         if (isEnemyType(type) && this.value > MAX_ENEMIES_TARGET) {
@@ -165,8 +165,6 @@ public class ClearCondition {
     /// @return true if the type is KILL_SNAILS, KILL_SLIMES, or KILL_ENEMIES
     ///
     private static boolean isEnemyType(ClearConditionType type) {
-        return type == ClearConditionType.KILL_SNAILS ||
-                type == ClearConditionType.KILL_SLIMES ||
-                type == ClearConditionType.KILL_ENEMIES;
+        return type.isEnemyType();
     }
 }
