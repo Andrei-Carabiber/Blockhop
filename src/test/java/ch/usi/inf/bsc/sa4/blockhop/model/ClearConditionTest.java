@@ -10,6 +10,9 @@ import java.util.Optional;
 
 import org.junit.jupiter.api.Assertions;
 
+/**
+ * Tests for the ClearCondition class.
+ */
 @DisplayName("In the ClearCondition class")
 class ClearConditionTest { /* default */
 
@@ -199,14 +202,16 @@ class ClearConditionTest { /* default */
         void testSetValueThrowsOnNegativeValue() {
             final ClearCondition condition = new ClearCondition(ClearConditionType.BREAK_BOXES, 5);
 
-            final IllegalArgumentException exception = Assertions.assertThrows(
-                    IllegalArgumentException.class,
-                    () -> condition.setValue(-5)
-            );
-
             Assertions.assertAll(
-                    () -> Assertions.assertEquals("Clear condition value cannot be negative.", exception.getMessage()),
-                    () -> Assertions.assertEquals(5, condition.getValue(), "The value should remain unchanged after a failed update attempt.")
+                () -> {
+                    final IllegalArgumentException exception = Assertions.assertThrows(
+                        IllegalArgumentException.class,
+                        () -> condition.setValue(-5)
+                    );
+
+                    Assertions.assertEquals("Clear condition value cannot be negative.", exception.getMessage());
+                    Assertions.assertEquals(5, condition.getValue(), "The value should remain unchanged after a failed update attempt.");
+                }
             );
         }
 

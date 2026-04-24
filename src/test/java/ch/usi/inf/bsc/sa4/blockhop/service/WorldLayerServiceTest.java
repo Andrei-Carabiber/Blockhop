@@ -21,6 +21,9 @@ import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Assertions;
 
+/**
+ * Tests for the WorldLayerService class.
+ */
 @SpringBootTest(classes = WorldLayerService.class)
 @DisplayName("In the WorldLayer Service class")
 class WorldLayerServiceTest {
@@ -60,7 +63,7 @@ class WorldLayerServiceTest {
             final WorldLayer world = new WorldLayer();
             final Position pos = new Position(WorldLayer.WIDTH, WorldLayer.HEIGHT);
 
-            IllegalArgumentException exception = Assertions.assertThrows(
+            final IllegalArgumentException exception = Assertions.assertThrows(
                     IllegalArgumentException.class,
                     () -> service.getTileAt(world, pos));
 
@@ -78,7 +81,7 @@ class WorldLayerServiceTest {
     class validateCoordinatesTests {
         private static final Random random = new Random();
 
-        static final Stream<Arguments> coordinateProvider() {
+        private static final Stream<Arguments> coordinateProvider() {
             return Stream.of(
                     Arguments.of(new Position(0, 0), true),
                     Arguments.of(new Position(WorldLayer.WIDTH - 1, WorldLayer.HEIGHT - 1), true),

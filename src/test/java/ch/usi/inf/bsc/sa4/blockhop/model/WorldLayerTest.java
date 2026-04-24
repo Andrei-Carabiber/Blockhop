@@ -7,6 +7,9 @@ import org.junit.jupiter.api.Test;
 
 import org.junit.jupiter.api.Assertions;
 
+/**
+ * Tests for the WorldLayer class.
+ */
 @DisplayName("In the WorldLayer class")
 class WorldLayerTest { /* default */
 

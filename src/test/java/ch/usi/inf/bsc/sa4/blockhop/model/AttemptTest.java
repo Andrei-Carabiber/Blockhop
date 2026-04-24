@@ -13,10 +13,10 @@ import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Assertions;
 
-// Remove pmd AtLeastOneConstructor check to avoid 
-// check loop (conflicting with sonarqube check).
-@SuppressWarnings({"pmd:AtLeastOneConstructor"})
 
+/**
+ * Tests for Attempt class.
+ */
 @DisplayName("In the Attempt class")
 class AttemptTest { /* default */
 

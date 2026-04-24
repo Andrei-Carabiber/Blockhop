@@ -14,6 +14,9 @@ import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Assertions;
 
+/**
+ * Tests for the ObjectLayer class.
+ */
 @DisplayName("In the ObjectLayer class")
 class ObjectLayerTest { /* default */
 

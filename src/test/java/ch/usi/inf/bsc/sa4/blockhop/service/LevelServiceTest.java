@@ -14,9 +14,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.util.ReflectionTestUtils;
 
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.never;
-
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
@@ -25,6 +22,9 @@ import org.junit.jupiter.api.Assertions;
 import org.mockito.ArgumentMatchers;
 import org.mockito.Mockito;
 
+/**
+ * Tests for the LevelService class.
+ */
 @SpringBootTest
 @DisplayName("In the Level Service class")
 class LevelServiceTest {
@@ -43,14 +43,16 @@ class LevelServiceTest {
 
     private Level sampleLevel;
 
-    //Mock Database
+    // Constants
+    private static final String DESCRIPTION = "Description";
+    private static final String LEVEL_1 = "Level 1";
+    
+    // Mock Database
     @BeforeEach
     void setUp() {
         sampleLevel = new Level("level-123", "User1", "Title", new WorldLayer(), new ObjectLayer(), new ClearCondition());
     }
 
-    private static final String DESCRIPTION = "Description";
-    private static final String LEVEL_1 = "Level 1";
 
     /**
      * Test class for getPublishedLevels(LevelSortType sortBy, LevelOrderType order).
@@ -229,7 +231,7 @@ class LevelServiceTest {
 
             Assertions.assertThrows(IllegalStateException.class, () -> levelService.updateLevelProperties(id, userId, "Title", "Desc", new ClearCondition()));
 
-            Mockito.verify(levelRepository, never()).save(ArgumentMatchers.any(Level.class));
+            Mockito.verify(levelRepository, Mockito.never()).save(ArgumentMatchers.any(Level.class));
         }
 
         @Test
@@ -346,7 +348,7 @@ class LevelServiceTest {
             final String userId = "InvalidUser";
 
             Assertions.assertThrows(SecurityException.class, () -> levelService.duplicateOwnLevel(sampleLevel, userId));
-            Mockito.verify(levelRepository, never()).save(ArgumentMatchers.any(Level.class));
+            Mockito.verify(levelRepository, Mockito.never()).save(ArgumentMatchers.any(Level.class));
         }
 
         @Test
@@ -390,8 +392,8 @@ class LevelServiceTest {
 
             ReflectionTestUtils.setField(level, "id", "1");
 
-            Mockito.when(attemptRepository.countDistinctPlayersByLevelInPeriod(eq(level.getId()), ArgumentMatchers.any(), ArgumentMatchers.any())).thenReturn(10);
-            Mockito.when(attemptRepository.countDistinctPlayersCompletedByLevelInPeriod(eq(level.getId()), ArgumentMatchers.any(), ArgumentMatchers.any())).thenReturn(2);
+            Mockito.when(attemptRepository.countDistinctPlayersByLevelInPeriod(Mockito.eq(level.getId()), ArgumentMatchers.any(), ArgumentMatchers.any())).thenReturn(10);
+            Mockito.when(attemptRepository.countDistinctPlayersCompletedByLevelInPeriod(Mockito.eq(level.getId()), ArgumentMatchers.any(), ArgumentMatchers.any())).thenReturn(2);
 
             final LevelService.LevelStats stats = levelService.getLevelStats(level);
 
@@ -538,7 +540,7 @@ class LevelServiceTest {
             sampleLevel.setPublished(true);
             Mockito.when(levelRepository.findById(ArgumentMatchers.any())).thenReturn(Optional.of(sampleLevel));
             Assertions.assertThrows(SecurityException.class, () -> levelService.unpublishLevel(levelId, user));
-            Mockito.verify(levelRepository, never()).save(ArgumentMatchers.any(Level.class));
+            Mockito.verify(levelRepository, Mockito.never()).save(ArgumentMatchers.any(Level.class));
         }
 
         @Test
@@ -550,7 +552,7 @@ class LevelServiceTest {
             sampleLevel.setPublished(false);
             Mockito.when(levelRepository.findById(ArgumentMatchers.any())).thenReturn(Optional.of(sampleLevel));
             Assertions.assertThrows(IllegalStateException.class, () -> levelService.unpublishLevel(levelId, user));
-            Mockito.verify(levelRepository, never()).save(ArgumentMatchers.any(Level.class));
+            Mockito.verify(levelRepository, Mockito.never()).save(ArgumentMatchers.any(Level.class));
         }
 
         @Test

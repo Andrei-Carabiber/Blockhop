@@ -17,6 +17,9 @@ import org.junit.jupiter.api.Assertions;
 import org.mockito.ArgumentMatchers;
 import org.mockito.Mockito;
 
+/**
+ * Tests for the UserService class.
+ */
 @DisplayName("In the UserService class")
 class UserServiceTest {
 

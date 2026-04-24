@@ -12,19 +12,16 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
-
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Assertions;
-import org.mockito.ArgumentMatchers;
 import org.mockito.Mockito;
 
+/**
+ * Tests for the ObjectLayerService class.
+ */
 @SpringBootTest(classes = ObjectLayerService.class)
 @DisplayName("In the ObjectLayerService class")
 class ObjectLayerServiceTest {
@@ -485,7 +482,7 @@ class ObjectLayerServiceTest {
                 () -> Assertions.assertEquals(updatedObjectLayer, level.getObjectLayer())
             );
 
-            verify(levelRepository).save(level);
+            Mockito.verify(levelRepository).save(level);
         }
 
         @Test
@@ -511,7 +508,7 @@ class ObjectLayerServiceTest {
                     1,
                     ObjectType.BOX
             ));
-            verify(levelRepository, never()).save(any());
+            Mockito.verify(levelRepository, Mockito.never()).save(Mockito.any());
         }
 
         @Test
@@ -535,7 +532,7 @@ class ObjectLayerServiceTest {
                     1,
                     ObjectType.BOX
             ));
-            verify(levelRepository, never()).save(any());
+            Mockito.verify(levelRepository, Mockito.never()).save(Mockito.any());
         }
 
         /**
@@ -574,7 +571,7 @@ class ObjectLayerServiceTest {
                     ObjectType.BOX
             ));
 
-            verify(levelRepository, never()).save(any());
+            Mockito.verify(levelRepository, Mockito.never()).save(Mockito.any());
         }
 
         @Test
@@ -621,6 +618,7 @@ class ObjectLayerServiceTest {
             Assertions.assertThrows(IllegalArgumentException.class, () -> objectLayerService.removeObject(objectLayer, 1 , 14));
         }
 
+
         @Test
         @DisplayName("removeObject() should throw a NoSuchElementException for missing mapping")
         void testRemoveObjectInvalid() {
@@ -665,7 +663,7 @@ class ObjectLayerServiceTest {
                 () -> Assertions.assertTrue(updatedObjectLayer.getObjects().isEmpty())
             );
 
-            verify(levelRepository).save(level);
+            Mockito.verify(levelRepository).save(level);
         }
 
         @Test
@@ -692,7 +690,7 @@ class ObjectLayerServiceTest {
                     1,
                     1
             ));
-            verify(levelRepository, never()).save(any());
+            Mockito.verify(levelRepository, Mockito.never()).save(Mockito.any());
         }
 
         @Test
@@ -717,7 +715,7 @@ class ObjectLayerServiceTest {
                     1,
                     1
             ));
-            verify(levelRepository, never()).save(any());
+            Mockito.verify(levelRepository, Mockito.never()).save(Mockito.any());
         }
 
         /**
@@ -757,7 +755,7 @@ class ObjectLayerServiceTest {
                     y
             ));
 
-            verify(levelRepository, never()).save(any());
+            Mockito.verify(levelRepository, Mockito.never()).save(Mockito.any());
         }
 
         /**
@@ -931,7 +929,7 @@ class ObjectLayerServiceTest {
                 () -> Assertions.assertNotEquals(objectLayer.getObjectAt(position), updatedObject),
                 () -> Assertions.assertEquals(new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD), updatedObject)
             );
-            verify(levelRepository).save(level);
+            Mockito.verify(levelRepository).save(level);
 
         }
 

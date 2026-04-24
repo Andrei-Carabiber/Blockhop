@@ -10,6 +10,9 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 import org.junit.jupiter.api.Assertions;
 
+/**
+ * Tests for the PlacedObject class.
+ */
 @DisplayName("In the PlacedObject class")
 class PlacedObjectTest{ /* default */
 

@@ -21,7 +21,9 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.Assertions;
 import org.mockito.ArgumentMatchers;
 
-
+/**
+ * Tests for the AttemptService class.
+ */
 @DisplayName("In the AttemptService class")
 class AttemptServiceTest {
 
@@ -298,7 +300,7 @@ class AttemptServiceTest {
         /**
          * Provider for the isSuccessful(Attempt, Level) test.
          */
-        private static Stream<Arguments> isSuccessfulProvider() {
+        private static Stream<Arguments> isSuccessfulTestProvider() {
             LocalDateTime start = LocalDateTime.of(2024, 1, 1, 10, 0, 0);
             LocalDateTime end   = LocalDateTime.of(2024, 1, 1, 11, 0, 0);
     
@@ -337,7 +339,7 @@ class AttemptServiceTest {
         }
     
         @ParameterizedTest(name = "should return {2} for {3}")
-        @MethodSource("isSuccessfulProvider")
+        @MethodSource("isSuccessfulTestProvider")
         void testIsSuccessful(final Attempt attempt, final ClearCondition clearCondition,
                                      final boolean expected, final String description) {
             Mockito.when(publishedLevel.getClearCondition()).thenReturn(clearCondition);

@@ -7,6 +7,9 @@ import org.junit.jupiter.api.Test;
 
 import org.junit.jupiter.api.Assertions;
 
+/**
+ * Tests for the Level class.
+ */
 @DisplayName("In the Level class")
 class LevelTest { /* default */
 

@@ -8,6 +8,9 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.api.Assertions;
 
+/**
+ * Tests for the Position class.
+ */
 @DisplayName("In the Position class")
 class PositionTest { /* default */
     private static Stream<Arguments> validPositionsProvider(){
