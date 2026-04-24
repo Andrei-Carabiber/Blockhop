@@ -13,5 +13,16 @@ public enum ObjectType {
     BOX,
     KEY,
     EXIT,
-    SPAWN
+    SPAWN;
+
+    /// Returns whether this object type is a coin.
+    ///
+    /// @spec.requires nothing
+    /// @spec.modifies nothing
+    /// @spec.effects returns true if this type is COIN_BRONZE, COIN_SILVER, or COIN_GOLD
+    /// @return true if this is a coin type, false otherwise
+    ///
+    public boolean isCoin() {
+        return this == COIN_BRONZE || this == COIN_SILVER || this == COIN_GOLD;
+    }
 }

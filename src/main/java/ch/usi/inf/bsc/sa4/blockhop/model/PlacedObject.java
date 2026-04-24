@@ -14,14 +14,12 @@ public class PlacedObject {
     ///
     /// @spec.requires nothing
     /// @spec.modifies nothing
-    /// @spec.effects returns true if objectType is COIN_BRONZE, COIN_SILVER, or COIN_GOLD
+    /// @spec.effects returns true if objectType is valid
     /// @param objectType the object type to check
     /// @return true if the given object type is a coin, false otherwise
     ///
     private static boolean isCoin(ObjectType objectType) {
-        return objectType == ObjectType.COIN_BRONZE
-                || objectType == ObjectType.COIN_SILVER
-                || objectType == ObjectType.COIN_GOLD;
+        return objectType.isCoin();
     }
 
     /// Returns true if the given type-content pair is valid.
@@ -51,8 +49,8 @@ public class PlacedObject {
     /// @spec.effects creates a PlacedObject with the given type and content
     /// @param type    the type of the placed object
     /// @param content the content of the placed object
-    /// @throws IllegalArgumentException if type is BOX and content is not a coin or NONE,
-    ///                                  or if type is not BOX and content is not NONE
+    /// @throws IllegalArgumentException if type is BOX and content != coin or NONE,
+    ///                                  or if type != BOX and content != NONE
     ///
     public PlacedObject(ObjectType type, ObjectType content) {
         if (!isValidContentForType(type, content)) {
@@ -105,7 +103,7 @@ public class PlacedObject {
     ///
     /// @spec.requires nothing
     /// @spec.modifies nothing
-    /// @spec.effects returns a string representing this PlacedObject through its type and content
+    /// @spec.effects returns a string representing this PlacedObject
     /// @return a string representation of this placed object
     ///
     @Override
@@ -117,7 +115,7 @@ public class PlacedObject {
     ///
     /// @spec.requires nothing
     /// @spec.modifies nothing
-    /// @spec.effects returns true if obj is a PlacedObject with the same type and content
+    /// @spec.effects returns true if obj is an identical PlacedObject 
     /// @param obj the object to compare with this placed object
     /// @return true if this placed object and obj are equal, false otherwise
     ///
@@ -132,7 +130,7 @@ public class PlacedObject {
     ///
     /// @spec.requires nothing
     /// @spec.modifies nothing
-    /// @spec.effects returns the same hash code for two PlacedObject objects that are equal
+    /// @spec.effects returns the same hash code for two identical PlacedObject
     /// @return the hash code of this placed object
     ///
     @Override
