@@ -9,6 +9,6 @@ import ch.usi.inf.bsc.sa4.blockhop.model.ObjectType;
 /// @param objectType the type of the object to remove
 /// @spec.requires nothing
 /// @spec.modifies nothing
-/// @spec.effects provides object coordinate data for remove operations in API requests
+/// @spec.effects provides object coordinate data for remove operations
 ///
 public record RemoveObjectDto(int x, int y, ObjectType objectType) { }

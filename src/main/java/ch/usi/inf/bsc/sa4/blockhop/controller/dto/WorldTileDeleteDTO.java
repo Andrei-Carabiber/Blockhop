@@ -6,7 +6,7 @@ import java.util.Objects;
 ///
 /// @spec.requires nothing
 /// @spec.modifies nothing
-/// @spec.effects provides tile coordinate data for delete operations in API requests
+/// @spec.effects provides tile coordinate for delete operations
 ///
 
 public class WorldTileDeleteDTO {
@@ -100,7 +100,7 @@ public class WorldTileDeleteDTO {
     ///
     /// @spec.requires nothing
     /// @spec.modifies nothing
-    /// @spec.effects returns true if obj is a WorldTileDeleteDTO with the same coordinates
+    /// @spec.effects returns true if obj is identical
     /// @param obj the object to compare
     /// @return true if equal, false otherwise
     ///

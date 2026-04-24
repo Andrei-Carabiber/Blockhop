@@ -16,7 +16,7 @@ public record WorldLayerDTO(
     ///
     /// @spec.requires nothing
     /// @spec.modifies nothing
-    /// @spec.effects returns true if the other object is a WorldLayerDTO with identical tile content
+    /// @spec.effects returns true if the other object is identical
     /// @return true if equal, false otherwise
     ///
     @Override
