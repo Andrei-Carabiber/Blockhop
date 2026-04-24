@@ -19,7 +19,7 @@ import org.junit.jupiter.api.Assertions;
     /// @spec.modifies this
     /// @spec.effects creates a new WorldLayerDTOTest instance
     ///
-    WorldLayerDTOTest() {
+    /* default */ WorldLayerDTOTest() {
         // required by SonarQube: each class must declare at least one constructor
     }
 
