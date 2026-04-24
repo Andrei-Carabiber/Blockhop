@@ -30,10 +30,10 @@ class WorldLayerServiceTest {
     @MockitoBean
     private LevelRepository levelRepository = Mockito.mock(LevelRepository.class);
 
-    // Default user id used in tests
+    /// Default user id used in tests
     private static final String USER = "user";
 
-    // Default level id used in tests
+    /// Default level id used in tests
     private static final String LEVEL_ID = "id";
 
     /// Owner id used in access control tests
