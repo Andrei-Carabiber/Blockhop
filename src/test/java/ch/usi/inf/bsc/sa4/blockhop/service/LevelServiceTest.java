@@ -19,8 +19,13 @@ import java.util.NoSuchElementException;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
+/**
+ * Test class for the LevelService class.
+ */
 @SpringBootTest
 @DisplayName("The Level Service")
 class LevelServiceTest {
@@ -45,6 +50,9 @@ class LevelServiceTest {
         sampleLevel = new Level("level-123", "User1", "Title", new WorldLayer(), new ObjectLayer(), new ClearCondition());
     }
 
+    /**
+     * Test class for getPublishedLevels(LevelSortType sortBy, LevelOrderType order).
+     */
     @Nested
     @DisplayName("When getting all levels")
     class WhenGettingPublishedLevels {
@@ -52,8 +60,8 @@ class LevelServiceTest {
         @Test
         @DisplayName("it should return all published levels sorted by player count")
         void itShouldReturnSortedPublishedLevels() {
-            Level lowStatLevel = new Level("Low", "U1", "D", new WorldLayer(), new ObjectLayer(), new ClearCondition());
-            Level highStatLevel = new Level("High", "U1", "D", new WorldLayer(), new ObjectLayer(), new ClearCondition());
+            final Level lowStatLevel = new Level("Low", "U1", "D", new WorldLayer(), new ObjectLayer(), new ClearCondition());
+            final Level highStatLevel = new Level("High", "U1", "D", new WorldLayer(), new ObjectLayer(), new ClearCondition());
 
             //Mock IDs
             ReflectionTestUtils.setField(lowStatLevel, "id", "1");
@@ -62,14 +70,20 @@ class LevelServiceTest {
             when(levelRepository.getLevelsSortedByAttempts())
                     .thenReturn(List.of(highStatLevel, lowStatLevel));
 
-            List<Level> actual = levelService.getPublishedLevels(LevelSortType.ATTEMPTS, LevelOrderType.DESC);
+            final List<Level> actual = levelService.getPublishedLevels(LevelSortType.ATTEMPTS, LevelOrderType.DESC);
 
-            assertEquals(2, actual.size());
-            assertEquals("High", actual.get(0).getTitle());
-            assertEquals("Low", actual.get(1).getTitle());
+            assertAll(
+                () -> assertEquals(2, actual.size()),
+                () -> assertEquals("High", actual.get(0).getTitle()),
+                () -> assertEquals("Low", actual.get(1).getTitle())
+            );
         }
     }
 
+    /**
+     * Test class for createLevel(String title, String creatorSwitchId, String 
+     * description, WorldLayer worldLayer, ObjectLayer objectLayer, ClearCondition clearCondition).
+     */
     @DisplayName("When creating a level")
     @Nested
     class WhenCreatingALevel {
@@ -77,14 +91,14 @@ class LevelServiceTest {
         @Test
         @DisplayName("it should save and return the new level")
         void itShouldSaveAndReturnTheNewLevel() {
-            WorldLayer worldLayer = new WorldLayer();
-            ObjectLayer objectLayer = new ObjectLayer();
-            ClearCondition clearCondition = new ClearCondition();
-            Level levelToSave = new Level("Title", "User1", "Description", worldLayer, objectLayer, clearCondition);
+            final WorldLayer worldLayer = new WorldLayer();
+            final ObjectLayer objectLayer = new ObjectLayer();
+            final ClearCondition clearCondition = new ClearCondition();
+            final Level levelToSave = new Level("Title", "User1", "Description", worldLayer, objectLayer, clearCondition);
 
             when(levelRepository.save(any(Level.class))).thenReturn(levelToSave);
 
-            Level created = levelService.createLevel("Title", "User1", "Description", worldLayer, objectLayer, clearCondition);
+            final Level created = levelService.createLevel("Title", "User1", "Description", worldLayer, objectLayer, clearCondition);
 
             verify(levelRepository).save(any(Level.class));
             assertEquals(levelToSave, created);
@@ -93,11 +107,11 @@ class LevelServiceTest {
         @Test
         @DisplayName("it should save and return the new level when giving clearCondition by valid params")
         void itShouldSaveAndReturnWhenGivingParams() {
-            WorldLayer worldLayer = new WorldLayer();
-            ObjectLayer objectLayer = new ObjectLayer();
-            Level levelToSave = new Level("Title", "User1", "Description", worldLayer, objectLayer, new ClearCondition(ClearConditionType.KILL_ENEMIES, 1));
+            final WorldLayer worldLayer = new WorldLayer();
+            final ObjectLayer objectLayer = new ObjectLayer();
+            final Level levelToSave = new Level("Title", "User1", "Description", worldLayer, objectLayer, new ClearCondition(ClearConditionType.KILL_ENEMIES, 1));
             when(levelRepository.save(any(Level.class))).thenReturn(levelToSave);
-            Level created = levelService.createLevel("Title", "User1", "Description", worldLayer, objectLayer, "KILL_ENEMIES", 1);
+            final Level created = levelService.createLevel("Title", "User1", "Description", worldLayer, objectLayer, "KILL_ENEMIES", 1);
             verify(levelRepository).save(any(Level.class));
             assertEquals(levelToSave, created);
         }
@@ -105,8 +119,8 @@ class LevelServiceTest {
         @Test
         @DisplayName("it should throw an exception when giving invalid clearCondition params")
         void itShouldThrowExceptionWhenGivingInvalidParams() {
-            WorldLayer worldLayer = new WorldLayer();
-            ObjectLayer objectLayer = new ObjectLayer();
+            final WorldLayer worldLayer = new WorldLayer();
+            final ObjectLayer objectLayer = new ObjectLayer();
             assertThrows(IllegalArgumentException.class, () -> levelService.createLevel("Title", "User1", "Description", worldLayer, objectLayer, "INVALID", 1));
         }
 
@@ -114,7 +128,7 @@ class LevelServiceTest {
         @DisplayName("It should return the level when called without worldLayer and ObjectLayer")
         void itShouldReturnTheLevelWhenCalledWithoutWorldLayerAndObjectLayer() {
             when(levelRepository.save(any(Level.class))).thenAnswer(invocation -> invocation.getArgument(0));
-            Level level = levelService.createLevel("Title", "User1", "Description", "KILL_ENEMIES", 1);
+            final Level level = levelService.createLevel("Title", "User1", "Description", "KILL_ENEMIES", 1);
             verify(levelRepository).save(any(Level.class));
             assertEquals(level, new Level("Title", "User1", "Description", new WorldLayer(), new ObjectLayer(), new ClearCondition(ClearConditionType.KILL_ENEMIES, 1)));
         }
@@ -126,6 +140,9 @@ class LevelServiceTest {
         }
     }
 
+    /**
+     * Test class for getLevelById(String id).
+     */
     @DisplayName("When getting a level by id")
     @Nested
     class WhenGettingALevelById {
@@ -133,13 +150,13 @@ class LevelServiceTest {
         @Test
         @DisplayName("it should return the level")
         void itShouldReturnTheLevelWhenGivenValidID() {
-            String id = "Level 1";
+            final String id = "Level 1";
 
             when(levelRepository.findById("Level 1")).thenReturn(Optional.of(sampleLevel));
 
-            Level level = levelService.getLevelById(id);
+            final Level level = levelService.getLevelById(id);
 
-            Optional<Level> actualLevel = levelRepository.findById("Level 1");
+            final Optional<Level> actualLevel = levelRepository.findById("Level 1");
 
             if (actualLevel.isEmpty()) {
                 throw new TestAbortedException("Level missing from Setup Function, review tests!");
@@ -151,16 +168,18 @@ class LevelServiceTest {
         @Test
         @DisplayName("it should throw an exception when given an invalid ID")
         void itShouldThrowAnExceptionWhenGivenInvalidID() {
-            String id = "Invalid ID";
+            final String id = "Invalid ID";
 
             when(levelRepository.findById(id)).thenReturn(Optional.empty());
 
             assertThrows(NoSuchElementException.class, () -> levelService.getLevelById(id));
         }
-
-
     }
 
+    /**
+     * Test class for updateLevelProperties(String id, String userId, 
+     * String title, String description, ClearCondition clearCondition).
+     */
     @DisplayName("When updating a level")
     @Nested
     class WhenUpdatingALevel {
@@ -173,26 +192,28 @@ class LevelServiceTest {
         @Test
         @DisplayName("Should update correctly if level is unpublished and the user is the owner")
         void itShouldUpdateCorrectlyIfLevelIsUnpublishedAndTheUserIsTheOwner() {
-            String id = "level-123";
-            String userId = "User1";
-            String newTitle = "New Title";
-            String newDescription = "New Description";
+            final String id = "level-123";
+            final String userId = "User1";
+            final String newTitle = "New Title";
+            final String newDescription = "New Description";
 
             when(levelRepository.save(any(Level.class))).thenReturn(sampleLevel);
 
-            Level updated = levelService.updateLevelProperties(id, userId, newTitle, newDescription, new ClearCondition());
+            final Level updated = levelService.updateLevelProperties(id, userId, newTitle, newDescription, new ClearCondition());
 
-            assertEquals(updated, sampleLevel);
-            assertEquals(newTitle, sampleLevel.getTitle());
-            assertEquals(newDescription, sampleLevel.getDescription());
+            assertAll(
+                () -> assertEquals(updated, sampleLevel),
+                () -> assertEquals(newTitle, sampleLevel.getTitle()),
+                () -> assertEquals(newDescription, sampleLevel.getDescription())
+            );
             verify(levelRepository).save(sampleLevel);
         }
 
         @Test
         @DisplayName("Should return false if the user is not the owner")
         void itShouldThrowIfUserIsNotOwner() {
-            String id = "level-123";
-            String userId = "WrongUser";
+            final String id = "level-123";
+            final String userId = "WrongUser";
 
             assertThrows(SecurityException.class, () -> levelService.updateLevelProperties(id, userId, "Title", "Desc", new ClearCondition()));
             verify(levelRepository, never()).save(any(Level.class));
@@ -201,8 +222,8 @@ class LevelServiceTest {
         @Test
         @DisplayName("Should return false if the level is already published")
         void itShouldReturnFalseIfLevelIsPublished() {
-            String id = "level-123";
-            String userId = "User1";
+            final String id = "level-123";
+            final String userId = "User1";
             sampleLevel.setPublished(true);
 
             assertThrows(IllegalStateException.class, () -> levelService.updateLevelProperties(id, userId, "Title", "Desc", new ClearCondition()));
@@ -213,8 +234,8 @@ class LevelServiceTest {
         @Test
         @DisplayName("Should throw an exception if the level is not found")
         void itShouldThrowAnExceptionIfLevelIsNotFound() {
-            String id = "Invalid ID";
-            String userId = "User1";
+            final String id = "Invalid ID";
+            final String userId = "User1";
 
             when(levelRepository.findById(id)).thenReturn(Optional.empty());
 
@@ -224,19 +245,21 @@ class LevelServiceTest {
         @Test
         @DisplayName("Should work as intended if if level is unpublished, user is not the owner and the clearCondition params are valid")
         void itShouldWorkAsExpectedWhenParamsAreValid() {
-            String id = "level-123";
-            String userId = "User1";
-            String newTitle = "New Title";
-            String newDescription = "New Description";
+            final String id = "level-123";
+            final String userId = "User1";
+            final String newTitle = "New Title";
+            final String newDescription = "New Description";
 
             when(levelRepository.save(any(Level.class))).thenReturn(sampleLevel);
 
-            Level updated = levelService.updateLevelProperties(id, userId, newTitle, newDescription, "KILL_ENEMIES", 1);
+            final Level updated = levelService.updateLevelProperties(id, userId, newTitle, newDescription, "KILL_ENEMIES", 1);
 
-            assertEquals(updated, sampleLevel);
-            assertEquals(newTitle, sampleLevel.getTitle());
-            assertEquals(newDescription, sampleLevel.getDescription());
-            assertEquals(new ClearCondition(ClearConditionType.KILL_ENEMIES, 1), updated.getClearCondition());
+            assertAll(
+                () -> assertEquals(updated, sampleLevel),
+                () -> assertEquals(newTitle, sampleLevel.getTitle()),
+                () -> assertEquals(newDescription, sampleLevel.getDescription()),
+                () -> assertEquals(new ClearCondition(ClearConditionType.KILL_ENEMIES, 1), updated.getClearCondition())
+            );
             verify(levelRepository).save(sampleLevel);
         }
 
@@ -244,15 +267,18 @@ class LevelServiceTest {
         @Test
         @DisplayName("Should throw when clear Condition params are invalid")
         void itShouldThrowWhenParamsAreInvalid() {
-            String id = "level-123";
-            String userId = "User1";
-            String newTitle = "New Title";
-            String newDescription = "New Description";
+            final String id = "level-123";
+            final String userId = "User1";
+            final String newTitle = "New Title";
+            final String newDescription = "New Description";
             assertThrows(IllegalArgumentException.class, () -> levelService.updateLevelProperties(id, userId, newTitle, newDescription, "INVALID", 1));
         }
 
     }
 
+    /**
+     * Test class for getLevelsCreatedByUser(String userId)
+     */
     @DisplayName("When getting levels created by a user")
     @Nested
     class WhenGettingLevelsCreatedByUser {
@@ -260,20 +286,23 @@ class LevelServiceTest {
         @Test
         @DisplayName("it should return all levels created by the user")
         void itShouldReturnAllLevelsCreatedByUser() {
-            String userId = "User1";
-            Level secondLevel = new Level("Level 1", userId, "Desc", new WorldLayer(), new ObjectLayer(), new ClearCondition());
+            final String userId = "User1";
+            final Level secondLevel = new Level("Level 1", userId, "Desc", new WorldLayer(), new ObjectLayer(), new ClearCondition());
 
-            List<Level> expected = List.of(sampleLevel, secondLevel);
+            final List<Level> expected = List.of(sampleLevel, secondLevel);
 
             when(levelRepository.findAllByCreatorSwitchId(userId)).thenReturn(expected);
 
-            List<Level> actual = levelService.getLevelsCreatedByUser(userId);
+            final List<Level> actual = levelService.getLevelsCreatedByUser(userId);
 
             assertEquals(expected, actual);
             verify(levelRepository).findAllByCreatorSwitchId(userId);
         }
     }
 
+    /**
+     * Test class for duplicateOwnLevel(Level level, String userId)
+     */
     @DisplayName("When duplicating a level")
     @Nested
     class WhenDuplicatingALevel {
@@ -281,15 +310,17 @@ class LevelServiceTest {
         @Test
         @DisplayName("it should create a copy if the user is the owner")
         void itShouldCreateACopyIfUserIsOwner() {
-            String userId = "User1";
-            Level original = new Level("Original", userId, "Desc", new WorldLayer(), new ObjectLayer(), new ClearCondition());
+            final String userId = "User1";
+            final Level original = new Level("Original", userId, "Desc", new WorldLayer(), new ObjectLayer(), new ClearCondition());
 
             when(levelRepository.save(any(Level.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-            Level duplicated = levelService.duplicateOwnLevel(original, userId);
+            final Level duplicated = levelService.duplicateOwnLevel(original, userId);
 
-            assertEquals("Original (Copy)", duplicated.getTitle());
-            assertEquals(userId, duplicated.getCreatorSwitchId());
+            assertAll(
+                () -> assertEquals("Original (Copy)", duplicated.getTitle()),
+                () -> assertEquals(userId, duplicated.getCreatorSwitchId())
+            );
             verify(levelRepository).save(any(Level.class));
         }
 
@@ -300,16 +331,18 @@ class LevelServiceTest {
 
             when(levelRepository.save(any(Level.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-            Level duplicate = levelService.duplicateOwnLevel(sampleLevel, "User1");
+            final Level duplicate = levelService.duplicateOwnLevel(sampleLevel, "User1");
 
-            assertFalse(duplicate.isPublished());
-            assertEquals("level-123 (Copy)", duplicate.getTitle());
+            assertAll(
+                () -> assertFalse(duplicate.isPublished()),
+                () -> assertEquals("level-123 (Copy)", duplicate.getTitle())
+            );
         }
 
         @Test
         @DisplayName("it should throw an exception if the user is not the owner")
         void itShouldThrowExceptionIfUserIsNotOwner() {
-            String userId = "InvalidUser";
+            final String userId = "InvalidUser";
 
             assertThrows(SecurityException.class, () -> levelService.duplicateOwnLevel(sampleLevel, userId));
             verify(levelRepository, never()).save(any(Level.class));
@@ -318,29 +351,33 @@ class LevelServiceTest {
         @Test
         @DisplayName("the copy should be a different object")
         void theCopyShouldBeADifferentObject() {
-            Level original = new Level("Original", "User1", "Desc", new WorldLayer(), new ObjectLayer(), new ClearCondition());
+            final Level original = new Level("Original", "User1", "Desc", new WorldLayer(), new ObjectLayer(), new ClearCondition());
             when(levelRepository.save(any(Level.class))).thenAnswer(invocation -> invocation.getArgument(0));
-            Level duplicate = levelService.duplicateOwnLevel(original, "User1");
+            final Level duplicate = levelService.duplicateOwnLevel(original, "User1");
 
-            assertNotSame(original, duplicate);
-            assertNotSame(original.getTitle(), duplicate.getTitle());
-            assertNotSame(original.getWorldLayer(), duplicate.getWorldLayer());
-            assertNotSame(original.getObjectLayer(), duplicate.getObjectLayer());
-            assertNotSame(original.getClearCondition(), duplicate.getClearCondition());
-
-            duplicate.setClearCondition(new ClearCondition(ClearConditionType.KILL_ENEMIES, 2));
-            assertNotEquals(original.getClearCondition(), duplicate.getClearCondition());
-
-            WorldLayer newWorldLayer = new WorldLayer();
-            newWorldLayer.setTile(5, 5, 10);
-            duplicate.setWorldLayer(newWorldLayer);
-            assertNotEquals(original.getWorldLayer(), duplicate.getWorldLayer());
-
+            assertAll(
+                () -> assertNotSame(original, duplicate),
+                () -> assertNotSame(original.getTitle(), duplicate.getTitle()),
+                () -> assertNotSame(original.getWorldLayer(), duplicate.getWorldLayer()),
+                () -> assertNotSame(original.getObjectLayer(), duplicate.getObjectLayer()),
+                () -> assertNotSame(original.getClearCondition(), duplicate.getClearCondition()),
+                () -> {
+                    duplicate.setClearCondition(new ClearCondition(ClearConditionType.KILL_ENEMIES, 2));
+                    assertNotEquals(original.getClearCondition(), duplicate.getClearCondition());
+                },
+                () -> {
+                    final WorldLayer newWorldLayer = new WorldLayer();
+                    newWorldLayer.setTile(5, 5, 10);
+                    duplicate.setWorldLayer(newWorldLayer);
+                    assertNotEquals(original.getWorldLayer(), duplicate.getWorldLayer());
+                }
+            );
         }
-
-
     }
 
+    /**
+     * Test class for getLevelStats(Level level).
+     */
     @DisplayName("When getting player statistics of a level")
     @Nested
     class WhenGettingPlayerStats {
@@ -348,23 +385,28 @@ class LevelServiceTest {
         @Test
         @DisplayName("it should give the correct stats for the level")
         void itShouldGiveTheCorrectStatsForTheLevel() {
-            Level level = new Level("Title", "User1", "Description", new WorldLayer(), new ObjectLayer(), new ClearCondition());
+            final Level level = new Level("Title", "User1", "Description", new WorldLayer(), new ObjectLayer(), new ClearCondition());
 
             ReflectionTestUtils.setField(level, "id", "1");
 
             when(attemptRepository.countDistinctPlayersByLevelInPeriod(eq(level.getId()), any(), any())).thenReturn(10);
             when(attemptRepository.countDistinctPlayersCompletedByLevelInPeriod(eq(level.getId()), any(), any())).thenReturn(2);
 
-            LevelService.LevelStats stats = levelService.getLevelStats(level);
+            final LevelService.LevelStats stats = levelService.getLevelStats(level);
 
-            assertEquals(10, stats.players());
-            assertEquals(2, stats.playersThatCompleted());
-            assertEquals(0.2, stats.ratio());
+            assertAll(
+                () -> assertEquals(10, stats.players()),
+                () -> assertEquals(2, stats.playersThatCompleted()),
+                () -> assertEquals(0.2, stats.ratio())
+            );
         }
 
 
     }
 
+    /**
+     * Test class for publishLevel(String levelId, String user).
+     */
     @DisplayName("When publishing a level")
     @Nested
     class WhenPublishingALevel {
@@ -372,20 +414,23 @@ class LevelServiceTest {
         @Test
         @DisplayName("it should throw an exception if there's no thumbnail")
         void itShouldThrowWhenThereIsNoThumbnail() {
-            assertFalse(sampleLevel.isPublished());
-            assertTrue(sampleLevel.needsRecompletionBeforePublish());
-            assertTrue(sampleLevel.getThumbnailUrl().isEmpty());
-            assertTrue(sampleLevel.getThumbnailPublicId().isEmpty());
-            assertFalse(sampleLevel.isPublishable());
-
-            String user = sampleLevel.getCreatorSwitchId();
-            String levelId = sampleLevel.getId();
-
-            sampleLevel.setNeedsRecompletionBeforePublish(false);
-
-            when(levelRepository.save(any(Level.class))).thenAnswer(invocation -> invocation.getArgument(0));
-            when(levelRepository.findById(any())).thenReturn(Optional.of(sampleLevel));
-            assertThrows(IllegalStateException.class, () -> levelService.publishLevel(levelId, user));
+            assertAll(
+                () -> assertFalse(sampleLevel.isPublished()),
+                () -> assertTrue(sampleLevel.needsRecompletionBeforePublish()),
+                () -> assertTrue(sampleLevel.getThumbnailUrl().isEmpty()),
+                () -> assertTrue(sampleLevel.getThumbnailPublicId().isEmpty()),
+                () -> assertFalse(sampleLevel.isPublishable()),
+                () -> {
+                    final String user = sampleLevel.getCreatorSwitchId();
+                    final String levelId = sampleLevel.getId();
+        
+                    sampleLevel.setNeedsRecompletionBeforePublish(false);
+        
+                    when(levelRepository.save(any(Level.class))).thenAnswer(invocation -> invocation.getArgument(0));
+                    when(levelRepository.findById(any())).thenReturn(Optional.of(sampleLevel));
+                    assertThrows(IllegalStateException.class, () -> levelService.publishLevel(levelId, user));
+                }
+            );
         }
 
         @Test
@@ -393,28 +438,34 @@ class LevelServiceTest {
         void itShouldPublishTheLevelWithCorrectUserAndCompletionAndThumbnail() {
             sampleLevel.setThumbnailUrl("https://example.com/img.jpg");
             sampleLevel.setThumbnailPublicId("abc123");
-            assertFalse(sampleLevel.isPublished());
-            assertFalse(sampleLevel.getThumbnailUrl().isEmpty());
-            assertFalse(sampleLevel.getThumbnailPublicId().isEmpty());
 
-            sampleLevel.setNeedsRecompletionBeforePublish(false);
-            assertTrue(sampleLevel.isPublishable());
-
-            String user = sampleLevel.getCreatorSwitchId();
-            String levelId = sampleLevel.getId();
-
-            when(levelRepository.save(any(Level.class))).thenAnswer(invocation -> invocation.getArgument(0));
-            when(levelRepository.findById(any())).thenReturn(Optional.of(sampleLevel));
-            Level result = levelService.publishLevel(levelId, user);
-            assertEquals(result, sampleLevel);
-            assertTrue(sampleLevel.isPublished());
+            assertAll(
+                () -> assertFalse(sampleLevel.isPublished()),
+                () -> assertFalse(sampleLevel.getThumbnailUrl().isEmpty()),
+                () -> assertFalse(sampleLevel.getThumbnailPublicId().isEmpty()),
+                
+                () -> {
+                    sampleLevel.setNeedsRecompletionBeforePublish(false);
+                    assertTrue(sampleLevel.isPublishable());
+                },
+                () -> {
+                    final String user = sampleLevel.getCreatorSwitchId();
+                    final String levelId = sampleLevel.getId();
+        
+                    when(levelRepository.save(any(Level.class))).thenAnswer(invocation -> invocation.getArgument(0));
+                    when(levelRepository.findById(any())).thenReturn(Optional.of(sampleLevel));
+                    Level result = levelService.publishLevel(levelId, user);
+                    assertEquals(result, sampleLevel);
+                    assertTrue(sampleLevel.isPublished());
+                }
+            );
         }
 
         @Test
         @DisplayName("it should throw an exception if the user is not the owner")
         void itShouldThrowWhenTheUserIsNotTheOwner() {
-            String user = sampleLevel.getCreatorSwitchId() + " Not Creator ";
-            String levelId = sampleLevel.getId();
+            final String user = sampleLevel.getCreatorSwitchId() + " Not Creator ";
+            final String levelId = sampleLevel.getId();
             sampleLevel.setNeedsRecompletionBeforePublish(false);
             when(levelRepository.findById(any())).thenReturn(Optional.of(sampleLevel));
 
@@ -424,8 +475,8 @@ class LevelServiceTest {
         @Test
         @DisplayName("it should throw an exception if the level is not completed")
         void itShouldThrowWhenTheLevelIsNotCompleted() {
-            String user = sampleLevel.getCreatorSwitchId();
-            String levelId = sampleLevel.getId();
+            final String user = sampleLevel.getCreatorSwitchId();
+            final String levelId = sampleLevel.getId();
             sampleLevel.setNeedsRecompletionBeforePublish(true);
             when(levelRepository.findById(any())).thenReturn(Optional.of(sampleLevel));
 
@@ -435,8 +486,8 @@ class LevelServiceTest {
         @Test
         @DisplayName("it should throw an exception if the level is already published")
         void itShouldThrowAnExceptionIfAlreadyPublished() {
-            String user = sampleLevel.getCreatorSwitchId();
-            String levelId = sampleLevel.getId();
+            final String user = sampleLevel.getCreatorSwitchId();
+            final String levelId = sampleLevel.getId();
             sampleLevel.setPublished(true);
             sampleLevel.setNeedsRecompletionBeforePublish(false);
             when(levelRepository.findById(any())).thenReturn(Optional.of(sampleLevel));
@@ -452,6 +503,9 @@ class LevelServiceTest {
         }
     }
 
+    /**
+     * Test class for unpublishLevel(String levelId, String user).
+     */
     @Nested
     @DisplayName("When unpublishing a level")
     class WhenUnpublishingALevel {
@@ -459,23 +513,26 @@ class LevelServiceTest {
         @Test
         @DisplayName("it should work correctly if user is owner")
         void itShouldWorkAsExpected() {
-            String user = sampleLevel.getCreatorSwitchId();
-            String levelId = sampleLevel.getId();
+            final String user = sampleLevel.getCreatorSwitchId();
+            final String levelId = sampleLevel.getId();
             sampleLevel.setPublished(true);
             sampleLevel.setNeedsRecompletionBeforePublish(false);
 
             when(levelRepository.findById(any())).thenReturn(Optional.of(sampleLevel));
             when(levelRepository.save(any(Level.class))).thenAnswer(invocation -> invocation.getArgument(0));
-            Level result = levelService.unpublishLevel(levelId, user);
-            assertEquals(result, sampleLevel);
-            assertFalse(sampleLevel.isPublished());
+            final Level result = levelService.unpublishLevel(levelId, user);
+
+            assertAll(
+                () -> assertEquals(result, sampleLevel),
+                () -> assertFalse(sampleLevel.isPublished())
+            );
         }
 
         @Test
         @DisplayName("it should throw an exception if user is not owner")
         void itShouldThrowAnExceptionIfUserIsNotOwner() {
-            String user = sampleLevel.getCreatorSwitchId() + " Not Creator ";
-            String levelId = sampleLevel.getId();
+            final String user = sampleLevel.getCreatorSwitchId() + " Not Creator ";
+            final String levelId = sampleLevel.getId();
             sampleLevel.setNeedsRecompletionBeforePublish(false);
             sampleLevel.setPublished(true);
             when(levelRepository.findById(any())).thenReturn(Optional.of(sampleLevel));
@@ -486,8 +543,8 @@ class LevelServiceTest {
         @Test
         @DisplayName("it should throw an exception if the level is not published")
         void itShouldThrowAnExceptionIfLevelIsNotPublished() {
-            String user = sampleLevel.getCreatorSwitchId();
-            String levelId = sampleLevel.getId();
+            final String user = sampleLevel.getCreatorSwitchId();
+            final String levelId = sampleLevel.getId();
             sampleLevel.setNeedsRecompletionBeforePublish(false);
             sampleLevel.setPublished(false);
             when(levelRepository.findById(any())).thenReturn(Optional.of(sampleLevel));
@@ -504,6 +561,9 @@ class LevelServiceTest {
 
     }
 
+    /**
+     * Test class for isLevelPublishable(String levelId).
+     */
     @Nested
     @DisplayName("When checking if a level is publishable")
     class WhenCheckingIfLevelIsPublishable {
@@ -544,6 +604,9 @@ class LevelServiceTest {
         }
     }
 
+    /**
+     * Test class for markLevelAsEditedAfterCompletion(Level level, String user).
+     */
     @Nested
     @DisplayName("when marking level as edited")
     class WhenMarkingLevelAsEdited {
@@ -556,21 +619,27 @@ class LevelServiceTest {
             sampleLevel.setNeedsRecompletionBeforePublish(false);
             when(levelRepository.findById(any())).thenReturn(Optional.of(sampleLevel));
             when(levelRepository.save(any(Level.class))).thenAnswer(invocation -> invocation.getArgument(0));
-            Level result = levelService.markLevelAsEditedAfterCompletion(sampleLevel, sampleLevel.getCreatorSwitchId());
-            assertEquals(result, sampleLevel);
-            assertTrue(sampleLevel.needsRecompletionBeforePublish());
+            final Level result = levelService.markLevelAsEditedAfterCompletion(sampleLevel, sampleLevel.getCreatorSwitchId());
+
+            assertAll(
+                () -> assertEquals(result, sampleLevel),
+                () -> assertTrue(sampleLevel.needsRecompletionBeforePublish())
+            );
         }
 
         @Test
         @DisplayName("it should throw if the user is not the owner")
         void itShouldThrowIfUserIsNotOwner() {
-            String user = sampleLevel.getCreatorSwitchId() + " Not Creator ";
+            final String user = sampleLevel.getCreatorSwitchId() + " Not Creator ";
             when(levelRepository.findById(any())).thenReturn(Optional.of(sampleLevel));
             assertThrows(SecurityException.class, () -> levelService.markLevelAsEditedAfterCompletion(sampleLevel, user));
         }
 
     }
 
+    /**
+     * Test class for getLevelForPlay(String levelId, String user).
+     */
     @Nested
     @DisplayName("When getting a level for play")
     class WhenGettingALevelForPlay {
@@ -581,7 +650,7 @@ class LevelServiceTest {
             sampleLevel.setPublished(true);
             sampleLevel.setNeedsRecompletionBeforePublish(false);
             when(levelRepository.findById(any())).thenReturn(Optional.of(sampleLevel));
-            Level result = levelService.getLevelForPlay(sampleLevel.getId(), sampleLevel.getCreatorSwitchId() + "Not owner");
+            final Level result = levelService.getLevelForPlay(sampleLevel.getId(), sampleLevel.getCreatorSwitchId() + "Not owner");
             assertEquals(sampleLevel, result);
         }
 
@@ -607,7 +676,7 @@ class LevelServiceTest {
             sampleLevel.setPublished(false);
             sampleLevel.setNeedsRecompletionBeforePublish(true);
             when(levelRepository.findById(any())).thenReturn(Optional.of(sampleLevel));
-            Level result = levelService.getLevelForPlay(sampleLevel.getId(), sampleLevel.getCreatorSwitchId());
+            final Level result = levelService.getLevelForPlay(sampleLevel.getId(), sampleLevel.getCreatorSwitchId());
             assertEquals(result, sampleLevel);
         }
 
@@ -617,10 +686,8 @@ class LevelServiceTest {
             sampleLevel.setPublished(true);
             sampleLevel.setNeedsRecompletionBeforePublish(false);
             when(levelRepository.findById(any())).thenReturn(Optional.of(sampleLevel));
-            Level result = levelService.getLevelForPlay(sampleLevel.getId(), sampleLevel.getCreatorSwitchId());
+            final Level result = levelService.getLevelForPlay(sampleLevel.getId(), sampleLevel.getCreatorSwitchId());
             assertEquals(sampleLevel, result);
         }
     }
-
-
 }
