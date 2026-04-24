@@ -9,7 +9,6 @@ public class Position {
     private final int x;
     private final int y;
 
-
     /* CONSTRUCTORS */
 
     /// Creates an initial position at coordinates (0, 0).
@@ -51,7 +50,6 @@ public class Position {
         this(other.getX(), other.getY());
     }
 
-
     /* OBSERVERS */
 
     /// Returns the x coordinate of this position.
@@ -75,7 +73,6 @@ public class Position {
     public int getY() {
         return y;
     }
-
 
     /* OVERRIDDEN METHODS */
 
@@ -101,9 +98,8 @@ public class Position {
     ///
     @Override
     public boolean equals(Object obj) {
-        if (this == obj) return true;
-        if (!(obj instanceof Position other)) return false;
-        return this.x == other.x && this.y == other.y;
+        return this == obj || (obj instanceof Position other
+                && this.x == other.x && this.y == other.y);
     }
 
     /// Returns the hash code of this position.
