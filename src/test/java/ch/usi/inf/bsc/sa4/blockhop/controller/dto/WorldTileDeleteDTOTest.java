@@ -20,7 +20,7 @@ import org.junit.jupiter.api.Test;
     /// @spec.modifies this
     /// @spec.effects creates a new WorldTileDeleteDTOTest instance
     ///
-    WorldTileDeleteDTOTest() {
+    /* default */ WorldTileDeleteDTOTest() {
         // required by PMD: each class must declare at least one constructor
     }
 
