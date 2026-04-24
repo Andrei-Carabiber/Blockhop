@@ -10,8 +10,9 @@ import java.util.NoSuchElementException;
 
 /**
  * Service for managing and manipulating object layers in levels.
- * Provides functionality to add, remove, and update objects within the game level's object layer,
- * as well as validate coordinates and manage permission checks.
+ * Provides functionality to add, remove, and update objects within 
+ * the game level's object layer, as well as validate coordinates 
+ * and manage permission checks.
  */
 @Service
 public class ObjectLayerService {
