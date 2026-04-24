@@ -4,6 +4,9 @@ import org.springframework.data.mongodb.repository.MongoRepository;
 import java.util.Optional;
 import ch.usi.inf.bsc.sa4.blockhop.model.User;
 
+///
+/// @author Matteo Garzon
+///
 public interface UserRepository extends MongoRepository<User, String> {
     
     /// Retrieves a user from the database using the Switch authentication ID
