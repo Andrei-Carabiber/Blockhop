@@ -16,7 +16,7 @@ public class Position {
     ///
     /// @spec.requires nothing
     /// @spec.modifies this
-    /// @spec.effects creates a Position object with x == 0 and y == 0
+    /// @spec.effects creates a Position with x == 0 and y == 0
     ///
     public Position() {
         this(0, 0);
@@ -26,7 +26,7 @@ public class Position {
     ///
     /// @spec.requires nothing
     /// @spec.modifies this
-    /// @spec.effects creates a Position object with the given coordinates
+    /// @spec.effects creates a Position with the given coordinates
     /// @param x the x coordinate
     /// @param y the y coordinate
     /// @throws IllegalArgumentException if x < 0 or y < 0
@@ -44,7 +44,7 @@ public class Position {
     ///
     /// @spec.requires nothing
     /// @spec.modifies this
-    /// @spec.effects creates a Position object with the same coordinates as other
+    /// @spec.effects creates a Position with the same coordinates as other
     /// @param other the position to copy
     ///
     public Position(Position other) {
@@ -58,7 +58,7 @@ public class Position {
     ///
     /// @spec.requires nothing
     /// @spec.modifies nothing
-    /// @spec.effects returns the x coordinate of this Position object
+    /// @spec.effects returns the x coordinate of this Position
     /// @return the x coordinate
     ///
     public int getX() {
@@ -69,7 +69,7 @@ public class Position {
     ///
     /// @spec.requires nothing
     /// @spec.modifies nothing
-    /// @spec.effects returns the y coordinate of this Position object
+    /// @spec.effects returns the y coordinate of this Position
     /// @return the y coordinate
     ///
     public int getY() {
@@ -83,7 +83,7 @@ public class Position {
     ///
     /// @spec.requires nothing
     /// @spec.modifies nothing
-    /// @spec.effects returns a string representing this Position through its x and y coordinates
+    /// @spec.effects returns a string with the x and y coordinates
     /// @return a string representation of this position
     ///
     @Override
@@ -95,7 +95,7 @@ public class Position {
     ///
     /// @spec.requires nothing
     /// @spec.modifies nothing
-    /// @spec.effects returns true if obj is a Position with the same x and y coordinates
+    /// @spec.effects returns true if obj is a Position with equal coordinates
     /// @param obj the object to compare with this position
     /// @return true if this position and obj are equal, false otherwise
     ///
@@ -110,7 +110,7 @@ public class Position {
     ///
     /// @spec.requires nothing
     /// @spec.modifies nothing
-    /// @spec.effects returns the same hash code for two Position objects that are equal
+    /// @spec.effects returns equal hash codes for equal Position objects
     /// @return the hash code of this position
     ///
     @Override
