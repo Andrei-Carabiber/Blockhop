@@ -41,10 +41,9 @@ public class LevelService {
             ClearConditionType clearConditionType = ClearConditionType.valueOf(type.toUpperCase());
             return new ClearCondition(clearConditionType, value);
         } catch (IllegalArgumentException e) {
-            throw new IllegalArgumentException("Invalid clear condition type: " + type);
+            throw new IllegalArgumentException("Invalid clear condition type: " + type, e);
         }
     }
-
 
     /// Create a new level.
     ///
@@ -294,7 +293,7 @@ public class LevelService {
                 level.setThumbnailPublicId("");
                 level.setThumbnailUrl("");
             } catch (Exception e) {
-                throw new RuntimeException("Failed to delete thumbnail.");
+                throw new RuntimeException("Failed to delete thumbnail.", e);
             }
         }
 
@@ -359,7 +358,7 @@ public class LevelService {
             levelRepository.save(level);
 
         } catch (Exception e) {
-            throw new RuntimeException("Failed uploading the thumbnail.");
+            throw new RuntimeException("Failed uploading the thumbnail.", e);
         }
 
         return level;
