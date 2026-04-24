@@ -23,7 +23,9 @@ class WorldTileDeleteDTOTest {
     /// @spec.modifies this
     /// @spec.effects creates a new WorldTileDeleteDTOTest instance
     ///
-    WorldTileDeleteDTOTest() {}
+    WorldTileDeleteDTOTest() {
+        // required by SonarQube: each class must declare at least one constructor
+    }
 
     @Test
     @DisplayName("default constructor creates a DTO with x equal to 0")
