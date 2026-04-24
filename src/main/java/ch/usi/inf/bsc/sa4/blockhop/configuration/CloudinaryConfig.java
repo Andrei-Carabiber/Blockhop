@@ -1,31 +1,35 @@
 package ch.usi.inf.bsc.sa4.blockhop.configuration;
 
+import com.cloudinary.Cloudinary;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
-
-import com.cloudinary.Cloudinary;
 import org.springframework.context.annotation.Configuration;
 
 import java.util.Map;
 
+/**
+ * Configuration class for Cloudinary integration.
+ */
 @Configuration
 public class CloudinaryConfig {
-    @SuppressWarnings("NullAway")
-    @Value("${cloudinary.cloud-name}")
-    private String cloudName;
 
-    @SuppressWarnings("NullAway")
-    @Value("${cloudinary.api-key}")
-    private String apiKey;
+    private final String cloudName;
+    private final String apiKey;
+    private final String apiSecret;
 
-    @SuppressWarnings("NullAway")
-    @Value("${cloudinary.api-secret}")
-    private String apiSecret;
+    public CloudinaryConfig(
+            @Value("${cloudinary.cloud-name}") final String cloudName,
+            @Value("${cloudinary.api-key}") final String apiKey,
+            @Value("${cloudinary.api-secret}") final String apiSecret
+    ) {
+        this.cloudName = cloudName;
+        this.apiKey = apiKey;
+        this.apiSecret = apiSecret;
+    }
 
     @Bean
     public Cloudinary cloudinary() {
-
-        Map<String, Object> config = Map.of(
+        final Map<String, Object> config = Map.of(
                 "cloud_name", cloudName,
                 "api_key", apiKey,
                 "api_secret", apiSecret,
