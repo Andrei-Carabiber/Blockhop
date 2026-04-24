@@ -67,6 +67,10 @@ class LevelServiceTest {
      * A sample level name.
      */
     private static final String LEVEL_1 = "Level 1";
+    /**
+     * A sample new description.
+     */
+    private static final String NEW_DESCRIPTION = "New Description";
     
     // Mock Database
     @BeforeEach
@@ -239,7 +243,7 @@ class LevelServiceTest {
             final String id = "level-123";
             final String userId = "WrongUser";
 
-            Assertions.assertThrows(SecurityException.class, () -> levelService.updateLevelProperties(id, userId, "Title", "Desc", new ClearCondition()));
+            Assertions.assertThrows(SecurityException.class, () -> levelService.updateLevelProperties(id, userId, "Title", NEW_DESCRIPTION, new ClearCondition()));
             Mockito.verify(levelRepository, Mockito.never()).save(ArgumentMatchers.any(Level.class));
         }
 
@@ -250,7 +254,7 @@ class LevelServiceTest {
             final String userId = "User1";
             sampleLevel.setPublished(true);
 
-            Assertions.assertThrows(IllegalStateException.class, () -> levelService.updateLevelProperties(id, userId, "Title", "Desc", new ClearCondition()));
+            Assertions.assertThrows(IllegalStateException.class, () -> levelService.updateLevelProperties(id, userId, "Title", NEW_DESCRIPTION, new ClearCondition()));
 
             Mockito.verify(levelRepository, Mockito.never()).save(ArgumentMatchers.any(Level.class));
         }
@@ -263,7 +267,7 @@ class LevelServiceTest {
 
             Mockito.when(levelRepository.findById(id)).thenReturn(Optional.empty());
 
-            Assertions.assertThrows(NoSuchElementException.class, () -> levelService.updateLevelProperties(id, userId, "Title", "Desc", new ClearCondition()));
+            Assertions.assertThrows(NoSuchElementException.class, () -> levelService.updateLevelProperties(id, userId, "Title", NEW_DESCRIPTION, new ClearCondition()));
         }
 
         @Test
@@ -311,7 +315,7 @@ class LevelServiceTest {
         @DisplayName("it should return all levels created by the user")
         void itShouldReturnAllLevelsCreatedByUser() {
             final String userId = "User1";
-            final Level secondLevel = new Level(LEVEL_1, userId, "Desc", new WorldLayer(), new ObjectLayer(), new ClearCondition());
+            final Level secondLevel = new Level(LEVEL_1, userId, DESCRIPTION, new WorldLayer(), new ObjectLayer(), new ClearCondition());
 
             final List<Level> expected = List.of(sampleLevel, secondLevel);
 
@@ -335,7 +339,7 @@ class LevelServiceTest {
         @DisplayName("it should create a copy if the user is the owner")
         void itShouldCreateACopyIfUserIsOwner() {
             final String userId = "User1";
-            final Level original = new Level("Original", userId, "Desc", new WorldLayer(), new ObjectLayer(), new ClearCondition());
+            final Level original = new Level("Original", userId, DESCRIPTION, new WorldLayer(), new ObjectLayer(), new ClearCondition());
 
             Mockito.when(levelRepository.save(ArgumentMatchers.any(Level.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
@@ -375,7 +379,7 @@ class LevelServiceTest {
         @Test
         @DisplayName("the copy should be a different object")
         void theCopyShouldBeADifferentObject() {
-            final Level original = new Level("Original", "User1", "Desc", new WorldLayer(), new ObjectLayer(), new ClearCondition());
+            final Level original = new Level("Original", "User1", DESCRIPTION, new WorldLayer(), new ObjectLayer(), new ClearCondition());
             Mockito.when(levelRepository.save(ArgumentMatchers.any(Level.class))).thenAnswer(invocation -> invocation.getArgument(0));
             final Level duplicate = levelService.duplicateOwnLevel(original, "User1");
 

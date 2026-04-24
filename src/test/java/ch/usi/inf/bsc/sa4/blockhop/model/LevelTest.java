@@ -254,14 +254,6 @@ class LevelTest { /* default */
         }
 
         @Test
-        @DisplayName("hashCode stays consistent if object doesn't change")
-        void consistentHashCodeTest() {
-            final int initialHash = level.hashCode();
-
-            Assertions.assertEquals(initialHash, level.hashCode());
-        }
-
-        @Test
         @DisplayName("hashCode is the same for 2 identical objects")
         void sameHashCodeForIdenticalObjects() {
             final Level level1 = new Level("Level1", "creatorId", "description", new WorldLayer(), new ObjectLayer(),

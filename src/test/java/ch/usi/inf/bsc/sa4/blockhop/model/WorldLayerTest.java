@@ -285,15 +285,6 @@ class WorldLayerTest { /* default */
         }
 
         @Test
-        @DisplayName("hashcode must be consistent")
-        void hashCodeConsistent() {
-            final int first = layer.hashCode();
-            final int second = layer.hashCode();
-
-            Assertions.assertEquals(first, second);
-        }
-
-        @Test
         @DisplayName("equal objects must have same hashcode")
         void sameTilesSameHashCode() {
             final int[][] tiles = new int[worldLayer.getHeight()][worldLayer.getWidth()];

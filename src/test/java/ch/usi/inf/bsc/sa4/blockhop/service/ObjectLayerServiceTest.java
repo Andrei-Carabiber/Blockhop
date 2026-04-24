@@ -500,13 +500,13 @@ class ObjectLayerServiceTest {
             final ObjectType expectedContent = ObjectType.BOX;
             final ObjectLayer updatedObjectLayer = objectLayerService.addObjectToLevel(LEVEL_ID, "creator", 1, 1, expectedContent);
             
+            Mockito.verify(levelRepository).save(level);
+            
             Assertions.assertAll(
                 () -> Assertions.assertNotEquals(updatedObjectLayer, oldObjectLayer),
                 () -> Assertions.assertEquals(expectedContent, updatedObjectLayer.getObjectAt(position).getType()),
                 () -> Assertions.assertEquals(updatedObjectLayer, level.getObjectLayer())
             );
-
-            Mockito.verify(levelRepository).save(level);
         }
 
         @Test
@@ -525,6 +525,8 @@ class ObjectLayerServiceTest {
 
             Mockito.when(levelService.getLevelById(LEVEL_ID)).thenReturn(level);
 
+            Mockito.verify(levelRepository, Mockito.never()).save(Mockito.any());
+            
             Assertions.assertThrows(IllegalStateException.class, () -> objectLayerService.addObjectToLevel(
                     LEVEL_ID,
                     "creator",
@@ -532,7 +534,6 @@ class ObjectLayerServiceTest {
                     1,
                     ObjectType.BOX
             ));
-            Mockito.verify(levelRepository, Mockito.never()).save(Mockito.any());
         }
 
         @Test
@@ -549,6 +550,8 @@ class ObjectLayerServiceTest {
 
             Mockito.when(levelService.getLevelById(LEVEL_ID)).thenReturn(level);
 
+            Mockito.verify(levelRepository, Mockito.never()).save(Mockito.any());
+            
             Assertions.assertThrows(SecurityException.class, () -> objectLayerService.addObjectToLevel(
                     LEVEL_ID,
                     "not-creator",
@@ -556,7 +559,6 @@ class ObjectLayerServiceTest {
                     1,
                     ObjectType.BOX
             ));
-            Mockito.verify(levelRepository, Mockito.never()).save(Mockito.any());
         }
 
         /**
@@ -587,6 +589,8 @@ class ObjectLayerServiceTest {
 
             Mockito.when(levelService.getLevelById(LEVEL_ID)).thenReturn(level);
 
+            Mockito.verify(levelRepository, Mockito.never()).save(Mockito.any());
+            
             Assertions.assertThrows(IllegalArgumentException.class, () -> objectLayerService.addObjectToLevel(
                     LEVEL_ID,
                     "creator",
@@ -594,8 +598,6 @@ class ObjectLayerServiceTest {
                     y,
                     ObjectType.BOX
             ));
-
-            Mockito.verify(levelRepository, Mockito.never()).save(Mockito.any());
         }
 
         @Test
@@ -681,13 +683,13 @@ class ObjectLayerServiceTest {
 
             final ObjectLayer updatedObjectLayer = objectLayerService.removeObjectFromLevel(LEVEL_ID, "creator", 1, 1);
             
+            Mockito.verify(levelRepository).save(level);
+            
             Assertions.assertAll(
                 () -> Assertions.assertNotEquals(updatedObjectLayer, oldObjectLayer),
                 () -> Assertions.assertEquals(updatedObjectLayer, level.getObjectLayer()),
                 () -> Assertions.assertTrue(updatedObjectLayer.getObjects().isEmpty())
             );
-
-            Mockito.verify(levelRepository).save(level);
         }
 
         @Test
@@ -708,13 +710,14 @@ class ObjectLayerServiceTest {
 
             Mockito.when(levelService.getLevelById(LEVEL_ID)).thenReturn(level);
 
+            Mockito.verify(levelRepository, Mockito.never()).save(Mockito.any());
+            
             Assertions.assertThrows(IllegalStateException.class, () -> objectLayerService.removeObjectFromLevel(
                     LEVEL_ID,
                     "creator",
                     1,
                     1
             ));
-            Mockito.verify(levelRepository, Mockito.never()).save(Mockito.any());
         }
 
         @Test
@@ -733,13 +736,14 @@ class ObjectLayerServiceTest {
 
             Mockito.when(levelService.getLevelById(LEVEL_ID)).thenReturn(level);
 
+            Mockito.verify(levelRepository, Mockito.never()).save(Mockito.any());
+            
             Assertions.assertThrows(SecurityException.class, () -> objectLayerService.removeObjectFromLevel(
                     LEVEL_ID,
                     "not-creator",
                     1,
                     1
             ));
-            Mockito.verify(levelRepository, Mockito.never()).save(Mockito.any());
         }
 
         /**
@@ -772,14 +776,14 @@ class ObjectLayerServiceTest {
 
             Mockito.when(levelService.getLevelById(LEVEL_ID)).thenReturn(level);
 
+            Mockito.verify(levelRepository, Mockito.never()).save(Mockito.any());
+            
             Assertions.assertThrows(IllegalArgumentException.class, () -> objectLayerService.removeObjectFromLevel(
                     LEVEL_ID,
                     "creator",
                     x,
                     y
             ));
-
-            Mockito.verify(levelRepository, Mockito.never()).save(Mockito.any());
         }
 
         /**

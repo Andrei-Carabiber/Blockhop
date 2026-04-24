@@ -89,14 +89,14 @@ class WorldLayerServiceTest {
          */
         private static final Random RANDOM = new Random();
 
-        private static final Stream<Arguments> coordinateProvider() {
+        private static Stream<Arguments> coordinateProvider() {
             return Stream.of(
-                    Arguments.of(new Position(0, 0), true),
-                    Arguments.of(new Position(WorldLayer.WIDTH - 1, WorldLayer.HEIGHT - 1), true),
-                    Arguments.of(new Position(WorldLayer.WIDTH, WorldLayer.HEIGHT), false),
-                    Arguments.of(new Position(RANDOM.nextInt(256), RANDOM.nextInt(14)), true),
-                    Arguments.of(new Position(WorldLayer.WIDTH, 0), false),
-                    Arguments.of(new Position(0, WorldLayer.HEIGHT), false));
+                    Arguments.of(new Position(0, 0), Boolean.TRUE),
+                    Arguments.of(new Position(WorldLayer.WIDTH - 1, WorldLayer.HEIGHT - 1), Boolean.TRUE),
+                    Arguments.of(new Position(WorldLayer.WIDTH, WorldLayer.HEIGHT), Boolean.FALSE),
+                    Arguments.of(new Position(RANDOM.nextInt(256), RANDOM.nextInt(14)), Boolean.TRUE),
+                    Arguments.of(new Position(WorldLayer.WIDTH, 0), Boolean.FALSE),
+                    Arguments.of(new Position(0, WorldLayer.HEIGHT), Boolean.FALSE));
         }
 
         @ParameterizedTest(name = "validateCoordinates({0}) should return {1}")
