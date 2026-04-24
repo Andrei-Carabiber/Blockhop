@@ -10,7 +10,9 @@ import org.junit.jupiter.api.Assertions;
 @DisplayName("In the WorldLayer class")
 public class WorldLayerTest {
 
+    /// Cached height constant to avoid direct foreign field access.
     private static final int HEIGHT = WorldLayer.HEIGHT;
+    /// Cached width constant to avoid direct foreign field access.
     private static final int WIDTH = WorldLayer.WIDTH;
 
     @Nested
@@ -247,8 +249,10 @@ public class WorldLayerTest {
         @Test
         @DisplayName("hashcode must be consistent across equal objects")
         void hashCodeConsistent() {
+            final int tileY = 4;
+            final int tileX = 10;
             final int[][] tiles = new int[HEIGHT][WIDTH];
-            tiles[4][10] = 3;
+            tiles[tileY][tileX] = 3;
 
             final WorldLayer first = WorldLayer.fromTiles(tiles);
             final WorldLayer second = WorldLayer.fromTiles(tiles);
@@ -259,8 +263,10 @@ public class WorldLayerTest {
         @Test
         @DisplayName("equal objects must have same hashcode")
         void sameTilesSameHashCode() {
+            final int tileY = 4;
+            final int tileX = 10;
             final int[][] tiles = new int[HEIGHT][WIDTH];
-            tiles[4][10] = 3;
+            tiles[tileY][tileX] = 3;
 
             final WorldLayer first = WorldLayer.fromTiles(tiles);
             final WorldLayer second = WorldLayer.fromTiles(tiles);
