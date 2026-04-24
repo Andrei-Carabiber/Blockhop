@@ -195,8 +195,7 @@ public class WorldLayer {
     @Override
     public boolean equals(Object obj) {
         if (this == obj) return true;
-        if (!(obj instanceof WorldLayer other)) return false;
-        return Arrays.deepEquals(this.tiles, other.getTiles());
+        return (obj instanceof WorldLayer other) && Arrays.deepEquals(this.tiles, other.getTiles());
     }
 
     /// Returns the hash code of this WorldLayer.
