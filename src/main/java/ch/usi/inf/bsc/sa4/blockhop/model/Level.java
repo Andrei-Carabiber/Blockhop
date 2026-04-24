@@ -325,7 +325,7 @@ public class Level {
     /// @spec.effects updates the last published timestamp
     /// @param lastPublishedAt the new last published timestamp
     ///
-    public void setLastPublishedAt(@Nullable LocalDateTime lastPublishedAt) {
+    public void setLastPublishedAt(@Nullable final LocalDateTime lastPublishedAt) {
         this.lastPublishedAt = lastPublishedAt;
     }
 
@@ -373,9 +373,8 @@ public class Level {
     ///
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof Level other)) return false;
-        return Objects.equals(id, other.id)
+        return this == o || (o instanceof Level other
+                && Objects.equals(id, other.id)
                 && Objects.equals(title, other.title)
                 && Objects.equals(worldLayer, other.worldLayer)
                 && Objects.equals(objectLayer, other.objectLayer)
@@ -384,7 +383,7 @@ public class Level {
                 && Objects.equals(description, other.description)
                 && Objects.equals(creatorSwitchId, other.creatorSwitchId)
                 && needsRecompletionBeforePublish == other.needsRecompletionBeforePublish
-                && Objects.equals(lastPublishedAt, other.lastPublishedAt);
+                && Objects.equals(lastPublishedAt, other.lastPublishedAt));
     }
 
     /// Computes the hash code of this Level object.
