@@ -70,18 +70,17 @@ public class MongoConfiguration {
 
                 if (objectsRaw instanceof Document objectsDoc) {
                     for (final Map.Entry<String, Object> entry : objectsDoc.entrySet()) {
-                        final Object value = entry.getValue();
+                        if (!(entry.getValue() instanceof Document objDoc)) {
+                            continue;
+                        }
 
-                        if (value instanceof Document objDoc) {
-                            try {
-                                final Position pos = parsePositionKey(entry.getKey());
-                                final ObjectType type = ObjectType.valueOf(objDoc.getString("type"));
-                                final ObjectType content = ObjectType.valueOf(objDoc.getString("content"));
-                                objects.put(pos, new PlacedObject(type, content));
-                            } catch (IllegalArgumentException e) {
-                                // ignore malformed entry but document intent
-                                // optionally log at debug level
-                            }
+                        try {
+                            final Position pos = parsePositionKey(entry.getKey());
+                            final ObjectType type = ObjectType.valueOf(objDoc.getString("type"));
+                            final ObjectType content = ObjectType.valueOf(objDoc.getString("content"));
+                            objects.put(pos, new PlacedObject(type, content));
+                        } catch (IllegalArgumentException e) {
+                            // ignore malformed entries to keep deserialization robust
                         }
                     }
                 }
@@ -89,6 +88,7 @@ public class MongoConfiguration {
 
             return new ObjectLayer(objects);
         }
+
 
         private Position parsePositionKey(final String key) {
 
