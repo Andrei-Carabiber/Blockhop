@@ -17,7 +17,6 @@ import java.util.*;
 @Configuration
 public class MongoConfiguration {
 
-
     /**
      * Registers custom MongoDB converters for ObjectLayer serialization.
      */
@@ -56,7 +55,7 @@ public class MongoConfiguration {
         }
     }
 
-     /**
+    /**
      * Converts MongoDB Document back to an ObjectLayer.
      */
     @ReadingConverter
@@ -64,40 +63,27 @@ public class MongoConfiguration {
 
         @Override
         public ObjectLayer convert(final Document source) {
-
             final Map<Position, PlacedObject> objects = new HashMap<>();
 
-            if (source == null) {
-                return new ObjectLayer(objects);
-            }
+            if (source != null) {
+                final Object objectsRaw = source.get("objects");
 
-            final Object objectsRaw = source.get("objects");
+                if (objectsRaw instanceof Document objectsDoc) {
+                    for (final Map.Entry<String, Object> entry : objectsDoc.entrySet()) {
+                        final Object value = entry.getValue();
 
-            if (!(objectsRaw instanceof Document objectsDoc)) {
-                return new ObjectLayer(objects);
-            }
-
-            for (final Map.Entry<String, Object> entry : objectsDoc.entrySet()) {
-
-                final Object value = entry.getValue();
-                if (!(value instanceof Document objDoc)) {
-                    continue;
-                }
-
-                try {
-                    final Position pos = parsePositionKey(entry.getKey());
-
-                    
-
-                    final ObjectType type = ObjectType.valueOf(objDoc.getString("type"));
-                    final ObjectType content = ObjectType.valueOf(objDoc.getString("content"));
-
-                    objects.put(pos, new PlacedObject(type, content));
-
-
-                } catch (IllegalArgumentException e) {
-                    // malformed entry ignored
-
+                        if (value instanceof Document objDoc) {
+                            try {
+                                final Position pos = parsePositionKey(entry.getKey());
+                                final ObjectType type = ObjectType.valueOf(objDoc.getString("type"));
+                                final ObjectType content = ObjectType.valueOf(objDoc.getString("content"));
+                                objects.put(pos, new PlacedObject(type, content));
+                            } catch (IllegalArgumentException e) {
+                                // ignore malformed entry but document intent
+                                // optionally log at debug level
+                            }
+                        }
+                    }
                 }
             }
 
