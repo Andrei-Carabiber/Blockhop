@@ -14,6 +14,13 @@ import java.util.Optional;
 ///
 public interface AttemptRepository extends MongoRepository<Attempt, String> {
 
+    /// Aggregation stage that counts resulting documents into field "total".
+    String COUNT_TOTAL = "{ '$count': 'total' }";
+    /// Aggregation stage that groups results by userId.
+    String GROUP_USER = "{ '$group': { '_id': '$userId' } }";
+    /// Aggregation stage that groups results by levelId.
+    String GROUP_LEVEL = "{ '$group': { '_id': '$levelId' } }";
+
     /// Counts the number of attempts for a specific level within a given time period.
     ///
     /// @spec.requires nothing
@@ -55,8 +62,8 @@ public interface AttemptRepository extends MongoRepository<Attempt, String> {
     ///
     @Aggregation(pipeline = {
         "{ '$match': { 'levelId': ?0, 'startedAt': { '$gte': ?1, '$lte': ?2 } } }",
-        "{ '$group': { '_id': '$userId' } }",
-        "{ '$count': 'total' }"
+        GROUP_USER,
+        COUNT_TOTAL
     })
     Integer countDistinctPlayersByLevelInPeriod(String levelId,
                                                 LocalDateTime startedAt,
@@ -72,8 +79,8 @@ public interface AttemptRepository extends MongoRepository<Attempt, String> {
     ///
     @Aggregation(pipeline = {
         "{ '$match': { 'levelId': ?0, 'completed': true, 'startedAt': { '$gte': ?1, '$lte': ?2 } } }",
-        "{ '$group': { '_id': '$userId' } }",
-        "{ '$count': 'total' }"
+        GROUP_USER,
+        COUNT_TOTAL
     })
     Integer countDistinctPlayersCompletedByLevelInPeriod(String levelId,
                                                          LocalDateTime startedAt,
@@ -124,8 +131,8 @@ public interface AttemptRepository extends MongoRepository<Attempt, String> {
     ///
     @Aggregation(pipeline = {
         "{ '$match': { 'userId': ?0 } }",
-        "{ '$group': { '_id': '$levelId' } }",
-        "{ '$count': 'total' }"
+        GROUP_LEVEL,
+        COUNT_TOTAL
     })
     Optional<Integer> countDistinctLevelsByUserId(String userId);
 
@@ -140,8 +147,8 @@ public interface AttemptRepository extends MongoRepository<Attempt, String> {
     ///
     @Aggregation(pipeline = {
         "{ '$match': { 'userId': ?0, 'completed': true } }",
-        "{ '$group': { '_id': '$levelId' } }",
-        "{ '$count': 'total' }"
+        GROUP_LEVEL,
+        COUNT_TOTAL
     })
     Optional<Integer> countDistinctLevelsByUserIdAndCompletedTrue(String userId);
 
@@ -154,8 +161,8 @@ public interface AttemptRepository extends MongoRepository<Attempt, String> {
     ///
     @Aggregation(pipeline = {
         "{ '$match': { 'userId': ?0, 'levelId': { '$in': ?1 } } }",
-        "{ '$group': { '_id': '$levelId' } }",
-        "{ '$count': 'total' }"
+        GROUP_LEVEL,
+        COUNT_TOTAL
     })
     Optional<Integer> countDistinctLevelsByUserIdAndLevelIdIn(String userId, List<String> levelIds);
 
@@ -168,8 +175,8 @@ public interface AttemptRepository extends MongoRepository<Attempt, String> {
     ///
     @Aggregation(pipeline = {
         "{ '$match': { 'userId': ?0, 'completed': true, 'levelId': { '$in': ?1 } } }",
-        "{ '$group': { '_id': '$levelId' } }",
-        "{ '$count': 'total' }"
+        GROUP_LEVEL,
+        COUNT_TOTAL
     })
     Optional<Integer> countDistinctLevelsByUserIdAndCompletedTrueAndLevelIdIn(String userId, List<String> levelIds);
 }
