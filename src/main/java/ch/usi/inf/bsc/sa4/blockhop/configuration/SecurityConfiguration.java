@@ -41,7 +41,6 @@ public class SecurityConfiguration {
      *
      * @param http the {@link HttpSecurity} object for configuring HTTP security
      * @return the configured {@link SecurityFilterChain}
-     * @throws Exception if an error occurs while configuring security
      */
     @Bean
     public SecurityFilterChain filterChain(final HttpSecurity http) {
