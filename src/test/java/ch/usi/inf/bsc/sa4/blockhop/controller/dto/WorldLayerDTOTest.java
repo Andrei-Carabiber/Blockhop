@@ -33,8 +33,8 @@ public class WorldLayerDTOTest {
         @Test
         @DisplayName("returns true when tile contents are identical")
         void equalsSameTileContent() {
-            final int tileY = 2;
-            final int tileX = 4;
+            final int tileY = tiles.length / 2;
+            final int tileX = tiles[0].length / 2;
             tiles[tileY][tileX] = 9;
             final WorldLayerDTO first = new WorldLayerDTO(tiles);
             final WorldLayerDTO second = new WorldLayerDTO(tiles);
@@ -75,8 +75,8 @@ public class WorldLayerDTOTest {
         @Test
         @DisplayName("hash code is consistent across equal objects")
         void hashCodeConsistent() {
-            final int tileY = 1;
-            final int tileX = 3;
+            final int tileY = tiles.length / 2;
+            final int tileX = tiles[0].length / 2;
             tiles[tileY][tileX] = 5;
             final WorldLayerDTO first = new WorldLayerDTO(tiles);
             final WorldLayerDTO second = new WorldLayerDTO(tiles);
@@ -86,8 +86,8 @@ public class WorldLayerDTOTest {
         @Test
         @DisplayName("equal DTOs have the same hash code")
         void equalDTOsSameHashCode() {
-            final int tileY = 1;
-            final int tileX = 3;
+            final int tileY = tiles.length / 2;
+            final int tileX = tiles[0].length / 2;
             tiles[tileY][tileX] = 5;
             final WorldLayerDTO first = new WorldLayerDTO(tiles);
             final WorldLayerDTO second = new WorldLayerDTO(tiles);

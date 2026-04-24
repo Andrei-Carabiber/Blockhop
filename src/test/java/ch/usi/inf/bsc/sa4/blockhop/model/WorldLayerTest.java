@@ -249,9 +249,9 @@ public class WorldLayerTest {
         @Test
         @DisplayName("hashcode must be consistent across equal objects")
         void hashCodeConsistent() {
-            final int tileY = 4;
-            final int tileX = 10;
             final int[][] tiles = new int[HEIGHT][WIDTH];
+            final int tileY = tiles.length / 2;
+            final int tileX = tiles[0].length / 2;
             tiles[tileY][tileX] = 3;
 
             final WorldLayer first = WorldLayer.fromTiles(tiles);
@@ -263,9 +263,9 @@ public class WorldLayerTest {
         @Test
         @DisplayName("equal objects must have same hashcode")
         void sameTilesSameHashCode() {
-            final int tileY = 4;
-            final int tileX = 10;
             final int[][] tiles = new int[HEIGHT][WIDTH];
+            final int tileY = tiles.length / 2;
+            final int tileX = tiles[0].length / 2;
             tiles[tileY][tileX] = 3;
 
             final WorldLayer first = WorldLayer.fromTiles(tiles);
