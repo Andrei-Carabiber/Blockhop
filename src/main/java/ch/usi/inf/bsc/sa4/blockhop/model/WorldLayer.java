@@ -102,7 +102,7 @@ public final class WorldLayer {
     /// @return true if the tile is empty, false otherwise
     /// @throws IllegalArgumentException if the position is out of bounds
     ///
-    public boolean isEmpty(int x, int y) {
+    public boolean isEmpty(final int x, final int y) {
         checkBounds(x, y);
         return tiles[y][x] == 0;
     }
