@@ -2,7 +2,6 @@ package ch.usi.inf.bsc.sa4.blockhop.controller;
 
 import ch.usi.inf.bsc.sa4.blockhop.configuration.SecurityConfiguration;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.CompleteAttemptDto;
-import ch.usi.inf.bsc.sa4.blockhop.controller.dto.AttemptDto;
 import ch.usi.inf.bsc.sa4.blockhop.model.Attempt;
 import ch.usi.inf.bsc.sa4.blockhop.model.Level;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.UserStatsDto;
@@ -58,7 +57,6 @@ class AttemptControllerTest {
 
     private Attempt inProgressAttempt;
     private Attempt completedAttempt;
-    private CompleteAttemptDto completedAttemptDTO;
     private Level mockLevel;
 
     private final String userId = "user-123";
@@ -74,7 +72,6 @@ class AttemptControllerTest {
 
         inProgressAttempt = new Attempt(userId, levelId, startTime);
         completedAttempt = new Attempt(userId, levelId, true, startTime, Optional.of(startTime.plusMinutes(5)));
-        completedAttemptDTO = new CompleteAttemptDto(levelId, any(LocalDateTime.class), anyBoolean(), anyInt(), anyInt(), anyInt(), anyInt());
     }
 
     @Test
@@ -120,7 +117,8 @@ class AttemptControllerTest {
     void testCompleteAttemptSuccess() throws Exception {
 
         when(levelService.getLevelById(levelId)).thenReturn(mockLevel);
-        when(attemptService.completeAttempt(eq(attemptId), any(Level.class), completedAttemptDTO))
+
+        when(attemptService.completeAttempt(eq(attemptId), any(Level.class), any(CompleteAttemptDto.class)))
                 .thenReturn(completedAttempt);
 
         mockMvc.perform(post("/attempts/{id}/complete", attemptId)
@@ -171,7 +169,8 @@ class AttemptControllerTest {
     void testCompleteAttemptFailsValidation() throws Exception {
 
         when(levelService.getLevelById(levelId)).thenReturn(mockLevel);
-        when(attemptService.completeAttempt(anyString(), any(Level.class), completedAttemptDTO))
+
+        when(attemptService.completeAttempt(anyString(), any(Level.class), any(CompleteAttemptDto.class)))
                 .thenThrow(new IllegalArgumentException("Attempt does not belong to this level"));
 
         mockMvc.perform(post("/attempts/{id}/complete", attemptId)
