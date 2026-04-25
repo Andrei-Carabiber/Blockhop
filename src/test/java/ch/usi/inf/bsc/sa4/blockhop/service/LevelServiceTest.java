@@ -1,5 +1,8 @@
 package ch.usi.inf.bsc.sa4.blockhop.service;
 
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.ClearConditionDto;
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.CreateLevelDto;
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.UpdateLevelPropertiesDto;
 import ch.usi.inf.bsc.sa4.blockhop.model.*;
 import ch.usi.inf.bsc.sa4.blockhop.repository.AttemptRepository;
 import ch.usi.inf.bsc.sa4.blockhop.repository.LevelRepository;
@@ -139,7 +142,8 @@ class LevelServiceTest {
             final ObjectLayer objectLayer = new ObjectLayer();
             final Level levelToSave = new Level("Title", "User1", DESCRIPTION, worldLayer, objectLayer, new ClearCondition(ClearConditionType.KILL_ENEMIES, 1));
             Mockito.when(levelRepository.save(ArgumentMatchers.any(Level.class))).thenReturn(levelToSave);
-            final Level created = levelService.createLevel("Title", "User1", DESCRIPTION, worldLayer, objectLayer, "KILL_ENEMIES", 1);
+
+            final Level created = levelService.createLevel("User1", worldLayer, objectLayer, new CreateLevelDto("User1", "Title", DESCRIPTION, new ClearConditionDto("KILL_ENEMIES", 1)));
             Mockito.verify(levelRepository).save(ArgumentMatchers.any(Level.class));
             Assertions.assertEquals(levelToSave, created);
         }
@@ -149,14 +153,14 @@ class LevelServiceTest {
         void itShouldThrowExceptionWhenGivingInvalidParams() {
             final WorldLayer worldLayer = new WorldLayer();
             final ObjectLayer objectLayer = new ObjectLayer();
-            Assertions.assertThrows(IllegalArgumentException.class, () -> levelService.createLevel("Title", "User1", DESCRIPTION, worldLayer, objectLayer, "INVALID", 1));
+            Assertions.assertThrows(IllegalArgumentException.class, () -> levelService.createLevel("User1", worldLayer, objectLayer, new CreateLevelDto("User1", "Title", DESCRIPTION, new ClearConditionDto("INVALID", 1))));
         }
 
         @Test
         @DisplayName("It should return the level when called without worldLayer and ObjectLayer")
         void itShouldReturnTheLevelWhenCalledWithoutWorldLayerAndObjectLayer() {
             Mockito.when(levelRepository.save(ArgumentMatchers.any(Level.class))).thenAnswer(invocation -> invocation.getArgument(0));
-            final Level level = levelService.createLevel("Title", "User1", DESCRIPTION, "KILL_ENEMIES", 1);
+            final Level level = levelService.createLevel("User1", new CreateLevelDto("User1", "Title", DESCRIPTION, new ClearConditionDto("KILL_ENEMIES", 1)));
             Mockito.verify(levelRepository).save(ArgumentMatchers.any(Level.class));
             Assertions.assertEquals(level, new Level("Title", "User1", DESCRIPTION, new WorldLayer(), new ObjectLayer(), new ClearCondition(ClearConditionType.KILL_ENEMIES, 1)));
         }
@@ -164,7 +168,8 @@ class LevelServiceTest {
         @Test
         @DisplayName("It should throw an exception when called without worldLayer and ObjectLayer and invalid ClearCondition Types")
         void itShouldThrowExceptionWhenCalledWithoutWorldLayerAndObjectLayerAndInvalidClearConditionValues() {
-            Assertions.assertThrows(IllegalArgumentException.class, () -> levelService.createLevel("Title", "User1", DESCRIPTION, "INVALID", 1));
+
+            Assertions.assertThrows(IllegalArgumentException.class, () -> levelService.createLevel("User1", new CreateLevelDto("User1", "Title", DESCRIPTION, new ClearConditionDto("INVALID", 1))));
         }
     }
 
@@ -227,7 +232,7 @@ class LevelServiceTest {
 
             Mockito.when(levelRepository.save(ArgumentMatchers.any(Level.class))).thenReturn(sampleLevel);
 
-            final Level updated = levelService.updateLevelProperties(id, userId, newTitle, newDescription, new ClearCondition());
+            final Level updated = levelService.updateLevelProperties(id, userId, new UpdateLevelPropertiesDto(newTitle,newDescription, new ClearConditionDto("", 0)), new ClearCondition());
 
             Assertions.assertAll(
                 () -> Assertions.assertEquals(updated, sampleLevel),
@@ -243,7 +248,8 @@ class LevelServiceTest {
             final String id = "level-123";
             final String userId = "WrongUser";
 
-            Assertions.assertThrows(SecurityException.class, () -> levelService.updateLevelProperties(id, userId, "Title", NEW_DESCRIPTION, new ClearCondition()));
+
+            Assertions.assertThrows(SecurityException.class, () -> levelService.updateLevelProperties(id, userId, new UpdateLevelPropertiesDto("Title",NEW_DESCRIPTION, new ClearConditionDto("", 0)), new ClearCondition()));
             Mockito.verify(levelRepository, Mockito.never()).save(ArgumentMatchers.any(Level.class));
         }
 
@@ -254,7 +260,7 @@ class LevelServiceTest {
             final String userId = "User1";
             sampleLevel.setPublished(true);
 
-            Assertions.assertThrows(IllegalStateException.class, () -> levelService.updateLevelProperties(id, userId, "Title", NEW_DESCRIPTION, new ClearCondition()));
+            Assertions.assertThrows(IllegalStateException.class, () -> levelService.updateLevelProperties(id, userId, new UpdateLevelPropertiesDto("Title",NEW_DESCRIPTION, new ClearConditionDto("", 0)), new ClearCondition()));
 
             Mockito.verify(levelRepository, Mockito.never()).save(ArgumentMatchers.any(Level.class));
         }
@@ -267,7 +273,7 @@ class LevelServiceTest {
 
             Mockito.when(levelRepository.findById(id)).thenReturn(Optional.empty());
 
-            Assertions.assertThrows(NoSuchElementException.class, () -> levelService.updateLevelProperties(id, userId, "Title", NEW_DESCRIPTION, new ClearCondition()));
+            Assertions.assertThrows(NoSuchElementException.class, () -> levelService.updateLevelProperties(id, userId, new UpdateLevelPropertiesDto("Title",NEW_DESCRIPTION, new ClearConditionDto("", 0)), new ClearCondition()));
         }
 
         @Test
@@ -280,7 +286,7 @@ class LevelServiceTest {
 
             Mockito.when(levelRepository.save(ArgumentMatchers.any(Level.class))).thenReturn(sampleLevel);
 
-            final Level updated = levelService.updateLevelProperties(id, userId, newTitle, newDescription, "KILL_ENEMIES", 1);
+            final Level updated = levelService.updateLevelProperties(id, userId, new UpdateLevelPropertiesDto(newTitle,newDescription, new ClearConditionDto("KILL_ENEMIES", 1)));
 
             Assertions.assertAll(
                 () -> Assertions.assertEquals(updated, sampleLevel),
@@ -299,7 +305,8 @@ class LevelServiceTest {
             final String userId = "User1";
             final String newTitle = "New Title";
             final String newDescription = NEW_DESCRIPTION;
-            Assertions.assertThrows(IllegalArgumentException.class, () -> levelService.updateLevelProperties(id, userId, newTitle, newDescription, "INVALID", 1));
+
+            Assertions.assertThrows(IllegalArgumentException.class, () -> levelService.updateLevelProperties(id, userId, new UpdateLevelPropertiesDto(newTitle,newDescription, new ClearConditionDto("INVALID", 1))));
         }
 
     }

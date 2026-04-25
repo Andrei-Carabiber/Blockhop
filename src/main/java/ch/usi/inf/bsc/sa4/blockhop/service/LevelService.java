@@ -1,4 +1,6 @@
 package ch.usi.inf.bsc.sa4.blockhop.service;
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.CreateLevelDto;
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.UpdateLevelPropertiesDto;
 import ch.usi.inf.bsc.sa4.blockhop.model.*;
 import ch.usi.inf.bsc.sa4.blockhop.repository.AttemptRepository;
 import ch.usi.inf.bsc.sa4.blockhop.repository.LevelRepository;
@@ -20,6 +22,7 @@ import java.util.logging.Logger;
 public class LevelService {
 
     /* default */
+    /// logger
     Logger log = Logger.getLogger(LevelService.class.getName());
     /// constant for message when user is not owner
     public static final String USER_NOT_OWNER_MESSAGE = "user is not the owner";
@@ -77,7 +80,6 @@ public class LevelService {
     /// @param objectLayer    the object layer
     /// @param clearCondition the clear condition
     /// @return the newly created Level
-    /// TODO: pass DTO instead of multiple fields?
     public Level createLevel(final String title, final String creatorId, final String description, final WorldLayer worldLayer, final ObjectLayer objectLayer, final ClearCondition clearCondition) {
         final Level level = new Level(title, creatorId, description, worldLayer, objectLayer, clearCondition);
         return levelRepository.save(level);
@@ -85,35 +87,27 @@ public class LevelService {
 
     /// Create a new level.
     ///
-    /// @param title                     the level title
     /// @param creatorId                 the id of the creator
-    /// @param description               the level description
     /// @param worldLayer                the world layer
     /// @param objectLayer               the object layer
-    /// @param clearConditionType        the type of the clear condition
-    /// @param clearConditionTargetValue the target value of the clear condition
+    /// @param levelDto                  the dto containing the information about the level
     /// @return the newly created Level
     /// @throws IllegalArgumentException when clearConditionType is not valid
-    /// TODO: pass DTO instead of multiple fields?
-    public Level createLevel(final String title, final String creatorId, final String description, final WorldLayer worldLayer, final ObjectLayer objectLayer, final String clearConditionType,final int clearConditionTargetValue) {
-        final ClearCondition clearCondition = clearConditionFromParams(clearConditionType, clearConditionTargetValue);
-        final Level level = new Level(title, creatorId, description, worldLayer, objectLayer, clearCondition);
+    public Level createLevel(final String creatorId, final WorldLayer worldLayer, final ObjectLayer objectLayer, CreateLevelDto levelDto) {
+        final ClearCondition clearCondition = clearConditionFromParams(levelDto.clearCondition().type(), levelDto.clearCondition().targetValue());
+        final Level level = new Level(levelDto.title(), creatorId, levelDto.description(), worldLayer, objectLayer, clearCondition);
         return levelRepository.save(level);
     }
 
     /// Create a new level (used from LevelController)
     ///
-    /// @param title                     the level title
     /// @param creatorId                 the id of the creator
-    /// @param description               the level description
-    /// @param clearConditionType        the type of the clear condition
-    /// @param clearConditionTargetValue the target value of the clear condition
+    /// @param levelDto                  the dto containing the information about the level
     /// @return the newly created Level
     /// @throws IllegalArgumentException when clearConditionType is not valid
-    /// TODO: pass DTO instead of multiple fields?
-    public Level createLevel(final String title, final String creatorId, final String description, final String clearConditionType,final int clearConditionTargetValue) {
-        final ClearCondition clearCondition = clearConditionFromParams(clearConditionType, clearConditionTargetValue);
-        final Level level = new Level(title, creatorId, description, new WorldLayer(), new ObjectLayer(), clearCondition);
+    public Level createLevel(final String creatorId, final CreateLevelDto levelDto) {
+        final ClearCondition clearCondition = clearConditionFromParams(levelDto.clearCondition().type(), levelDto.clearCondition().targetValue());
+        final Level level = new Level(levelDto.title(), creatorId, levelDto.description(), new WorldLayer(), new ObjectLayer(), clearCondition);
         return levelRepository.save(level);
     }
 
@@ -155,17 +149,15 @@ public class LevelService {
     /// Update the editable properties of a level. Only updates if the level is
     /// unpublished and the user is the owner.
     ///
-    /// @param id             the ID of the level to update
-    /// @param userId         the ID of the user attempting the update
-    /// @param newTitle       the new title for the level
-    /// @param newDescription the new description for the level
-    /// @param newCondition   the new clear condition for the level
+    /// @param id                   the ID of the level to update
+    /// @param userId               the ID of the user attempting the update
+    /// @param levelPropertiesDto   the dto for title and description
+    /// @param newCondition         the new clear condition for the level
     /// @return the updated level if successful
     /// @throws IllegalStateException  if level is published
     /// @throws SecurityException      if user is not the owner
     /// @throws NoSuchElementException if level is not found
-    /// TODO: use DTO instead of multiple strings
-    public Level updateLevelProperties(final String id, final String userId,final String newTitle,final String newDescription, final ClearCondition newCondition) {
+    public Level updateLevelProperties(final String id, final String userId, UpdateLevelPropertiesDto levelPropertiesDto, final ClearCondition newCondition) {
 
         final Level level = this.getLevelById(id);
 
@@ -176,8 +168,8 @@ public class LevelService {
             throw new IllegalStateException(LEVEL_PUBLISHED_MESSAGE);
         }
 
-        level.setTitle(newTitle);
-        level.setDescription(newDescription);
+        level.setTitle(levelPropertiesDto.newTitle());
+        level.setDescription(levelPropertiesDto.newDescription());
         if (!newCondition.equals(level.getClearCondition())) {
             level.setClearCondition(newCondition);
         }
@@ -188,19 +180,15 @@ public class LevelService {
     /// Update the editable properties of a level. Only updates if the level is
     /// unpublished and the user is the owner.
     ///
-    /// @param id             the ID of the level to update
-    /// @param userId         the ID of the user attempting the update
-    /// @param newTitle       the new title for the level
-    /// @param newDescription the new description for the level
-    /// @param clearConditionType the type of the clearCondition
-    /// @param clearConditionValue the value of the clearCondition
+    /// @param id                   the ID of the level to update
+    /// @param userId               the ID of the user attempting the update
+    /// @param levelPropertiesDto   the dto containing information about new level
     /// @return the updated level if successful
     /// @throws IllegalStateException  if level is published
     /// @throws SecurityException      if user is not the owner
     /// @throws NoSuchElementException if level is not found
     /// @throws IllegalArgumentException when clearConditionType is not valid
-    /// TODO: use DTO instead
-    public Level updateLevelProperties(final String id, final String userId, final String newTitle, final String newDescription, final String clearConditionType, final int clearConditionValue) {
+    public Level updateLevelProperties(final String id, final String userId, final UpdateLevelPropertiesDto levelPropertiesDto) {
 
         final Level level = this.getLevelById(id);
 
@@ -211,9 +199,9 @@ public class LevelService {
             throw new IllegalStateException(LEVEL_PUBLISHED_MESSAGE);
         }
 
-        level.setTitle(newTitle);
-        level.setDescription(newDescription);
-        final ClearCondition newCondition = clearConditionFromParams(clearConditionType, clearConditionValue);
+        level.setTitle(levelPropertiesDto.newTitle());
+        level.setDescription(levelPropertiesDto.newDescription());
+        final ClearCondition newCondition = clearConditionFromParams(levelPropertiesDto.newCondition().type(), levelPropertiesDto.newCondition().targetValue());
         if (!newCondition.equals(level.getClearCondition())) {
             level.setClearCondition(newCondition);
         }

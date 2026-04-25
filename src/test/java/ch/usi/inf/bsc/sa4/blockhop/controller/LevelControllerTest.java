@@ -111,7 +111,7 @@ public class LevelControllerTest {
                 new ClearConditionDto("NONE", 0)
         );
 
-        when(levelService.createLevel(any(), any(), any(), anyString(), anyInt()))
+        when(levelService.createLevel(anyString(), any(CreateLevelDto.class)))
                 .thenReturn(createTestLevel(LEVEL1));
 
         mockMvc.perform(post("/levels")
@@ -125,11 +125,8 @@ public class LevelControllerTest {
                 .andExpect(jsonPath("$.clearCondition.targetValue").value(0));
 
         verify(levelService).createLevel(
-                eq(LEVEL1),
                 eq(USER1),
-                eq(""),
-                eq("NONE"),
-                eq(0));
+                any(CreateLevelDto.class));
     }
 
     @Test
@@ -143,7 +140,7 @@ public class LevelControllerTest {
         );
 
         when(levelService
-                .createLevel(any(), any(), any(), anyString(), anyInt()))
+                .createLevel(anyString(), any(CreateLevelDto.class)))
                 .thenThrow(new IllegalArgumentException());
 
         mockMvc.perform(post("/levels")
@@ -258,7 +255,7 @@ public class LevelControllerTest {
         void testPatchUpdateLevel200() throws Exception {
             final Level testLevel = createTestLevel(TEST_LEVEL);
 
-            when(levelService.updateLevelProperties(eq(TESTLEVEL), eq(USER1), any(), any(), anyString(), anyInt()))
+            when(levelService.updateLevelProperties(eq(TESTLEVEL), eq(USER1), any(UpdateLevelPropertiesDto.class)))
                     .thenReturn(testLevel);
 
             mockMvc.perform(patch("/levels/testLevel")
@@ -273,7 +270,7 @@ public class LevelControllerTest {
         @Test
         @DisplayName("PATCH /levels/{id} should return 404 NOT FOUND if level does not exist")
         void testPatchUpdateLevel404() throws Exception {
-            when(levelService.updateLevelProperties(eq(NO_LEVEL), eq(USER1), any(), any(), anyString(), anyInt()))
+            when(levelService.updateLevelProperties(eq(NO_LEVEL), eq(USER1), any(UpdateLevelPropertiesDto.class)))
                     .thenThrow(new NoSuchElementException());
 
             mockMvc.perform(patch("/levels/NoLevel")
@@ -286,7 +283,7 @@ public class LevelControllerTest {
         @Test
         @DisplayName("PATCH /levels/{id} should return 403 FORBIDDEN if user is not creator")
         void testPatchUpdateLevel403Security() throws Exception {
-            when(levelService.updateLevelProperties(eq(FORBIDDEN_LEVEL), eq(USER1), any(), any(), anyString(), anyInt()))
+            when(levelService.updateLevelProperties(eq(FORBIDDEN_LEVEL), eq(USER1), any(UpdateLevelPropertiesDto.class)))
                     .thenThrow(new SecurityException());
 
             mockMvc.perform(patch("/levels/ForbiddenLevel")
@@ -299,7 +296,7 @@ public class LevelControllerTest {
         @Test
         @DisplayName("PATCH /levels/{id} should return 403 FORBIDDEN if level is published")
         void testPatchUpdateLevelForbiddenIllegalState() throws Exception {
-            when(levelService.updateLevelProperties(eq("PublishedLevel"), eq(USER1), any(), any(), anyString(), anyInt()))
+            when(levelService.updateLevelProperties(eq("PublishedLevel"), eq(USER1), any(UpdateLevelPropertiesDto.class)))
                     .thenThrow(new IllegalStateException());
 
             mockMvc.perform(patch("/levels/PublishedLevel")

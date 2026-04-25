@@ -70,11 +70,8 @@ public class LevelController {
         final String userId = authentication.getPrincipal().getName();
 
         final Level created = levelService.createLevel(
-                level.title(),
                 userId,
-                level.description(),
-                level.clearCondition().type(),
-                level.clearCondition().targetValue());
+                level);
 
         final CreateLevelDto response = new CreateLevelDto(
                 created.getId(),
@@ -147,10 +144,7 @@ public class LevelController {
         final Level updated = levelService.updateLevelProperties(
                 levelId,
                 userId,
-                dto.newTitle(),
-                dto.newDescription(),
-                dto.newCondition().type(),
-                dto.newCondition().targetValue());
+                dto);
 
         return ResponseEntity.ok(levelMapper.toDetails(updated));
     }
