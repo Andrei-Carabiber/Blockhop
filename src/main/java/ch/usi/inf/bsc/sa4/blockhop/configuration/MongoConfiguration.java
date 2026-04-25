@@ -12,11 +12,14 @@ import org.springframework.data.convert.ReadingConverter;
 import org.springframework.data.convert.WritingConverter;
 import org.springframework.data.mongodb.core.convert.MongoCustomConversions;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.logging.Logger;
 
 @Configuration
 public class MongoConfiguration {
-
 
     /**
      * Registers custom MongoDB converters for ObjectLayer serialization.
@@ -42,25 +45,32 @@ public class MongoConfiguration {
 
             for (final Map.Entry<Position, PlacedObject> entry : source.getObjects().entrySet()) {
 
-                final Position pos = entry.getKey();
-                final PlacedObject obj = entry.getValue();
-
-                final Document objDoc = new Document()
-                        .append("type", obj.getType().name())
-                        .append("content", obj.getContent().name());
-
-                objectsDoc.put(pos.getX() + "," + pos.getY(), objDoc);
+                objectsDoc.put(positionKey(entry.getKey()), toDocument(entry.getValue()));
             }
 
             return new Document("objects", objectsDoc);
         }
+
+
+        private String positionKey(final Position pos) {
+            return pos.getX() + "," + pos.getY();
+        }
+
+        private Document toDocument(final PlacedObject obj) {
+            return new Document()
+                    .append("type", obj.getType().name())
+                    .append("content", obj.getContent().name());
+        }
     }
 
-     /**
+    /**
      * Converts MongoDB Document back to an ObjectLayer.
      */
     @ReadingConverter
     static class ObjectLayerReadConverter implements Converter<Document, ObjectLayer> {
+
+        private static final Logger LOGGER =
+                Logger.getLogger(ObjectLayerReadConverter.class.getName());
 
         @Override
         public ObjectLayer convert(final Document source) {
@@ -72,32 +82,22 @@ public class MongoConfiguration {
             }
 
             final Object objectsRaw = source.get("objects");
-
             if (!(objectsRaw instanceof Document objectsDoc)) {
                 return new ObjectLayer(objects);
             }
 
             for (final Map.Entry<String, Object> entry : objectsDoc.entrySet()) {
-
-                final Object value = entry.getValue();
-                if (!(value instanceof Document objDoc)) {
+                if (!(entry.getValue() instanceof Document objDoc)) {
                     continue;
                 }
-
                 try {
                     final Position pos = parsePositionKey(entry.getKey());
-
-                    
-
                     final ObjectType type = ObjectType.valueOf(objDoc.getString("type"));
                     final ObjectType content = ObjectType.valueOf(objDoc.getString("content"));
-
                     objects.put(pos, new PlacedObject(type, content));
-
-
                 } catch (IllegalArgumentException e) {
-                    // malformed entry ignored
-
+                    LOGGER.warning("Skipping malformed ObjectLayer entry '"
+                            + entry.getKey() + "': " + e.getMessage());
                 }
             }
 
@@ -105,17 +105,13 @@ public class MongoConfiguration {
         }
 
         private Position parsePositionKey(final String key) {
-
             if (key.startsWith("Position{")) {
                 final String inner = key.substring(9, key.length() - 1);
                 final String[] parts = inner.split(", ");
-
                 final int x = Integer.parseInt(parts[0].substring(2));
                 final int y = Integer.parseInt(parts[1].substring(2));
-
                 return new Position(x, y);
             }
-
             final String[] parts = key.split(",");
             return new Position(Integer.parseInt(parts[0]), Integer.parseInt(parts[1]));
         }
