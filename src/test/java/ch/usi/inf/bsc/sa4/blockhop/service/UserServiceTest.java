@@ -13,16 +13,62 @@ import org.mockito.ArgumentCaptor;
 
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.mockito.ArgumentMatchers;
+import org.mockito.Mockito;
 
+/**
+ * Tests for the UserService class.
+ */
+@DisplayName("In the UserService class")
 class UserServiceTest {
 
-    private final UserRepository userRepository = mock(UserRepository.class);
-    private final AttemptRepository attemptRepository = mock(AttemptRepository.class);
-    private final LevelRepository levelRepository = mock(LevelRepository.class);
-    private final UserService userService = new UserService(userRepository, attemptRepository, levelRepository);
+    /**
+     * The UserService to test.
+     */
+    private UserRepository userRepository;
 
+    /**
+     * The UserService to test.
+     */
+    private UserService userService;
+
+    // Constants
+    /**
+     * A sample switch ID: "switch-123".
+     */
+    private static final String SWITCH_ID_1 = "switch-123";
+    /**
+     * A sample switch ID: "switch-456".
+     */
+    private static final String SWITCH_ID_2 = "switch-456";
+    /**
+     * A sample switch ID: "switch-789.
+     */
+    private static final String SWITCH_ID_3 = "switch-789";
+    /**
+     * A sample switch ID: "switch-999".
+     */
+    private static final String SWITCH_ID_4 = "switch-999";
+    /**
+     * A sample username: "jk67".
+     */
+    private static final String USERNAME = "jk67";
+
+
+    @BeforeEach
+    void setUp() {
+    
+        userRepository = Mockito.mock(UserRepository.class);
+        final AttemptRepository attemptRepository = Mockito.mock(AttemptRepository.class);
+        final LevelRepository levelRepository = Mockito.mock(LevelRepository.class);
+        this.userService = new UserService(userRepository, attemptRepository, levelRepository);
+    }
+
+    /**
+     * Test class for getOrCreateUserAfterLogin(String switchId, String username).
+     */
     @Nested
     @DisplayName("getOrCreateUserAfterLogin")
     class GetOrCreateUserAfterLoginTests {
@@ -30,65 +76,79 @@ class UserServiceTest {
         @Test
         @DisplayName("returns the existing user when the user is already in the database")
         void returnsExistingUserWhenUserExists() {
-            User existingUser = new User("switch-123", "loris");
-            when(userRepository.findById("switch-123")).thenReturn(Optional.of(existingUser));
+            final User existingUser = new User(SWITCH_ID_1, "loris");
+            Mockito.when(userRepository.findById(SWITCH_ID_1)).thenReturn(Optional.of(existingUser));
 
-            User result = userService.getOrCreateUserAfterLogin("switch-123", "loris");
+            final User result = userService.getOrCreateUserAfterLogin(SWITCH_ID_1, "loris");
 
-            assertEquals(existingUser, result);
-            verify(userRepository).findById("switch-123");
-            verify(userRepository, never()).save(any(User.class));
+            Assertions.assertEquals(existingUser, result);
+            Mockito.verify(userRepository).findById(SWITCH_ID_1);
+            Mockito.verify(userRepository, Mockito.never()).save(ArgumentMatchers.any(User.class));
         }
 
         @Test
         @DisplayName("creates and saves a new user when the user does not exist")
         void createsAndSavesNewUserWhenUserDoesNotExist() {
-            when(userRepository.findById("switch-456")).thenReturn(Optional.empty());
+            Mockito.when(userRepository.findById(SWITCH_ID_2)).thenReturn(Optional.empty());
 
-            User savedUser = new User("switch-456", "jk67");
-            when(userRepository.save(any(User.class))).thenReturn(savedUser);
+            final User savedUser = new User(SWITCH_ID_2, USERNAME);
+            Mockito.when(userRepository.save(ArgumentMatchers.any(User.class))).thenReturn(savedUser);
 
-            User result = userService.getOrCreateUserAfterLogin("switch-456", "jk67");
+            final User result = userService.getOrCreateUserAfterLogin(SWITCH_ID_2, USERNAME);
 
-            assertEquals("switch-456", result.getSwitchId());
-            assertEquals("jk67", result.getUsername());
+            Assertions.assertAll(
+                () -> Assertions.assertEquals(SWITCH_ID_2, result.getSwitchId()),
+                () -> Assertions.assertEquals(USERNAME, result.getUsername()),
+                
+                () -> {
+                    ArgumentCaptor<User> userCaptor = ArgumentCaptor.forClass(User.class);
+                    Mockito.verify(userRepository).save(userCaptor.capture());
+        
+                    final User capturedUser = userCaptor.getValue();
+                    Assertions.assertEquals(SWITCH_ID_2, capturedUser.getSwitchId());
+                    Assertions.assertEquals(USERNAME, capturedUser.getUsername());
+                }
+            );
 
-            ArgumentCaptor<User> userCaptor = ArgumentCaptor.forClass(User.class);
-            verify(userRepository).save(userCaptor.capture());
-
-            User capturedUser = userCaptor.getValue();
-            assertEquals("switch-456", capturedUser.getSwitchId());
-            assertEquals("jk67", capturedUser.getUsername());
         }
     }
 
+    /**
+     * Test class for getUserProfile(String switchId).
+     */
     @Nested
     @DisplayName("getUserProfile")
     class GetUserProfileTests {
 
+
         @Test
         @DisplayName("returns the user profile when the user exists")
         void returnsUserProfileWhenUserExists() {
-            User user = new User("switch-789", "lmaooo");
-            when(userRepository.findById("switch-789")).thenReturn(Optional.of(user));
+            final User user = new User(SWITCH_ID_3, "lmaooo");
+            Mockito.when(userRepository.findById(SWITCH_ID_3)).thenReturn(Optional.of(user));
 
-            UserProfileDto result = userService.getUserProfile("switch-789").get();
+            final UserProfileDto result = userService.getUserProfile(SWITCH_ID_3).get();
 
-            assertEquals("switch-789", result.getSwitchId());
-            assertEquals("lmaooo", result.getUsername());
-            verify(userRepository).findById("switch-789");
+            Assertions.assertAll(
+                () -> Assertions.assertEquals(SWITCH_ID_3, result.getSwitchId()),
+                () -> Assertions.assertEquals("lmaooo", result.getUsername())
+            );
+            Mockito.verify(userRepository).findById(SWITCH_ID_3);
         }
 
         @Test
         @DisplayName("return empty Optional when the user does not exist")
         void returnsEmptyOptionalWhenUserDoesNotExist() {
-            when(userRepository.findById("missing-user")).thenReturn(Optional.empty());
+            Mockito.when(userRepository.findById("missing-user")).thenReturn(Optional.empty());
 
-            assertEquals(Optional.empty(), userService.getUserProfile("missing-user"));
-            verify(userRepository).findById("missing-user");
+            Assertions.assertEquals(Optional.empty(), userService.getUserProfile("missing-user"));
+            Mockito.verify(userRepository).findById("missing-user");
         }
     }
 
+    /**
+     * Test class for getAuthenticatedUser(String switchId).
+     */
     @Nested
     @DisplayName("getAuthenticatedUser")
     class GetAuthenticatedUserTests {
@@ -96,23 +156,25 @@ class UserServiceTest {
         @Test
         @DisplayName("returns the authenticated user dto when the user exists")
         void returnsAuthenticatedUserDtoWhenUserExists() {
-            User user = new User("switch-999", "alboda");
-            when(userRepository.findById("switch-999")).thenReturn(Optional.of(user));
+            final User user = new User(SWITCH_ID_4, "alboda");
+            Mockito.when(userRepository.findById(SWITCH_ID_4)).thenReturn(Optional.of(user));
 
-            AuthenticatedUserDto result = userService.getAuthenticatedUser("switch-999").get();
+            final AuthenticatedUserDto result = userService.getAuthenticatedUser(SWITCH_ID_4).get();
 
-            assertEquals("switch-999", result.getSwitchId());
-            assertEquals("alboda", result.getUsername());
-            verify(userRepository).findById("switch-999");
+            Assertions.assertAll(
+                () -> Assertions.assertEquals(SWITCH_ID_4, result.getSwitchId()),
+                () -> Assertions.assertEquals("alboda", result.getUsername())
+            );
+            Mockito.verify(userRepository).findById(SWITCH_ID_4);
         }
 
         @Test
         @DisplayName("return empty Optional when the authenticated user does not exist")
         void returnsEmptyOptionalWhenAuthenticatedUserDoesNotExist() {
-            when(userRepository.findById("unknown-user")).thenReturn(Optional.empty());
+            Mockito.when(userRepository.findById("unknown-user")).thenReturn(Optional.empty());
 
-            assertEquals(Optional.empty(), userService.getAuthenticatedUser("unknown-user"));
-            verify(userRepository).findById("unknown-user");
+            Assertions.assertEquals(Optional.empty(), userService.getAuthenticatedUser("unknown-user"));
+            Mockito.verify(userRepository).findById("unknown-user");
         }
     }
 }

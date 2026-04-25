@@ -19,7 +19,6 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.NoSuchElementException;
 
-import static org.mockito.Mockito.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
@@ -33,21 +32,28 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+/// This class verifies the behavior of world layer endpoints using MockMvc.
 @WebMvcTest(WorldLayerController.class)
 @DisplayName("The worldLayer controller")
 @AutoConfigureRestTestClient
 @Import({SecurityConfiguration.class, MockMvcDefaultsTestConfiguration.class})
 public class WorldLayerControllerTest {
 
+    /// Constant for the level ID used across tests.
     private static final String LEVEL_ID = "level-123";
+
+    /// Constant for the simulated user ID.
     private static final String USER_ID = "User1";
 
+    /// Entry point for Spring MVC testing.
     @Autowired
     private MockMvc mockMvc;
 
+    /// Mocked service to avoid real business logic execution.
     @MockitoBean
     private WorldLayerService worldLayerService;
 
+    /// Helper method to create a world layer with a specific tile.
     private WorldLayer createWorldLayerWithTile(int x, int y, int gid) {
         WorldLayer worldLayer = new WorldLayer();
         worldLayer.setTile(x, y, gid);
@@ -55,7 +61,7 @@ public class WorldLayerControllerTest {
     }
 
 
-
+    /// Tests for the tile update operation.
     @Nested
     @DisplayName("When updating a tile")
     class WhenUpdatingATile {
@@ -184,6 +190,7 @@ public class WorldLayerControllerTest {
         }
     }
 
+    /// Tests for retrieving the world layer.
     @Nested
     @DisplayName("When getting a world layer")
     class WhenGettingWorldLayer {
@@ -215,6 +222,7 @@ public class WorldLayerControllerTest {
         }
     }
 
+    /// Tests for clearing tile data.
     @Nested
     @DisplayName("When clearing a tile")
     class WhenClearingATile {
