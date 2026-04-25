@@ -17,7 +17,6 @@ import ch.usi.inf.bsc.sa4.blockhop.repository.UserRepository;
 /// Service for managing and manipulating users
 /// provides functionalities to add and retrieve users
 /// @author  Matteo Garzon
-/// troubleshooting
 ///
 @Service
 public class UserService {
@@ -30,7 +29,7 @@ public class UserService {
     private final LevelRepository levelRepository;
 
 
-    /// Constructs an ObjectLayerService with the required dependencies.
+    /// Constructs an UserService with the required dependencies.
     ///
     /// @param userRepository the repository for user data
     /// @param attemptRepository the repository for attempt data

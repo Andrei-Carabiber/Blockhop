@@ -1,28 +1,50 @@
 package ch.usi.inf.bsc.sa4.blockhop.service;
-
 import ch.usi.inf.bsc.sa4.blockhop.model.*;
 import ch.usi.inf.bsc.sa4.blockhop.repository.AttemptRepository;
 import ch.usi.inf.bsc.sa4.blockhop.repository.LevelRepository;
 import com.cloudinary.Cloudinary;
+import com.cloudinary.Uploader;
 import com.cloudinary.utils.ObjectUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ServerErrorException;
-
 import java.time.LocalDateTime;
 import java.util.*;
+import java.util.logging.Logger;
 
-/// troubleshooting
+/// Service for managing and manipulating levels
+/// provides functionalities to add, retrieve, delete and update levels
+/// @author Shasvitha
+///
 @Service
 public class LevelService {
 
+    Logger log = Logger.getLogger(LevelService.class.getName());
+    /// constant for message when user is not owner
+    public static final String USER_NOT_OWNER_MESSAGE = "user is not the owner";
+    /// constant for message when level is already published
+    public static final String LEVEL_PUBLISHED_MESSAGE = "level is already published";
+    /// constant for first part of message when level id not found
+    public static final String LEVEL_WITH_ID = "Level with ID ";
+    /// constant for second part of message when level id not found
+    public static final String DOES_NOT_EXIST = " does not exist";
+
+
+    /// repository for operations on level
     private final LevelRepository levelRepository;
+    /// repository for operations on attempt
     private final AttemptRepository attemptRepository;
+    /// cloudinary object for media
     private final Cloudinary cloudinary;
 
+    /// Constructs an LevelService with the required dependencies.
+    ///
+    /// @param cloudinary object to manage media
+    /// @param levelRepository the repository for level data
+    /// @param attemptRepository the repository for attempt data
     @Autowired
-    public LevelService(Cloudinary cloudinary, LevelRepository levelRepository, AttemptRepository attemptRepository) {
+    public LevelService(final Cloudinary cloudinary, final LevelRepository levelRepository, final AttemptRepository attemptRepository) {
         this.cloudinary = cloudinary;
         this.levelRepository = levelRepository;
         this.attemptRepository = attemptRepository;
@@ -33,15 +55,15 @@ public class LevelService {
     /// @param type  the type of the clearCondition
     /// @param value the value of the clearCondition
     /// @return the corresponding ClearCondition object
-    /// @throws IllegalArgumentException when the type is not a valid clearConditionType or null
-    private ClearCondition clearConditionFromParams(String type, int value) {
+    /// @throws IllegalArgumentException when type is not valid clearConditionType
+    private ClearCondition clearConditionFromParams(final String type,final int value) {
         if (type == null) {
             throw new IllegalArgumentException("Clear condition type cannot be null");
         }
         try {
-            ClearConditionType clearConditionType = ClearConditionType.valueOf(type.toUpperCase());
+            final ClearConditionType clearConditionType = ClearConditionType.valueOf(type.toUpperCase(Locale.ENGLISH));
             return new ClearCondition(clearConditionType, value);
-        } catch (IllegalArgumentException e) {
+        } catch (Exception e) {
             throw new IllegalArgumentException("Invalid clear condition type: " + type, e);
         }
     }
@@ -55,8 +77,9 @@ public class LevelService {
     /// @param objectLayer    the object layer
     /// @param clearCondition the clear condition
     /// @return the newly created Level
-    public Level createLevel(String title, String creatorId, String description, WorldLayer worldLayer, ObjectLayer objectLayer, ClearCondition clearCondition) {
-        Level level = new Level(title, creatorId, description, worldLayer, objectLayer, clearCondition);
+    /// TODO: pass DTO instead of multiple fields?
+    public Level createLevel(final String title, final String creatorId, final String description, final WorldLayer worldLayer, final ObjectLayer objectLayer, final ClearCondition clearCondition) {
+        final Level level = new Level(title, creatorId, description, worldLayer, objectLayer, clearCondition);
         return levelRepository.save(level);
     }
 
@@ -70,10 +93,11 @@ public class LevelService {
     /// @param clearConditionType        the type of the clear condition
     /// @param clearConditionTargetValue the target value of the clear condition
     /// @return the newly created Level
-    /// @throws IllegalArgumentException when the clearConditionType is not a valid ClearConditionType
-    public Level createLevel(String title, String creatorId, String description, WorldLayer worldLayer, ObjectLayer objectLayer, String clearConditionType, int clearConditionTargetValue) {
-        ClearCondition clearCondition = clearConditionFromParams(clearConditionType, clearConditionTargetValue);
-        Level level = new Level(title, creatorId, description, worldLayer, objectLayer, clearCondition);
+    /// @throws IllegalArgumentException when clearConditionType is not valid
+    /// TODO: pass DTO instead of multiple fields?
+    public Level createLevel(final String title, final String creatorId, final String description, final WorldLayer worldLayer, final ObjectLayer objectLayer, final String clearConditionType,final int clearConditionTargetValue) {
+        final ClearCondition clearCondition = clearConditionFromParams(clearConditionType, clearConditionTargetValue);
+        final Level level = new Level(title, creatorId, description, worldLayer, objectLayer, clearCondition);
         return levelRepository.save(level);
     }
 
@@ -85,10 +109,11 @@ public class LevelService {
     /// @param clearConditionType        the type of the clear condition
     /// @param clearConditionTargetValue the target value of the clear condition
     /// @return the newly created Level
-    /// @throws IllegalArgumentException when the clearConditionType is not a valid ClearConditionType
-    public Level createLevel(String title, String creatorId, String description, String clearConditionType, int clearConditionTargetValue) {
-        ClearCondition clearCondition = clearConditionFromParams(clearConditionType, clearConditionTargetValue);
-        Level level = new Level(title, creatorId, description, new WorldLayer(), new ObjectLayer(), clearCondition);
+    /// @throws IllegalArgumentException when clearConditionType is not valid
+    /// TODO: pass DTO instead of multiple fields?
+    public Level createLevel(final String title, final String creatorId, final String description, final String clearConditionType,final int clearConditionTargetValue) {
+        final ClearCondition clearCondition = clearConditionFromParams(clearConditionType, clearConditionTargetValue);
+        final Level level = new Level(title, creatorId, description, new WorldLayer(), new ObjectLayer(), clearCondition);
         return levelRepository.save(level);
     }
 
@@ -98,15 +123,17 @@ public class LevelService {
     /// @param order  sort order (asc or desc)
     ///
     /// @return list of published levels, sorted by number of attempts
-    public List<Level> getPublishedLevels(LevelSortType sortBy, LevelOrderType order) {
-        List<Level> levels;
+    public List<Level> getPublishedLevels(final LevelSortType sortBy, final LevelOrderType order) {
+        final List<Level> levels;
 
-        levels = switch (sortBy) {
-            case RATIO -> levelRepository.getLevelsSortedByRatio();
-            default -> levelRepository.getLevelsSortedByAttempts();
-        };
+        if(sortBy == LevelSortType.RATIO){
+            levels = levelRepository.getLevelsSortedByRatio();
+        }else{
+            levels = levelRepository.getLevelsSortedByAttempts();
+        }
 
-        List<Level> mutableLevels = new ArrayList<>(levels);
+
+        final List<Level> mutableLevels = new ArrayList<>(levels);
 
         if (order == LevelOrderType.ASC) {
             Collections.reverse(mutableLevels);
@@ -120,8 +147,8 @@ public class LevelService {
     /// @param id the ID of the level
     /// @return a copy of the Level object with all details
     /// @throws NoSuchElementException if id is not valid
-    public Level getLevelById(String id) {
-        Optional<Level> level = levelRepository.findById(id);
+    public Level getLevelById(final String id) {
+        final Optional<Level> level = levelRepository.findById(id);
         return level.orElseThrow(() -> new NoSuchElementException("Level not found"));
     }
 
@@ -137,15 +164,16 @@ public class LevelService {
     /// @throws IllegalStateException  if level is published
     /// @throws SecurityException      if user is not the owner
     /// @throws NoSuchElementException if level is not found
-    public Level updateLevelProperties(String id, String userId, String newTitle, String newDescription, ClearCondition newCondition) {
+    /// TODO: use DTO instead of multiple strings
+    public Level updateLevelProperties(final String id, final String userId,final String newTitle,final String newDescription, final ClearCondition newCondition) {
 
-        Level level = this.getLevelById(id);
+        final Level level = this.getLevelById(id);
 
         if (!level.getCreatorSwitchId().equals(userId)) {
-            throw new SecurityException("User is not the owner");
+            throw new SecurityException(USER_NOT_OWNER_MESSAGE);
         }
         if (level.isPublished()) {
-            throw new IllegalStateException("Level is already published");
+            throw new IllegalStateException(LEVEL_PUBLISHED_MESSAGE);
         }
 
         level.setTitle(newTitle);
@@ -170,21 +198,22 @@ public class LevelService {
     /// @throws IllegalStateException  if level is published
     /// @throws SecurityException      if user is not the owner
     /// @throws NoSuchElementException if level is not found
-    /// @throws IllegalArgumentException when the clearConditionType is not a valid ClearConditionType
-    public Level updateLevelProperties(String id, String userId, String newTitle, String newDescription, String clearConditionType, int clearConditionValue) {
+    /// @throws IllegalArgumentException when clearConditionType is not valid
+    /// TODO: use DTO instead
+    public Level updateLevelProperties(final String id, final String userId, final String newTitle, final String newDescription, final String clearConditionType, final int clearConditionValue) {
 
-        Level level = this.getLevelById(id);
+        final Level level = this.getLevelById(id);
 
         if (!level.getCreatorSwitchId().equals(userId)) {
-            throw new SecurityException("User is not the owner");
+            throw new SecurityException(USER_NOT_OWNER_MESSAGE);
         }
         if (level.isPublished()) {
-            throw new IllegalStateException("Level is already published");
+            throw new IllegalStateException(LEVEL_PUBLISHED_MESSAGE);
         }
 
         level.setTitle(newTitle);
         level.setDescription(newDescription);
-        ClearCondition newCondition = clearConditionFromParams(clearConditionType, clearConditionValue);
+        final ClearCondition newCondition = clearConditionFromParams(clearConditionType, clearConditionValue);
         if (!newCondition.equals(level.getClearCondition())) {
             level.setClearCondition(newCondition);
         }
@@ -196,7 +225,7 @@ public class LevelService {
     ///
     /// @param userId the creator id
     /// @return a list of levels created by the user
-    public List<Level> getLevelsCreatedByUser(String userId) {
+    public List<Level> getLevelsCreatedByUser(final String userId) {
         return levelRepository.findAllByCreatorSwitchId(userId);
     }
 
@@ -206,33 +235,33 @@ public class LevelService {
     /// @param userId        the id of the user duplicating
     /// @return the duplicated level
     /// @throws SecurityException when the user is not the owner of the level
-    public Level duplicateOwnLevel(Level originalLevel, String userId) {
+    public Level duplicateOwnLevel(final Level originalLevel,final String userId) {
         if (originalLevel.getCreatorSwitchId().equals(userId)) {
             return createLevel(originalLevel.getTitle() + " (Copy)", userId, originalLevel.getDescription(), originalLevel.getWorldLayer(), originalLevel.getObjectLayer(), originalLevel.getClearCondition());
         }
 
-        throw new SecurityException("User is not the owner");
+        throw new SecurityException(USER_NOT_OWNER_MESSAGE);
     }
 
-    /// Get amount of players that played the level, that completed the level, and ratio of people finishing the level
+    /// Get:
+    /// - amount of players that played the level;
+    /// - that completed the level;
+    /// - and ratio of people finishing the level.
     ///
     /// @param level the level for which you want to get the statistics
     /// @return an object that has these 3 statistics
-    public LevelStats getLevelStats(Level level) {
-        LocalDateTime startOfTime = level.getLastPublishedAt() != null
+    public LevelStats getLevelStats(final Level level) {
+        final LocalDateTime startOfTime = level.getLastPublishedAt() != null
                 ? level.getLastPublishedAt()
                 : LocalDateTime.of(2000, 1, 1, 0, 0);
-        LocalDateTime endOfTime = LocalDateTime.now(java.time.ZoneOffset.UTC);
+        final LocalDateTime endOfTime = LocalDateTime.now(java.time.ZoneOffset.UTC);
 
-        Integer players = attemptRepository.countDistinctPlayersByLevelInPeriod(level.getId(), startOfTime, endOfTime);
-        Integer playersThatCompleted = attemptRepository.countDistinctPlayersCompletedByLevelInPeriod(level.getId(), startOfTime, endOfTime);
-        int playersCount = players != null ? players : 0;
-        int completedCount = playersThatCompleted != null ? playersThatCompleted : 0;
-        if (playersCount == 0) {
-            return new LevelStats(0, 0, 0);
-        }
-        double ratio = (double) completedCount / playersCount;
-        return new LevelStats(playersCount, completedCount, ratio);
+        final Integer players = attemptRepository.countDistinctPlayersByLevelInPeriod(level.getId(), startOfTime, endOfTime);
+        final Integer playersThatCompleted = attemptRepository.countDistinctPlayersCompletedByLevelInPeriod(level.getId(), startOfTime, endOfTime);
+        final int playersCount = players != null ? players : 0;
+        final int completedCount = playersThatCompleted != null ? playersThatCompleted : 0;
+
+        return playersCount == 0 ? new LevelStats(0, 0, 0) : new LevelStats(playersCount, completedCount, (double) completedCount / playersCount);
     }
 
     public record LevelStats(int players, int playersThatCompleted, double ratio) {
@@ -245,18 +274,20 @@ public class LevelService {
     /// @return the level that was published
     /// @throws NoSuchElementException if the level does not exist
     /// @throws SecurityException      if the user is not the owner of the level
-    /// @throws IllegalStateException  if the level is not publishable or if it is already published or if it has no thumbnail
-    public Level publishLevel(String levelId, String userId) {
-        Level level = levelRepository.findById(levelId).orElseThrow(() -> new NoSuchElementException("Level with ID " + levelId + " does not exist"));
+    /// @throws IllegalStateException  if level is not publishable
+    ///                                or if it is already published
+    ///                                or if it has no thumbnail
+    public Level publishLevel(final String levelId,final String userId) {
+        final Level level = levelRepository.findById(levelId).orElseThrow(() -> new NoSuchElementException(LEVEL_WITH_ID + levelId + DOES_NOT_EXIST));
 
         if (!level.getCreatorSwitchId().equals(userId)) {
-            throw new SecurityException("User is not the owner");
+            throw new SecurityException(USER_NOT_OWNER_MESSAGE);
         }
         if (!level.isPublishable()) {
             throw new IllegalStateException("Level is not publishable");
         }
         if (level.isPublished()) {
-            throw new IllegalStateException("Level is already published");
+            throw new IllegalStateException(LEVEL_PUBLISHED_MESSAGE);
         }
         if (level.getThumbnailUrl().isEmpty() || level.getThumbnailPublicId().isEmpty()) {
             throw new IllegalStateException("Level has no thumbnail.");
@@ -277,11 +308,11 @@ public class LevelService {
     /// @throws NoSuchElementException if the level does not exist
     /// @throws SecurityException      if the user is not the owner of the level
     /// @throws IllegalStateException  if the level is already not published
-    public Level unpublishLevel(String levelId, String userId) {
-        Level level = levelRepository.findById(levelId).orElseThrow(() -> new NoSuchElementException("Level with ID " + levelId + " does not exist"));
+    public Level unpublishLevel(final String levelId, final String userId) {
+        final Level level = levelRepository.findById(levelId).orElseThrow(() -> new NoSuchElementException(LEVEL_WITH_ID + levelId + DOES_NOT_EXIST));
 
         if (!level.getCreatorSwitchId().equals(userId)) {
-            throw new SecurityException("User is not the owner");
+            throw new SecurityException(USER_NOT_OWNER_MESSAGE);
         }
         if (!level.isPublished()) {
             throw new IllegalStateException("Level is not published");
@@ -306,7 +337,7 @@ public class LevelService {
     ///
     /// @param levelId the ID of the level
     /// @return true if the level meets all conditions to be published, false otherwise
-    public boolean isLevelPublishable(String levelId) {
+    public boolean isLevelPublishable(final String levelId) {
 
         return getLevelById(levelId).isPublishable();
     }
@@ -320,16 +351,16 @@ public class LevelService {
     /// @throws NoSuchElementException if the level does not exist
     /// @throws SecurityException      if the user is not the owner of the level
     /// @throws IllegalStateException  if the level is already published
-    public Level uploadThumbnail(String levelId, String userId, MultipartFile thumbnail) {
-        Level level = levelRepository.findById(levelId).orElseThrow(() -> new NoSuchElementException("Level with ID " + levelId + " does not exist"));
+    public Level uploadThumbnail(final String levelId, final String userId,final MultipartFile thumbnail) {
+        final Level level = levelRepository.findById(levelId).orElseThrow(() -> new NoSuchElementException(LEVEL_WITH_ID + levelId + DOES_NOT_EXIST));
 
         if (!level.getCreatorSwitchId().equals(userId)) {
-            System.out.println(10);
-            throw new SecurityException("User is not the owner");
+            log.fine("10");
+            throw new SecurityException(USER_NOT_OWNER_MESSAGE);
         }
         if (level.isPublished()) {
-            System.out.println(123);
-            throw new IllegalStateException("Level is already published");
+            log.fine("123");
+            throw new IllegalStateException(LEVEL_PUBLISHED_MESSAGE);
         }
 
         try {
@@ -340,17 +371,17 @@ public class LevelService {
                 level.setThumbnailUrl("");
             }
 
-            Map uploadResult = cloudinary.uploader().upload(
+            final Map uploadResult = cloudinary.uploader().upload(
                     thumbnail.getBytes(),
                     ObjectUtils.emptyMap()
             );
 
-            String thumbnailPublicId = Objects.requireNonNull(
+            final String thumbnailPublicId = Objects.requireNonNull(
                     uploadResult.get("public_id"),
                     "Missing public_id from Cloudinary"
             ).toString();
 
-            String thumbnailUrl = Objects.requireNonNull(
+            final String thumbnailUrl = Objects.requireNonNull(
                     uploadResult.get("secure_url"),
                     "Missing secure_url from Cloudinary"
             ).toString();
@@ -374,13 +405,12 @@ public class LevelService {
     /// @param userId the ID of the user performing the edit
     /// @return the edited level
     /// @throws SecurityException if the user is not the owner of the level
-    public Level markLevelAsEditedAfterCompletion(Level level, String userId) {
+    public Level markLevelAsEditedAfterCompletion(final Level level, final String userId) {
         if (!level.getCreatorSwitchId().equals(userId)) {
-            throw new SecurityException("User is not the owner");
+            throw new SecurityException(USER_NOT_OWNER_MESSAGE);
         }
         level.setNeedsRecompletionBeforePublish(true);
-        levelRepository.save(level);
-        return level;
+        return levelRepository.save(level);
     }
 
     /// Retrieves the full playable version of a level.
@@ -394,9 +424,9 @@ public class LevelService {
     /// @return The level is published or the user trying to play it is the creator
     /// @throws NoSuchElementException if the level does not exist
     /// @throws SecurityException      if the user is not authorized to access the level
-    public Level getLevelForPlay(String levelId, String userId) {
-        Level level = levelRepository.findById(levelId).orElseThrow(
-                () -> new NoSuchElementException("Level with ID " + levelId + " does not exist")
+    public Level getLevelForPlay(final String levelId, final String userId) {
+        final Level level = levelRepository.findById(levelId).orElseThrow(
+                () -> new NoSuchElementException(LEVEL_WITH_ID + levelId + DOES_NOT_EXIST)
         );
 
         if (!level.isPublished() && !level.getCreatorSwitchId().equals(userId)) {
