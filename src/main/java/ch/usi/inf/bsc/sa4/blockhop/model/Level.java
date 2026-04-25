@@ -71,8 +71,8 @@ public final class Level {
     /// @param clearCondition  the clear condition of the level
     /// @throws IllegalArgumentException if title is blank
     ///
-    public Level(String title, String creatorSwitchId, String description, WorldLayer worldLayer,
-                 ObjectLayer objectLayer, ClearCondition clearCondition) {
+    public Level(final String title, final String creatorSwitchId, final String description, final WorldLayer worldLayer,
+                 final ObjectLayer objectLayer, final ClearCondition clearCondition) {
         this.title = validateName(title);
         this.creatorSwitchId = creatorSwitchId;
         this.description = description;
