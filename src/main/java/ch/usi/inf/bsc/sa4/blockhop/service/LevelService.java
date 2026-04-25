@@ -19,7 +19,7 @@ import java.util.logging.Logger;
 @Service
 public class LevelService {
 
-    /// logger
+    /* default */
     Logger log = Logger.getLogger(LevelService.class.getName());
     /// constant for message when user is not owner
     public static final String USER_NOT_OWNER_MESSAGE = "user is not the owner";
@@ -63,7 +63,7 @@ public class LevelService {
         try {
             final ClearConditionType clearConditionType = ClearConditionType.valueOf(type.toUpperCase(Locale.ENGLISH));
             return new ClearCondition(clearConditionType, value);
-        } catch (Exception e) {
+        } catch (IllegalArgumentException e) {
             throw new IllegalArgumentException("Invalid clear condition type: " + type, e);
         }
     }
