@@ -13,14 +13,24 @@ import java.time.ZoneOffset;
 import java.util.List;
 import java.util.NoSuchElementException;
 
-///troubleshooting
+/// Service for managing and manipulating attempts
+/// provides functionalities to add, delete, update and retrieve attempts
+/// @author  Thamid
+///
 @Service
 public class AttemptService {
 
+    /// repository for operations on attempts
     private final AttemptRepository attemptRepository;
+    /// repository for operations on levels
     private final LevelRepository levelRepository;
 
-    public AttemptService(AttemptRepository attemptRepository, LevelRepository levelRepository) {
+
+    /// Constructs an AttemptService with the required dependencies.
+    ///
+    /// @param attemptRepository the repository for attempt data
+    /// @param levelRepository the repository for level data
+    public AttemptService(final AttemptRepository attemptRepository, final LevelRepository levelRepository) {
         this.attemptRepository = attemptRepository;
         this.levelRepository = levelRepository;
     }
@@ -31,28 +41,34 @@ public class AttemptService {
     ///
     /// @spec.requires nothing
     /// @spec.modifies this
-    /// @spec.effects creates and persists a new in-progress attempt for the given user and level
+    /// @spec.effects creates and persists a new in-progress attempt for
+    ///               the given user and level
     /// @param userId the id of the user starting the attempt
     /// @param level  the level being attempted
     /// @return the newly created and saved attempt
-    /// @throws IllegalArgumentException if the level is not published and the user is not the creator
-    ///
-    public Attempt startAttempt(String userId, Level level) {
+    /// @throws IllegalArgumentException if the level is not published
+    ///                                  and the user is not the creator
+    public Attempt startAttempt(final String userId, final Level level) {
         if (!level.isPublished() && !userId.equals(level.getCreatorSwitchId())) {
             throw new IllegalArgumentException("Cannot attempt an unpublished level");
         }
-        Attempt attempt = new Attempt(userId, level.getId(), LocalDateTime.now(ZoneOffset.UTC));
+        final Attempt attempt = new Attempt(userId, level.getId(), LocalDateTime.now(ZoneOffset.UTC));
         return attemptRepository.save(attempt);
     }
 
-    /// Marks an attempt as completed and evaluates whether it satisfies the level's clear condition.
-    /// If the creator successfully completes their own level, the level's needsRecompletionBeforePublish
+    /// Marks an attempt as completed and evaluates whether it
+    /// satisfies the level's clear condition.
+    /// If the creator successfully completes their own level,
+    /// the level's needsRecompletionBeforePublish
     /// flag is set to false and the level is persisted.
     ///
     /// @spec.requires nothing
-    /// @spec.modifies the attempt with the given id, and possibly the level's recompletion flag
-    /// @spec.effects sets the attempt as completed, persists it, and updates and persists the level's
-    ///               needsRecompletionBeforePublish flag if the creator completed it successfully
+    /// @spec.modifies the attempt with the given id,
+    ///                and possibly level's recompletion flag
+    /// @spec.effects sets the attempt as completed, persists it,
+    ///               and updates and persists the level's
+    ///               needsRecompletionBeforePublish flag
+    ///               if the creator completed it successfully
     /// @param attemptId      the id of the attempt to complete
     /// @param level          the level associated with the attempt
     /// @param endedAt        the time the attempt was completed
@@ -63,11 +79,12 @@ public class AttemptService {
     /// @param boxesBroken    the number of boxes broken
     /// @return the updated attempt
     /// @throws NoSuchElementException   if the attempt is not found
-    /// @throws IllegalArgumentException if the attempt does not belong to the given level
+    /// @throws IllegalArgumentException if the attempt does not belong to
+    ///                                  the given level
     ///
-    public Attempt completeAttempt(String attemptId, Level level, LocalDateTime endedAt, boolean reachedEndGate,
-                                    int coinsCollected, int snailsKilled, int slimesKilled, int boxesBroken) {
-        Attempt attempt = attemptRepository.findById(attemptId)
+    public Attempt completeAttempt(final String attemptId, final Level level, final LocalDateTime endedAt,final boolean reachedEndGate,
+                                    final int coinsCollected, final int snailsKilled, final int slimesKilled, final int boxesBroken) {
+        final Attempt attempt = attemptRepository.findById(attemptId)
                 .orElseThrow(() -> new NoSuchElementException("Attempt not found"));
 
         if (!attempt.getLevelId().equals(level.getId())) {
@@ -107,11 +124,13 @@ public class AttemptService {
     ///
     /// @spec.requires nothing
     /// @spec.modifies nothing
-    /// @spec.effects returns true if the creator has completed the current version of the level
+    /// @spec.effects returns true if the creator has
+    ///               completed the current version of the level
     /// @param level the level to check
-    /// @return true if the creator has completed the current version from scratch, false otherwise
-    ///
-    public boolean hasCreatorCompletedLevelFromScratch(Level level) {
+    /// @return true if the creator has completed
+    ///         the current version from scratch,
+    ///         false otherwise
+    public boolean hasCreatorCompletedLevelFromScratch(final Level level) {
         return !level.needsRecompletionBeforePublish();
     }
 
@@ -120,13 +139,16 @@ public class AttemptService {
     ///
     /// @spec.requires nothing
     /// @spec.modifies nothing
-    /// @spec.effects returns true if the attempt is completed and satisfies the level's clear condition
+    /// @spec.effects returns true if the attempt is completed
+    ///               and satisfies the level's clear condition
     /// @param attempt the attempt to evaluate
-    /// @return true if the attempt is completed and matches the level's clear condition, false otherwise
-    /// @throws NoSuchElementException if the level associated with the attempt is not found
-    ///
-    public boolean isSuccessful(Attempt attempt) {
-        Level level = levelRepository.findById(attempt.getLevelId())
+    /// @return true if the attempt is completed and
+    ///         matches the level's clear condition,
+    ///         false otherwise
+    /// @throws NoSuchElementException if the level associated
+    ///                                with the attempt is not found
+    public boolean isSuccessful(final Attempt attempt) {
+        final Level level = levelRepository.findById(attempt.getLevelId())
                 .orElseThrow(() -> new NoSuchElementException("Level not found"));
         return isSuccessful(attempt, level);
     }
@@ -135,12 +157,13 @@ public class AttemptService {
     ///
     /// @spec.requires nothing
     /// @spec.modifies nothing
-    /// @spec.effects returns true if the attempt is completed and satisfies the level's clear condition
+    /// @spec.effects returns true if the attempt is completed
+    ///               and satisfies the level's clear condition
     /// @param attempt the attempt to evaluate
     /// @param level   the level the attempt belongs to
-    /// @return true if the attempt is completed and matches the level's clear condition, false otherwise
-    ///
-    public boolean isSuccessful(Attempt attempt, Level level) {
+    /// @return true if the attempt is completed and matches
+    ///         the level's clear condition, false otherwise
+    public boolean isSuccessful(final Attempt attempt, final Level level) {
         return attempt.isCompleted() && matchesClearCondition(attempt, level.getClearCondition());
     }
 
@@ -153,8 +176,8 @@ public class AttemptService {
     /// @param clearCondition the clear condition to match against
     /// @return true if the attempt matches the clear condition, false otherwise
     ///
-    public boolean matchesClearCondition(Attempt attempt, ClearCondition clearCondition) {
-        ClearConditionType type = clearCondition.getType();
+    public boolean matchesClearCondition(final Attempt attempt, final ClearCondition clearCondition) {
+        final ClearConditionType type = clearCondition.getType();
         int targetValue = clearCondition.getValue();
 
         return switch (type) {
@@ -174,9 +197,9 @@ public class AttemptService {
     /// @spec.effects throws if the user cannot attempt the level
     /// @param userId the id of the user
     /// @param level  the level to validate
-    /// @throws IllegalArgumentException if the level is not published and the user is not the creator
-    ///
-    public void validateAttempt(String userId, Level level) {
+    /// @throws IllegalArgumentException if the level is not published and
+    ///                                  the user is not the creator
+    public void validateAttempt(final String userId, final Level level) {
         if (!level.isPublished() && !userId.equals(level.getCreatorSwitchId())) {
             throw new IllegalArgumentException("Cannot attempt an unpublished level");
         }
@@ -190,7 +213,7 @@ public class AttemptService {
     /// @param userId the id of the user
     /// @return the number of distinct levels played by the user, or 0 if none
     ///
-    public int getLevelsPlayedByUserId(String userId) {
+    public int getLevelsPlayedByUserId(final String userId) {
         return attemptRepository.countDistinctLevelsByUserId(userId).orElse(0);
     }
 
@@ -202,7 +225,7 @@ public class AttemptService {
     /// @param userId the id of the user
     /// @return the number of distinct levels completed by the user, or 0 if none
     ///
-    public int getLevelsCompletedByUserId(String userId) {
+    public int getLevelsCompletedByUserId(final String userId) {
         return attemptRepository.countDistinctLevelsByUserIdAndCompletedTrue(userId).orElse(0);
     }
 }
