@@ -1,13 +1,15 @@
 package ch.usi.inf.bsc.sa4.blockhop.controller.dto;
 
+import java.util.Objects;
+
 /// Data Transfer Object for deleting a tile from the world layer
 ///
 /// @spec.requires nothing
 /// @spec.modifies nothing
-/// @spec.effects provides tile coordinate data for delete operations in API requests
+/// @spec.effects provides tile coordinate for delete operations
 ///
-
 public class WorldTileDeleteDTO {
+
     private int x;
     private int y;
 
@@ -18,8 +20,9 @@ public class WorldTileDeleteDTO {
     /// @spec.effects initializes the DTO with default values
     ///
     public WorldTileDeleteDTO() {
+        this.x = 0;
+        this.y = 0;
     }
-
 
     /// Constructor with specific coordinates.
     ///
@@ -27,7 +30,7 @@ public class WorldTileDeleteDTO {
     /// @param y the y-coordinate of the tile
     /// @spec.requires x and y are integers
     /// @spec.modifies this
-    /// @spec.effects effects initializes the DTO with the given coordinates
+    /// @spec.effects initializes the DTO with the given coordinates
     ///
     public WorldTileDeleteDTO(int x, int y) {
         this.x = x;
@@ -41,7 +44,6 @@ public class WorldTileDeleteDTO {
     /// @spec.effects returns the x coordinate of the tile to delete
     /// @return the x coordinate
     ///
-
     public int getX() {
         return x;
     }
@@ -56,7 +58,6 @@ public class WorldTileDeleteDTO {
     public void setX(int x) {
         this.x = x;
     }
-
 
     /// Returns the y coordinate.
     ///
@@ -78,5 +79,42 @@ public class WorldTileDeleteDTO {
     ///
     public void setY(int y) {
         this.y = y;
+    }
+
+    /// Returns a string representation of this DTO.
+    ///
+    /// @spec.requires nothing
+    /// @spec.modifies nothing
+    /// @spec.effects returns a string with the x and y coordinates
+    /// @return string representation of this DTO
+    ///
+    @Override
+    public String toString() {
+        return "WorldTileDeleteDTO{x=" + x + ", y=" + y + "}";
+    }
+
+    /// Checks equality based on x and y coordinates.
+    ///
+    /// @spec.requires nothing
+    /// @spec.modifies nothing
+    /// @spec.effects returns true if obj is identical
+    /// @param obj the object to compare
+    /// @return true if equal, false otherwise
+    ///
+    @Override
+    public boolean equals(final Object obj) {
+        return this == obj || (obj instanceof WorldTileDeleteDTO other && this.x == other.x && this.y == other.y);
+    }
+
+    /// Returns a hash code based on x and y.
+    ///
+    /// @spec.requires nothing
+    /// @spec.modifies nothing
+    /// @spec.effects returns a hash code consistent with equals
+    /// @return the hash code
+    ///
+    @Override
+    public int hashCode() {
+        return Objects.hash(x, y);
     }
 }

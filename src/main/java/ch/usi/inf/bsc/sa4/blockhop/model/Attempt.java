@@ -61,12 +61,17 @@ public class Attempt {
 
     /// Creates a new Attempt with all fields, including an optional end time. (Used to rebuild object from MongoDB)
     ///
-    /// @param id        the id of the attempt, must not be null
-    /// @param userId    the id of the user making the attempt, must not be blank
-    /// @param levelId   the id of the level being attempted, must not be blank
-    /// @param completed whether the attempt has been completed; if true, endedAt must be present
-    /// @param startedAt the time the attempt started
-    /// @param endedAt   an Optional containing the end time, or Optional.empty()
+    /// @param id            the id of the attempt, must not be null
+    /// @param userId        the id of the user making the attempt, must not be blank
+    /// @param levelId       the id of the level being attempted, must not be blank
+    /// @param completed     whether the attempt has been completed; if true, endedAt must be present
+    /// @param startedAt     the time the attempt started
+    /// @param endedAt       an Optional containing the end time, or Optional.empty()
+    /// @param coinsCollected the number of coins collected
+    /// @param snailsKilled  the number of snails killed
+    /// @param slimesKilled  the number of slimes killed
+    /// @param boxesBroken   the number of boxes broken
+    ///
     @PersistenceCreator
     private Attempt(String id, String userId, String levelId, boolean completed,
                     LocalDateTime startedAt, @Nullable LocalDateTime endedAt,
@@ -104,8 +109,8 @@ public class Attempt {
     ///
     /// @spec.requires nothing
     /// @spec.modifies this
-    /// @spec.effects sets this.completed to true and this.endedAt to Optional.of(endedAt)
-    /// @param endedAt the time the attempt was completed, must be strictly after startedAt
+    /// @spec.effects sets this.completed to true and this.endedAt to endedAt
+    /// @param endedAt        the time the attempt was completed, must be strictly after startedAt
     /// @param reachedEndGate whether the user has reached the end gate
     /// @throws IllegalArgumentException if endedAt is not strictly after startedAt
     ///
@@ -124,6 +129,7 @@ public class Attempt {
     /// @spec.effects increases coinsCollected by the given amount
     /// @param amount the number of coins to add
     /// @throws IllegalArgumentException if amount is negative
+    ///
     public void addCollectedCoins(int amount) {
         validateAmount(amount);
         this.coinsCollected += amount;
@@ -136,18 +142,20 @@ public class Attempt {
     /// @spec.effects increases snailsKilled by the given amount
     /// @param amount the number of snails to add
     /// @throws IllegalArgumentException if amount is negative
+    ///
     public void addKilledSnails(int amount) {
         validateAmount(amount);
         this.snailsKilled += amount;
     }
-    
+
     /// Adds a given amount to the number of slimes killed in this attempt.
     ///
     /// @spec.requires amount >= 0
     /// @spec.modifies this
     /// @spec.effects increases slimesKilled by the given amount
-    /// @param amount the number of enemies to add
+    /// @param amount the number of slimes to add
     /// @throws IllegalArgumentException if amount is negative
+    ///
     public void addKilledSlimes(int amount) {
         validateAmount(amount);
         this.slimesKilled += amount;
@@ -160,6 +168,7 @@ public class Attempt {
     /// @spec.effects increases boxesBroken by the given amount
     /// @param amount the number of boxes to add
     /// @throws IllegalArgumentException if amount is negative
+    ///
     public void addBrokenBoxes(int amount) {
         validateAmount(amount);
         this.boxesBroken += amount;
@@ -228,54 +237,56 @@ public class Attempt {
     /// @spec.requires nothing
     /// @spec.modifies nothing
     /// @spec.effects returns the end time of this attempt, if present
-    /// @return an Optional<LocalDateTime>
+    /// @return an Optional containing the end time, or empty if still in progress
     ///
     public Optional<LocalDateTime> getEndedAt() {
         return Optional.ofNullable(endedAt);
     }
 
-    /// Returns the number of coins collected by the player
+    /// Returns the number of coins collected by the player.
     ///
     /// @spec.requires nothing
     /// @spec.modifies nothing
     /// @spec.effects returns the number of coins collected by the player
-    /// @return the int of collected coins
+    /// @return the number of collected coins
     ///
     public int getCoinsCollected() {
         return coinsCollected;
     }
 
-    /// Returns the number of snails killed by the player
+    /// Returns the number of snails killed by the player.
     ///
     /// @spec.requires nothing
     /// @spec.modifies nothing
     /// @spec.effects returns the number of snails killed by the player
-    /// @return the int of killed snails
+    /// @return the number of killed snails
     ///
     public int getSnailsKilled() {
         return snailsKilled;
     }
-    
-    /// Returns the number of slimes killed by the player
+
+    /// Returns the number of slimes killed by the player.
     ///
     /// @spec.requires nothing
     /// @spec.modifies nothing
     /// @spec.effects returns the number of slimes killed by the player
-    /// @return the int of killed slimes
+    /// @return the number of killed slimes
     ///
     public int getSlimesKilled() {
         return slimesKilled;
     }
-    /// Returns the number of boxes broken by the player
+
+    /// Returns the number of boxes broken by the player.
     ///
     /// @spec.requires nothing
     /// @spec.modifies nothing
     /// @spec.effects returns the number of boxes broken by the player
-    /// @return the int of broken boxes
+    /// @return the number of broken boxes
     ///
     public int getBoxesBroken() {
         return boxesBroken;
     }
+
 
     /* OVERRIDDEN METHODS */
 
@@ -284,7 +295,8 @@ public class Attempt {
     /// @spec.requires nothing
     /// @spec.modifies nothing
     /// @spec.effects returns a String representation of this attempt
-    /// @return a string containing the attempt id, userId, levelId, startedAt, status, coinsCollected, slimesKilled, snailsKilled and boxesBroken
+    /// @return a string containing the attempt id, userId, levelId, startedAt, status,
+    ///         coinsCollected, slimesKilled, snailsKilled and boxesBroken
     ///
     @Override
     public String toString() {
@@ -333,59 +345,36 @@ public class Attempt {
                 && boxesBroken == other.boxesBroken;
     }
 
-    /// Returns a hash code based on the attempt id.
+    /// Returns a hash code consistent with equals().
+    /// When id is null, all fields are used; when id is present, only id is used.
     ///
     /// @spec.requires nothing
     /// @spec.modifies nothing
-    /// @spec.effects computes the hash code based on the id
+    /// @spec.effects computes the hash code consistent with equals()
     /// @return the hash code of this attempt
     ///
     @Override
     public int hashCode() {
-        return Objects.hash(id);
+        if (id != null) {
+            return Objects.hash(id);
+        }
+        return Objects.hash(userId, levelId, completed, startedAt, endedAt,
+                coinsCollected, snailsKilled, slimesKilled, boxesBroken);
     }
 
 
     /* VALIDATORS */
 
-    /// Validates a user id.
-    ///
-    /// @spec.requires !userId.isBlank()
-    /// @spec.modifies nothing
-    /// @spec.effects returns a validated userId
-    /// @param userId the userId to validate
-    /// @return the same userId if valid
-    /// @throws IllegalArgumentException if userId is blank
-    ///
     private static String validateUserId(String userId) {
         if (userId.isBlank()) throw new IllegalArgumentException("userId must not be blank");
         return userId;
     }
 
-    /// Validates a level id.
-    ///
-    /// @spec.requires !levelId.isBlank()
-    /// @spec.modifies nothing
-    /// @spec.effects returns a validated levelId
-    /// @param levelId the levelId to validate
-    /// @return the same levelId if valid
-    /// @throws IllegalArgumentException if levelId is blank
-    ///
     private static String validateLevelId(String levelId) {
         if (levelId.isBlank()) throw new IllegalArgumentException("levelId must not be blank");
         return levelId;
     }
 
-    /// Validates an endedAt value against the startedAt time.
-    ///
-    /// @spec.requires nothing
-    /// @spec.modifies nothing
-    /// @spec.effects returns a validated endedAt
-    /// @param endedAt   the Optional end time to validate
-    /// @param startedAt the start time to compare against
-    /// @return the same endedAt if valid
-    /// @throws IllegalArgumentException if endedAt is present and not strictly after startedAt
-    ///
     private static Optional<LocalDateTime> validateEndedAt(Optional<LocalDateTime> endedAt, LocalDateTime startedAt) {
         if (endedAt.isPresent() && !endedAt.get().isAfter(startedAt)) {
             throw new IllegalArgumentException("endedAt must be strictly after startedAt");
@@ -393,17 +382,6 @@ public class Attempt {
         return endedAt;
     }
 
-    /// Validates the completed flag against the endedAt value.
-    ///
-    /// @spec.requires nothing
-    /// @spec.modifies nothing
-    /// @spec.effects returns a validated completed flag
-    /// @param completed whether the attempt is completed
-    /// @param endedAt   the Optional end time
-    /// @return the same completed value if valid
-    /// @throws IllegalArgumentException if completed is true and endedAt is empty,
-    ///                                  or if completed is false and endedAt is present
-    ///
     private static boolean validateCompleted(boolean completed, Optional<LocalDateTime> endedAt) {
         if (completed && endedAt.isEmpty()) {
             throw new IllegalArgumentException("endedAt must be present if completed is true");

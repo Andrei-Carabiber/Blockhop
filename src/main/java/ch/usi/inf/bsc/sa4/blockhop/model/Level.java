@@ -26,21 +26,27 @@ public class Level {
     private String thumbnailUrl;
     private String thumbnailPublicId;
     private boolean needsRecompletionBeforePublish;
-    private @Nullable LocalDateTime lastPublishedAt;
+    /// The timestamp when the level was last published, or null if never published.
+    @Nullable
+    private LocalDateTime lastPublishedAt;
 
     /// Creates a new Level.
     ///
+    /// @spec.requires nothing
+    /// @spec.modifies this
+    /// @spec.effects creates a new unpublished level with the given parameters
     /// @param title           the title of the level
     /// @param creatorSwitchId the id of the creator switch of the level
     /// @param description     the description of the level
     /// @param worldLayer      the world layer of the level
     /// @param objectLayer     the object layer of the level
     /// @param clearCondition  the clear condition of the level
-    /// @throws IllegalArgumentException if title is empty
+    /// @throws IllegalArgumentException if title is blank
+    ///
     public Level(String title, String creatorSwitchId, String description, WorldLayer worldLayer,
             ObjectLayer objectLayer, ClearCondition clearCondition) {
         this.title = validateName(title);
-        this.creatorSwitchId = creatorSwitchId; // might want to validate if not empty. To see
+        this.creatorSwitchId = creatorSwitchId;
         this.description = description;
         this.worldLayer = new WorldLayer(worldLayer);
         this.objectLayer = new ObjectLayer(objectLayer);
@@ -54,190 +60,296 @@ public class Level {
 
     /// Returns the id of the level.
     ///
+    /// @spec.requires nothing
+    /// @spec.modifies nothing
+    /// @spec.effects returns the level id
     /// @return the level id
+    ///
     @SuppressWarnings("NullAway")
     public String getId() {
         return id;
     }
 
-    /// Verifies a title so that it is not empty
+    /// Verifies a title so that it is not blank.
     ///
+    /// @spec.requires nothing
+    /// @spec.modifies nothing
+    /// @spec.effects returns the title if valid
     /// @param title the title to validate
     /// @return the same title if valid
-    /// @throws IllegalArgumentException if title is empty
+    /// @throws IllegalArgumentException if title is blank
+    ///
     public static String validateName(String title) {
-        if (title.isBlank())
+        if (title.isBlank()) {
             throw new IllegalArgumentException("String cannot be empty");
+        }
         return title;
     }
 
     /// Returns the title of the level.
     ///
+    /// @spec.requires nothing
+    /// @spec.modifies nothing
+    /// @spec.effects returns the level title
     /// @return the level title
+    ///
     public String getTitle() {
         return title;
     }
 
-    /// Returns whether the creator must complete the level again before it can be
-    /// published.
+    /// Returns whether the creator must complete the level again before
+    /// it can be published.
     ///
+    /// @spec.requires nothing
+    /// @spec.modifies nothing
+    /// @spec.effects returns true if recompletion is needed, false otherwise
     /// @return true if recompletion is needed, false otherwise
+    ///
     public boolean needsRecompletionBeforePublish() {
         return needsRecompletionBeforePublish;
     }
 
-    /// Returns the world layer of the level.
+    /// Returns a defensive copy of the world layer of the level.
     ///
+    /// @spec.requires nothing
+    /// @spec.modifies nothing
+    /// @spec.effects returns a copy of the world layer
     /// @return the world layer
+    ///
     public WorldLayer getWorldLayer() {
         return new WorldLayer(this.worldLayer);
     }
 
-    /// Returns the object layer of the level.
+    /// Returns a defensive copy of the object layer of the level.
     ///
+    /// @spec.requires nothing
+    /// @spec.modifies nothing
+    /// @spec.effects returns a copy of the object layer
     /// @return the object layer
+    ///
     public ObjectLayer getObjectLayer() {
         return new ObjectLayer(this.objectLayer);
     }
 
-    /// Returns the clear condition of the level.
+    /// Returns a defensive copy of the clear condition of the level.
     ///
+    /// @spec.requires nothing
+    /// @spec.modifies nothing
+    /// @spec.effects returns a copy of the clear condition
     /// @return the clear condition
+    ///
     public ClearCondition getClearCondition() {
         return new ClearCondition(this.clearCondition);
     }
 
     /// Returns the creator switch id of the level.
     ///
+    /// @spec.requires nothing
+    /// @spec.modifies nothing
+    /// @spec.effects returns the creator switch id
     /// @return the creator switch id
+    ///
     public String getCreatorSwitchId() {
         return creatorSwitchId;
     }
 
     /// Returns the description of the level.
     ///
+    /// @spec.requires nothing
+    /// @spec.modifies nothing
+    /// @spec.effects returns the level description
     /// @return the level description
+    ///
     public String getDescription() {
         return description;
     }
 
     /// Returns the thumbnail URL of the level.
     ///
+    /// @spec.requires nothing
+    /// @spec.modifies nothing
+    /// @spec.effects returns the thumbnail URL
     /// @return the thumbnail URL
+    ///
     public String getThumbnailUrl() {
         return thumbnailUrl;
     }
 
     /// Returns the thumbnail public ID of the level.
     ///
+    /// @spec.requires nothing
+    /// @spec.modifies nothing
+    /// @spec.effects returns the thumbnail public ID
     /// @return the thumbnail public ID
+    ///
     public String getThumbnailPublicId() {
         return thumbnailPublicId;
     }
 
-    /// Sets the title of the level. The level must be completed again before
-    /// publishing.
+    /// Returns the last published timestamp of the level.
     ///
-    /// @param title the title of the level
+    /// @spec.requires nothing
+    /// @spec.modifies nothing
+    /// @spec.effects returns the last published timestamp, or null if never
+    ///              published
+    /// @return the last published timestamp, or null
+    ///
+    @Nullable
+    public LocalDateTime getLastPublishedAt() {
+        return lastPublishedAt;
+    }
+
+    /// Sets the title of the level.
+    ///
+    /// @spec.requires nothing
+    /// @spec.modifies this
+    /// @spec.effects updates the title if valid
+    /// @param title the new title of the level
+    /// @throws IllegalArgumentException if title is blank
+    ///
     public void setTitle(String title) {
         this.title = validateName(title);
     }
 
-    /// Sets the description of the level. The level must be completed again before
-    /// publishing.
+    /// Sets the description of the level.
     ///
-    /// @param description the description of the level
+    /// @spec.requires nothing
+    /// @spec.modifies this
+    /// @spec.effects updates the description
+    /// @param description the new description of the level
+    ///
     public void setDescription(String description) {
         this.description = description;
     }
 
-    /// Returns if the level is published or not.
+    /// Returns whether the level is published.
     ///
-    /// @return published or not
+    /// @spec.requires nothing
+    /// @spec.modifies nothing
+    /// @spec.effects returns the published status
+    /// @return true if published, false otherwise
+    ///
     public boolean isPublished() {
         return published;
     }
 
-    /// Sets the world layer of the level. The level must be completed again before
-    /// publishing.
+    /// Sets the world layer of the level and marks it as needing recompletion.
     ///
-    /// @param worldLayer the worldLayer object
+    /// @spec.requires nothing
+    /// @spec.modifies this
+    /// @spec.effects updates the world layer and sets
+    ///              needsRecompletionBeforePublish to true
+    /// @param worldLayer the new worldLayer object
+    ///
     public void setWorldLayer(WorldLayer worldLayer) {
         this.worldLayer = new WorldLayer(worldLayer);
-        this.setNeedsRecompletionBeforePublish(true);
-        ;
+        this.needsRecompletionBeforePublish = true;
     }
 
-    /// Sets the clear condition of the level. The level must be completed again
-    /// before publishing.
+    /// Sets the clear condition of the level and marks it as needing
+    /// recompletion.
     ///
-    /// @param clearCondition the clear condition of the level
+    /// @spec.requires nothing
+    /// @spec.modifies this
+    /// @spec.effects updates the clear condition and sets
+    ///              needsRecompletionBeforePublish to true
+    /// @param clearCondition the new clear condition of the level
+    ///
     public void setClearCondition(ClearCondition clearCondition) {
         this.clearCondition = new ClearCondition(clearCondition);
-        this.setNeedsRecompletionBeforePublish(true);
+        this.needsRecompletionBeforePublish = true;
     }
 
-    /// Sets the object layer of the level. The level must be completed again before
-    /// publishing.
+    /// Sets the object layer of the level and marks it as needing recompletion.
     ///
-    /// @param objectLayer the objectLayer object
+    /// @spec.requires nothing
+    /// @spec.modifies this
+    /// @spec.effects updates the object layer and sets
+    ///              needsRecompletionBeforePublish to true
+    /// @param objectLayer the new objectLayer object
+    ///
     public void setObjectLayer(ObjectLayer objectLayer) {
         this.objectLayer = new ObjectLayer(objectLayer);
-        this.setNeedsRecompletionBeforePublish(true);
+        this.needsRecompletionBeforePublish = true;
     }
 
     /// Sets the thumbnail URL of the level.
     ///
-    /// @param thumbnailUrl the thumbnail URL of the level
+    /// @spec.requires nothing
+    /// @spec.modifies this
+    /// @spec.effects updates the thumbnail URL
+    /// @param thumbnailUrl the new thumbnail URL of the level
+    ///
     public void setThumbnailUrl(String thumbnailUrl) {
         this.thumbnailUrl = thumbnailUrl;
     }
 
     /// Sets the thumbnail public ID of the level.
     ///
-    /// @param thumbnailPublicId the thumbnail URL of the level
+    /// @spec.requires nothing
+    /// @spec.modifies this
+    /// @spec.effects updates the thumbnail public ID
+    /// @param thumbnailPublicId the new thumbnail public ID of the level
+    ///
     public void setThumbnailPublicId(String thumbnailPublicId) {
         this.thumbnailPublicId = thumbnailPublicId;
     }
 
-    /// Sets if the level is published or not.
+    /// Sets the published status of the level.
     ///
-    /// @param published published or not
+    /// @spec.requires nothing
+    /// @spec.modifies this
+    /// @spec.effects updates the published flag
+    /// @param published true to publish, false to unpublish
+    ///
     public void setPublished(boolean published) {
         this.published = published;
     }
 
-    /// Set if the level needs to be recompleted before being able to publish it
+    /// Sets whether the level needs to be recompleted before publishing.
+    ///
+    /// @spec.requires nothing
+    /// @spec.modifies this
+    /// @spec.effects updates the needsRecompletionBeforePublish flag
+    /// @param needsRecompletionBeforePublish true if recompletion is needed,
+    ///                                       false otherwise
+    ///
     public void setNeedsRecompletionBeforePublish(boolean needsRecompletionBeforePublish) {
         this.needsRecompletionBeforePublish = needsRecompletionBeforePublish;
     }
 
-    /// Returns the timestamp of the last time this level was published.
+    /// Sets the last published timestamp of the level.
     ///
-    /// @return the last published timestamp, or null if never published
-    public @Nullable LocalDateTime getLastPublishedAt() {
-        return lastPublishedAt;
-    }
-
-    /// Sets the timestamp of the last time this level was published.
+    /// @spec.requires nothing
+    /// @spec.modifies this
+    /// @spec.effects updates the last published timestamp
+    /// @param lastPublishedAt the new last published timestamp
     ///
-    /// @param lastPublishedAt the timestamp to set
-    public void setLastPublishedAt(LocalDateTime lastPublishedAt) {
+    public void setLastPublishedAt(@Nullable final LocalDateTime lastPublishedAt) {
         this.lastPublishedAt = lastPublishedAt;
     }
 
-    /// Returns whether the level can be published. A level is publishable if it is
-    /// not already published, does not need recompletion and has a thumbnail.
+    /// Returns whether the level can be published.
+    /// A level is publishable if it is not already published, does not need
+    /// recompletion, and has a thumbnail.
     ///
+    /// @spec.requires nothing
+    /// @spec.modifies nothing
+    /// @spec.effects returns true if the level is publishable, false otherwise
     /// @return true if the level is publishable, false otherwise
+    ///
     public boolean isPublishable() {
-        return !published && !needsRecompletionBeforePublish && !thumbnailUrl.isEmpty() && !thumbnailPublicId.isEmpty();
+        return !published && !needsRecompletionBeforePublish
+                && !thumbnailUrl.isEmpty() && !thumbnailPublicId.isEmpty();
     }
 
     /// Returns a string representation of the level.
     ///
-    /// @return a string containing the level title, world layer, object layer, and
-    ///         clear condition
+    /// @spec.requires nothing
+    /// @spec.modifies nothing
+    /// @spec.effects returns a string containing the level's key fields
+    /// @return a string with the level title, layers, and clear condition
+    ///
     @Override
     public String toString() {
         return "Level{" + "id=" + id +
@@ -251,41 +363,40 @@ public class Level {
                 ", needsRecompletionBeforePublish=" + needsRecompletionBeforePublish + '}';
     }
 
-    /// Compares Level with another object.
+    /// Compares this Level with another object.
     ///
-    /// @param o the object to compare with the level
+    /// @spec.requires nothing
+    /// @spec.modifies nothing
+    /// @spec.effects returns true if the objects are equal, false otherwise
+    /// @param o the object to compare with this level
     /// @return true if the objects are equal, false otherwise
+    ///
     @Override
     public boolean equals(Object o) {
-        if (this == o)
-            return true;
-        if (!(o instanceof Level other))
-            return false;
-        return Objects.equals(id, other.id)
+        return this == o || (o instanceof Level other
+                && Objects.equals(id, other.id)
                 && Objects.equals(title, other.title)
                 && Objects.equals(worldLayer, other.worldLayer)
                 && Objects.equals(objectLayer, other.objectLayer)
                 && Objects.equals(clearCondition, other.clearCondition)
-                && Objects.equals(published, other.published)
+                && published == other.published
                 && Objects.equals(description, other.description)
                 && Objects.equals(creatorSwitchId, other.creatorSwitchId)
-                && needsRecompletionBeforePublish == other.needsRecompletionBeforePublish;
+                && needsRecompletionBeforePublish == other.needsRecompletionBeforePublish
+                && Objects.equals(lastPublishedAt, other.lastPublishedAt));
     }
 
     /// Computes the hash code of this Level object.
     ///
-    /// @return the hash code of this Level
+    /// @spec.requires nothing
+    /// @spec.modifies nothing
+    /// @spec.effects returns the hash code of this level
+    /// @return the hash code of this level
+    ///
     @Override
     public int hashCode() {
-        return Objects.hash(id,
-                title,
-                creatorSwitchId,
-                description,
-                worldLayer,
-                objectLayer,
-                clearCondition,
-                published,
-                needsRecompletionBeforePublish);
+        return Objects.hash(id, title, creatorSwitchId, description, worldLayer,
+                objectLayer, clearCondition, published, needsRecompletionBeforePublish,
+                lastPublishedAt);
     }
-
 }
