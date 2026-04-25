@@ -90,10 +90,14 @@ public class LevelService {
     /// @param creatorId                 the id of the creator
     /// @param worldLayer                the world layer
     /// @param objectLayer               the object layer
-    /// @param levelDto                  the dto containing the information about the level
+    /// @param levelDto                  the dto containing
+    ///                                  - id
+    ///                                  - title
+    ///                                  - description
+    ///                                  - clearConditionDTO
     /// @return the newly created Level
     /// @throws IllegalArgumentException when clearConditionType is not valid
-    public Level createLevel(final String creatorId, final WorldLayer worldLayer, final ObjectLayer objectLayer, CreateLevelDto levelDto) {
+    public Level createLevel(final String creatorId, final WorldLayer worldLayer, final ObjectLayer objectLayer, final CreateLevelDto levelDto) {
         final ClearCondition clearCondition = clearConditionFromParams(levelDto.clearCondition().type(), levelDto.clearCondition().targetValue());
         final Level level = new Level(levelDto.title(), creatorId, levelDto.description(), worldLayer, objectLayer, clearCondition);
         return levelRepository.save(level);
@@ -102,7 +106,11 @@ public class LevelService {
     /// Create a new level (used from LevelController)
     ///
     /// @param creatorId                 the id of the creator
-    /// @param levelDto                  the dto containing the information about the level
+    /// @param levelDto                  the dto containing
+    ///                                  - id
+    ///                                  - title
+    ///                                  - description
+    ///                                  - clearConditionDTO
     /// @return the newly created Level
     /// @throws IllegalArgumentException when clearConditionType is not valid
     public Level createLevel(final String creatorId, final CreateLevelDto levelDto) {
@@ -157,7 +165,7 @@ public class LevelService {
     /// @throws IllegalStateException  if level is published
     /// @throws SecurityException      if user is not the owner
     /// @throws NoSuchElementException if level is not found
-    public Level updateLevelProperties(final String id, final String userId, UpdateLevelPropertiesDto levelPropertiesDto, final ClearCondition newCondition) {
+    public Level updateLevelProperties(final String id, final String userId, final UpdateLevelPropertiesDto levelPropertiesDto, final ClearCondition newCondition) {
 
         final Level level = this.getLevelById(id);
 
@@ -265,26 +273,65 @@ public class LevelService {
     /// @throws IllegalStateException  if level is not publishable
     ///                                or if it is already published
     ///                                or if it has no thumbnail
-    public Level publishLevel(final String levelId,final String userId) {
+    public Level publishLevel(final String levelId, final String userId) {
         final Level level = levelRepository.findById(levelId).orElseThrow(() -> new NoSuchElementException(LEVEL_WITH_ID + levelId + DOES_NOT_EXIST));
 
-        if (!level.getCreatorSwitchId().equals(userId)) {
-            throw new SecurityException(USER_NOT_OWNER_MESSAGE);
-        }
-        if (!level.isPublishable()) {
-            throw new IllegalStateException("Level is not publishable");
-        }
-        if (level.isPublished()) {
-            throw new IllegalStateException(LEVEL_PUBLISHED_MESSAGE);
-        }
-        if (level.getThumbnailUrl().isEmpty() || level.getThumbnailPublicId().isEmpty()) {
-            throw new IllegalStateException("Level has no thumbnail.");
-        }
+        validateOwnership(level, userId);
+        validatePublishable(level);
+        validateNotPublished(level);
+        validateHasThumbnail(level);
 
         level.setPublished(true);
         level.setLastPublishedAt(LocalDateTime.now(java.time.ZoneOffset.UTC));
+
         levelRepository.save(level);
         return level;
+    }
+
+    ///  Checks ownership of the level
+    ///
+    /// @param level the level
+    /// @param userId the userId
+    /// @throws SecurityException if the user is not owner
+    ///
+    private void validateOwnership(final Level level, final String userId) {
+        if (!level.getCreatorSwitchId().equals(userId)) {
+            throw new SecurityException(USER_NOT_OWNER_MESSAGE);
+        }
+    }
+
+    ///  Checks publishability of the level
+    ///
+    /// @param level the level
+    /// @throws IllegalStateException if the level not publishable
+    ///
+    private void validatePublishable(final Level level) {
+        if (!level.isPublishable()) {
+            throw new IllegalStateException("Level is not publishable");
+        }
+    }
+
+    ///  Checks if level already published
+    ///
+    /// @param level the level
+    /// @throws IllegalStateException if the level already published
+    ///
+    private void validateNotPublished(final Level level) {
+        if (level.isPublished()) {
+            throw new IllegalStateException(LEVEL_PUBLISHED_MESSAGE);
+        }
+    }
+
+    ///  Checks if level has thumbnail
+    ///
+    /// @param level the level
+    /// @throws IllegalStateException if level does not have thumbnail
+    ///
+    private void validateHasThumbnail(final Level level) {
+        if (level.getThumbnailUrl().isEmpty()
+                || level.getThumbnailPublicId().isEmpty()) {
+            throw new IllegalStateException("Level has no thumbnail.");
+        }
     }
 
     /// Unpublishes a previously published level.
