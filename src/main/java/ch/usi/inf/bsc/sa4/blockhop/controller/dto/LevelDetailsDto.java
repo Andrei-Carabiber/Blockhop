@@ -3,6 +3,23 @@ package ch.usi.inf.bsc.sa4.blockhop.controller.dto;
 import ch.usi.inf.bsc.sa4.blockhop.model.ObjectLayer;
 import ch.usi.inf.bsc.sa4.blockhop.model.WorldLayer;
 
+/// Data Transfer Object containing full details of a level.
+///
+/// @param id               the unique identifier of the level
+/// @param title            the title of the level
+/// @param description      the description of the level
+/// @param creatorId        the switch ID of the creator
+/// @param worldLayer       the world layer of the level
+/// @param objectLayer      the object layer of the level
+/// @param playersPlayed    the number of players who attempted the level
+/// @param playersCompleted the number of players who completed the level
+/// @param clearRate        the ratio of completions to attempts
+/// @param clearCondition   the clear condition of the level
+/// @param thumbnailURL     the URL of the level thumbnail
+/// @spec.requires nothing
+/// @spec.modifies nothing
+/// @spec.effects provides full level detail data for API responses
+///
 public record LevelDetailsDto(
     String id,
     String title,

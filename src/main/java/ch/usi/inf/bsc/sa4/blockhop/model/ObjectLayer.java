@@ -1,109 +1,118 @@
 package ch.usi.inf.bsc.sa4.blockhop.model;
 
-import java.util.*;
+import java.util.Map;
+import java.util.NoSuchElementException;
+import java.util.Objects;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Collectors;
 import org.springframework.data.annotation.PersistenceCreator;
 
 public class ObjectLayer {
 
-    private Map<Position, PlacedObject> objects;
+    /// The map of positions to placed objects in this layer.
+    private final Map<Position, PlacedObject> objects;
 
 
-    /* CONSTRUCTORS (or CREATORS) */
+    /* CONSTRUCTORS */
 
     ///
     /// Creates a new empty ObjectLayer.
-    /// @spec.requires nothing.
-    /// @spec.modifies this.
-    /// @spec.effects assigns 'this.objects' to a new empty hash map.
+    ///
+    /// @spec.requires nothing
+    /// @spec.modifies this
+    /// @spec.effects assigns this.objects to a new empty map
     ///
     @PersistenceCreator
     public ObjectLayer() {
-
-        this.objects = new HashMap<>();
+        this.objects = new ConcurrentHashMap<>();
     }
 
     ///
-    /// Creates a new ObjectLayer by copying the given 'other' ObjectLayer.
-    /// @spec.requires nothing.
-    /// @spec.modifies this.
-    /// @spec.effects initializes this object with a deep copy of 'other'.
-    /// @param other the ObjectLayer to copy.
+    /// Creates a new ObjectLayer by copying the given other ObjectLayer.
+    ///
+    /// @spec.requires nothing
+    /// @spec.modifies this
+    /// @spec.effects initializes this object with a deep copy of other
+    /// @param other the ObjectLayer to copy
     ///
     public ObjectLayer(ObjectLayer other) {
-        Map<Position, PlacedObject> copy = new HashMap<>();
-        for (Map.Entry<Position, PlacedObject> entry : other.objects.entrySet()) {
-            Position key = new Position(entry.getKey());
-            PlacedObject value = new PlacedObject(entry.getValue());
-            copy.put(key, value);
-        }
-        this.objects = copy;
+        this.objects = other.objects.entrySet().stream()
+                .collect(Collectors.toMap(
+                        e -> new Position(e.getKey()),
+                        e -> new PlacedObject(e.getValue()),
+                        (a, b) -> b,
+                        ConcurrentHashMap::new
+                ));
     }
 
     ///
-    /// Creates a new object layer using the given 'objects' Map.
-    /// @spec.requires nothing.
-    /// @spec.modifies this.
-    /// @spec.effects assigns 'this.objects' to a new hash map with 'objects' map content.
-    /// @param objects a Map<Position, PlacedObject> containing the object layer data.
+    /// Creates a new object layer using the given objects Map.
+    ///
+    /// @spec.requires nothing
+    /// @spec.modifies this
+    /// @spec.effects assigns this.objects to a new map with the given content
+    /// @param objects a Map containing the object layer data
     ///
     public ObjectLayer(Map<Position, PlacedObject> objects) {
-        Map<Position, PlacedObject> copy = new HashMap<>();
-        for (Map.Entry<Position, PlacedObject> entry : objects.entrySet()) {
-            Position key = new Position(entry.getKey());
-
-            PlacedObject value = new PlacedObject(entry.getValue());
-            copy.put(key, value);
-        }
-
-        this.objects = copy;
+        this.objects = objects.entrySet().stream()
+                .collect(Collectors.toMap(
+                        e -> new Position(e.getKey()),
+                        e -> new PlacedObject(e.getValue()),
+                        (a, b) -> b,
+                        ConcurrentHashMap::new
+                ));
     }
 
 
-    /* GETTERS (or OBSERVERS) */
+    /* OBSERVERS */
 
     ///
-    /// Returns a copy of 'objects' Map.
-    /// @spec.requires nothing.
-    /// @spec.modifies nothing.
-    /// @return a Map that contains the same Position and PlacedObject objects of 'objects'.
+    /// Returns a deep copy of the objects Map.
+    ///
+    /// @spec.requires nothing
+    /// @spec.modifies nothing
+    /// @spec.effects returns a Map with copies of all entries
+    /// @return a deep copy of the objects map
     ///
     public Map<Position, PlacedObject> getObjects() {
-
-        Map<Position, PlacedObject> copy = new HashMap<>();
-        for (Map.Entry<Position, PlacedObject> entry : this.objects.entrySet()) {
-            Position position = new Position(entry.getKey());
-            PlacedObject placedObject = new PlacedObject(entry.getValue());
-            copy.put(position, placedObject);
-        }
-        return copy;
-
+        return this.objects.entrySet().stream()
+                .collect(Collectors.toMap(
+                        e -> new Position(e.getKey()),
+                        e -> new PlacedObject(e.getValue()),
+                        (a, b) -> b,
+                        ConcurrentHashMap::new
+                ));
     }
 
     ///
     /// Returns a copy of the object at the given position.
-    /// @spec.requires nothing.
-    /// @spec.modifies nothing.
-    /// @spec.effects returns a copy of the object stored at `pos`.
-    /// @param pos the position of the object to retrieve.
-    /// @return a copy of the object stored at `pos`.
-    /// @throws NoSuchElementException if no object exists at `pos`.
+    ///
+    /// @spec.requires nothing
+    /// @spec.modifies nothing
+    /// @spec.effects returns a copy of the object stored at pos
+    /// @param pos the position of the object to retrieve
+    /// @return a copy of the object stored at pos
+    /// @throws NoSuchElementException if no object exists at pos
     ///
     public PlacedObject getObjectAt(final Position pos) {
-        for (Map.Entry<Position, PlacedObject> entry : this.objects.entrySet()) {
-            if (entry.getKey().equals(pos)) {
-                return new PlacedObject(entry.getValue());
-            }
-        }
-        throw new NoSuchElementException("Object " + pos + " does not exist.");
+        return this.objects.entrySet().stream()
+                .filter(e -> e.getKey().equals(pos))
+                .map(e -> new PlacedObject(e.getValue()))
+                .findFirst()
+                .orElseThrow(() ->
+                        new NoSuchElementException("Object " + pos + " does not exist."));
     }
+
 
     /* OVERRIDDEN METHODS */
 
     ///
-    /// Returns a string representation of 'this' objects.
-    /// @spec.requires nothing.
-    /// @spec.modifies nothing.
-    /// @return a String containing the ObjectLayer and its contents.
+    /// Returns a string representation of this ObjectLayer.
+    ///
+    /// @spec.requires nothing
+    /// @spec.modifies nothing
+    /// @spec.effects returns a String with the ObjectLayer contents
+    /// @return a String containing the ObjectLayer and its contents
     ///
     @Override
     public String toString() {
@@ -111,27 +120,27 @@ public class ObjectLayer {
     }
 
     ///
-    /// Checks if two objects are equal.
-    /// @spec.requires nothing.
-    /// @spec.modifies nothing.
-    /// @param o an Object that has to be compared with the 'this' instance.
-    /// @return a boolean. 'true' if the objects are equal and 'false' if
-    /// they are different.
+    /// Checks if two ObjectLayer objects are equal.
+    ///
+    /// @spec.requires nothing
+    /// @spec.modifies nothing
+    /// @spec.effects returns true if the objects are equal, false otherwise
+    /// @param o an Object to compare with this instance
+    /// @return true if the objects are equal, false otherwise
     ///
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (!(o instanceof ObjectLayer)) return false;
-
-        ObjectLayer that = (ObjectLayer) o;
-        return Objects.equals(objects, that.objects);
+        return (o instanceof ObjectLayer that) && Objects.equals(objects, that.objects);
     }
 
     ///
-    /// Returns the hash code of 'this' ObjectLayer.
-    /// @spec.requires nothing.
-    /// @spec.modifies nothing.
-    /// @return the hash code representation of the Object.
+    /// Returns the hash code of this ObjectLayer.
+    ///
+    /// @spec.requires nothing
+    /// @spec.modifies nothing
+    /// @spec.effects returns the hash code of this ObjectLayer
+    /// @return the hash code of this ObjectLayer
     ///
     @Override
     public int hashCode() {
