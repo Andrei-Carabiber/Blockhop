@@ -10,7 +10,7 @@ import org.springframework.data.mongodb.core.mapping.FieldType;
 import org.springframework.data.mongodb.core.mapping.MongoId;
 
 @Document("levels")
-public class Level {
+public final class Level {
 
     @Id
     @MongoId(FieldType.STRING)

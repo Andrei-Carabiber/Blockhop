@@ -406,7 +406,8 @@ public class LevelService {
                 level.setThumbnailUrl("");
             }
 
-            final Map uploadResult = cloudinary.uploader().upload(
+            final Map<String, Object> uploadResult;
+            uploadResult = cloudinary.uploader().upload(
                     thumbnail.getBytes(),
                     ObjectUtils.emptyMap()
             );

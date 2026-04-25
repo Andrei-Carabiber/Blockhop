@@ -229,8 +229,11 @@ class UserServiceTest {
 
             final UserStatsDto result = userService.getUserStats(SWITCH_ID_1);
 
-            Assertions.assertEquals(0, result.levelsPlayed());
-            Assertions.assertEquals(0, result.levelsCompleted());
+            Assertions.assertAll(
+                () -> Assertions.assertEquals(0, result.levelsPlayed()),
+                () -> Assertions.assertEquals(0, result.levelsCompleted())
+            );
+
         }
     }
 
