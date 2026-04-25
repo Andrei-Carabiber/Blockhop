@@ -6,8 +6,6 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Assertions;
 
-import org.junit.jupiter.api.Assertions;
-
 /**
  * Tests for the WorldLayer class.
  */
@@ -63,7 +61,7 @@ class WorldLayerTest { /* default */
         @DisplayName("constructor with tiles copies grid correctly")
         void constructorCopiesTilesCorrectly() {
             validTiles[3][5] = 7;
-            final WorldLayer layer = new WorldLayer(validTiles);
+            final WorldLayer layer = WorldLayer.fromTiles(validTiles);
 
             Assertions.assertEquals(7, layer.getTile(5, 3));
         }
@@ -74,7 +72,7 @@ class WorldLayerTest { /* default */
             final int[][] invalid = new int[1][worldLayer.getWidth()];
 
             Assertions.assertThrows(IllegalArgumentException.class,
-                    () -> new WorldLayer(invalid));
+                    () -> WorldLayer.fromTiles(invalid));
         }
 
         @Test
@@ -83,7 +81,7 @@ class WorldLayerTest { /* default */
             final int[][] invalid = new int[worldLayer.getHeight()][1];
 
             Assertions.assertThrows(IllegalArgumentException.class,
-                    () -> new WorldLayer(invalid));
+                    () -> WorldLayer.fromTiles(invalid));
         }
 
         @Test
@@ -108,7 +106,7 @@ class WorldLayerTest { /* default */
             final int[][] tiles = new int[worldLayer.getHeight()][worldLayer.getWidth()];
             tiles[2][2] = 5;
 
-            final WorldLayer layer = new WorldLayer(tiles);
+            final WorldLayer layer = WorldLayer.fromTiles(tiles);
 
             // modify original array AFTER construction
             tiles[2][2] = 99;
@@ -171,8 +169,8 @@ class WorldLayerTest { /* default */
         void equalsSameTiles() {
             tiles[2][4] = 9;
 
-            final WorldLayer firstLayer = new WorldLayer(tiles);
-            final WorldLayer secondLayer = new WorldLayer(tiles);
+            final WorldLayer firstLayer = WorldLayer.fromTiles(tiles);
+            final WorldLayer secondLayer = WorldLayer.fromTiles(tiles);
 
             Assertions.assertEquals(firstLayer, secondLayer);
         }
@@ -186,8 +184,8 @@ class WorldLayerTest { /* default */
             tiles1[1][1] = 2;
             tiles2[1][1] = 6;
 
-            final WorldLayer firstLayer = new WorldLayer(tiles1);
-            final WorldLayer secondLayer = new WorldLayer(tiles2);
+            final WorldLayer firstLayer = WorldLayer.fromTiles(tiles1);
+            final WorldLayer secondLayer = WorldLayer.fromTiles(tiles2);
 
             Assertions.assertNotEquals(firstLayer, secondLayer);
         }
@@ -290,8 +288,8 @@ class WorldLayerTest { /* default */
             final int[][] tiles = new int[worldLayer.getHeight()][worldLayer.getWidth()];
             tiles[4][10] = 3;
 
-            final WorldLayer first = new WorldLayer(tiles);
-            final WorldLayer second = new WorldLayer(tiles);
+            final WorldLayer first = WorldLayer.fromTiles(tiles);
+            final WorldLayer second = WorldLayer.fromTiles(tiles);
 
             Assertions.assertEquals(first.hashCode(), second.hashCode());
         }
