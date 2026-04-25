@@ -16,6 +16,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.logging.Logger;
 
 @Configuration
@@ -78,7 +79,7 @@ public class MongoConfiguration {
         @Override
         public ObjectLayer convert(final Document source) {
 
-            final Map<Position, PlacedObject> objects = new HashMap<>();
+            final Map<Position, PlacedObject> objects = new ConcurrentHashMap<>();
             final Object objectsRaw = source.get("objects");
 
             if(objectsRaw instanceof Document objectsDoc){

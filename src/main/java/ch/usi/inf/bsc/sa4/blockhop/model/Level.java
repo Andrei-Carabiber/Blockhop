@@ -86,7 +86,6 @@ public final class Level {
         this.thumbnailPublicId = "";
         this.published = false;
         this.needsRecompletionBeforePublish = true;
-        this.lastPublishedAt = null;
     }
 
     /// Returns the title of the level.
