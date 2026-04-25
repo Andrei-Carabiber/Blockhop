@@ -1,5 +1,6 @@
 package ch.usi.inf.bsc.sa4.blockhop.service;
 
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.CompleteAttemptDto;
 import ch.usi.inf.bsc.sa4.blockhop.model.*;
 import ch.usi.inf.bsc.sa4.blockhop.repository.AttemptRepository;
 import ch.usi.inf.bsc.sa4.blockhop.repository.LevelRepository;
@@ -105,7 +106,8 @@ public class AttemptServiceTest {
         when(attemptRepository.findById("attempt-1")).thenReturn(Optional.of(attempt));
         when(attemptRepository.save(any(Attempt.class))).thenAnswer(i -> i.getArgument(0));
 
-        Attempt result = attemptService.completeAttempt("attempt-1", publishedLevel, END, true, 0, 0, 0, 0);
+        CompleteAttemptDto completeAttemptDto = new CompleteAttemptDto("attempt-1", END, true, 0, 0,0,0);
+        Attempt result = attemptService.completeAttempt("attempt-1", publishedLevel,completeAttemptDto);
 
         assertTrue(result.isCompleted());
         assertEquals(Optional.of(END), result.getEndedAt());
@@ -116,8 +118,9 @@ public class AttemptServiceTest {
     public void completeAttemptNotFound() {
         when(attemptRepository.findById("missing")).thenReturn(Optional.empty());
 
+        CompleteAttemptDto completeAttemptDto = new CompleteAttemptDto("missing", END, true, 0, 0,0,0);
         assertThrows(NoSuchElementException.class,
-                () -> attemptService.completeAttempt("missing", publishedLevel, END, true, 0, 0, 0, 0));
+                () -> attemptService.completeAttempt("missing", publishedLevel,completeAttemptDto));
     }
 
     /// Verifies that completeAttempt() succeeds when the gate has not been reached.
@@ -128,7 +131,8 @@ public class AttemptServiceTest {
         when(attemptRepository.findById("attempt-1")).thenReturn(Optional.of(attempt));
         when(attemptRepository.save(any(Attempt.class))).thenAnswer(i -> i.getArgument(0));
 
-        final Attempt result = attemptService.completeAttempt("attempt-1", publishedLevel, END, false, 0, 0, 0, 0);
+        CompleteAttemptDto completeAttemptDto = new CompleteAttemptDto("attempt-1", END, false, 0, 0,0,0);
+        final Attempt result = attemptService.completeAttempt("attempt-1", publishedLevel, completeAttemptDto);
         assertTrue(result.isCompleted());
     }
 
@@ -138,8 +142,9 @@ public class AttemptServiceTest {
         Attempt attempt = new Attempt(USER_ID, "other-level", START);
         when(attemptRepository.findById("attempt-1")).thenReturn(Optional.of(attempt));
 
+        CompleteAttemptDto completeAttemptDto = new CompleteAttemptDto("attempt-1", END, true, 0, 0,0,0);
         assertThrows(IllegalArgumentException.class,
-                () -> attemptService.completeAttempt("attempt-1", publishedLevel, END, true, 0, 0, 0, 0));
+                () -> attemptService.completeAttempt("attempt-1", publishedLevel, completeAttemptDto));
     }
 
     @Test
@@ -152,7 +157,8 @@ public class AttemptServiceTest {
         when(attemptRepository.findById("attempt-1")).thenReturn(Optional.of(attempt));
         when(attemptRepository.save(any(Attempt.class))).thenAnswer(i -> i.getArgument(0));
 
-        Attempt result = attemptService.completeAttempt("attempt-1", unpublishedLevelByCreator, END, true, 0, 0, 3, 0);
+        CompleteAttemptDto completeAttemptDto = new CompleteAttemptDto("attempt-1", END, true, 0, 0,3,0);
+        Attempt result = attemptService.completeAttempt("attempt-1", unpublishedLevelByCreator, completeAttemptDto);
 
         assertTrue(result.isCompleted());
         assertEquals(Optional.of(END), result.getEndedAt());
@@ -170,7 +176,8 @@ public class AttemptServiceTest {
         when(attemptRepository.findById("attempt-1")).thenReturn(Optional.of(attempt));
         when(attemptRepository.save(any(Attempt.class))).thenAnswer(i -> i.getArgument(0));
 
-        Attempt result = attemptService.completeAttempt("attempt-1", unpublishedLevelByCreator, END, true, 0, 0, 2, 0);
+        CompleteAttemptDto completeAttemptDto = new CompleteAttemptDto("attempt-1", END, true, 0, 0,2,0);
+        Attempt result = attemptService.completeAttempt("attempt-1", unpublishedLevelByCreator, completeAttemptDto);
 
         assertTrue(result.isCompleted());
         Mockito.verify(unpublishedLevelByCreator, Mockito.never()).setNeedsRecompletionBeforePublish(false);

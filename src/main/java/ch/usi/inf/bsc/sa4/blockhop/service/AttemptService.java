@@ -1,5 +1,6 @@
 package ch.usi.inf.bsc.sa4.blockhop.service;
 
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.CompleteAttemptDto;
 import ch.usi.inf.bsc.sa4.blockhop.model.Attempt;
 import ch.usi.inf.bsc.sa4.blockhop.model.ClearCondition;
 import ch.usi.inf.bsc.sa4.blockhop.model.ClearConditionType;
@@ -67,18 +68,12 @@ public class AttemptService {
     ///               if the creator completed it successfully
     /// @param attemptId      the id of the attempt to complete
     /// @param level          the level associated with the attempt
-    /// @param endedAt        the time the attempt was completed
-    /// @param reachedEndGate whether the player reached the end gate
-    /// @param coinsCollected the number of coins collected
-    /// @param snailsKilled   the number of snails killed
-    /// @param slimesKilled   the number of slimes killed
-    /// @param boxesBroken    the number of boxes broken
+    /// @param dto            the dto containing all information
     /// @return the updated attempt
     /// @throws NoSuchElementException   if the attempt is not found
     /// @throws IllegalArgumentException if the attempt does not belong to
     ///                                  the given level
-    public Attempt completeAttempt(final String attemptId, final Level level, final LocalDateTime endedAt,final boolean reachedEndGate,
-                                    final int coinsCollected, final int snailsKilled, final int slimesKilled, final int boxesBroken) {
+    public Attempt completeAttempt(final String attemptId, final Level level, final CompleteAttemptDto dto) {
         final Attempt attempt = attemptRepository.findById(attemptId)
                 .orElseThrow(() -> new NoSuchElementException("Attempt not found"));
 
@@ -86,11 +81,11 @@ public class AttemptService {
             throw new IllegalArgumentException("Attempt does not belong to this level");
         }
 
-        attempt.addCollectedCoins(coinsCollected);
-        attempt.addKilledSnails(snailsKilled);
-        attempt.addKilledSlimes(slimesKilled);
-        attempt.addBrokenBoxes(boxesBroken);
-        attempt.complete(endedAt, reachedEndGate);
+        attempt.addCollectedCoins(dto.coinsCollected());
+        attempt.addKilledSnails(dto.snailsKilled());
+        attempt.addKilledSlimes(dto.slimesKilled());
+        attempt.addBrokenBoxes(dto.boxesBroken());
+        attempt.complete(dto.endedAt(), dto.reachedEndGate());
 
         if (attempt.getUserId().equals(level.getCreatorSwitchId()) && isSuccessful(attempt, level)) {
             level.setNeedsRecompletionBeforePublish(false);
