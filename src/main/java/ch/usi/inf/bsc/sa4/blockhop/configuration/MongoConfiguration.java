@@ -51,7 +51,6 @@ public class MongoConfiguration {
             return new Document("objects", objectsDoc);
         }
 
-
         private String positionKey(final Position pos) {
             return pos.getX() + "," + pos.getY();
         }
@@ -69,8 +68,8 @@ public class MongoConfiguration {
     @ReadingConverter
     static class ObjectLayerReadConverter implements Converter<Document, ObjectLayer> {
 
-        private static final Logger LOGGER =
-                Logger.getLogger(ObjectLayerReadConverter.class.getName());
+        /** Logger used to report malformed entries during deserialization. */
+        private static final Logger LOGGER = Logger.getLogger(ObjectLayerReadConverter.class.getName());
 
         @Override
         public ObjectLayer convert(final Document source) {
@@ -96,8 +95,10 @@ public class MongoConfiguration {
                     final ObjectType content = ObjectType.valueOf(objDoc.getString("content"));
                     objects.put(pos, new PlacedObject(type, content));
                 } catch (IllegalArgumentException e) {
-                    LOGGER.warning("Skipping malformed ObjectLayer entry '"
-                            + entry.getKey() + "': " + e.getMessage());
+                    if (LOGGER.isLoggable(java.util.logging.Level.WARNING)) {
+                        LOGGER.warning("Skipping malformed ObjectLayer entry '"
+                                + entry.getKey() + "': " + e.getMessage());
+                    }
                 }
             }
 
