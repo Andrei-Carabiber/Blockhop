@@ -70,6 +70,15 @@ public class ClearCondition {
         return value;
     }
 
+    /// Gets the max enemy target value.
+    /// 
+    /// @spec.requires nothing.
+    /// @spec.effects nothing.
+    /// @return The max target value.
+    public int getMaxEnemyTarget() {
+        return MAX_ENEMIES_TARGET;
+    }
+
     /// Sets the type of the clear condition.
     ///
     /// @spec.requires nothing
