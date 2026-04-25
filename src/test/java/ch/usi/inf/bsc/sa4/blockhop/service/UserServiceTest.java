@@ -2,7 +2,8 @@ package ch.usi.inf.bsc.sa4.blockhop.service;
 
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.AuthenticatedUserDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.UserProfileDto;
-import ch.usi.inf.bsc.sa4.blockhop.model.User;
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.UserStatsDto;
+import ch.usi.inf.bsc.sa4.blockhop.model.*;
 import ch.usi.inf.bsc.sa4.blockhop.repository.AttemptRepository;
 import ch.usi.inf.bsc.sa4.blockhop.repository.LevelRepository;
 import ch.usi.inf.bsc.sa4.blockhop.repository.UserRepository;
@@ -11,6 +12,7 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
+import java.util.List;
 import java.util.Optional;
 
 import org.junit.jupiter.api.Assertions;
@@ -33,6 +35,15 @@ class UserServiceTest {
      * The UserService to test.
      */
     private UserService userService;
+
+    /**
+     * The Attempt repo
+     */
+    private AttemptRepository attemptRepository;
+    /**
+     * The Level repo
+     */
+    private LevelRepository levelRepository;
 
     // Constants
     /**
@@ -61,8 +72,8 @@ class UserServiceTest {
     void setUp() {
     
         userRepository = Mockito.mock(UserRepository.class);
-        final AttemptRepository attemptRepository = Mockito.mock(AttemptRepository.class);
-        final LevelRepository levelRepository = Mockito.mock(LevelRepository.class);
+        attemptRepository = Mockito.mock(AttemptRepository.class);
+        levelRepository = Mockito.mock(LevelRepository.class);
         this.userService = new UserService(userRepository, attemptRepository, levelRepository);
     }
 
@@ -143,6 +154,83 @@ class UserServiceTest {
 
             Assertions.assertEquals(Optional.empty(), userService.getUserProfile("missing-user"));
             Mockito.verify(userRepository).findById("missing-user");
+        }
+    }
+
+    /**
+     * Test class for getUserStats(String switchId).
+     */
+    @Nested
+    @DisplayName("getUserStats")
+    class GetUserStatsTests {
+
+        @Test
+        @DisplayName("returns stats when repositories contain values")
+        void returnsStatsWhenValuesExist() {
+            final Level level1 = new Level(
+                    "Level1",
+                    SWITCH_ID_1,
+                    "",
+                    new WorldLayer(),
+                    new ObjectLayer(),
+                    new ClearCondition()
+            );
+
+            final Level level2 = new Level(
+                    "Level2",
+                    SWITCH_ID_1,
+                    "",
+                    new WorldLayer(),
+                    new ObjectLayer(),
+                    new ClearCondition()
+            );
+
+            Mockito.when(levelRepository.findAllByPublishedTrue())
+                    .thenReturn(List.of(level1, level2));
+
+            Mockito.when(attemptRepository
+                            .countDistinctLevelsByUserIdAndLevelIdIn(
+                                    Mockito.eq(SWITCH_ID_1),
+                                    ArgumentMatchers.anyList()))
+                    .thenReturn(Optional.of(5));
+
+            Mockito.when(attemptRepository
+                            .countDistinctLevelsByUserIdAndCompletedTrueAndLevelIdIn(
+                                    Mockito.eq(SWITCH_ID_1),
+                                    ArgumentMatchers.anyList()))
+                    .thenReturn(Optional.of(3));
+
+            final UserStatsDto result = userService.getUserStats(SWITCH_ID_1);
+
+            Assertions.assertAll(
+                    () -> Assertions.assertEquals(SWITCH_ID_1, result.userId()),
+                    () -> Assertions.assertEquals(5, result.levelsPlayed()),
+                    () -> Assertions.assertEquals(3, result.levelsCompleted())
+            );
+        }
+
+        @Test
+        @DisplayName("returns zero stats when repositories return empty optionals")
+        void returnsZeroStatsWhenEmpty() {
+            Mockito.when(levelRepository.findAllByPublishedTrue())
+                    .thenReturn(List.of());
+
+            Mockito.when(attemptRepository
+                            .countDistinctLevelsByUserIdAndLevelIdIn(
+                                    Mockito.eq(SWITCH_ID_1),
+                                    ArgumentMatchers.anyList()))
+                    .thenReturn(Optional.empty());
+
+            Mockito.when(attemptRepository
+                            .countDistinctLevelsByUserIdAndCompletedTrueAndLevelIdIn(
+                                    Mockito.eq(SWITCH_ID_1),
+                                    ArgumentMatchers.anyList()))
+                    .thenReturn(Optional.empty());
+
+            final UserStatsDto result = userService.getUserStats(SWITCH_ID_1);
+
+            Assertions.assertEquals(0, result.levelsPlayed());
+            Assertions.assertEquals(0, result.levelsCompleted());
         }
     }
 
