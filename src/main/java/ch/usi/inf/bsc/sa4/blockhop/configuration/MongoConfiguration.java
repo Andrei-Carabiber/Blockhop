@@ -71,36 +71,40 @@ public class MongoConfiguration {
         /** Logger used to report malformed entries during deserialization. */
         private static final Logger LOGGER = Logger.getLogger(ObjectLayerReadConverter.class.getName());
 
+        /**
+         * @param source
+         * @return objects
+         */
         @Override
         public ObjectLayer convert(final Document source) {
 
             final Map<Position, PlacedObject> objects = new HashMap<>();
-
-            if (source == null) {
-                return new ObjectLayer(objects);
-            }
-
             final Object objectsRaw = source.get("objects");
-            if (!(objectsRaw instanceof Document objectsDoc)) {
-                return new ObjectLayer(objects);
-            }
 
-            for (final Map.Entry<String, Object> entry : objectsDoc.entrySet()) {
-                if (!(entry.getValue() instanceof Document objDoc)) {
-                    continue;
-                }
-                try {
-                    final Position pos = parsePositionKey(entry.getKey());
-                    final ObjectType type = ObjectType.valueOf(objDoc.getString("type"));
-                    final ObjectType content = ObjectType.valueOf(objDoc.getString("content"));
-                    objects.put(pos, new PlacedObject(type, content));
-                } catch (IllegalArgumentException e) {
-                    if (LOGGER.isLoggable(java.util.logging.Level.WARNING)) {
-                        LOGGER.warning("Skipping malformed ObjectLayer entry '"
-                                + entry.getKey() + "': " + e.getMessage());
+            if(objectsRaw instanceof Document objectsDoc){
+
+                for (final Map.Entry<String, Object> entry : objectsDoc.entrySet()) {
+                    if (!(entry.getValue() instanceof Document objDoc)) {
+                        continue;
+                    }
+                    try {
+                        final Position pos = parsePositionKey(entry.getKey());
+                        final ObjectType type = ObjectType.valueOf(objDoc.getString("type"));
+                        final ObjectType content = ObjectType.valueOf(objDoc.getString("content"));
+                        final PlacedObject placedObject = new PlacedObject(type, content);
+                        objects.put(pos, placedObject);
+                    } catch (IllegalArgumentException e) {
+                        if (LOGGER.isLoggable(java.util.logging.Level.WARNING)) {
+                            LOGGER.warning("Skipping malformed ObjectLayer entry '"
+                                    + entry.getKey() + "': " + e.getMessage());
+                        }
                     }
                 }
+
             }
+
+
+
 
             return new ObjectLayer(objects);
         }
