@@ -58,16 +58,12 @@ public class AttemptService {
 
     /// Marks an attempt as completed and evaluates whether it
     /// satisfies the level's clear condition.
-    /// If the creator successfully completes their own level,
-    /// the level's needsRecompletionBeforePublish
-    /// flag is set to false and the level is persisted.
     ///
     /// @spec.requires nothing
     /// @spec.modifies the attempt with the given id,
-    ///                and possibly level's recompletion flag
+    ///                and level's recompletion flag
     /// @spec.effects sets the attempt as completed, persists it,
-    ///               and updates and persists the level's
-    ///               needsRecompletionBeforePublish flag
+    ///               and updates level's needsRecompletionBeforePublish flag
     ///               if the creator completed it successfully
     /// @param attemptId      the id of the attempt to complete
     /// @param level          the level associated with the attempt
@@ -81,7 +77,6 @@ public class AttemptService {
     /// @throws NoSuchElementException   if the attempt is not found
     /// @throws IllegalArgumentException if the attempt does not belong to
     ///                                  the given level
-    ///
     public Attempt completeAttempt(final String attemptId, final Level level, final LocalDateTime endedAt,final boolean reachedEndGate,
                                     final int coinsCollected, final int snailsKilled, final int slimesKilled, final int boxesBroken) {
         final Attempt attempt = attemptRepository.findById(attemptId)
