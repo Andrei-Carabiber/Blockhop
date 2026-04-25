@@ -3,7 +3,6 @@ import ch.usi.inf.bsc.sa4.blockhop.model.*;
 import ch.usi.inf.bsc.sa4.blockhop.repository.AttemptRepository;
 import ch.usi.inf.bsc.sa4.blockhop.repository.LevelRepository;
 import com.cloudinary.Cloudinary;
-import com.cloudinary.Uploader;
 import com.cloudinary.utils.ObjectUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -20,6 +19,7 @@ import java.util.logging.Logger;
 @Service
 public class LevelService {
 
+    /// logger
     Logger log = Logger.getLogger(LevelService.class.getName());
     /// constant for message when user is not owner
     public static final String USER_NOT_OWNER_MESSAGE = "user is not the owner";

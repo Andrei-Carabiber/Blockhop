@@ -65,14 +65,11 @@ public class UserService {
     /// @return an optional UserProfileDto containing the user's profile information
     ///         empty option if user is not found
     ///
-    public Optional<UserProfileDto> getUserProfile(String switchId) {
-        Optional<User> userOptional = userRepository.findById(switchId);
-        
-        if (userOptional.isEmpty()) {
-            return Optional.empty();
-        }
+    public Optional<UserProfileDto> getUserProfile(final String switchId) {
+        final Optional<User> userOptional = userRepository.findById(switchId);
 
-        return Optional.of(new UserProfileDto(switchId, userOptional.get().getUsername()));
+        return userOptional.map(user -> new UserProfileDto(switchId, user.getUsername()));
+
     }
 
 
@@ -89,26 +86,41 @@ public class UserService {
     ///
     /// @spec.requires switchId must not be null
     /// @spec.modifies nothing
-    /// @spec.effects computes and returns the number of distinct levels played and completed
+    /// @spec.effects computes and returns the number of distinct levels played
+    ///               and completed
     /// @param switchId the Switch authentication ID of the user
     /// @return a UserStatsDto containing levelsPlayed and levelsCompleted
     ///
-    public UserStatsDto getUserStats(String switchId) {
-        List<String> publishedIds = levelRepository.findAllByPublishedTrue()
+    public UserStatsDto getUserStats(final String switchId) {
+        final List<String> publishedIds = levelRepository.findAllByPublishedTrue()
                 .stream().map(Level::getId).collect(Collectors.toList());
-        int levelsPlayed = attemptRepository.countDistinctLevelsByUserIdAndLevelIdIn(switchId, publishedIds).orElse(0);
-        int levelsCompleted = attemptRepository.countDistinctLevelsByUserIdAndCompletedTrueAndLevelIdIn(switchId, publishedIds).orElse(0);
+        final int levelsPlayed = attemptRepository.countDistinctLevelsByUserIdAndLevelIdIn(switchId, publishedIds).orElse(0);
+        final int levelsCompleted = attemptRepository.countDistinctLevelsByUserIdAndCompletedTrueAndLevelIdIn(switchId, publishedIds).orElse(0);
 
         return new UserStatsDto(switchId, levelsPlayed, levelsCompleted);
     }
 
-    public Optional<AuthenticatedUserDto> getAuthenticatedUser(String switchId) {
-        Optional<User> userOptional = userRepository.findById(switchId);
-        
-        if (userOptional.isEmpty()) {
-            return Optional.empty();
-        }
+    /// Returns the authenticated user.
+    ///
+    /// @spec.requires user must exist in the database
+    /// @spec.modifies nothing
+    /// @spec.effects retrieves and returns the user
+    /// @param switchId the Switch authentication ID of the user
+    /// @return an optional UserProfileDto containing the user's profile information
+    ///         empty option if user is not found
+    ///
+    /// Returns gameplay statistics for the given user.
+    ///
+    /// @spec.requires switchId must not be null
+    /// @spec.modifies nothing
+    /// @spec.effects computes and returns the number of distinct levels played
+    ///               and completed
+    /// @param switchId the Switch authentication ID of the user
+    /// @return a AuthenticatedUserDto containing switchID and username
+    public Optional<AuthenticatedUserDto> getAuthenticatedUser(final String switchId) {
+        final Optional<User> userOptional = userRepository.findById(switchId);
 
-        return Optional.of(new AuthenticatedUserDto(switchId, userOptional.get().getUsername()));
+        return userOptional.map(user -> new AuthenticatedUserDto(switchId, user.getUsername()));
+
     }
 }
