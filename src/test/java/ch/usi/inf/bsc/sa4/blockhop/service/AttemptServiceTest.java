@@ -361,14 +361,14 @@ class AttemptServiceTest {
             inProgressCoinsOk.addCollectedCoins(10);
 
             return Stream.of(
-                    Arguments.of(completedCoinsOk, new ClearCondition(ClearConditionType.COLLECT_COINS, 10), true, "completed attempt with enough coins"),
-                    Arguments.of(completedCoinsNotEnough, new ClearCondition(ClearConditionType.COLLECT_COINS, 5), false, "completed attempt with insufficient coins"),
-                    Arguments.of(completedSnailsOk, new ClearCondition(ClearConditionType.KILL_SNAILS, 3), true, "completed attempt with enough snails"),
-                    Arguments.of(completedSlimesOk, new ClearCondition(ClearConditionType.KILL_SLIMES, 4), true, "completed attempt with enough slimes"),
-                    Arguments.of(completedBoxesOk, new ClearCondition(ClearConditionType.BREAK_BOXES, 2), true, "completed attempt with enough broken boxes"),
-                    Arguments.of(completedEnemiesOk, new ClearCondition(ClearConditionType.KILL_ENEMIES, 5), true, "completed attempt with enough total enemies"),
-                    Arguments.of(inProgressCoinsOk, new ClearCondition(ClearConditionType.COLLECT_COINS, 10), false, "in-progress attempt is never successful"),
-                    Arguments.of(new Attempt(USER_ID, LEVEL_ID, true, start, Optional.of(end)), new ClearCondition(ClearConditionType.NONE, 0), true, "completed attempt with NONE condition")
+                    Arguments.of(completedCoinsOk, new ClearCondition(ClearConditionType.COLLECT_COINS, 10), Boolean.TRUE, "completed attempt with enough coins"),
+                    Arguments.of(completedCoinsNotEnough, new ClearCondition(ClearConditionType.COLLECT_COINS, 5), Boolean.FALSE, "completed attempt with insufficient coins"),
+                    Arguments.of(completedSnailsOk, new ClearCondition(ClearConditionType.KILL_SNAILS, 3), Boolean.TRUE, "completed attempt with enough snails"),
+                    Arguments.of(completedSlimesOk, new ClearCondition(ClearConditionType.KILL_SLIMES, 4), Boolean.TRUE, "completed attempt with enough slimes"),
+                    Arguments.of(completedBoxesOk, new ClearCondition(ClearConditionType.BREAK_BOXES, 2), Boolean.TRUE, "completed attempt with enough broken boxes"),
+                    Arguments.of(completedEnemiesOk, new ClearCondition(ClearConditionType.KILL_ENEMIES, 5), Boolean.TRUE, "completed attempt with enough total enemies"),
+                    Arguments.of(inProgressCoinsOk, new ClearCondition(ClearConditionType.COLLECT_COINS, 10), Boolean.FALSE, "in-progress attempt is never successful"),
+                    Arguments.of(new Attempt(USER_ID, LEVEL_ID, true, start, Optional.of(end)), new ClearCondition(ClearConditionType.NONE, 0), Boolean.TRUE, "completed attempt with NONE condition")
             );
         }
 
@@ -418,17 +418,17 @@ class AttemptServiceTest {
             enemiesNotEnough.addKilledSlimes(1);
 
             return Stream.of(
-                    Arguments.of(new Attempt(USER_ID, LEVEL_ID, start), new ClearCondition(ClearConditionType.NONE, 0), true, "NONE condition always matches"),
-                    Arguments.of(coinsEnough, new ClearCondition(ClearConditionType.COLLECT_COINS, 5), true, "enough coins"),
-                    Arguments.of(coinsNotEnough, new ClearCondition(ClearConditionType.COLLECT_COINS, 5), false, "not enough coins"),
-                    Arguments.of(snailsEnough, new ClearCondition(ClearConditionType.KILL_SNAILS, 3), true, "enough snails"),
-                    Arguments.of(new Attempt(USER_ID, LEVEL_ID, start), new ClearCondition(ClearConditionType.KILL_SNAILS, 1), false, "no snails killed"),
-                    Arguments.of(slimesEnough, new ClearCondition(ClearConditionType.KILL_SLIMES, 4), true, "enough slimes"),
-                    Arguments.of(new Attempt(USER_ID, LEVEL_ID, start), new ClearCondition(ClearConditionType.KILL_SLIMES, 1), false, "no slimes killed"),
-                    Arguments.of(boxesEnough, new ClearCondition(ClearConditionType.BREAK_BOXES, 2), true, "enough boxes broken"),
-                    Arguments.of(new Attempt(USER_ID, LEVEL_ID, start), new ClearCondition(ClearConditionType.BREAK_BOXES, 1), false, "no boxes broken"),
-                    Arguments.of(enemiesEnough, new ClearCondition(ClearConditionType.KILL_ENEMIES, 5), true, "enough total enemies"),
-                    Arguments.of(enemiesNotEnough, new ClearCondition(ClearConditionType.KILL_ENEMIES, 3), false, "not enough total enemies")
+                    Arguments.of(new Attempt(USER_ID, LEVEL_ID, start), new ClearCondition(ClearConditionType.NONE, 0), Boolean.TRUE, "NONE condition always matches"),
+                    Arguments.of(coinsEnough, new ClearCondition(ClearConditionType.COLLECT_COINS, 5), Boolean.TRUE, "enough coins"),
+                    Arguments.of(coinsNotEnough, new ClearCondition(ClearConditionType.COLLECT_COINS, 5), Boolean.FALSE, "not enough coins"),
+                    Arguments.of(snailsEnough, new ClearCondition(ClearConditionType.KILL_SNAILS, 3), Boolean.TRUE, "enough snails"),
+                    Arguments.of(new Attempt(USER_ID, LEVEL_ID, start), new ClearCondition(ClearConditionType.KILL_SNAILS, 1), Boolean.FALSE, "no snails killed"),
+                    Arguments.of(slimesEnough, new ClearCondition(ClearConditionType.KILL_SLIMES, 4), Boolean.TRUE, "enough slimes"),
+                    Arguments.of(new Attempt(USER_ID, LEVEL_ID, start), new ClearCondition(ClearConditionType.KILL_SLIMES, 1), Boolean.FALSE, "no slimes killed"),
+                    Arguments.of(boxesEnough, new ClearCondition(ClearConditionType.BREAK_BOXES, 2), Boolean.TRUE, "enough boxes broken"),
+                    Arguments.of(new Attempt(USER_ID, LEVEL_ID, start), new ClearCondition(ClearConditionType.BREAK_BOXES, 1), Boolean.FALSE, "no boxes broken"),
+                    Arguments.of(enemiesEnough, new ClearCondition(ClearConditionType.KILL_ENEMIES, 5), Boolean.TRUE, "enough total enemies"),
+                    Arguments.of(enemiesNotEnough, new ClearCondition(ClearConditionType.KILL_ENEMIES, 3), Boolean.FALSE, "not enough total enemies")
             );
         }
 

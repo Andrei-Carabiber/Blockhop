@@ -70,11 +70,11 @@ class ObjectLayerServiceTest {
          */
         private static Stream<Arguments> objectLayerValidateCoordinatesTestProvider() {
             return Stream.of(
-                    Arguments.of(new Position(0, 0), true),
-                    Arguments.of(new Position(255, 13), true),
-                    Arguments.of(new Position(256, 0), false),
-                    Arguments.of(new Position(0, 14), false),
-                    Arguments.of(new Position(256, 14), false)
+                    Arguments.of(new Position(0, 0), Boolean.TRUE),
+                    Arguments.of(new Position(255, 13), Boolean.TRUE),
+                    Arguments.of(new Position(256, 0), Boolean.FALSE),
+                    Arguments.of(new Position(0, 14), Boolean.FALSE),
+                    Arguments.of(new Position(256, 14), Boolean.FALSE)
             );
         }
 
@@ -103,7 +103,7 @@ class ObjectLayerServiceTest {
                             )),
                             1,
                             1,
-                            true
+                            Boolean.TRUE
                     ),
                     Arguments.of(
                             new ObjectLayer(Map.of(
@@ -112,13 +112,13 @@ class ObjectLayerServiceTest {
                             )),
                             3,
                             3,
-                            false
+                            Boolean.FALSE
                     ),
                     Arguments.of(
                             new ObjectLayer(Map.of()),
                             0,
                             0,
-                            false
+                            Boolean.FALSE
                     )
             );
         }

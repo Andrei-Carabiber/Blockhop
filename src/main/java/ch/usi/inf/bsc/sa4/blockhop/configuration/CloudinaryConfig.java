@@ -56,7 +56,7 @@ public class CloudinaryConfig {
                 "cloud_name", cloudName,
                 "api_key", apiKey,
                 "api_secret", apiSecret,
-                "secure", true
+                "secure", Boolean.TRUE
         );
 
         return new Cloudinary(config);

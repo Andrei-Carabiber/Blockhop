@@ -326,7 +326,10 @@ class AttemptTest { /* default */
         void consistentHashCode() {
             final Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
 
-            Assertions.assertEquals(attempt.hashCode(), attempt.hashCode());
+            final int firstCall = attempt.hashCode();
+            final int secondCall = attempt.hashCode();
+
+            Assertions.assertEquals(firstCall, secondCall);
         }
 
         @Test
