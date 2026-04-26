@@ -13,11 +13,22 @@ import org.springframework.data.mongodb.core.convert.MongoCustomConversions;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.Assertions;
 
+/**
+ * Tests for the MongoConfiguration file
+ */
 @DisplayName("In MongoConfiguration")
 class MongoConfigurationTest {
 
+    public static final String OBJECTS = "objects";
+    public static final String KEY_1_2 = "1,2";
+    public static final String TYPE = "type";
+    public static final String CONTENT = "content";
+
+    /**
+     * Test class for convertions bean
+     */
     @Nested
     @DisplayName("when creating Mongo custom conversions")
     class WhenCreatingConversions {
@@ -29,10 +40,14 @@ class MongoConfigurationTest {
 
             final MongoCustomConversions result = config.mongoCustomConversions();
 
-            assertNotNull(result);
+            Assertions.assertNotNull(result);
         }
     }
 
+
+    /**
+     * Test class for ObjectLayer to Document conversion
+     */
     @Nested
     @DisplayName("when writing an ObjectLayer")
     class WhenWritingObjectLayer {
@@ -47,9 +62,9 @@ class MongoConfigurationTest {
 
             final Document result = converter.convert(layer);
 
-            assertNotNull(result);
-            assertTrue(result.containsKey("objects"));
-            assertTrue(((Document) result.get("objects")).isEmpty());
+            Assertions.assertNotNull(result);
+            Assertions.assertTrue(result.containsKey(OBJECTS));
+            Assertions.assertTrue(((Document) result.get(OBJECTS)).isEmpty());
         }
 
         @Test
@@ -69,19 +84,23 @@ class MongoConfigurationTest {
             final Document result = converter.convert(layer);
 
             assert result != null;
-            assertNotNull(result);
-            assertNotNull(result.get("objects"));
-            final Document objects = (Document) result.get("objects");
-            assertNotNull(objects.get("1,2"));
-            final Document stored = (Document) objects.get("1,2");
-            assertAll(
-                    () -> assertEquals("BOX", stored.getString("type")),
-                    () -> assertEquals("COIN_GOLD", stored.getString("content"))
+            Assertions.assertNotNull(result);
+            Assertions.assertNotNull(result.get(OBJECTS));
+            final Document objects = (Document) result.get(OBJECTS);
+            Assertions.assertNotNull(objects.get(KEY_1_2));
+            final Document stored = (Document) objects.get(KEY_1_2);
+            Assertions.assertAll(
+                    () -> Assertions.assertEquals("BOX", stored.getString(TYPE)),
+                    () -> Assertions.assertEquals("COIN_GOLD", stored.getString(CONTENT))
             );
-            
+
         }
     }
 
+
+    /**
+     * Test class for Document to ObjectLayer conversion
+     */
     @Nested
     @DisplayName("when reading an ObjectLayer")
     class WhenReadingObjectLayer {
@@ -90,21 +109,21 @@ class MongoConfigurationTest {
         @DisplayName("it should convert valid document into ObjectLayer")
         void itShouldReadValidDocument() {
             final Document inner = new Document()
-                    .append("type", "BOX")
-                    .append("content", "COIN_SILVER");
+                    .append(TYPE, "BOX")
+                    .append(CONTENT, "COIN_SILVER");
 
             final Document source = new Document(
-                    "objects",
+                    OBJECTS,
                     new Document("3,4", inner)
             );
 
-            MongoConfiguration.ObjectLayerReadConverter converter =
+            final MongoConfiguration.ObjectLayerReadConverter converter =
                     new MongoConfiguration.ObjectLayerReadConverter();
 
             final ObjectLayer result = converter.convert(source);
 
             assert result != null;
-            assertEquals(
+            Assertions.assertEquals(
                     new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER),
                     result.getObjectAt(new Position(3, 4))
             );
@@ -114,11 +133,11 @@ class MongoConfigurationTest {
         @DisplayName("it should read Position toString format keys")
         void itShouldReadPositionStringFormat() {
             final Document inner = new Document()
-                    .append("type", "BOX")
-                    .append("content", "COIN_BRONZE");
+                    .append(TYPE, "BOX")
+                    .append(CONTENT, "COIN_BRONZE");
 
             final Document source = new Document(
-                    "objects",
+                    OBJECTS,
                     new Document("Position{x=5, y=6}", inner)
             );
 
@@ -128,7 +147,7 @@ class MongoConfigurationTest {
             final ObjectLayer result = converter.convert(source);
 
             assert result != null;
-            assertEquals(
+            Assertions.assertEquals(
                     new PlacedObject(ObjectType.BOX, ObjectType.COIN_BRONZE),
                     result.getObjectAt(new Position(5, 6))
             );
@@ -145,15 +164,15 @@ class MongoConfigurationTest {
             final ObjectLayer result = converter.convert(source);
 
             assert result != null;
-            assertTrue(result.getObjects().isEmpty());
+            Assertions.assertTrue(result.getObjects().isEmpty());
         }
 
         @Test
         @DisplayName("it should skip entries whose value is not a document")
         void itShouldSkipNonDocumentEntries() {
             final Document source = new Document(
-                    "objects",
-                    new Document("1,2", "invalid")
+                    OBJECTS,
+                    new Document(KEY_1_2, "invalid")
             );
 
             final MongoConfiguration.ObjectLayerReadConverter converter =
@@ -162,19 +181,19 @@ class MongoConfigurationTest {
             final ObjectLayer result = converter.convert(source);
 
             assert result != null;
-            assertTrue(result.getObjects().isEmpty());
+            Assertions.assertTrue(result.getObjects().isEmpty());
         }
 
         @Test
         @DisplayName("it should skip malformed entries")
         void itShouldSkipMalformedEntries() {
             final Document inner = new Document()
-                    .append("type", "INVALID")
-                    .append("content", "NONE");
+                    .append(TYPE, "INVALID")
+                    .append(CONTENT, "NONE");
 
             final Document source = new Document(
-                    "objects",
-                    new Document("1,2", inner)
+                    OBJECTS,
+                    new Document(KEY_1_2, inner)
             );
 
             final MongoConfiguration.ObjectLayerReadConverter converter =
@@ -183,7 +202,7 @@ class MongoConfigurationTest {
             final ObjectLayer result = converter.convert(source);
 
             assert result != null;
-            assertTrue(result.getObjects().isEmpty());
+            Assertions.assertTrue(result.getObjects().isEmpty());
         }
     }
 }
