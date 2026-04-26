@@ -36,6 +36,10 @@ import org.springframework.web.server.ServerErrorException;
 class LevelServiceTest {
 
     /**
+     * constant for condition
+     */
+    public static final String KILL_ENEMIES = "KILL_ENEMIES";
+    /**
      * The LevelService instance.
      */
     @Autowired
@@ -189,7 +193,7 @@ class LevelServiceTest {
             final Level levelToSave = new Level("Title", "User1", DESCRIPTION, worldLayer, objectLayer, new ClearCondition(ClearConditionType.KILL_ENEMIES, 1));
             Mockito.when(levelRepository.save(ArgumentMatchers.any(Level.class))).thenReturn(levelToSave);
 
-            final Level created = levelService.createLevel("User1", worldLayer, objectLayer, new CreateLevelDto("User1", "Title", DESCRIPTION, new ClearConditionDto("KILL_ENEMIES", 1)));
+            final Level created = levelService.createLevel("User1", worldLayer, objectLayer, new CreateLevelDto("User1", "Title", DESCRIPTION, new ClearConditionDto(KILL_ENEMIES, 1)));
             Mockito.verify(levelRepository).save(ArgumentMatchers.any(Level.class));
             Assertions.assertEquals(levelToSave, created);
         }
@@ -206,7 +210,7 @@ class LevelServiceTest {
         @DisplayName("It should return the level when called without worldLayer and ObjectLayer")
         void itShouldReturnTheLevelWhenCalledWithoutWorldLayerAndObjectLayer() {
             Mockito.when(levelRepository.save(ArgumentMatchers.any(Level.class))).thenAnswer(invocation -> invocation.getArgument(0));
-            final Level level = levelService.createLevel("User1", new CreateLevelDto("User1", "Title", DESCRIPTION, new ClearConditionDto("KILL_ENEMIES", 1)));
+            final Level level = levelService.createLevel("User1", new CreateLevelDto("User1", "Title", DESCRIPTION, new ClearConditionDto(KILL_ENEMIES, 1)));
             Mockito.verify(levelRepository).save(ArgumentMatchers.any(Level.class));
             Assertions.assertEquals(level, new Level("Title", "User1", DESCRIPTION, new WorldLayer(), new ObjectLayer(), new ClearCondition(ClearConditionType.KILL_ENEMIES, 1)));
         }
@@ -283,7 +287,7 @@ class LevelServiceTest {
                     new UpdateLevelPropertiesDto(
                             "Title",
                             DESCRIPTION,
-                            new ClearConditionDto("KILL_ENEMIES", 1)
+                            new ClearConditionDto(KILL_ENEMIES, 1)
                     )
             );
 
@@ -354,7 +358,7 @@ class LevelServiceTest {
 
             Mockito.when(levelRepository.save(ArgumentMatchers.any(Level.class))).thenReturn(sampleLevel);
 
-            final Level updated = levelService.updateLevelProperties(id, userId, new UpdateLevelPropertiesDto(newTitle,newDescription, new ClearConditionDto("KILL_ENEMIES", 1)));
+            final Level updated = levelService.updateLevelProperties(id, userId, new UpdateLevelPropertiesDto(newTitle,newDescription, new ClearConditionDto(KILL_ENEMIES, 1)));
 
             Assertions.assertAll(
                 () -> Assertions.assertEquals(updated, sampleLevel),
@@ -506,7 +510,7 @@ class LevelServiceTest {
         @Test
         @DisplayName("it should use lastPublishedAt as stats start date when present")
         void itShouldUseLastPublishedAtWhenPresent() {
-            LocalDateTime publishedAt = LocalDateTime.now().minusDays(1);
+            final LocalDateTime publishedAt = LocalDateTime.now().minusDays(1);
             sampleLevel.setLastPublishedAt(publishedAt);
 
             ReflectionTestUtils.setField(sampleLevel, "id", "1");
@@ -862,6 +866,9 @@ class LevelServiceTest {
     @DisplayName("When uploading a thumbnail")
     class WhenUploadingThumbnail{
 
+        /**
+         * constant for abc literal
+         */
         public static final String ABC = "abc";
 
         @Test
