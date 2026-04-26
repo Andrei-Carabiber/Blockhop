@@ -19,6 +19,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 
 import org.junit.jupiter.api.Assertions;
 import org.mockito.ArgumentMatchers;
@@ -734,6 +735,8 @@ class LevelServiceTest {
     @DisplayName("When uploading a thumbnail")
     class WhenUploadingThumbnail{
 
+        public static final String ABC = "abc";
+
         @Test
         @DisplayName("it should upload a thumbnail when owner uploads to unpublished level")
         void uploadThumbnailWorks() throws Exception {
@@ -745,7 +748,7 @@ class LevelServiceTest {
             Mockito.when(levelRepository.findById(sampleLevel.getId()))
                     .thenReturn(Optional.of(sampleLevel));
 
-            Map<String,Object> result = new HashMap<>();
+            final Map<String,Object> result = new ConcurrentHashMap<>();
             result.put("public_id", "abc123");
             result.put("secure_url", "http://img.com/x.jpg");
 
@@ -754,21 +757,24 @@ class LevelServiceTest {
                             ArgumentMatchers.anyMap()))
                     .thenReturn(result);
 
-            MultipartFile file = Mockito.mock(MultipartFile.class);
+            final MultipartFile file = Mockito.mock(MultipartFile.class);
             Mockito.when(file.getBytes()).thenReturn(new byte[]{1,2});
 
             levelService.uploadThumbnail(sampleLevel.getId(),
                     sampleLevel.getCreatorSwitchId(),
                     file);
 
-            Assertions.assertEquals("abc123", sampleLevel.getThumbnailPublicId());
-            Assertions.assertEquals("http://img.com/x.jpg", sampleLevel.getThumbnailUrl());
+            Assertions.assertAll(
+                () -> Assertions.assertEquals("abc123", sampleLevel.getThumbnailPublicId()),
+                () -> Assertions.assertEquals("http://img.com/x.jpg", sampleLevel.getThumbnailUrl())
+            );
+
         }
 
         @Test
         @DisplayName("should delete old thumbnail when uploading new one")
         void uploadThumbnailDeletesOldOne() throws Exception {
-            Uploader uploader = Mockito.mock(Uploader.class);
+            final Uploader uploader = Mockito.mock(Uploader.class);
             Mockito.when(cloudinary.uploader()).thenReturn(uploader);
 
             sampleLevel.setThumbnailPublicId("old");
@@ -777,7 +783,7 @@ class LevelServiceTest {
             Mockito.when(levelRepository.findById(sampleLevel.getId()))
                     .thenReturn(Optional.of(sampleLevel));
 
-            Map<String,Object> result = new HashMap<>();
+            final Map<String,Object> result = new ConcurrentHashMap<>();
             result.put("public_id", "new");
             result.put("secure_url", "newurl");
 
@@ -786,7 +792,7 @@ class LevelServiceTest {
                             ArgumentMatchers.anyMap()))
                     .thenReturn(result);
 
-            MultipartFile file = Mockito.mock(MultipartFile.class);
+            final MultipartFile file = Mockito.mock(MultipartFile.class);
             Mockito.when(file.getBytes()).thenReturn(new byte[]{1});
 
             levelService.uploadThumbnail(sampleLevel.getId(),
@@ -801,13 +807,13 @@ class LevelServiceTest {
         @Test
         @DisplayName("it should throw ServerErrorException when Cloudinary upload fails")
         void uploadThumbnailThrowsServerError() throws Exception {
-            Uploader uploader = Mockito.mock(Uploader.class);
+            final Uploader uploader = Mockito.mock(Uploader.class);
             Mockito.when(cloudinary.uploader()).thenReturn(uploader);
 
             Mockito.when(levelRepository.findById(sampleLevel.getId()))
                     .thenReturn(Optional.of(sampleLevel));
 
-            MultipartFile file = Mockito.mock(MultipartFile.class);
+            final MultipartFile file = Mockito.mock(MultipartFile.class);
             Mockito.when(file.getBytes()).thenThrow(new RuntimeException());
 
             Assertions.assertThrows(ServerErrorException.class, () ->
@@ -820,11 +826,11 @@ class LevelServiceTest {
         @Test
         @DisplayName("should delete thumbnail when unpublishing")
         void unpublishDeletesThumbnail() throws Exception {
-            Uploader uploader = Mockito.mock(Uploader.class);
+            final Uploader uploader = Mockito.mock(Uploader.class);
             Mockito.when(cloudinary.uploader()).thenReturn(uploader);
 
             sampleLevel.setPublished(true);
-            sampleLevel.setThumbnailPublicId("abc");
+            sampleLevel.setThumbnailPublicId(ABC);
             sampleLevel.setThumbnailUrl("url");
 
             Mockito.when(levelRepository.findById(sampleLevel.getId()))
@@ -835,7 +841,7 @@ class LevelServiceTest {
                     sampleLevel.getCreatorSwitchId());
 
             Mockito.verify(uploader).destroy(
-                    Mockito.eq("abc"),
+                    Mockito.eq(ABC),
                     ArgumentMatchers.anyMap());
 
             Assertions.assertEquals("", sampleLevel.getThumbnailPublicId());
@@ -845,18 +851,18 @@ class LevelServiceTest {
         @Test
         @DisplayName("it should throw ServerErrorException when thumbnail deletion fails during unpublish")
         void unpublishThumbnailDeleteFails() throws Exception {
-            Uploader uploader = Mockito.mock(Uploader.class);
+            final Uploader uploader = Mockito.mock(Uploader.class);
             Mockito.when(cloudinary.uploader()).thenReturn(uploader);
 
             sampleLevel.setPublished(true);
-            sampleLevel.setThumbnailPublicId("abc");
+            sampleLevel.setThumbnailPublicId(ABC);
 
             Mockito.when(levelRepository.findById(sampleLevel.getId()))
                     .thenReturn(Optional.of(sampleLevel));
 
             Mockito.doThrow(new RuntimeException())
                     .when(uploader)
-                    .destroy(Mockito.eq("abc"), ArgumentMatchers.anyMap());
+                    .destroy(Mockito.eq(ABC), ArgumentMatchers.anyMap());
 
             Assertions.assertThrows(ServerErrorException.class, () ->
                     levelService.unpublishLevel(
