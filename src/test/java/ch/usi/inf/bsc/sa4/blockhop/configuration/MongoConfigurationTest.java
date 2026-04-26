@@ -8,40 +8,56 @@ import org.bson.Document;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.mongodb.core.convert.MongoCustomConversions;
 
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 import org.junit.jupiter.api.Assertions;
+import org.springframework.test.context.ContextConfiguration;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 /**
  * Tests for the MongoConfiguration file
  */
+/// for issue add tests to this class, load small context
+@ContextConfiguration(classes = MongoConfiguration.class)
+@ExtendWith(SpringExtension.class)
 @DisplayName("In MongoConfiguration")
 class MongoConfigurationTest {
 
+    /**
+     * constant for objects literal
+     */
     public static final String OBJECTS = "objects";
+    /**
+     * constant for 1,2 literal
+     */
     public static final String KEY_1_2 = "1,2";
+    /**
+     * constant for type literal
+     */
     public static final String TYPE = "type";
+    /**
+     * constant for content literal
+     */
     public static final String CONTENT = "content";
 
+
     /**
-     * Test class for convertions bean
+     * field for conversions
      */
-    @Nested
-    @DisplayName("when creating Mongo custom conversions")
-    class WhenCreatingConversions {
+    @Autowired
+    private MongoCustomConversions conversions;
 
-        @Test
-        @DisplayName("it should return a non-null conversions bean")
-        void itShouldReturnConversionsBean() {
-            final MongoConfiguration config = new MongoConfiguration();
-
-            final MongoCustomConversions result = config.mongoCustomConversions();
-
-            Assertions.assertNotNull(result);
-        }
+    /**
+     * Test converstions bean
+     */
+    @Test
+    void shouldLoadBean() {
+        Assertions.assertNotNull(conversions);
     }
 
 
@@ -62,9 +78,14 @@ class MongoConfigurationTest {
 
             final Document result = converter.convert(layer);
 
-            Assertions.assertNotNull(result);
+
+
+            assert result != null;
+            Assertions.assertNotNull(result.get(OBJECTS));
             Assertions.assertTrue(result.containsKey(OBJECTS));
             Assertions.assertTrue(((Document) result.get(OBJECTS)).isEmpty());
+
+
         }
 
         @Test
