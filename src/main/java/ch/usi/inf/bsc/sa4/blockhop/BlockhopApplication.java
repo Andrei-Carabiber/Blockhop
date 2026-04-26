@@ -7,7 +7,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
  * Entry point for the Blockhop Spring Boot application.
  */
 @SpringBootApplication
-public class BlockhopApplication {
+public final class BlockhopApplication {
 
     private BlockhopApplication() {
         // prevent instantiation
