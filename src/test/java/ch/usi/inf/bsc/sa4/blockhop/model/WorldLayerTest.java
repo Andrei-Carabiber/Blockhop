@@ -158,12 +158,6 @@ class WorldLayerTest { /* default */
     @Nested
     @DisplayName("equals()")
     class EqualsTest { /* default */
-        int[][] tiles;
-
-        @BeforeEach
-        void setUp() {
-            tiles = new int[worldLayer.getHeight()][worldLayer.getWidth()];
-        }
 
         @Test
         @DisplayName("returns true when comparing object to itself")
@@ -176,14 +170,11 @@ class WorldLayerTest { /* default */
         @Test
         @DisplayName("returns true when tile grids are identical")
         void equalsSameTiles() {
-            final int row = 2;
-            final int col = 4;
-            final int value = 9;
+            final WorldLayer firstLayer = new WorldLayer();
+            final WorldLayer secondLayer = new WorldLayer();
 
-            tiles[row][col] = value;
-
-            final WorldLayer firstLayer = WorldLayer.fromTiles(tiles);
-            final WorldLayer secondLayer = WorldLayer.fromTiles(tiles);
+            firstLayer.setTile(4, 2, 9);
+            secondLayer.setTile(4, 2, 9);
 
             Assertions.assertEquals(firstLayer, secondLayer);
         }
@@ -191,19 +182,11 @@ class WorldLayerTest { /* default */
         @Test
         @DisplayName("returns false when tile grids differ")
         void equalsDifferentTiles() {
-            final int row = 1;
-            final int col = 1;
-            final int firstValue = 2;
-            final int secondValue = 6;
+            final WorldLayer firstLayer = new WorldLayer();
+            final WorldLayer secondLayer = new WorldLayer();
 
-            final int[][] tiles1 = new int[worldLayer.getHeight()][worldLayer.getWidth()];
-            final int[][] tiles2 = new int[worldLayer.getHeight()][worldLayer.getWidth()];
-
-            tiles1[row][col] = firstValue;
-            tiles2[row][col] = secondValue;
-
-            final WorldLayer firstLayer = WorldLayer.fromTiles(tiles1);
-            final WorldLayer secondLayer = WorldLayer.fromTiles(tiles2);
+            firstLayer.setTile(1, 1, 2);
+            secondLayer.setTile(1, 1, 6);
 
             Assertions.assertNotEquals(firstLayer, secondLayer);
         }
@@ -297,15 +280,11 @@ class WorldLayerTest { /* default */
         @Test
         @DisplayName("equal objects must have same hashcode")
         void sameTilesSameHashCode() {
-            final int row = 4;
-            final int col = 10;
-            final int value = 3;
+            final WorldLayer first = new WorldLayer();
+            final WorldLayer second = new WorldLayer();
 
-            final int[][] tiles = new int[worldLayer.getHeight()][worldLayer.getWidth()];
-            tiles[row][col] = value;
-
-            final WorldLayer first = WorldLayer.fromTiles(tiles);
-            final WorldLayer second = WorldLayer.fromTiles(tiles);
+            first.setTile(10, 4, 3);
+            second.setTile(10, 4, 3);
 
             Assertions.assertEquals(first.hashCode(), second.hashCode());
         }

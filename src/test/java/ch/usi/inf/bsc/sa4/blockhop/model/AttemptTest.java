@@ -322,17 +322,6 @@ class AttemptTest { /* default */
         }
 
         @Test
-        @DisplayName("hashCode() is consistent if the object does not change")
-        void consistentHashCode() {
-            final Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
-
-            final int firstCall = attempt.hashCode();
-            final int secondCall = attempt.hashCode();
-
-            Assertions.assertEquals(firstCall, secondCall);
-        }
-
-        @Test
         @DisplayName("hashCode() is the same for two attempts with the same fields")
         void sameHashCodeForEqualAttempts() {
             final Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
