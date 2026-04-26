@@ -1,16 +1,11 @@
 package ch.usi.inf.bsc.sa4.blockhop.controller;
 
 import ch.usi.inf.bsc.sa4.blockhop.configuration.SecurityConfiguration;
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.CompleteAttemptDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.UserStatsDto;
-import ch.usi.inf.bsc.sa4.blockhop.model.Attempt;
-import ch.usi.inf.bsc.sa4.blockhop.model.ClearCondition;
-import ch.usi.inf.bsc.sa4.blockhop.model.Level;
-import ch.usi.inf.bsc.sa4.blockhop.model.ObjectLayer;
-import ch.usi.inf.bsc.sa4.blockhop.model.WorldLayer;
-import ch.usi.inf.bsc.sa4.blockhop.service.AttemptService;
-import ch.usi.inf.bsc.sa4.blockhop.service.LevelService;
-import ch.usi.inf.bsc.sa4.blockhop.service.UserService;
+import ch.usi.inf.bsc.sa4.blockhop.model.*;
 
+import ch.usi.inf.bsc.sa4.blockhop.service.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -163,9 +158,9 @@ class AttemptControllerTest {
     @DisplayName("Complete Attempt - POST /attempts/{id}/complete - Success (200 OK)")
     @WithMockUser(USER_ID)
     void testCompleteAttemptSuccess() throws Exception {
+
         when(levelService.getLevelById(LEVEL_ID)).thenReturn(mockLevel);
-        when(attemptService.completeAttempt(eq(ATTEMPT_ID), any(Level.class), any(LocalDateTime.class),
-                anyBoolean(), anyInt(), anyInt(), anyInt(), anyInt()))
+        when(attemptService.completeAttempt(eq(ATTEMPT_ID), any(Level.class), any(CompleteAttemptDto.class)))
                 .thenReturn(completedAttempt);
 
         final String body = createCompletionBody(LEVEL_ID, START_TIME.plusMinutes(5).toString(), true);
@@ -197,9 +192,9 @@ class AttemptControllerTest {
     @DisplayName("POST /attempts/{id}/complete - Fails with Invalid Attempt Data (400 Bad Request)")
     @WithMockUser(USER_ID)
     void testCompleteAttemptFailsValidation() throws Exception {
+
         when(levelService.getLevelById(LEVEL_ID)).thenReturn(mockLevel);
-        when(attemptService.completeAttempt(anyString(), any(Level.class), any(LocalDateTime.class), anyBoolean(),
-                anyInt(), anyInt(), anyInt(), anyInt()))
+        when(attemptService.completeAttempt(anyString(), any(Level.class), any(CompleteAttemptDto.class)))
                 .thenThrow(new IllegalArgumentException("Attempt does not belong to this level"));
 
         final String body = createCompletionBody(LEVEL_ID, START_TIME.plusMinutes(5).toString(), false);
@@ -246,8 +241,7 @@ class AttemptControllerTest {
         final Attempt failedAttempt = new Attempt(USER_ID, LEVEL_ID, START_TIME);
 
         when(levelService.getLevelById(LEVEL_ID)).thenReturn(mockLevel);
-        when(attemptService.completeAttempt(eq(ATTEMPT_ID), any(Level.class), any(LocalDateTime.class),
-                anyBoolean(), anyInt(), anyInt(), anyInt(), anyInt()))
+        when(attemptService.completeAttempt(eq(ATTEMPT_ID), any(Level.class), any(CompleteAttemptDto.class)))
                 .thenReturn(failedAttempt);
         when(attemptService.isSuccessful(failedAttempt)).thenReturn(Boolean.FALSE);
 
@@ -267,8 +261,7 @@ class AttemptControllerTest {
         final Attempt failedAttempt = new Attempt(USER_ID, LEVEL_ID, START_TIME);
 
         when(levelService.getLevelById(LEVEL_ID)).thenReturn(mockLevel);
-        when(attemptService.completeAttempt(eq(ATTEMPT_ID), any(Level.class), any(LocalDateTime.class),
-                anyBoolean(), anyInt(), anyInt(), anyInt(), anyInt()))
+        when(attemptService.completeAttempt(eq(ATTEMPT_ID), any(Level.class), any(CompleteAttemptDto.class)))
                 .thenReturn(failedAttempt);
 
         mockMvc.perform(post(COMPLETE_URL, ATTEMPT_ID)

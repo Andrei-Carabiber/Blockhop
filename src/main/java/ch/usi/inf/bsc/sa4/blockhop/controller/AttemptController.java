@@ -106,8 +106,7 @@ public class AttemptController {
         final OAuth2AuthenticationToken authentication) {
 
         final Level level = levelService.getLevelById(dto.levelId());
-        final Attempt completedAttempt = attemptService.completeAttempt(levelId, level, dto.endedAt(),
-                dto.reachedEndGate(), dto.coinsCollected(), dto.snailsKilled(), dto.slimesKilled(), dto.boxesBroken());
+        final Attempt completedAttempt = attemptService.completeAttempt(levelId, level, dto);
 
         return ResponseEntity.ok(toDto(completedAttempt, dto.reachedEndGate()));
     }

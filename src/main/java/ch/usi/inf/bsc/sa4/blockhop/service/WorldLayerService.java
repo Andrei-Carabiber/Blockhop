@@ -14,20 +14,36 @@ import java.util.Optional;
 import java.util.Set;
 
 
+/// Service responsible for managing operations on WorldLayer objects
+/// associated with Levels, including retrieval, updates, and validation.
 @Service
 public class WorldLayerService {
 
+    /// Width of the world layer grid.
     private static final int MAP_WIDTH = WorldLayer.WIDTH;
+
+    /// Height of the world layer grid.
     private static final int MAP_HEIGHT = WorldLayer.HEIGHT;
+
+    /// Set of valid ground tile GIDs allowed in the world layer.
     public static final Set<Integer> GROUND_GIDS = Set.of(
             1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,
             21,22,23,24,26,28,31,33,38,39,43,48,49,51,52,53,58,59,
             61,62
     );
+
+    /// Repository used to access and persist Level entities.
     private final LevelRepository levelRepository;
 
+    /// Error message constant for when a level is not found in the repository.
+    private static final String ERR_LEVEL_NOT_FOUND = "Level not found";
+
+
+    /// Constructs the service with the given level repository.
+    ///
+    /// @param levelRepository repository used to access levels
     @Autowired
-    public WorldLayerService(LevelRepository levelRepository) {
+    public WorldLayerService(final LevelRepository levelRepository) {
         this.levelRepository = levelRepository;
     }
 
@@ -72,10 +88,12 @@ public class WorldLayerService {
     ///       - the requesting user must be the creator of the level
     ///       - the provided position must be within valid bounds
     ///       - the gid must correspond to a valid ground tile
-    /// @spec.effects saves the new level and changes the worldLayer object related to that level
-    /// @return the updated {@link WorldLayer}
+    /// @spec.effects saves the new level and changes the worldLayer object
+    /// related to that level
+    /// @return the updated WorldLayer
     /// @throws NoSuchElementException if the level does not exist
-    /// @throws IllegalArgumentException if the position is invalid or if the gid is not a valid ground tile
+    /// @throws IllegalArgumentException if the position is invalid or if the
+    ///         gid is not a valid ground tile
     /// @throws SecurityException if the user is not the owner of the level
     /// @throws IllegalStateException if the level is already published
     public WorldLayer updateWorldLayerTileForLevel(
@@ -85,26 +103,26 @@ public class WorldLayerService {
             final int gid
     ){
 
-        Optional<Level> levelopt = levelRepository.findById(levelID);
+        final Optional<Level> levelopt = levelRepository.findById(levelID);
 
-        Level level = levelopt.orElseThrow(() -> new NoSuchElementException("Level not found"));
+        final Level level = levelopt.orElseThrow(() -> new NoSuchElementException(ERR_LEVEL_NOT_FOUND));
         if (level.isPublished()){
             throw new IllegalStateException("Level already published");
         }
-        else if (!level.getCreatorSwitchId().equals(userID)) {
+        if (!level.getCreatorSwitchId().equals(userID)) {
             throw new SecurityException("Level not owned by user");
         }
         if(!validateCoordinates(pos)){
-          throw new IllegalArgumentException("Invalid coordinates");
+          throw new IllegalArgumentException("Position " + pos + " is outside the map boundaries.");
         }
         if (!GROUND_GIDS.contains(gid)) {
             throw new IllegalArgumentException("Only ground tiles allowed in world layer");
         }
 
         level.setNeedsRecompletionBeforePublish(true);
-        WorldLayer worldLayer = level.getWorldLayer();
+        final WorldLayer worldLayer = level.getWorldLayer();
 
-        level.setWorldLayer(this.setTileAt(worldLayer,pos, gid));
+        level.setWorldLayer(this.withTileAt(worldLayer,pos, gid));
 
         levelRepository.save(level);
 
@@ -112,9 +130,6 @@ public class WorldLayerService {
 
 
     }
-
-    //Jana
-    // Jana
 
     /// Returns a new world layer with the tile at the given position updated.
     /// 
@@ -126,12 +141,12 @@ public class WorldLayerService {
     /// @spec.effects returns a new WorldLayer equal to worldLayer except the tile at
     ///               pos is set to gid
     /// @throws IllegalArgumentException if pos is out of map boundaries
-    public WorldLayer setTileAt(final WorldLayer worldLayer, final Position pos, final int gid) {
+    public WorldLayer withTileAt(final WorldLayer worldLayer, final Position pos, final int gid) {
         if (!validateCoordinates(pos)) {
             throw new IllegalArgumentException("Position " + pos + " is outside the map boundaries.");
         }
 
-        WorldLayer copy = new WorldLayer(worldLayer);
+        final WorldLayer copy = new WorldLayer(worldLayer);
         copy.setTile(pos.getX(), pos.getY(), gid);
         return copy;
     }
@@ -145,12 +160,12 @@ public class WorldLayerService {
     /// @spec.effects returns a new WorldLayer equal to worldLayer except the tile at
     ///               pos is set to 0
     /// @throws IllegalArgumentException if pos is out of map boundaries
-    public WorldLayer clearTileAt(final WorldLayer worldLayer, final Position pos) {
+    public WorldLayer withoutTileAt(final WorldLayer worldLayer, final Position pos) {
         if (!validateCoordinates(pos)) {
             throw new IllegalArgumentException("Position " + pos + " is outside the map boundaries.");
         }
 
-        WorldLayer copy = new WorldLayer(worldLayer);
+        final WorldLayer copy = new WorldLayer(worldLayer);
         copy.setTile(pos.getX(), pos.getY(), 0);
 
         return copy;
@@ -177,10 +192,10 @@ public class WorldLayerService {
     /// @throws IllegalArgumentException if the coordinates in dto are invalid
     /// @throws SecurityException if the user is not the creator of the level
     /// @throws IllegalStateException if the level is published
-    public WorldLayer clearWorldLayerTileForLevel(String levelId, WorldTileDeleteDTO dto, String userId) {
+    public WorldLayer clearWorldLayerTileForLevel(final String levelId, final WorldTileDeleteDTO dto, final String userId) {
 
-        Level level = levelRepository.findById(levelId)
-                .orElseThrow(() -> new NoSuchElementException("Level not found"));
+        final Level level = levelRepository.findById(levelId)
+                .orElseThrow(() -> new NoSuchElementException(ERR_LEVEL_NOT_FOUND));
 
         if (!level.getCreatorSwitchId().equals(userId)) {
             throw new SecurityException("Not the creator");
@@ -190,15 +205,15 @@ public class WorldLayerService {
             throw new IllegalStateException("Cannot edit published level");
         }
 
-        Position pos = new Position(dto.getX(), dto.getY());
+        final Position pos = new Position(dto.getX(), dto.getY());
         if (!validateCoordinates(pos)) {
-            throw new IllegalArgumentException("Invalid coordinates");
+            throw new IllegalArgumentException("Position " + pos + " is outside the map boundaries.");
         }
 
 
-        WorldLayer current = level.getWorldLayer();
+        final WorldLayer current = level.getWorldLayer();
 
-        WorldLayer updated = clearTileAt(current, pos);
+        final WorldLayer updated = withoutTileAt(current, pos);
 
         level.setWorldLayer(updated);
         level.setNeedsRecompletionBeforePublish(true);
@@ -221,10 +236,10 @@ public class WorldLayerService {
     ///
     /// @throws NoSuchElementException if the level does not exist
     /// @throws SecurityException if access is not allowed
-    public WorldLayer getWorldLayerForLevel(String levelId, String userId) {
+    public WorldLayer getWorldLayerForLevel(final String levelId, final String userId) {
   
-        Level level = levelRepository.findById(levelId)
-                .orElseThrow(() -> new NoSuchElementException("Level not found"));
+        final Level level = levelRepository.findById(levelId)
+                .orElseThrow(() -> new NoSuchElementException(ERR_LEVEL_NOT_FOUND));
         
         if (level.isPublished()) {
             throw new IllegalStateException("Level " + levelId + " is already published. Cannot modify the world layer.");

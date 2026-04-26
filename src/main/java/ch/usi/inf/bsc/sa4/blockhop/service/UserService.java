@@ -14,14 +14,27 @@ import ch.usi.inf.bsc.sa4.blockhop.repository.AttemptRepository;
 import ch.usi.inf.bsc.sa4.blockhop.repository.LevelRepository;
 import ch.usi.inf.bsc.sa4.blockhop.repository.UserRepository;
 
+/// Service for managing and manipulating users
+/// provides functionalities to add and retrieve users
+/// @author  Matteo Garzon
+///
 @Service
 public class UserService {
 
+    /// repository for operations on users
     private final UserRepository userRepository;
+    /// repository for operations on attempts
     private final AttemptRepository attemptRepository;
+    /// repository for operations on level
     private final LevelRepository levelRepository;
 
-    public UserService(UserRepository userRepository, AttemptRepository attemptRepository, LevelRepository levelRepository) {
+
+    /// Constructs an UserService with the required dependencies.
+    ///
+    /// @param userRepository the repository for user data
+    /// @param attemptRepository the repository for attempt data
+    /// @param levelRepository the repository for level data
+    public UserService(final UserRepository userRepository, final AttemptRepository attemptRepository, final LevelRepository levelRepository) {
         this.userRepository = userRepository;
         this.attemptRepository = attemptRepository;
         this.levelRepository = levelRepository;
@@ -31,20 +44,16 @@ public class UserService {
     ///
     /// @spec.requires switchId and username must not be null
     /// @spec.modifies the database if a new user is created
-    /// @spec.effects retrieves an existing user by switchId or creates a new user if not found
+    /// @spec.effects retrieves existing user by switchId or creates new user
     /// @param switchId the Switch authentication ID of the user
     /// @param username the username of the user
     /// @return the user object
     ///
-    public User getOrCreateUserAfterLogin(String switchId, String username) {
-        Optional<User> userOptional = userRepository.findById(switchId);
-
-        if (userOptional.isPresent()) {
-            return userOptional.get();
-        }
+    public User getOrCreateUserAfterLogin(final String switchId, final String username) {
+        final Optional<User> userOptional = userRepository.findById(switchId);
 
         User newUser = new User(switchId, username);
-        return userRepository.save(newUser);
+        return userOptional.orElseGet(() -> userRepository.save(newUser));
     }
 
     /// Returns the profile information of the authenticated user.
@@ -56,14 +65,11 @@ public class UserService {
     /// @return an optional UserProfileDto containing the user's profile information
     ///         empty option if user is not found
     ///
-    public Optional<UserProfileDto> getUserProfile(String switchId) {
-        Optional<User> userOptional = userRepository.findById(switchId);
-        
-        if (userOptional.isEmpty()) {
-            return Optional.empty();
-        }
+    public Optional<UserProfileDto> getUserProfile(final String switchId) {
+        final Optional<User> userOptional = userRepository.findById(switchId);
 
-        return Optional.of(new UserProfileDto(switchId, userOptional.get().getUsername()));
+        return userOptional.map(user -> new UserProfileDto(switchId, user.getUsername()));
+
     }
 
 
@@ -80,26 +86,41 @@ public class UserService {
     ///
     /// @spec.requires switchId must not be null
     /// @spec.modifies nothing
-    /// @spec.effects computes and returns the number of distinct levels played and completed
+    /// @spec.effects computes and returns the number of distinct levels played
+    ///               and completed
     /// @param switchId the Switch authentication ID of the user
     /// @return a UserStatsDto containing levelsPlayed and levelsCompleted
     ///
-    public UserStatsDto getUserStats(String switchId) {
-        List<String> publishedIds = levelRepository.findAllByPublishedTrue()
+    public UserStatsDto getUserStats(final String switchId) {
+        final List<String> publishedIds = levelRepository.findAllByPublishedTrue()
                 .stream().map(Level::getId).collect(Collectors.toList());
-        int levelsPlayed = attemptRepository.countDistinctLevelsByUserIdAndLevelIdIn(switchId, publishedIds).orElse(0);
-        int levelsCompleted = attemptRepository.countDistinctLevelsByUserIdAndCompletedTrueAndLevelIdIn(switchId, publishedIds).orElse(0);
+        final int levelsPlayed = attemptRepository.countDistinctLevelsByUserIdAndLevelIdIn(switchId, publishedIds).orElse(0);
+        final int levelsCompleted = attemptRepository.countDistinctLevelsByUserIdAndCompletedTrueAndLevelIdIn(switchId, publishedIds).orElse(0);
 
         return new UserStatsDto(switchId, levelsPlayed, levelsCompleted);
     }
 
-    public Optional<AuthenticatedUserDto> getAuthenticatedUser(String switchId) {
-        Optional<User> userOptional = userRepository.findById(switchId);
-        
-        if (userOptional.isEmpty()) {
-            return Optional.empty();
-        }
+    /// Returns the authenticated user.
+    ///
+    /// @spec.requires user must exist in the database
+    /// @spec.modifies nothing
+    /// @spec.effects retrieves and returns the user
+    /// @param switchId the Switch authentication ID of the user
+    /// @return an optional UserProfileDto containing the user's profile information
+    ///         empty option if user is not found
+    ///
+    /// Returns gameplay statistics for the given user.
+    ///
+    /// @spec.requires switchId must not be null
+    /// @spec.modifies nothing
+    /// @spec.effects computes and returns the number of distinct levels played
+    ///               and completed
+    /// @param switchId the Switch authentication ID of the user
+    /// @return a AuthenticatedUserDto containing switchID and username
+    public Optional<AuthenticatedUserDto> getAuthenticatedUser(final String switchId) {
+        final Optional<User> userOptional = userRepository.findById(switchId);
 
-        return Optional.of(new AuthenticatedUserDto(switchId, userOptional.get().getUsername()));
+        return userOptional.map(user -> new AuthenticatedUserDto(switchId, user.getUsername()));
+
     }
 }

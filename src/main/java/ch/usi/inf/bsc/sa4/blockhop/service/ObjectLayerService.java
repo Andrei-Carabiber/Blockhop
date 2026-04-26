@@ -8,15 +8,46 @@ import org.springframework.stereotype.Service;
 import java.util.Map;
 import java.util.NoSuchElementException;
 
+/**
+ * Service for managing and manipulating object layers in levels.
+ * Provides functionality to add, remove, and update objects within 
+ * the game level's object layer, as well as validate coordinates 
+ * and manage permission checks.
+ */
 @Service
 public class ObjectLayerService {
 
+    /** The width of the game map in tiles. */
     private static final int MAP_WIDTH = 256;
+
+    /** The height of the game map in tiles. */
     private static final int MAP_HEIGHT = 14;
 
+
+    /** Error message prefix for out-of-bounds position. */
+    private static final String POSITION_OUT_OF_BOUNDS = "Position ";
+
+    /** Error message suffix for out-of-bounds position. */
+    private static final String OUT_OF_BOUNDS_SUFFIX = " is outside the map boundaries.";
+
+    /** Error message prefix for non-existent objects. */
+    private static final String OBJECT_NOT_FOUND = "Object ";
+
+
+    /** Service for managing level-related operations. */
     private final LevelService levelService;
+
+    /** Repository for persisting level data. */
     private final LevelRepository levelRepository;
 
+
+    /**
+     * Constructs an ObjectLayerService with the required dependencies.
+     *
+     * @param levelService the service for managing levels
+     * @param levelRepository the repository for persisting level data
+     */
+    
     @Autowired
     public ObjectLayerService(LevelService levelService, LevelRepository levelRepository) {
         this.levelService = levelService;
@@ -50,7 +81,7 @@ public class ObjectLayerService {
     public boolean existsObjectAt(final ObjectLayer objectLayer, final int x, final int y) {
         Position pos = new Position(x, y);
         if (!validateCoordinates(pos)) {
-            throw new IllegalArgumentException("Position " + pos + " is outside the map boundaries.");
+            throw new IllegalArgumentException(POSITION_OUT_OF_BOUNDS + pos + OUT_OF_BOUNDS_SUFFIX);
         }
 
         return objectLayer.getObjects().containsKey(pos);
@@ -98,11 +129,11 @@ public class ObjectLayerService {
     public PlacedObject getObjectAt(final ObjectLayer objectLayer, final int x, final int y){
         Position pos = new Position(x, y);
         if(!validateCoordinates(pos)){
-            throw new IllegalArgumentException("Position " + pos + " is outside the map boundaries.");
+            throw new IllegalArgumentException(POSITION_OUT_OF_BOUNDS + pos + OUT_OF_BOUNDS_SUFFIX);
         }
 
         if(!objectLayer.getObjects().containsKey(pos)){
-            throw new NoSuchElementException("Object " + pos + " does not exist.");
+            throw new NoSuchElementException(OBJECT_NOT_FOUND + pos + " does not exist.");
         }
 
         return objectLayer.getObjectAt(pos);
@@ -143,12 +174,12 @@ public class ObjectLayerService {
     public ObjectLayer addObject(final ObjectLayer objectLayer, final int x, final int y, final PlacedObject object) {
         Position pos = new Position(x, y);
         if (!validateCoordinates(pos)) {
-            throw new IllegalArgumentException("Position " + pos + " is outside the map boundaries.");
+            throw new IllegalArgumentException(POSITION_OUT_OF_BOUNDS + pos + OUT_OF_BOUNDS_SUFFIX);
         }
 
         Map<Position, PlacedObject> objects = objectLayer.getObjects();
         if (objects.containsKey(pos)){
-            throw new IllegalStateException("Object " + pos + " already exists.");
+            throw new IllegalStateException(OBJECT_NOT_FOUND + pos + " already exists.");
         }
 
         objects.put(new Position(pos), new PlacedObject(object));
@@ -203,12 +234,12 @@ public class ObjectLayerService {
     public ObjectLayer removeObject(final ObjectLayer objectLayer, final int x, final int y) {
         Position pos = new Position(x, y);
         if (!validateCoordinates(pos)) {
-            throw new IllegalArgumentException("Position " + pos + " is outside the map boundaries.");
+            throw new IllegalArgumentException(POSITION_OUT_OF_BOUNDS + pos + OUT_OF_BOUNDS_SUFFIX);
         }
 
         Map<Position, PlacedObject> objects = objectLayer.getObjects();
         if (!objects.containsKey(pos)) {
-            throw new NoSuchElementException("Object " + pos + " does not exist.");
+            throw new NoSuchElementException(OBJECT_NOT_FOUND + pos + " does not exist.");
         }
 
         objects.remove(pos);
@@ -266,7 +297,7 @@ public class ObjectLayerService {
 
         String creatorSwitchId = level.getCreatorSwitchId();
         if (!userId.equals(creatorSwitchId)) {
-            throw new SecurityException("User " + userId + " is not the creator of the level.");
+            throw new SecurityException("User '" + userId + "' is not the creator of the level.");
         }
 
         return level;
@@ -291,11 +322,11 @@ public class ObjectLayerService {
     public ObjectLayer updateObjectProperty(final ObjectLayer objectLayer, final int x, final int y, final ObjectType content) {
         Position pos = new Position(x, y);
         if (!validateCoordinates(pos)) {
-            throw new IllegalArgumentException("Position " + pos + " is outside the map boundaries.");
+            throw new IllegalArgumentException(POSITION_OUT_OF_BOUNDS + pos + OUT_OF_BOUNDS_SUFFIX);
         }
 
         if(!objectLayer.getObjects().containsKey(pos)){
-            throw new NoSuchElementException("Object " + pos + " does not exist.");
+            throw new NoSuchElementException(OBJECT_NOT_FOUND + pos + " does not exist.");
         }
 
         PlacedObject currentObject = objectLayer.getObjectAt(pos);
@@ -332,7 +363,7 @@ public class ObjectLayerService {
             try{
                 content = ObjectType.valueOf(newContent);
             } catch(IllegalArgumentException e){
-                throw new IllegalArgumentException("Invalid object content: " + newContent);
+                throw new IllegalArgumentException("Invalid object content: " + newContent, e);
             }
 
         Level level = checkAndGetLevel(levelId, userId);

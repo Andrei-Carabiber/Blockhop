@@ -124,7 +124,7 @@ class WorldLayerServiceTest {
             final WorldLayer world = new WorldLayer();
             final Position pos = new Position(4, 4);
 
-            final WorldLayer updated = service.setTileAt(world, pos, 9);
+            final WorldLayer updated = service.withTileAt(world, pos, 9);
 
             Assertions.assertAll(
                 () -> Assertions.assertNotSame(world, updated),
@@ -143,7 +143,7 @@ class WorldLayerServiceTest {
 
             final IllegalArgumentException exception = Assertions.assertThrows(
                     IllegalArgumentException.class,
-                    () -> service.setTileAt(world, pos, gid));
+                    () -> service.withTileAt(world, pos, gid));
 
             Assertions.assertEquals("Position " + pos + " is outside the map boundaries.", exception.getMessage());
 
@@ -165,7 +165,7 @@ class WorldLayerServiceTest {
 
             world.setTile(3, 3, 5);
 
-            final WorldLayer cleared = service.clearTileAt(world, pos);
+            final WorldLayer cleared = service.withoutTileAt(world, pos);
 
             Assertions.assertAll(
                 () -> Assertions.assertNotSame(world, cleared),
@@ -183,7 +183,7 @@ class WorldLayerServiceTest {
 
             final IllegalArgumentException exception = Assertions.assertThrows(
                     IllegalArgumentException.class,
-                    () -> service.clearTileAt(world, pos));
+                    () -> service.withoutTileAt(world, pos));
 
             Assertions.assertEquals("Position " + pos + " is outside the map boundaries.", exception.getMessage());
 

@@ -20,7 +20,8 @@ import org.springframework.security.config.Customizer;
  * Security configuration for the Blockhop application.
  *
  * This class configures Spring Security with OAuth2 login and CORS support.
- * It defines authorization rules for API endpoints and establishes CORS policies
+ * It defines authorization rules for API endpoints and establishes CORS
+ * policies
  * to allow cross-origin requests from the frontend application.
  *
  */
@@ -44,7 +45,8 @@ public class SecurityConfiguration {
      */
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-        http.cors(Customizer.withDefaults())
+        return http
+                .cors(Customizer.withDefaults())
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/me/**").authenticated()
@@ -53,14 +55,10 @@ public class SecurityConfiguration {
                         .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
                 .oauth2Login(oauth2 -> oauth2
                         .defaultSuccessUrl("http://localhost:3000/", true))
-                .logout(httpSecurityLogoutConfigurer ->
-                        httpSecurityLogoutConfigurer
+                .logout(logout -> logout
                         .deleteCookies("JSESSIONID")
-                        .logoutSuccessHandler((request, response, authentication) -> {
-                            response.setStatus(HttpStatus.OK.value());
-                        })
-                );
-        return http.build();
+                        .logoutSuccessHandler((req, res, auth) -> res.setStatus(HttpStatus.OK.value())))
+                .build();
     }
 
     /**
@@ -76,16 +74,16 @@ public class SecurityConfiguration {
      */
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
-        CorsConfiguration configuration = new CorsConfiguration();
+
+        final CorsConfiguration configuration = new CorsConfiguration();
         configuration.setAllowedOrigins(List.of("http://localhost:3000"));
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("*"));
         configuration.setAllowCredentials(true);
 
-        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        final UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", configuration);
 
         return source;
     }
-
 }

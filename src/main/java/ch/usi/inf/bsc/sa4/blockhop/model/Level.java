@@ -9,8 +9,11 @@ import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.FieldType;
 import org.springframework.data.mongodb.core.mapping.MongoId;
 
+///
+/// @author Carabiber
+/// 
 @Document("levels")
-public class Level {
+public final class Level {
 
     @Id
     @MongoId(FieldType.STRING)
@@ -29,34 +32,6 @@ public class Level {
     /// The timestamp when the level was last published, or null if never published.
     @Nullable
     private LocalDateTime lastPublishedAt;
-
-    /// Creates a new Level.
-    ///
-    /// @spec.requires nothing
-    /// @spec.modifies this
-    /// @spec.effects creates a new unpublished level with the given parameters
-    /// @param title           the title of the level
-    /// @param creatorSwitchId the id of the creator switch of the level
-    /// @param description     the description of the level
-    /// @param worldLayer      the world layer of the level
-    /// @param objectLayer     the object layer of the level
-    /// @param clearCondition  the clear condition of the level
-    /// @throws IllegalArgumentException if title is blank
-    ///
-    public Level(String title, String creatorSwitchId, String description, WorldLayer worldLayer,
-            ObjectLayer objectLayer, ClearCondition clearCondition) {
-        this.title = validateName(title);
-        this.creatorSwitchId = creatorSwitchId;
-        this.description = description;
-        this.worldLayer = new WorldLayer(worldLayer);
-        this.objectLayer = new ObjectLayer(objectLayer);
-        this.clearCondition = new ClearCondition(clearCondition);
-        this.thumbnailUrl = "";
-        this.thumbnailPublicId = "";
-        this.published = false;
-        this.needsRecompletionBeforePublish = true;
-        this.lastPublishedAt = null;
-    }
 
     /// Returns the id of the level.
     ///
@@ -84,6 +59,33 @@ public class Level {
             throw new IllegalArgumentException("String cannot be empty");
         }
         return title;
+    }
+
+    /// Creates a new Level.
+    ///
+    /// @spec.requires nothing
+    /// @spec.modifies this
+    /// @spec.effects creates a new unpublished level with the given parameters
+    /// @param title           the title of the level
+    /// @param creatorSwitchId the id of the creator switch of the level
+    /// @param description     the description of the level
+    /// @param worldLayer      the world layer of the level
+    /// @param objectLayer     the object layer of the level
+    /// @param clearCondition  the clear condition of the level
+    /// @throws IllegalArgumentException if title is blank
+    ///
+    public Level(final String title, final String creatorSwitchId, final String description, final WorldLayer worldLayer,
+                 final ObjectLayer objectLayer, final ClearCondition clearCondition) {
+        this.title = validateName(title);
+        this.creatorSwitchId = creatorSwitchId;
+        this.description = description;
+        this.worldLayer = new WorldLayer(worldLayer);
+        this.objectLayer = new ObjectLayer(objectLayer);
+        this.clearCondition = new ClearCondition(clearCondition);
+        this.thumbnailUrl = "";
+        this.thumbnailPublicId = "";
+        this.published = false;
+        this.needsRecompletionBeforePublish = true;
     }
 
     /// Returns the title of the level.
