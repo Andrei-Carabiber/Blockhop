@@ -246,7 +246,7 @@ class ObjectLayerTest { /* default */
                             new Position(1,1), new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER),
                             new Position(2,2), new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD),
                             new Position(3,3), new PlacedObject(ObjectType.BOX, ObjectType.COIN_BRONZE)
-                    )), true),
+                    )), Boolean.TRUE),
                     Arguments.of(new ObjectLayer(Map.of(
                             new Position(1,1), new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER),
                             new Position(2,2), new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD),
@@ -255,7 +255,7 @@ class ObjectLayerTest { /* default */
                             new Position(3,3), new PlacedObject(ObjectType.BOX, ObjectType.COIN_BRONZE),
                             new Position(2,2), new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD),
                             new Position(1,1), new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER)
-                    )), true),
+                    )), Boolean.TRUE),
                     Arguments.of(new ObjectLayer(Map.of(
                             new Position(1,1), new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER),
                             new Position(2,2), new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD),
@@ -263,9 +263,9 @@ class ObjectLayerTest { /* default */
                     )), new ObjectLayer(Map.of(
                             new Position(3,3), new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER),
                             new Position(2,2), new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD)
-                    )), false),
-                    Arguments.of(objectLayer, objectLayer, true),
-                    Arguments.of(objectLayer, "This is not equal.", false)
+                    )), Boolean.FALSE),
+                    Arguments.of(objectLayer, objectLayer, Boolean.TRUE),
+                    Arguments.of(objectLayer, "This is not equal.", Boolean.FALSE)
             );
         }
 

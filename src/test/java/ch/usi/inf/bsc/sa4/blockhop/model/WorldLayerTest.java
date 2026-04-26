@@ -60,10 +60,14 @@ class WorldLayerTest { /* default */
         @Test
         @DisplayName("constructor with tiles copies grid correctly")
         void constructorCopiesTilesCorrectly() {
-            validTiles[3][5] = 7;
+            final int row = 3;
+            final int col = 5;
+            final int value = 7;
+
+            validTiles[row][col] = value;
             final WorldLayer layer = WorldLayer.fromTiles(validTiles);
 
-            Assertions.assertEquals(7, layer.getTile(5, 3));
+            Assertions.assertEquals(value, layer.getTile(col, row));
         }
 
         @Test
@@ -103,16 +107,21 @@ class WorldLayerTest { /* default */
         @Test
         @DisplayName("constructor performs defensive copy of tiles array")
         void constructorDefensiveCopy() {
+            final int row = 2;
+            final int col = 2;
+            final int originalValue = 5;
+            final int mutatedValue = 99;
+
             final int[][] tiles = new int[worldLayer.getHeight()][worldLayer.getWidth()];
-            tiles[2][2] = 5;
+            tiles[row][col] = originalValue;
 
             final WorldLayer layer = WorldLayer.fromTiles(tiles);
 
             // modify original array AFTER construction
-            tiles[2][2] = 99;
+            tiles[row][col] = mutatedValue;
 
             // layer must not be affected
-            Assertions.assertEquals(5, layer.getTile(2, 2));
+            Assertions.assertEquals(originalValue, layer.getTile(col, row));
         }
     }
 
@@ -167,7 +176,11 @@ class WorldLayerTest { /* default */
         @Test
         @DisplayName("returns true when tile grids are identical")
         void equalsSameTiles() {
-            tiles[2][4] = 9;
+            final int row = 2;
+            final int col = 4;
+            final int value = 9;
+
+            tiles[row][col] = value;
 
             final WorldLayer firstLayer = WorldLayer.fromTiles(tiles);
             final WorldLayer secondLayer = WorldLayer.fromTiles(tiles);
@@ -178,11 +191,16 @@ class WorldLayerTest { /* default */
         @Test
         @DisplayName("returns false when tile grids differ")
         void equalsDifferentTiles() {
+            final int row = 1;
+            final int col = 1;
+            final int firstValue = 2;
+            final int secondValue = 6;
+
             final int[][] tiles1 = new int[worldLayer.getHeight()][worldLayer.getWidth()];
             final int[][] tiles2 = new int[worldLayer.getHeight()][worldLayer.getWidth()];
 
-            tiles1[1][1] = 2;
-            tiles2[1][1] = 6;
+            tiles1[row][col] = firstValue;
+            tiles2[row][col] = secondValue;
 
             final WorldLayer firstLayer = WorldLayer.fromTiles(tiles1);
             final WorldLayer secondLayer = WorldLayer.fromTiles(tiles2);
@@ -275,18 +293,16 @@ class WorldLayerTest { /* default */
     @Nested
     @DisplayName("hashcode()")
     class HashcodeTest { /* default */
-        WorldLayer layer;
-
-        @BeforeEach
-        void setUp() {
-            layer = new WorldLayer();
-        }
 
         @Test
         @DisplayName("equal objects must have same hashcode")
         void sameTilesSameHashCode() {
+            final int row = 4;
+            final int col = 10;
+            final int value = 3;
+
             final int[][] tiles = new int[worldLayer.getHeight()][worldLayer.getWidth()];
-            tiles[4][10] = 3;
+            tiles[row][col] = value;
 
             final WorldLayer first = WorldLayer.fromTiles(tiles);
             final WorldLayer second = WorldLayer.fromTiles(tiles);

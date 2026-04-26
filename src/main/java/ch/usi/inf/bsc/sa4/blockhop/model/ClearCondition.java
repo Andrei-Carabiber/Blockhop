@@ -108,7 +108,7 @@ public class ClearCondition {
     /// @throws IllegalArgumentException if value is non-zero for a NONE condition
     /// @throws IllegalArgumentException if value is too high for an enemy condition
     ///
-    public final void setValue(int value) {
+    public final void setValue(final int value) {
         if (value < 0) {
             throw new IllegalArgumentException("Clear condition value cannot be negative.");
         }
