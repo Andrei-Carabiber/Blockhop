@@ -18,6 +18,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.util.ReflectionTestUtils;
 
+import java.time.LocalDateTime;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -92,6 +93,33 @@ class LevelServiceTest {
     class WhenGettingPublishedLevels {
 
         @Test
+        @DisplayName("it should return published levels sorted by ratio")
+        void itShouldReturnSortedByRatio() {
+            Mockito.when(levelRepository.getLevelsSortedByRatio())
+                    .thenReturn(List.of(sampleLevel));
+
+            final List<Level> result =
+                    levelService.getPublishedLevels(LevelSortType.RATIO, LevelOrderType.DESC);
+
+            Assertions.assertEquals(1, result.size());
+        }
+
+        @Test
+        @DisplayName("it should reverse levels when ascending order requested")
+        void itShouldReverseForAscendingOrder() {
+            final Level first = new Level("A", "U1", "", new WorldLayer(), new ObjectLayer(), new ClearCondition());
+            final Level second = new Level("B", "U1", "", new WorldLayer(), new ObjectLayer(), new ClearCondition());
+
+            Mockito.when(levelRepository.getLevelsSortedByAttempts())
+                    .thenReturn(List.of(first, second));
+
+            final List<Level> result =
+                    levelService.getPublishedLevels(LevelSortType.ATTEMPTS, LevelOrderType.ASC);
+
+            Assertions.assertEquals("B", result.get(0).getTitle());
+        }
+
+        @Test
         @DisplayName("it should return all published levels sorted by player count")
         void itShouldReturnSortedPublishedLevels() {
             final Level lowStatLevel = new Level("Low", "U1", "D", new WorldLayer(), new ObjectLayer(), new ClearCondition());
@@ -120,6 +148,22 @@ class LevelServiceTest {
     @DisplayName("When creating a level")
     @Nested
     class WhenCreatingALevel {
+
+        @Test
+        @DisplayName("it should throw when clear condition type is null")
+        void itShouldThrowWhenClearConditionTypeIsNull() {
+            Assertions.assertThrows(IllegalArgumentException.class, () ->
+                    levelService.createLevel(
+                            "User1",
+                            new CreateLevelDto(
+                                    "User1",
+                                    "Title",
+                                    DESCRIPTION,
+                                    new ClearConditionDto("", 1)
+                            )
+                    )
+            );
+        }
 
         @Test
         @DisplayName("it should save and return the new level")
@@ -222,6 +266,28 @@ class LevelServiceTest {
         @BeforeEach
         void setUp2() {
             Mockito.when(levelRepository.findById("level-123")).thenReturn(Optional.of(sampleLevel));
+        }
+
+        @Test
+        @DisplayName("it should not replace clear condition when unchanged")
+        void itShouldNotReplaceClearConditionWhenUnchanged() {
+            sampleLevel.setClearCondition(
+                    new ClearCondition(ClearConditionType.KILL_ENEMIES, 1));
+
+            Mockito.when(levelRepository.save(Mockito.any()))
+                    .thenReturn(sampleLevel);
+
+            levelService.updateLevelProperties(
+                    "level-123",
+                    "User1",
+                    new UpdateLevelPropertiesDto(
+                            "Title",
+                            DESCRIPTION,
+                            new ClearConditionDto("KILL_ENEMIES", 1)
+                    )
+            );
+
+            Mockito.verify(levelRepository).save(sampleLevel);
         }
 
         @Test
@@ -418,6 +484,67 @@ class LevelServiceTest {
     @DisplayName("When getting player statistics of a level")
     @Nested
     class WhenGettingPlayerStats {
+
+        @Test
+        @DisplayName("it should return zero stats when repository returns null counts")
+        void itShouldReturnZeroStatsWhenCountsAreNull() {
+            ReflectionTestUtils.setField(sampleLevel, "id", "1");
+
+            Mockito.when(attemptRepository.countDistinctPlayersByLevelInPeriod(
+                            Mockito.eq("1"), Mockito.any(), Mockito.any()))
+                    .thenReturn(null);
+
+            Mockito.when(attemptRepository.countDistinctPlayersCompletedByLevelInPeriod(
+                            Mockito.eq("1"), Mockito.any(), Mockito.any()))
+                    .thenReturn(null);
+
+            final LevelService.LevelStats stats = levelService.getLevelStats(sampleLevel);
+
+            Assertions.assertEquals(0, stats.players());
+        }
+
+        @Test
+        @DisplayName("it should use lastPublishedAt as stats start date when present")
+        void itShouldUseLastPublishedAtWhenPresent() {
+            LocalDateTime publishedAt = LocalDateTime.now().minusDays(1);
+            sampleLevel.setLastPublishedAt(publishedAt);
+
+            ReflectionTestUtils.setField(sampleLevel, "id", "1");
+
+            Mockito.when(attemptRepository.countDistinctPlayersByLevelInPeriod(
+                            Mockito.eq("1"),
+                            Mockito.any(),
+                            Mockito.any()))
+                    .thenReturn(1);
+
+            Mockito.when(attemptRepository.countDistinctPlayersCompletedByLevelInPeriod(
+                            Mockito.eq("1"),
+                            Mockito.any(),
+                            Mockito.any()))
+                    .thenReturn(1);
+
+            final LevelService.LevelStats stats = levelService.getLevelStats(sampleLevel);
+
+            Assertions.assertAll(
+                    () -> Assertions.assertEquals(1, stats.players()),
+                    () -> Assertions.assertEquals(1, stats.playersThatCompleted()),
+                    () -> Assertions.assertEquals(1.0, stats.ratio())
+            );
+
+            Mockito.verify(attemptRepository)
+                    .countDistinctPlayersByLevelInPeriod(
+                            Mockito.eq("1"),
+                            Mockito.eq(publishedAt),
+                            Mockito.any()
+                    );
+
+            Mockito.verify(attemptRepository)
+                    .countDistinctPlayersCompletedByLevelInPeriod(
+                            Mockito.eq("1"),
+                            Mockito.eq(publishedAt),
+                            Mockito.any()
+                    );
+        }
 
         @Test
         @DisplayName("it should give the correct stats for the level")
@@ -736,6 +863,39 @@ class LevelServiceTest {
     class WhenUploadingThumbnail{
 
         public static final String ABC = "abc";
+
+        @Test
+        @DisplayName("it should reject thumbnail upload by non-owner")
+        void uploadThumbnailRejectsNonOwner() {
+            Mockito.when(levelRepository.findById(sampleLevel.getId()))
+                    .thenReturn(Optional.of(sampleLevel));
+
+            final MultipartFile file = Mockito.mock(MultipartFile.class);
+
+            Assertions.assertThrows(SecurityException.class, () ->
+                    levelService.uploadThumbnail(
+                            sampleLevel.getId(),
+                            "WrongUser",
+                            file));
+        }
+
+        @Test
+        @DisplayName("it should reject thumbnail upload for published level")
+        void uploadThumbnailRejectsPublishedLevel() {
+            sampleLevel.setPublished(true);
+
+            Mockito.when(levelRepository.findById(sampleLevel.getId()))
+                    .thenReturn(Optional.of(sampleLevel));
+
+            final MultipartFile file = Mockito.mock(MultipartFile.class);
+
+            Assertions.assertThrows(IllegalStateException.class, () ->
+                    levelService.uploadThumbnail(
+                            sampleLevel.getId(),
+                            sampleLevel.getCreatorSwitchId(),
+                            file));
+        }
+
 
         @Test
         @DisplayName("it should upload a thumbnail when owner uploads to unpublished level")
