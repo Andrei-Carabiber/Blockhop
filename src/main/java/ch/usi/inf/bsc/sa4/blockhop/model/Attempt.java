@@ -355,11 +355,10 @@ public class Attempt {
     ///
     @Override
     public int hashCode() {
-        if (id != null) {
-            return Objects.hash(id);
-        }
-        return Objects.hash(userId, levelId, completed, startedAt, endedAt,
-                coinsCollected, snailsKilled, slimesKilled, boxesBroken);
+        return id != null
+                ? Objects.hash(id)
+                : Objects.hash(userId, levelId, completed, startedAt, endedAt,
+                        coinsCollected, snailsKilled, slimesKilled, boxesBroken);
     }
 
 
