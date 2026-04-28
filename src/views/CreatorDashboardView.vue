@@ -16,7 +16,7 @@
     <section class="created-levels">
       <div class="section-header">
         <h2 class="font-semibold">My Levels</h2>
-        <button class="text-title bg-gray-100 rounded px-5 py-2 flex gap-1 hover:bg-gray-200 ease-in duration-200" @click="createNew">New Level</button>
+        <button class="glass-card text-title bg-gray-100 rounded px-5 py-2 flex gap-1 hover:bg-gray-200 ease-in duration-200" @click="createNew">New Level</button>
       </div>
 
       <p v-if="loading">Loading...</p>

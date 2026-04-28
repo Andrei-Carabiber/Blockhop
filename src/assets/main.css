@@ -2,15 +2,13 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-@layer base {
-  .dark .nav-title {
-    color: rgb(255, 255, 255);
-  }
+.dark .nav-title {
+  color: rgb(255, 255, 255);
+}
 
 
-  .dark body {
-    color: rgba(255, 255, 255, 0.9);
-  }
+.dark body {
+  color: rgba(255, 255, 255, 0.9);
 }
 
 #app {
@@ -81,6 +79,12 @@ body.pulse-click::after {
   transition: transform 1s ease, box-shadow 1s ease;
 }
 
+.glass-div :disabled {
+  background: rgba(48, 48, 48, 0.121);
+  color: rgb(174, 174, 174);
+  transition: transform 1s ease, box-shadow 1s ease;
+}
+
 .glass-card {
   background: rgba(255, 255, 255, 0.07);
   backdrop-filter: blur(20px) saturate(180%);
@@ -99,4 +103,189 @@ body.pulse-click::after {
     0 16px 48px rgba(0, 0, 0, 0.35),
     inset 0 1px 0 rgba(255, 255, 255, 0.25),
     inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.form-group {
+  margin-bottom: 1rem;
+  padding: 10px;
+  background: rgba(255, 255, 255, 0.3);
+  border: 0.5px solid rgba(0, 0, 0, 0.06);
+  border-top: 0.5px solid rgba(255, 255, 255, 0.8);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  border-radius: 10px;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-weight: bold;
+  color: rgba(0, 0, 0, 0.45);
+}
+
+.form-group input,
+.form-group textarea,
+.form-group select {
+  width: 100%;
+  padding: 0.5rem;
+  background: rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(24px) saturate(180%) brightness(1.02);
+  -webkit-backdrop-filter: blur(24px) saturate(180%) brightness(1.02);
+  border: 0.5px solid rgba(0, 0, 0, 0.08);
+  border-top: 0.5px solid rgba(255, 255, 255, 0.9);
+  border-radius: 12px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.04),
+    0 2px 8px rgba(0, 0, 0, 0.07);
+  color: rgba(0, 0, 0, 0.85);
+  transition: box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.form-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.form-actions button {
+  padding: 0.5rem 1rem;
+  border-radius: 4px;
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.5);
+  border: 0.5px solid rgba(0, 0, 0, 0.1);
+  border-top: 0.5px solid rgba(255, 255, 255, 0.95);
+  color: rgba(0, 0, 0, 0.75);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 2px 8px rgba(0, 0, 0, 0.08);
+  transition: background-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.form-actions button[type="submit"] {
+  background: rgba(34, 197, 94, 0.15);
+  border-color: rgba(34, 197, 94, 0.3);
+  border-top-color: rgba(255, 255, 255, 0.9);
+  color: rgb(15, 120, 55);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 2px 12px rgba(34, 197, 94, 0.12);
+}
+
+.form-group input:focus,
+.form-group textarea:focus,
+.form-group select:focus {
+  outline: none;
+  background: rgba(255, 255, 255, 0.75);
+  border-color: rgba(0, 0, 0, 0.12);
+  border-top-color: rgba(255, 255, 255, 1);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.05),
+    0 0 0 3px rgba(34, 197, 94, 0.15),
+    0 4px 16px rgba(0, 0, 0, 0.1);
+}
+
+.form-group input:hover:not(:focus),
+.form-group textarea:hover:not(:focus),
+.form-group select:hover:not(:focus) {
+  background: rgba(255, 255, 255, 0.65);
+}
+
+.form-group:focus-within {
+  background: rgba(255, 255, 255, 0.4);
+}
+
+.form-actions button:hover {
+  background: rgba(255, 255, 255, 0.7);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 4px 16px rgba(0, 0, 0, 0.12);
+}
+
+.form-actions button[type="submit"]:hover {
+  background: rgba(34, 197, 94, 0.22);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 4px 20px rgba(34, 197, 94, 0.2);
+}
+
+.dark .form-group input,
+.dark .form-group textarea,
+.dark .form-group select {
+  background: rgba(255, 255, 255, 0.07);
+  border: 0.5px solid rgba(255, 255, 255, 0.2);
+  border-top: 0.5px solid rgba(255, 255, 255, 0.4);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.05),
+    0 2px 8px rgba(0, 0, 0, 0.15);
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.dark .form-group input:focus,
+.dark .form-group textarea:focus,
+.dark .form-group select:focus {
+  background: rgba(255, 255, 255, 0.11);
+  border-color: rgba(255, 255, 255, 0.35);
+  border-top-color: rgba(255, 255, 255, 0.6);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.07),
+    0 0 0 3px rgba(34, 197, 94, 0.15),
+    0 4px 16px rgba(0, 0, 0, 0.2);
+}
+
+.dark .form-group input:hover:not(:focus),
+.dark .form-group textarea:hover:not(:focus),
+.dark .form-group select:hover:not(:focus) {
+  background: rgba(255, 255, 255, 0.11);
+}
+
+.dark .form-group label {
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.dark .form-group {
+  background: rgba(255, 255, 255, 0.04);
+  border: 0.5px solid rgba(255, 255, 255, 0.1);
+  border-top: 0.5px solid rgba(255, 255, 255, 0.18);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+.dark .form-group:focus-within {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.dark .form-actions button {
+  background: rgba(255, 255, 255, 0.09);
+  border: 0.5px solid rgba(255, 255, 255, 0.22);
+  border-top: 0.5px solid rgba(255, 255, 255, 0.38);
+  color: rgba(255, 255, 255, 0.85);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 2px 8px rgba(0, 0, 0, 0.18);
+}
+
+.dark .form-actions button:hover {
+  background: rgba(255, 255, 255, 0.15);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    0 4px 16px rgba(0, 0, 0, 0.25);
+}
+
+.dark .form-actions button[type="submit"] {
+  background: rgba(34, 197, 94, 0.22);
+  border-color: rgba(34, 197, 94, 0.4);
+  border-top-color: rgba(134, 239, 172, 0.55);
+  color: #fff;
+  box-shadow:
+    inset 0 1px 0 rgba(134, 239, 172, 0.38),
+    0 2px 12px rgba(34, 197, 94, 0.18);
+}
+
+.dark .form-actions button[type="submit"]:hover {
+  background: rgba(34, 197, 94, 0.32);
+  box-shadow:
+    inset 0 1px 0 rgba(134, 239, 172, 0.5),
+    0 4px 20px rgba(34, 197, 94, 0.28);
 }
