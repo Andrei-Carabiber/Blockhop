@@ -29,9 +29,11 @@ public final class Level {
     private String thumbnailUrl;
     private String thumbnailPublicId;
     private boolean needsRecompletionBeforePublish;
+    private String theme;
     /// The timestamp when the level was last published, or null if never published.
     @Nullable
     private LocalDateTime lastPublishedAt;
+
 
     /// Returns the id of the level.
     ///
@@ -86,6 +88,7 @@ public final class Level {
         this.thumbnailPublicId = "";
         this.published = false;
         this.needsRecompletionBeforePublish = true;
+        this.theme = LevelTheme.GROUND.name();
     }
 
     /// Returns the title of the level.
@@ -331,6 +334,30 @@ public final class Level {
         this.lastPublishedAt = lastPublishedAt;
     }
 
+    /// Returns the theme of the level.
+    ///
+    /// @spec.requires nothing
+    /// @spec.modifies nothing
+    /// @spec.effects returns the level theme
+    /// @return the level theme
+    ///
+    public String getTheme() {
+        return theme;
+    }
+
+    /// Sets the theme of the level and marks it as needing recompletion.
+    ///
+    /// @spec.requires nothing
+    /// @spec.modifies this
+    /// @spec.effects updates the theme and sets
+    ///              needsRecompletionBeforePublish to true
+    /// @param theme the new theme of the level
+    ///
+    public void setTheme(String theme) {
+        this.theme = theme;
+        this.needsRecompletionBeforePublish = true;
+    }
+
     /// Returns whether the level can be published.
     /// A level is publishable if it is not already published, does not need
     /// recompletion, and has a thumbnail.
@@ -362,7 +389,8 @@ public final class Level {
                 ", objectLayer=" + objectLayer +
                 ", clearCondition=" + clearCondition +
                 ", published=" + published +
-                ", needsRecompletionBeforePublish=" + needsRecompletionBeforePublish + '}';
+                ", needsRecompletionBeforePublish=" + needsRecompletionBeforePublish +
+                ", theme=" + theme +'}';
     }
 
     /// Compares this Level with another object.
@@ -385,7 +413,8 @@ public final class Level {
                 && Objects.equals(description, other.description)
                 && Objects.equals(creatorSwitchId, other.creatorSwitchId)
                 && needsRecompletionBeforePublish == other.needsRecompletionBeforePublish
-                && Objects.equals(lastPublishedAt, other.lastPublishedAt));
+                && Objects.equals(lastPublishedAt, other.lastPublishedAt)
+                && Objects.equals(theme, other.theme));
     }
 
     /// Computes the hash code of this Level object.
@@ -399,6 +428,6 @@ public final class Level {
     public int hashCode() {
         return Objects.hash(id, title, creatorSwitchId, description, worldLayer,
                 objectLayer, clearCondition, published, needsRecompletionBeforePublish,
-                lastPublishedAt);
+                lastPublishedAt,theme);
     }
 }
