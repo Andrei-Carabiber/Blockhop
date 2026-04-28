@@ -18,7 +18,7 @@ public final class Level {
     @Id
     @MongoId(FieldType.STRING)
     @SuppressWarnings("NullAway.Init")
-    /// The unique identifier of the level.
+
     private String id;
     /// The switch ID of the creator of the level.
     private String creatorSwitchId;

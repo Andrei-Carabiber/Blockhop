@@ -62,6 +62,13 @@ class LevelTest { /* default */
         }
 
         @Test
+        @DisplayName("sets default theme to GROUND")
+        void defaultThemeIsGround() {
+            final Level level = new Level(title, creatorSwitchId, description, worldLayer, objectLayer, clearCondition);
+            Assertions.assertEquals("GROUND", level.getTheme());
+        }
+
+        @Test
         @DisplayName("Throws when title is empty string")
         void constructorThrowsInvalidInputOnEmptyName() {
             title = "";
@@ -193,7 +200,19 @@ class LevelTest { /* default */
         void nameSetterThrowsInvalidInputOnEmptyName() {
             Assertions.assertThrows(IllegalArgumentException.class, () -> level.setTitle(""));
         }
+
+        @Test
+        @DisplayName("for theme works as expected and invalidates publishability")
+        void themeSetter() {
+            level.setNeedsRecompletionBeforePublish(false);
+            level.setTheme("SAND");
+            Assertions.assertAll(
+                    () -> Assertions.assertEquals("SAND", level.getTheme()),
+                    () -> Assertions.assertTrue(level.needsRecompletionBeforePublish())
+            );
+        }
     }
+
 
     /**
      * Utility functions.
@@ -275,6 +294,25 @@ class LevelTest { /* default */
             final Level level2 = new Level("2", "creatorId", "description", new WorldLayer(), new ObjectLayer(),
                     new ClearCondition());
 
+            Assertions.assertNotEquals(level1.hashCode(), level2.hashCode());
+        }
+
+        @Test
+        @DisplayName("equals returns false when themes differ")
+        void equalsReturnsFalseWhenThemesDiffer() {
+            final Level level1 = new Level("Level1", "creatorId", "description", new WorldLayer(), new ObjectLayer(), new ClearCondition());
+            final Level level2 = new Level("Level1", "creatorId", "description", new WorldLayer(), new ObjectLayer(), new ClearCondition());
+            level2.setTheme("SAND");
+            level2.setNeedsRecompletionBeforePublish(true);
+            Assertions.assertNotEquals(level1, level2);
+        }
+
+        @Test
+        @DisplayName("hashCode differs when themes differ")
+        void hashCodeDiffersWhenThemesDiffer() {
+            final Level level1 = new Level("Level1", "creatorId", "description", new WorldLayer(), new ObjectLayer(), new ClearCondition());
+            final Level level2 = new Level("Level1", "creatorId", "description", new WorldLayer(), new ObjectLayer(), new ClearCondition());
+            level2.setTheme("SAND");
             Assertions.assertNotEquals(level1.hashCode(), level2.hashCode());
         }
     }
