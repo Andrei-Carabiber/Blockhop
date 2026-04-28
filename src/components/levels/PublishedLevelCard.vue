@@ -1,5 +1,5 @@
 <template>
-  <div @click="$emit('select', level.id)" class="cursor-pointer bg-gray-100 p-5 rounded-xl hover:shadow-lg ease-in duration-200">
+  <div @click="$emit('select', level.id)" class="glass-card cursor-pointer p-5 rounded-2xl ease-in duration-200">
     <div class="flex justify-center">
       <img class="max-h-70 rounded-lg" v-if="level.thumbnailUrl" :src="level.thumbnailUrl" alt="Level thumbnail" />
     </div>
