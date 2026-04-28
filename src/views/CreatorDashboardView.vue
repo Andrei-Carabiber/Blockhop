@@ -92,7 +92,6 @@ export default {
       this.actionError = ''
       try {
         const rawLevel = await getLevelPlayable(level.id);
-        console.log(level.id);
         const mapData = translateLevelToTiledJSON(rawLevel);
 
         const blob = await generateThumbnail({

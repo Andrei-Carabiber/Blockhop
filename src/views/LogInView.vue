@@ -2,7 +2,7 @@
   <div class="home-container flex align-center justify-center justify-center w-screen">
     <div class="glass-div blockhop-container flex items-center gap-3 w-3/5 h-screen px-5">
       <img class="w-10 md:w-30" src="../assets/icon.png" alt="Blockhop Logo">
-      <h2 class="text-white text-2xl font-black md:text-4xl">Blockhop</h2>
+      <h2 class="text-2xl font-black md:text-4xl">Blockhop</h2>
     </div>
     <div class="login-container flex justify-center items-center align-items-center w-3/5 h-screen content-center">
       <h2 v-if="usersStore.error"> {{ usersStore.error }}</h2>
