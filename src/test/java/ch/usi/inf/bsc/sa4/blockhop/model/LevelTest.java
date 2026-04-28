@@ -5,13 +5,19 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+import java.time.LocalDateTime;
+
 import org.junit.jupiter.api.Assertions;
+
 
 /**
  * Tests for the Level class.
  */
 @DisplayName("In the Level class")
 class LevelTest { /* default */
+
+    /// A sample theme value used throughout the test suites.
+    private static final String SAND = "SAND";
 
     @Test
     @DisplayName("Mock test to prevent 0 tests warning when class only has nested tests")
@@ -205,9 +211,9 @@ class LevelTest { /* default */
         @DisplayName("for theme works as expected and invalidates publishability")
         void themeSetter() {
             level.setNeedsRecompletionBeforePublish(false);
-            level.setTheme("SAND");
+            level.setTheme(SAND);
             Assertions.assertAll(
-                    () -> Assertions.assertEquals("SAND", level.getTheme()),
+                    () -> Assertions.assertEquals(SAND, level.getTheme()),
                     () -> Assertions.assertTrue(level.needsRecompletionBeforePublish())
             );
         }
@@ -261,13 +267,13 @@ class LevelTest { /* default */
 
             Assertions.assertAll(
                 () -> Assertions.assertEquals(level1, level1),
-    
+
                 () -> Assertions.assertEquals(level1, level2),
                 () -> Assertions.assertEquals(level2, level1),
-    
+
                 () -> Assertions.assertNotEquals(level1, levelDiff),
                 () -> Assertions.assertNotEquals(level1, object),
-    
+
                 () -> Assertions.assertNotEquals(null, level1),
                 () -> Assertions.assertNotEquals("A String", level1)
             );
@@ -302,7 +308,7 @@ class LevelTest { /* default */
         void equalsReturnsFalseWhenThemesDiffer() {
             final Level level1 = new Level("Level1", "creatorId", "description", new WorldLayer(), new ObjectLayer(), new ClearCondition());
             final Level level2 = new Level("Level1", "creatorId", "description", new WorldLayer(), new ObjectLayer(), new ClearCondition());
-            level2.setTheme("SAND");
+            level2.setTheme(SAND);
             level2.setNeedsRecompletionBeforePublish(true);
             Assertions.assertNotEquals(level1, level2);
         }
@@ -312,8 +318,35 @@ class LevelTest { /* default */
         void hashCodeDiffersWhenThemesDiffer() {
             final Level level1 = new Level("Level1", "creatorId", "description", new WorldLayer(), new ObjectLayer(), new ClearCondition());
             final Level level2 = new Level("Level1", "creatorId", "description", new WorldLayer(), new ObjectLayer(), new ClearCondition());
-            level2.setTheme("SAND");
+            level2.setTheme(SAND);
             Assertions.assertNotEquals(level1.hashCode(), level2.hashCode());
+        }
+
+        @Test
+        @DisplayName("equals returns false when lastPublishedAt differs")
+        void equalsReturnsFalseWhenLastPublishedAtDiffers() {
+            final Level level1 = new Level("Level1", "creatorId", "description", new WorldLayer(), new ObjectLayer(), new ClearCondition());
+            final Level level2 = new Level("Level1", "creatorId", "description", new WorldLayer(), new ObjectLayer(), new ClearCondition());
+            level2.setLastPublishedAt(LocalDateTime.now());
+            Assertions.assertNotEquals(level1, level2);
+        }
+
+        @Test
+        @DisplayName("isPublishable returns false when thumbnail is missing")
+        void isPublishableReturnsFalseWhenThumbnailMissing() {
+            level.setNeedsRecompletionBeforePublish(false);
+            level.setPublished(false);
+            Assertions.assertFalse(level.isPublishable());
+        }
+
+        @Test
+        @DisplayName("isPublishable returns true when all conditions are met")
+        void isPublishableReturnsTrueWhenAllConditionsMet() {
+            level.setNeedsRecompletionBeforePublish(false);
+            level.setPublished(false);
+            level.setThumbnailUrl("http://example.com");
+            level.setThumbnailPublicId("abc123");
+            Assertions.assertTrue(level.isPublishable());
         }
     }
 }
