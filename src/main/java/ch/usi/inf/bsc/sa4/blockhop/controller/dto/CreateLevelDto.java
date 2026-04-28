@@ -6,5 +6,6 @@ public record CreateLevelDto(
     @Nullable String id,
     String title,
     String description,
-    ClearConditionDto clearCondition
+    ClearConditionDto clearCondition,
+    @Nullable String theme
 ) {}

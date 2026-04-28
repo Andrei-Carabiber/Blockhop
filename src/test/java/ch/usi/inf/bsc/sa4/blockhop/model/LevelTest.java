@@ -222,7 +222,8 @@ class LevelTest { /* default */
                     ", objectLayer=" + level.getObjectLayer().toString() +
                     ", clearCondition=" + level.getClearCondition().toString() +
                     ", published=" + level.isPublished() +
-                    ", needsRecompletionBeforePublish=" + level.needsRecompletionBeforePublish() +'}';
+                    ", needsRecompletionBeforePublish=" + level.needsRecompletionBeforePublish() +
+                    ", theme=" + level.getTheme() +'}';
 
             Assertions.assertEquals(expected, level.toString());
         }

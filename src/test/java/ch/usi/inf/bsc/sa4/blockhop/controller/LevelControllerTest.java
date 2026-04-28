@@ -97,7 +97,8 @@ public class LevelControllerTest {
         return new UpdateLevelPropertiesDto(
                 "New Title",
                 "New Description",
-                new ClearConditionDto("NONE", 0)
+                new ClearConditionDto("NONE", 0),
+                null
         );
     }
 
@@ -108,7 +109,8 @@ public class LevelControllerTest {
                 null,
                 LEVEL1,
                 "",
-                new ClearConditionDto("NONE", 0)
+                new ClearConditionDto("NONE", 0),
+                null
         );
 
         when(levelService.createLevel(anyString(), any(CreateLevelDto.class)))
@@ -136,7 +138,8 @@ public class LevelControllerTest {
                 null,
                 LEVEL1,
                 "",
-                new ClearConditionDto("BAD EXAMPLE", -99999)
+                new ClearConditionDto("BAD EXAMPLE", -99999),
+                null
         );
 
         when(levelService
