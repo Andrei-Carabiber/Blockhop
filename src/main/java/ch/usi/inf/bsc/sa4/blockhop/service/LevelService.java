@@ -71,6 +71,18 @@ public class LevelService {
         }
     }
 
+    /// Validates that the given theme string matches a known LevelTheme value.
+    ///
+    /// @param theme the theme string to validate
+    /// @throws IllegalArgumentException if the theme is not valid
+    private void validateTheme(final String theme) {
+        try {
+            LevelTheme.valueOf(theme);
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException("Invalid theme: " + theme, e);
+        }
+    }
+
     /// Create a new level.
     ///
     /// @param title          the level title
@@ -100,6 +112,10 @@ public class LevelService {
     public Level createLevel(final String creatorId, final WorldLayer worldLayer, final ObjectLayer objectLayer, final CreateLevelDto levelDto) {
         final ClearCondition clearCondition = clearConditionFromParams(levelDto.clearCondition().type(), levelDto.clearCondition().targetValue());
         final Level level = new Level(levelDto.title(), creatorId, levelDto.description(), worldLayer, objectLayer, clearCondition);
+        if (levelDto.theme() != null) {
+            validateTheme(levelDto.theme());
+            level.setTheme(levelDto.theme());
+        }
         return levelRepository.save(level);
     }
 
@@ -116,6 +132,10 @@ public class LevelService {
     public Level createLevel(final String creatorId, final CreateLevelDto levelDto) {
         final ClearCondition clearCondition = clearConditionFromParams(levelDto.clearCondition().type(), levelDto.clearCondition().targetValue());
         final Level level = new Level(levelDto.title(), creatorId, levelDto.description(), new WorldLayer(), new ObjectLayer(), clearCondition);
+        if (levelDto.theme() != null) {
+            validateTheme(levelDto.theme());
+            level.setTheme(levelDto.theme());
+        }
         return levelRepository.save(level);
     }
 
@@ -181,6 +201,10 @@ public class LevelService {
         if (!newCondition.equals(level.getClearCondition())) {
             level.setClearCondition(newCondition);
         }
+        if (levelPropertiesDto.theme() != null) {
+            validateTheme(levelPropertiesDto.theme());
+            level.setTheme(levelPropertiesDto.theme());
+        }
         levelRepository.save(level);
         return level;
     }
@@ -212,6 +236,10 @@ public class LevelService {
         final ClearCondition newCondition = clearConditionFromParams(levelPropertiesDto.newCondition().type(), levelPropertiesDto.newCondition().targetValue());
         if (!newCondition.equals(level.getClearCondition())) {
             level.setClearCondition(newCondition);
+        }
+        if (levelPropertiesDto.theme() != null) {
+            validateTheme(levelPropertiesDto.theme());
+            level.setTheme(levelPropertiesDto.theme());
         }
         levelRepository.save(level);
         return level;

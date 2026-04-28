@@ -18,18 +18,32 @@ public final class Level {
     @Id
     @MongoId(FieldType.STRING)
     @SuppressWarnings("NullAway.Init")
+    /// The unique identifier of the level.
     private String id;
+    /// The switch ID of the creator of the level.
     private String creatorSwitchId;
+    /// The title of the level.
     private String title;
+    /// The description of the level.
     private String description;
+    /// The world layer of the level containing the tile map.
     private WorldLayer worldLayer;
+    /// The object layer of the level containing placed objects.
     private ObjectLayer objectLayer;
+    /// The clear condition of the level.
     private ClearCondition clearCondition;
+    /// Whether the level is published and visible to all players.
     private boolean published;
+    /// The URL of the level thumbnail image.
     private String thumbnailUrl;
+    /// The Cloudinary public ID of the level thumbnail image.
     private String thumbnailPublicId;
+    /// Whether the creator must complete the level again before it can be published.
     private boolean needsRecompletionBeforePublish;
+    /// The visual theme of the level, stored as a string for forward compatibility.
     private String theme;
+
+
     /// The timestamp when the level was last published, or null if never published.
     @Nullable
     private LocalDateTime lastPublishedAt;
@@ -353,7 +367,7 @@ public final class Level {
     ///              needsRecompletionBeforePublish to true
     /// @param theme the new theme of the level
     ///
-    public void setTheme(String theme) {
+    public void setTheme(final String theme) {
         this.theme = theme;
         this.needsRecompletionBeforePublish = true;
     }
