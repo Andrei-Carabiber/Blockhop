@@ -157,7 +157,7 @@ public class LevelController {
     /// @param authentication the OAuth2 authentication token of the requesting user
     /// @return ResponseEntity with:
     /// - 201 Created and LevelDetailsDto of the duplicated level if successful
-    /// - 403 Forbidden if the user is not the owner of the original level, and the level is unplished
+    /// - 403 Forbidden if the user is not the owner of the original level, and the level is unpublished
     /// - 404 Not Found if the original level does not exist
     @PostMapping("/{id}/duplicate")
     public ResponseEntity<LevelDetailsDto> duplicateLevel(
@@ -229,6 +229,7 @@ public class LevelController {
     /// @param levelId        the unique ID of the level
     ///                       for which the thumbnail is uploaded
     /// @param thumbnail the thumbnail of the level
+    /// @param authentication the OAuth2 authentication token of the requesting user
     /// @return ResponseEntity with:
     /// - 200 OK if the thumbnail was successfully uploaded
     /// - 403 Forbidden if the user is not the creator of the level,
