@@ -3,9 +3,17 @@ package ch.usi.inf.bsc.sa4.blockhop.controller;
 import ch.usi.inf.bsc.sa4.blockhop.configuration.SecurityConfiguration;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.CompleteAttemptDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.UserStatsDto;
-import ch.usi.inf.bsc.sa4.blockhop.model.*;
 
-import ch.usi.inf.bsc.sa4.blockhop.service.*;
+
+import ch.usi.inf.bsc.sa4.blockhop.model.Attempt;
+import ch.usi.inf.bsc.sa4.blockhop.model.ClearCondition;
+import ch.usi.inf.bsc.sa4.blockhop.model.Level;
+import ch.usi.inf.bsc.sa4.blockhop.model.ObjectLayer;
+import ch.usi.inf.bsc.sa4.blockhop.model.WorldLayer;
+
+import ch.usi.inf.bsc.sa4.blockhop.service.LevelService;
+import ch.usi.inf.bsc.sa4.blockhop.service.UserService;
+import ch.usi.inf.bsc.sa4.blockhop.service.AttemptService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
