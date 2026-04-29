@@ -179,12 +179,16 @@ export default {
   color: #1a5fa8;
 }
 
+.dark .btn-editor {
+  color: rgb(47, 122, 201);
+}
+
 .btn-editor:hover {
   background: #e8f0fb;
 }
 
 .dark .btn-editor:hover {
-  background: #62a2fc;
+  background: #92bfff;
 }
 
 .btn-publish {

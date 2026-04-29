@@ -41,7 +41,7 @@ export default {
         "ENEMY_SNAIL": 92,
         "DECORATION": 67,
         "DECORATION_2": 77,
-        "DECORATION_3": 87, 
+        "DECORATION_3": 87,
         "BOX": 41,
         "EXIT": 116,
       }
@@ -76,41 +76,30 @@ export default {
       };
     },
     objectName(objectType) {
-    var objectType = objectType.replace('_', ' ').toLowerCase().split(' ');
-    for (var i = 0; i < objectType.length; i++) {
-        objectType[i] = objectType[i].charAt(0).toUpperCase() + objectType[i].substring(1);     
-    }
-    return objectType.join(' '); 
+      var objectType = objectType.replace('_', ' ').toLowerCase().split(' ');
+      for (var i = 0; i < objectType.length; i++) {
+        objectType[i] = objectType[i].charAt(0).toUpperCase() + objectType[i].substring(1);
+      }
+      return objectType.join(' ');
     }
   },
 };
 </script>
 
 <template>
-  <div class="object-layer-toolbar rounded-lg">
+  <div class="object-layer-toolbar glass-div rounded-lg">
     <span class="title">Tools</span>
     <div class="buttons">
-      <button
-        v-for="tool in tools"
-        :key="tool"
-        type="button"
-        class="type-btn"
-        :class="{ active: selectedType === tool }"
-        @click="select(tool)"
-      >
+      <button v-for="tool in tools" :key="tool" type="button" class="type-btn rounded-lg"
+        :class="{ active: selectedType === tool }" @click="select(tool)">
         {{ tool }}
       </button>
     </div>
 
     <span class="title">Objects</span>
     <div class="object-buttons">
-      <div
-        v-for="objectType in objectTypes"
-        :key="objectType"
-        class="object-btn rounded-lg"
-        :class="{ active: selectedType === objectType }"
-        @click="select(objectType)"
-      >
+      <div v-for="objectType in objectTypes" :key="objectType" class="object-btn rounded-lg"
+        :class="{ active: selectedType === objectType }" @click="select(objectType)">
         <div class="object-image" :style="getObjectBackgroundStyle(objectType)"></div>
         <span class="object-name">{{ objectName(objectType) }}</span>
       </div>
@@ -120,47 +109,51 @@ export default {
 
 <style scoped>
 .object-layer-toolbar {
-  border: 1px solid #ccc;
   padding: 0.5rem;
-  background: #fafafa;
 }
+
 .title {
   display: block;
   font-weight: 600;
   margin-bottom: 0.5rem;
   margin-top: 0.5rem;
 }
+
 .title:first-of-type {
   margin-top: 0;
 }
+
 .buttons {
   display: flex;
   flex-wrap: wrap;
   gap: 0.35rem;
   margin-bottom: 0.5rem;
 }
+
 .type-btn {
   font-size: 0.75rem;
   padding: 0.25rem 0.4rem;
   cursor: pointer;
   border: 1px solid #bbb;
-  background: #fff;
 }
+
 .type-btn:hover {
   background: #eee;
 }
+
 .type-btn.active {
   border-color: #333;
   outline: 2px solid #333;
   outline-offset: 1px;
 }
+
 .object-buttons {
   display: flex;
   flex-wrap: wrap;
   gap: 0.35rem;
 }
+
 .object-btn {
-  background: #fff;
   border: 1px solid #aaa;
   padding: 0.25rem;
   cursor: pointer;
@@ -170,18 +163,25 @@ export default {
   gap: 0.25rem;
   transition: all 0.2s ease;
 }
+
 .object-btn:hover {
-  background: #eee;
+  background: #e6e6e6fd;
 }
+
+.dark .object-btn:hover,
+.type-btn:hover {
+  background: #e6e6e69e;
+}
+
 .object-btn.active {
-  border-color: #333;
-  outline: 2px solid #333;
-  outline-offset: 1px;
+  background-color: #d1d1d1c5;
 }
+
 .object-image {
   width: 64px;
   height: 64px;
 }
+
 .object-name {
   font-size: 0.6rem;
   text-align: center;
