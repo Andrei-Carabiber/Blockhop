@@ -33,7 +33,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 ///
 /// Unit tests for the WorldLayerController.
-/// Verifies HTTP endpoints for updating, retrieving, and clearing world layer tiles.
+/// Verifies HTTP endpoints for updating,
+/// retrieving, and clearing world layer tiles.
 ///
 @WebMvcTest(WorldLayerController.class)
 @DisplayName("The worldLayer controller")

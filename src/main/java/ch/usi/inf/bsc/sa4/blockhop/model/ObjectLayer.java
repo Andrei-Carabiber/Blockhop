@@ -8,7 +8,8 @@ import java.util.stream.Collectors;
 import org.springframework.data.annotation.PersistenceCreator;
 
 ///
-/// Represents the object layer of a level, containing placed objects at specific positions.
+/// Represents the object layer of a level,
+/// containing placed objects at specific positions.
 ///
 public class ObjectLayer {
 

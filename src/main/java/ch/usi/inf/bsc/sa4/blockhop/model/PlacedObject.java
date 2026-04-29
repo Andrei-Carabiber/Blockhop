@@ -3,7 +3,8 @@ package ch.usi.inf.bsc.sa4.blockhop.model;
 import java.util.Objects;
 
 ///
-/// Represents an object placed at a specific position in the object layer of a level.
+/// Represents an object placed at a
+/// specific position in the object layer of a level.
 ///
 public final class PlacedObject {
 

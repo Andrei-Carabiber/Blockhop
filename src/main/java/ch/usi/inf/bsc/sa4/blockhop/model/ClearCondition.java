@@ -3,7 +3,8 @@ package ch.usi.inf.bsc.sa4.blockhop.model;
 import java.util.Objects;
 
 ///
-/// Represents the clear condition of a level, defining the objective a player must complete.
+/// Represents the clear condition of a level,
+///  defining the objective a player must complete.
 ///
 public final class ClearCondition {
 
