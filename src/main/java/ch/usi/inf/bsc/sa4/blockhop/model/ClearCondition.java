@@ -2,15 +2,22 @@ package ch.usi.inf.bsc.sa4.blockhop.model;
 
 import java.util.Objects;
 
-public class ClearCondition {
+///
+/// Represents the clear condition of a level, defining the objective a player must complete.
+///
+public final class ClearCondition {
 
     /// The maximum number of enemies a creator can require the player to kill,
     /// restricted because the map size is limited to 14x256.
     public static final int MAX_ENEMIES_TARGET = 100;
 
+    /// The type of objective the player must complete.
     private ClearConditionType type;
+
+    /// The target amount the player must reach to complete the condition.
     private int value;
 
+    ///
     /// Default constructor that sets safe, non-null default values.
     ///
     /// @spec.requires nothing
@@ -22,6 +29,7 @@ public class ClearCondition {
         this.value = 0;
     }
 
+    ///
     /// Copy constructor. Defensive copy to prevent representation exposure.
     ///
     /// @spec.requires nothing
@@ -29,11 +37,12 @@ public class ClearCondition {
     /// @spec.effects creates a new ClearCondition with the same type and value as other
     /// @param other the ClearCondition to copy
     ///
-    public ClearCondition(ClearCondition other) {
+    public ClearCondition(final ClearCondition other) {
         this.type = other.type;
         this.value = other.value;
     }
 
+    ///
     /// Creates a new clear condition with a specific type and target value.
     ///
     /// @spec.requires nothing
@@ -43,42 +52,39 @@ public class ClearCondition {
     /// @param value the target amount to reach
     /// @throws IllegalArgumentException if value is negative
     ///
-    public ClearCondition(ClearConditionType type, int value) {
+    public ClearCondition(final ClearConditionType type, final int value) {
         this.type = type;
         setValue(value);
     }
 
+    ///
     /// Gets the type of the clear condition.
     ///
-    /// @spec.requires nothing
-    /// @spec.modifies nothing
-    /// @spec.effects returns the condition type
     /// @return the condition type
     ///
     public ClearConditionType getType() {
         return type;
     }
 
+    ///
     /// Gets the target value of the clear condition.
     ///
-    /// @spec.requires nothing
-    /// @spec.modifies nothing
-    /// @spec.effects returns the target value
     /// @return the target value
     ///
     public int getValue() {
         return value;
     }
 
+    ///
     /// Gets the max enemy target value.
-    /// 
-    /// @spec.requires nothing.
-    /// @spec.effects nothing.
-    /// @return The max target value.
+    ///
+    /// @return the max target value
+    ///
     public int getMaxEnemyTarget() {
         return MAX_ENEMIES_TARGET;
     }
 
+    ///
     /// Sets the type of the clear condition.
     ///
     /// @spec.requires nothing
@@ -87,7 +93,7 @@ public class ClearCondition {
     /// @param type the new condition type
     /// @throws IllegalArgumentException if current value is too high
     ///
-    public void setType(ClearConditionType type) {
+    public void setType(final ClearConditionType type) {
         if (isEnemyType(type) && this.value > MAX_ENEMIES_TARGET) {
             throw new IllegalArgumentException(
                     "Target value is too high for enemy condition (Max: " + MAX_ENEMIES_TARGET + ").");
@@ -98,6 +104,7 @@ public class ClearCondition {
         this.type = type;
     }
 
+    ///
     /// Sets the target value of the clear condition.
     ///
     /// @spec.requires nothing
@@ -122,11 +129,9 @@ public class ClearCondition {
         this.value = value;
     }
 
+    ///
     /// Returns a string representation of the clear condition.
     ///
-    /// @spec.requires nothing
-    /// @spec.modifies nothing
-    /// @spec.effects returns a string detailing the type and value
     /// @return a string detailing the type and value
     ///
     @Override
@@ -137,26 +142,21 @@ public class ClearCondition {
                 '}';
     }
 
-    /// Compares this condition to another object for equality.
-    /// Two conditions are equal if they have the same type and value.
     ///
-    /// @spec.requires nothing
-    /// @spec.modifies nothing
-    /// @spec.effects returns true if the objects are equivalent, false otherwise
+    /// Compares this condition to another object for equality.
+    ///
     /// @param o the object to compare with
     /// @return true if the objects are equivalent, false otherwise
     ///
     @Override
-    public boolean equals(Object o) {
+    public boolean equals(final Object o) {
         return this == o || (o instanceof ClearCondition that
                 && value == that.value && type == that.type);
     }
 
+    ///
     /// Generates a hash code for this clear condition.
     ///
-    /// @spec.requires nothing
-    /// @spec.modifies nothing
-    /// @spec.effects returns the hash code based on type and value
     /// @return the hash code based on type and value
     ///
     @Override
@@ -164,11 +164,9 @@ public class ClearCondition {
         return Objects.hash(type, value);
     }
 
+    ///
     /// Checks if the given type is an enemy-related condition.
     ///
-    /// @spec.requires nothing
-    /// @spec.modifies nothing
-    /// @spec.effects returns true if the type is an enemy condition
     /// @param type the condition type to check
     /// @return true if the type is KILL_SNAILS, KILL_SLIMES, or KILL_ENEMIES
     ///
