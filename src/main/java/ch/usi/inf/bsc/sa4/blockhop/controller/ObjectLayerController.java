@@ -188,27 +188,15 @@ public class ObjectLayerController {
     }
 
     ///
-    /// Updates the properties of the object
-    /// at the given position in the specified level.
+    /// Updates the properties of the object at the given position in the specified level.
     ///
-    /// @spec.requires nothing.
-    /// @spec.modifies the object at position (`x`, `y`) in the level
-    ///  identified by `id`,if the update is allowed.
-    /// @spec.effects If the request is valid and the user is allowed to the
-    /// level updates the object property and returns the updated object.
-    /// @param levelId the id of the level.
-    /// @param x the x coordinate.
-    /// @param y the y coordinate.
-    /// @param authentication the id of the user
-    /// @param dto the dto containing the user id and the new object content.
-    /// @return ResponseEntity with:
-    /// - 200 OK and the updated object data wrapped in a
-    ///   ObjectLayerObjectDto if the update succeeds.
-    /// - 400 Bad Request if the coordinates or the new content are invalid
-    /// - 403 Forbidden if the user is not the creator
-    /// - 404 Not Found if the level does not exist
-    ///      or no object exists at that position
-    /// - 409 Conflict if the level is already published
+    /// @param levelId       the id of the level
+    /// @param x             the x coordinate
+    /// @param y             the y coordinate
+    /// @param authentication the authenticated user
+    /// @param dto           the DTO containing the new object content
+    /// @return 200 OK with updated object, 400 if invalid, 403 if not creator,
+    ///         404 if not found, 409 if already published
     ///
     @PatchMapping("/{id}/objects/{x}/{y}")
     public ResponseEntity<ObjectLayerObjectDto> updateObjectProperty(
