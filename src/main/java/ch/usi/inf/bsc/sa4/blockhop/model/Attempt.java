@@ -45,8 +45,8 @@ public class Attempt {
     ///                                  if completed is true and endedAt is empty,
     ///                                  or if completed is false and endedAt is present
     ///
-    public Attempt(String userId, String levelId, boolean completed,
-                   LocalDateTime startedAt, Optional<LocalDateTime> endedAt) {
+    public Attempt(final String userId, final String levelId, final boolean completed,
+                   final LocalDateTime startedAt, final Optional<LocalDateTime> endedAt) {
         this.id = null;
         this.userId = validateUserId(userId);
         this.levelId = validateLevelId(levelId);
@@ -73,9 +73,9 @@ public class Attempt {
     /// @param boxesBroken   the number of boxes broken
     ///
     @PersistenceCreator
-    private Attempt(String id, String userId, String levelId, boolean completed,
-                    LocalDateTime startedAt, @Nullable LocalDateTime endedAt,
-                    int coinsCollected, int snailsKilled, int slimesKilled, int boxesBroken) {
+    private Attempt(final String id, final String userId, final String levelId, final boolean completed,
+                    final LocalDateTime startedAt, final @Nullable LocalDateTime endedAt,
+                    final int coinsCollected, final int snailsKilled, final int slimesKilled, final int boxesBroken) {
         this.id = id;
         this.userId = userId;
         this.levelId = levelId;
@@ -98,7 +98,7 @@ public class Attempt {
     /// @param startedAt the time the attempt started
     /// @throws IllegalArgumentException if userId is blank, or if levelId is blank
     ///
-    public Attempt(String userId, String levelId, LocalDateTime startedAt) {
+    public Attempt(final String userId, final String levelId, final LocalDateTime startedAt) {
         this(userId, levelId, false, startedAt, Optional.empty());
     }
 
@@ -114,7 +114,7 @@ public class Attempt {
     /// @param reachedEndGate whether the user has reached the end gate
     /// @throws IllegalArgumentException if endedAt is not strictly after startedAt
     ///
-    public void complete(LocalDateTime endedAt, boolean reachedEndGate) {
+    public void complete(final LocalDateTime endedAt, final boolean reachedEndGate) {
         if (!endedAt.isAfter(this.startedAt)) {
             throw new IllegalArgumentException("endedAt must be strictly after startedAt");
         }
@@ -130,7 +130,7 @@ public class Attempt {
     /// @param amount the number of coins to add
     /// @throws IllegalArgumentException if amount is negative
     ///
-    public void addCollectedCoins(int amount) {
+    public void addCollectedCoins(final int amount) {
         validateAmount(amount);
         this.coinsCollected += amount;
     }
@@ -143,7 +143,7 @@ public class Attempt {
     /// @param amount the number of snails to add
     /// @throws IllegalArgumentException if amount is negative
     ///
-    public void addKilledSnails(int amount) {
+    public void addKilledSnails(final int amount) {
         validateAmount(amount);
         this.snailsKilled += amount;
     }
@@ -156,7 +156,7 @@ public class Attempt {
     /// @param amount the number of slimes to add
     /// @throws IllegalArgumentException if amount is negative
     ///
-    public void addKilledSlimes(int amount) {
+    public void addKilledSlimes(final int amount) {
         validateAmount(amount);
         this.slimesKilled += amount;
     }
@@ -169,7 +169,7 @@ public class Attempt {
     /// @param amount the number of boxes to add
     /// @throws IllegalArgumentException if amount is negative
     ///
-    public void addBrokenBoxes(int amount) {
+    public void addBrokenBoxes(final int amount) {
         validateAmount(amount);
         this.boxesBroken += amount;
     }
@@ -300,9 +300,10 @@ public class Attempt {
     ///
     @Override
     public String toString() {
-        String status = completed
+        final String status = completed
                 ? "completed at " + endedAt
                 : "in progress";
+
         return "Attempt{id=" + id
                 + ", userId=" + userId
                 + ", levelId=" + levelId
@@ -315,19 +316,15 @@ public class Attempt {
     }
 
     /// Compares this Attempt with another object for equality.
-    /// Two Attempts are equal if both have the same id (when persisted),
-    /// or by all fields when id is null (not yet persisted).
-    ///
-    /// @spec.requires nothing
-    /// @spec.modifies nothing
-    /// @spec.effects returns true if the given object is an Attempt equal to this one
-    /// @param o the object to compare with
-    /// @return true if the objects represent the same attempt
     ///
     @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof Attempt other)) return false;
+    public boolean equals(final Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (!(o instanceof Attempt other)) {
+            return false;
+        }
 
         if (id != null && other.id != null) {
             return Objects.equals(id, other.id);
@@ -346,42 +343,36 @@ public class Attempt {
     }
 
     /// Returns a hash code consistent with equals().
-    /// When id is null, all fields are used; when id is present, only id is used.
-    ///
-    /// @spec.requires nothing
-    /// @spec.modifies nothing
-    /// @spec.effects computes the hash code consistent with equals()
-    /// @return the hash code of this attempt
     ///
     @Override
     public int hashCode() {
         return id != null
                 ? Objects.hash(id)
                 : Objects.hash(userId, levelId, completed, startedAt, endedAt,
-                        coinsCollected, snailsKilled, slimesKilled, boxesBroken);
+                coinsCollected, snailsKilled, slimesKilled, boxesBroken);
     }
 
 
-    /* VALIDATORS */
+   /* VALIDATORS */
 
-    private static String validateUserId(String userId) {
+    private static String validateUserId(final String userId) {
         if (userId.isBlank()) throw new IllegalArgumentException("userId must not be blank");
         return userId;
     }
 
-    private static String validateLevelId(String levelId) {
+    private static String validateLevelId(final String levelId) {
         if (levelId.isBlank()) throw new IllegalArgumentException("levelId must not be blank");
         return levelId;
     }
 
-    private static Optional<LocalDateTime> validateEndedAt(Optional<LocalDateTime> endedAt, LocalDateTime startedAt) {
+    private static Optional<LocalDateTime> validateEndedAt(final Optional<LocalDateTime> endedAt, final LocalDateTime startedAt) {
         if (endedAt.isPresent() && !endedAt.get().isAfter(startedAt)) {
             throw new IllegalArgumentException("endedAt must be strictly after startedAt");
         }
         return endedAt;
     }
 
-    private static boolean validateCompleted(boolean completed, Optional<LocalDateTime> endedAt) {
+    private static boolean validateCompleted(final boolean completed, final Optional<LocalDateTime> endedAt) {
         if (completed && endedAt.isEmpty()) {
             throw new IllegalArgumentException("endedAt must be present if completed is true");
         }
@@ -391,7 +382,7 @@ public class Attempt {
         return completed;
     }
 
-    private static void validateAmount(int amount) {
+    private static void validateAmount(final int amount) {
         if (amount < 0) {
             throw new IllegalArgumentException("amount must be a positive value or zero");
         }
