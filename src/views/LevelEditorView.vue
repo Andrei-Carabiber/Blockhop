@@ -9,6 +9,7 @@ import ObjectPropertyPanel from '@/components/editor/ObjectPropertyPanel.vue'
 // Import APIs.
 import WorldLayerApi from '@/services/worldLayerEditorApi.js'
 import ObjectLayerApi from '@/services/objectLayerEditorApi.js'
+import LevelApi from '@/services/creatorLevelsApi.js'
 
 export default {
   name: "LevelEditorView",
@@ -27,6 +28,8 @@ export default {
       // Level data.
       tiles: [],
       objects: [],
+      //default theme
+      theme: "GROUND",
 
       // Current selected tile.
       selectedWorldGid: 0,
@@ -49,9 +52,27 @@ export default {
   async mounted() {
     await this.handleWorldLayerFetch();
     await this.handleObjectLayerFetch();
+    await this.handleLevelThemeFetch();
   },
 
   methods: {
+
+    // ----- LEVEL THEME ----- //
+
+    async handleLevelThemeFetch() {
+      try {
+        this.errors = []
+        
+        const response = await LevelApi.getLevelById(this.levelId);
+        this.theme = response.theme;
+
+      } catch (error) {
+
+        console.log("Error fetching level:", error);
+        this.errors.push("Error fetching level: " + error.message);
+
+      }
+    },
 
     // ----- WORLD LAYER ----- //
 
@@ -204,6 +225,7 @@ export default {
       :selectedWorldGid="selectedWorldGid"
       :selectedObject="selectedObject"
       :mode="mode"
+      :theme="theme"
       @add-object="handleObjectAdd"
       @delete-object="handleObjectRemove"
       @edit-object="handleObjectEdit" 
