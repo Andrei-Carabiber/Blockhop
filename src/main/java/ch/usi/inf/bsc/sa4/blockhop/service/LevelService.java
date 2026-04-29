@@ -45,6 +45,7 @@ public class LevelService {
     /// cloudinary object for media
     private final Cloudinary cloudinary;
 
+    /// validator for level
     @Autowired
     private LevelValidator levelValidator;
 
