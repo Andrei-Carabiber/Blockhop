@@ -272,8 +272,8 @@ public class LevelService {
     ///
     /// @param levelId       the ID of the level to update
     /// @param userId        the id of the user duplicating
-    /// @return the duplicated level
     /// @throws SecurityException when the user is not the owner of the level and the level is not published
+    /// @throws NoSuchElementException when the level does not exist
     public void deleteOwnLevel(final String levelId, final String userId) {
         final Level level = levelRepository.findById(levelId).orElseThrow(() -> new NoSuchElementException(LEVEL_WITH_ID + levelId + DOES_NOT_EXIST));
 
