@@ -5,13 +5,19 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+import java.time.LocalDateTime;
+
 import org.junit.jupiter.api.Assertions;
+
 
 /**
  * Tests for the Level class.
  */
 @DisplayName("In the Level class")
 class LevelTest { /* default */
+
+    /// A sample theme value used throughout the test suites.
+    private static final String SAND = "SAND";
 
     @Test
     @DisplayName("Mock test to prevent 0 tests warning when class only has nested tests")
@@ -59,6 +65,13 @@ class LevelTest { /* default */
                 () -> Assertions.assertEquals(description, level.getDescription()),
                 () -> Assertions.assertEquals("", level.getThumbnailUrl())
             );
+        }
+
+        @Test
+        @DisplayName("sets default theme to GROUND")
+        void defaultThemeIsGround() {
+            final Level level = new Level(title, creatorSwitchId, description, worldLayer, objectLayer, clearCondition);
+            Assertions.assertEquals("GROUND", level.getTheme());
         }
 
         @Test
@@ -193,7 +206,19 @@ class LevelTest { /* default */
         void nameSetterThrowsInvalidInputOnEmptyName() {
             Assertions.assertThrows(IllegalArgumentException.class, () -> level.setTitle(""));
         }
+
+        @Test
+        @DisplayName("for theme works as expected and invalidates publishability")
+        void themeSetter() {
+            level.setNeedsRecompletionBeforePublish(false);
+            level.setTheme(SAND);
+            Assertions.assertAll(
+                    () -> Assertions.assertEquals(SAND, level.getTheme()),
+                    () -> Assertions.assertTrue(level.needsRecompletionBeforePublish())
+            );
+        }
     }
+
 
     /**
      * Utility functions.
@@ -222,7 +247,8 @@ class LevelTest { /* default */
                     ", objectLayer=" + level.getObjectLayer().toString() +
                     ", clearCondition=" + level.getClearCondition().toString() +
                     ", published=" + level.isPublished() +
-                    ", needsRecompletionBeforePublish=" + level.needsRecompletionBeforePublish() +'}';
+                    ", needsRecompletionBeforePublish=" + level.needsRecompletionBeforePublish() +
+                    ", theme=" + level.getTheme() +'}';
 
             Assertions.assertEquals(expected, level.toString());
         }
@@ -241,13 +267,13 @@ class LevelTest { /* default */
 
             Assertions.assertAll(
                 () -> Assertions.assertEquals(level1, level1),
-    
+
                 () -> Assertions.assertEquals(level1, level2),
                 () -> Assertions.assertEquals(level2, level1),
-    
+
                 () -> Assertions.assertNotEquals(level1, levelDiff),
                 () -> Assertions.assertNotEquals(level1, object),
-    
+
                 () -> Assertions.assertNotEquals(null, level1),
                 () -> Assertions.assertNotEquals("A String", level1)
             );
@@ -275,6 +301,52 @@ class LevelTest { /* default */
                     new ClearCondition());
 
             Assertions.assertNotEquals(level1.hashCode(), level2.hashCode());
+        }
+
+        @Test
+        @DisplayName("equals returns false when themes differ")
+        void equalsReturnsFalseWhenThemesDiffer() {
+            final Level level1 = new Level("Level1", "creatorId", "description", new WorldLayer(), new ObjectLayer(), new ClearCondition());
+            final Level level2 = new Level("Level1", "creatorId", "description", new WorldLayer(), new ObjectLayer(), new ClearCondition());
+            level2.setTheme(SAND);
+            level2.setNeedsRecompletionBeforePublish(true);
+            Assertions.assertNotEquals(level1, level2);
+        }
+
+        @Test
+        @DisplayName("hashCode differs when themes differ")
+        void hashCodeDiffersWhenThemesDiffer() {
+            final Level level1 = new Level("Level1", "creatorId", "description", new WorldLayer(), new ObjectLayer(), new ClearCondition());
+            final Level level2 = new Level("Level1", "creatorId", "description", new WorldLayer(), new ObjectLayer(), new ClearCondition());
+            level2.setTheme(SAND);
+            Assertions.assertNotEquals(level1.hashCode(), level2.hashCode());
+        }
+
+        @Test
+        @DisplayName("equals returns false when lastPublishedAt differs")
+        void equalsReturnsFalseWhenLastPublishedAtDiffers() {
+            final Level level1 = new Level("Level1", "creatorId", "description", new WorldLayer(), new ObjectLayer(), new ClearCondition());
+            final Level level2 = new Level("Level1", "creatorId", "description", new WorldLayer(), new ObjectLayer(), new ClearCondition());
+            level2.setLastPublishedAt(LocalDateTime.now());
+            Assertions.assertNotEquals(level1, level2);
+        }
+
+        @Test
+        @DisplayName("isPublishable returns false when thumbnail is missing")
+        void isPublishableReturnsFalseWhenThumbnailMissing() {
+            level.setNeedsRecompletionBeforePublish(false);
+            level.setPublished(false);
+            Assertions.assertFalse(level.isPublishable());
+        }
+
+        @Test
+        @DisplayName("isPublishable returns true when all conditions are met")
+        void isPublishableReturnsTrueWhenAllConditionsMet() {
+            level.setNeedsRecompletionBeforePublish(false);
+            level.setPublished(false);
+            level.setThumbnailUrl("http://example.com");
+            level.setThumbnailPublicId("abc123");
+            Assertions.assertTrue(level.isPublishable());
         }
     }
 }

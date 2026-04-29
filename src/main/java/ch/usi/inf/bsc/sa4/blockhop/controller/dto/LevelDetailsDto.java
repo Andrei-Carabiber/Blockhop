@@ -16,6 +16,7 @@ import ch.usi.inf.bsc.sa4.blockhop.model.WorldLayer;
 /// @param clearRate        the ratio of completions to attempts
 /// @param clearCondition   the clear condition of the level
 /// @param thumbnailURL     the URL of the level thumbnail
+/// @param theme            the visual theme of the level
 /// @spec.requires nothing
 /// @spec.modifies nothing
 /// @spec.effects provides full level detail data for API responses
@@ -31,5 +32,6 @@ public record LevelDetailsDto(
     int playersCompleted,
     double clearRate,
     ClearConditionDto clearCondition,
-    String thumbnailURL
+    String thumbnailURL,
+    String theme
 ) {}

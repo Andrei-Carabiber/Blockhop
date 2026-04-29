@@ -69,6 +69,8 @@ public class LevelControllerTest {
     /// A specific string identifier for a level used throughout the test suites.
     private static final String TESTLEVEL = "testLevel";
 
+    /// The string representation of the default clear condition type.
+    private static final String NONE = "NONE";
 
     @Autowired
     private MockMvc mockMvc;
@@ -97,7 +99,8 @@ public class LevelControllerTest {
         return new UpdateLevelPropertiesDto(
                 "New Title",
                 "New Description",
-                new ClearConditionDto("NONE", 0)
+                new ClearConditionDto(NONE, 0),
+                null
         );
     }
 
@@ -108,7 +111,8 @@ public class LevelControllerTest {
                 null,
                 LEVEL1,
                 "",
-                new ClearConditionDto("NONE", 0)
+                new ClearConditionDto(NONE, 0),
+                null
         );
 
         when(levelService.createLevel(anyString(), any(CreateLevelDto.class)))
@@ -121,7 +125,7 @@ public class LevelControllerTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath(TITLE).value(LEVEL1))
                 .andExpect(jsonPath("$.description").value(""))
-                .andExpect(jsonPath("$.clearCondition.type").value("NONE"))
+                .andExpect(jsonPath("$.clearCondition.type").value(NONE))
                 .andExpect(jsonPath("$.clearCondition.targetValue").value(0));
 
         verify(levelService).createLevel(
@@ -136,7 +140,8 @@ public class LevelControllerTest {
                 null,
                 LEVEL1,
                 "",
-                new ClearConditionDto("BAD EXAMPLE", -99999)
+                new ClearConditionDto("BAD EXAMPLE", -99_999),
+                null
         );
 
         when(levelService
@@ -228,7 +233,7 @@ public class LevelControllerTest {
                     .andExpect(jsonPath("$.creatorId").value(USER1))
                     .andExpect(jsonPath("$.playersPlayed").value(10))
                     .andExpect(jsonPath("$.playersCompleted").value(5))
-                    .andExpect(jsonPath("$.clearCondition.type").value("NONE"));
+                    .andExpect(jsonPath("$.clearCondition.type").value(NONE));
 
             verify(levelService).getLevelById(TEST_ID);
         }
@@ -463,7 +468,7 @@ public class LevelControllerTest {
             mockMvc.perform(get("/levels/testLevel/play")
                             .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER1))))
                     .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.clearCondition.type").value("NONE"));
+                    .andExpect(jsonPath("$.clearCondition.type").value(NONE));
         }
 
         @Test

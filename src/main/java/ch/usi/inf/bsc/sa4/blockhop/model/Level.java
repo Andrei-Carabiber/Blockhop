@@ -18,20 +18,36 @@ public final class Level {
     @Id
     @MongoId(FieldType.STRING)
     @SuppressWarnings("NullAway.Init")
+
     private String id;
+    /// The switch ID of the creator of the level.
     private String creatorSwitchId;
+    /// The title of the level.
     private String title;
+    /// The description of the level.
     private String description;
+    /// The world layer of the level containing the tile map.
     private WorldLayer worldLayer;
+    /// The object layer of the level containing placed objects.
     private ObjectLayer objectLayer;
+    /// The clear condition of the level.
     private ClearCondition clearCondition;
+    /// Whether the level is published and visible to all players.
     private boolean published;
+    /// The URL of the level thumbnail image.
     private String thumbnailUrl;
+    /// The Cloudinary public ID of the level thumbnail image.
     private String thumbnailPublicId;
+    /// Whether the creator must complete the level again before it can be published.
     private boolean needsRecompletionBeforePublish;
+    /// The visual theme of the level, stored as a string for forward compatibility.
+    private String theme;
+
+
     /// The timestamp when the level was last published, or null if never published.
     @Nullable
     private LocalDateTime lastPublishedAt;
+
 
     /// Returns the id of the level.
     ///
@@ -86,6 +102,7 @@ public final class Level {
         this.thumbnailPublicId = "";
         this.published = false;
         this.needsRecompletionBeforePublish = true;
+        this.theme = LevelTheme.GROUND.name();
     }
 
     /// Returns the title of the level.
@@ -331,6 +348,30 @@ public final class Level {
         this.lastPublishedAt = lastPublishedAt;
     }
 
+    /// Returns the theme of the level.
+    ///
+    /// @spec.requires nothing
+    /// @spec.modifies nothing
+    /// @spec.effects returns the level theme
+    /// @return the level theme
+    ///
+    public String getTheme() {
+        return theme;
+    }
+
+    /// Sets the theme of the level and marks it as needing recompletion.
+    ///
+    /// @spec.requires nothing
+    /// @spec.modifies this
+    /// @spec.effects updates the theme and sets
+    ///              needsRecompletionBeforePublish to true
+    /// @param theme the new theme of the level
+    ///
+    public void setTheme(final String theme) {
+        this.theme = theme;
+        this.needsRecompletionBeforePublish = true;
+    }
+
     /// Returns whether the level can be published.
     /// A level is publishable if it is not already published, does not need
     /// recompletion, and has a thumbnail.
@@ -362,7 +403,8 @@ public final class Level {
                 ", objectLayer=" + objectLayer +
                 ", clearCondition=" + clearCondition +
                 ", published=" + published +
-                ", needsRecompletionBeforePublish=" + needsRecompletionBeforePublish + '}';
+                ", needsRecompletionBeforePublish=" + needsRecompletionBeforePublish +
+                ", theme=" + theme +'}';
     }
 
     /// Compares this Level with another object.
@@ -385,7 +427,8 @@ public final class Level {
                 && Objects.equals(description, other.description)
                 && Objects.equals(creatorSwitchId, other.creatorSwitchId)
                 && needsRecompletionBeforePublish == other.needsRecompletionBeforePublish
-                && Objects.equals(lastPublishedAt, other.lastPublishedAt));
+                && Objects.equals(lastPublishedAt, other.lastPublishedAt)
+                && Objects.equals(theme, other.theme));
     }
 
     /// Computes the hash code of this Level object.
@@ -399,6 +442,6 @@ public final class Level {
     public int hashCode() {
         return Objects.hash(id, title, creatorSwitchId, description, worldLayer,
                 objectLayer, clearCondition, published, needsRecompletionBeforePublish,
-                lastPublishedAt);
+                lastPublishedAt,theme);
     }
 }

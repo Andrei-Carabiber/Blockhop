@@ -77,7 +77,8 @@ public class LevelController {
                 created.getId(),
                 created.getTitle(),
                 created.getDescription(),
-                levelMapper.toClearConditionDto(created.getClearCondition()));
+                levelMapper.toClearConditionDto(created.getClearCondition()),
+                created.getTheme());
 
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
