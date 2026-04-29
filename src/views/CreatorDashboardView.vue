@@ -24,7 +24,7 @@
 
       <template v-else-if="levels.length > 0">
         <CreatorLevelList :levels="levels" @publish="handlePublish" @unpublish="handleUnpublish" @edit="handleEdit"
-          @editLayout="handleEditLayout" />
+          @duplicate="handleDuplicate" @delete="handleDelete" @editLayout="handleEditLayout" />
       </template>
       <p v-else>No levels created yet.</p>
     </section>
@@ -124,6 +124,24 @@ export default {
     handleEditLayout(level) {
       this.$router.push({ name: 'editor', params: { levelId: level.id } })
     },
+    async handleDuplicate(level) {
+      this.actionError = ''
+      try {
+        await creatorLevelsApi.duplicateLevel(level.id)
+        await this.loadLevels()
+      } catch {
+        this.actionError = 'Failed to duplicate level.'
+      }
+    },
+    async handleDelete(level) {
+      this.actionError = ''
+      try {
+        await creatorLevelsApi.deleteLevel(level.id)
+        await this.loadLevels()
+      } catch {
+        this.actionError = 'Failed to delete level.'
+      }
+    }
   },
 }
 </script>

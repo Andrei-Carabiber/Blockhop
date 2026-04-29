@@ -15,7 +15,7 @@ export default {
     /** Error message to display, or null if no error */
     error: { type: String, default: null },
   },
-  emits: ['publish', 'unpublish', 'edit', 'editLayout'],
+  emits: ['publish', 'unpublish', 'edit', 'editLayout', 'duplicate', 'delete'],
 }
 </script>
 
@@ -51,6 +51,14 @@ export default {
         </div>
 
         <div class="level-actions">
+          <button type="button" class="btn cursor-pointer ease-in duration-200" @click="$emit('delete', level)">
+            Delete
+          </button>
+
+          <button type="button" class="btn cursor-pointer ease-in duration-200" @click="$emit('duplicate', level)">
+            Duplicate
+          </button>
+
           <button v-if="!level.published" type="button" class="btn cursor-pointer ease-in duration-200" @click="$emit('edit', level)">
             Edit Properties
           </button>
