@@ -39,7 +39,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 ///
 /// Unit tests for the LevelController.
-/// Verifies HTTP endpoints for creating, retrieving, updating, publishing, and duplicating levels.
+/// Verifies HTTP endpoints for creating, retrieving,
+/// updating, publishing, and duplicating levels.
 ///
 @WebMvcTest(LevelController.class)
 @DisplayName("The level controller")

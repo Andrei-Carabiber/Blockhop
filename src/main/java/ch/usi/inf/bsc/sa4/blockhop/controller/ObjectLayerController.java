@@ -188,12 +188,14 @@ public class ObjectLayerController {
     }
 
     ///
-    /// Updates the properties of the object at the given position in the specified level.
+    /// Updates the properties of the object
+    /// at the given position in the specified level.
+    ///
     /// @spec.requires nothing.
-    /// @spec.modifies the object at position (`x`, `y`) in the level identified by `id`,
-    /// if the update is allowed.
-    /// @spec.effects If the request is valid and the user is allowed to edit the level,
-    /// updates the object property and returns the updated object.
+    /// @spec.modifies the object at position (`x`, `y`) in the level
+    ///  identified by `id`,if the update is allowed.
+    /// @spec.effects If the request is valid and the user is allowed to the
+    /// level updates the object property and returns the updated object.
     /// @param levelId the id of the level.
     /// @param x the x coordinate.
     /// @param y the y coordinate.

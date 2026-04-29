@@ -26,13 +26,6 @@ import java.util.logging.Logger;
 @Configuration
 public class MongoConfiguration {
 
-    ///
-    /// Default constructor for MongoConfiguration.
-    ///
-    public MongoConfiguration() {
-        // default
-    }
-
     /**
      * Registers custom MongoDB converters for ObjectLayer serialization.
      */

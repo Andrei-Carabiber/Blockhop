@@ -16,35 +16,40 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import org.springframework.security.config.Customizer;
 
 
-/**
- * Security configuration for the Blockhop application.
- *
- * This class configures Spring Security with OAuth2 login and CORS support.
- * It defines authorization rules for API endpoints and establishes CORS
- * policies
- * to allow cross-origin requests from the frontend application.
- *
- */
+///
+/// Security configuration for the Blockhop application.
+///
+/// Configures Spring Security with OAuth2 login and CORS support.
+/// Defines authorization rules for API endpoints and establishes CORS
+/// policies to allow cross-origin requests from the frontend application.
+///
 @Configuration
 @EnableWebSecurity
 public class SecurityConfiguration {
 
-    /**
-     * Configures the security filter chain for HTTP requests.
-     *
-     * Authorization rules:
-     * - Requests to /me/** endpoints require authentication
-     * - All other requests are permitted
-     *
-     * OAuth2 login is enabled for single sign-on via the configured provider.
-     * CORS is configured using the corsConfigurationSource bean.
-     *
-     * @param http the {@link HttpSecurity} object for configuring HTTP security
-     * @return the configured {@link SecurityFilterChain}
-     * @throws Exception if an error occurs while configuring security
-     */
+    ///
+    /// Default constructor for SecurityConfiguration.
+    ///
+    public SecurityConfiguration() {
+        // default
+    }
+
+    ///
+    /// Configures the security filter chain for HTTP requests.
+    ///
+    /// Authorization rules:
+    /// - Requests to /me/** endpoints require authentication
+    /// - All other requests are permitted
+    ///
+    /// OAuth2 login is enabled for single sign-on via the configured provider.
+    /// CORS is configured using the corsConfigurationSource bean.
+    ///
+    /// @param http the HttpSecurity object for configuring HTTP security
+    /// @return the configured SecurityFilterChain
+    ///
     @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+    @SuppressWarnings("PMD.SignatureDeclareThrowsException")
+    public SecurityFilterChain filterChain(final HttpSecurity http) throws Exception {
         return http
                 .cors(Customizer.withDefaults())
                 .csrf(csrf -> csrf.disable())
@@ -61,20 +66,19 @@ public class SecurityConfiguration {
                 .build();
     }
 
-    /**
-     * Configures CORS (Cross-Origin Resource Sharing) settings.
-     *
-     * CORS is enabled for all endpoints (/**, allowing requests from:
-     * - Origins: http://localhost:3000 (frontend development server)
-     * - Methods: GET, PUT, PATCH, DELETE, OPTIONS
-     * - Headers: All headers are allowed
-     * - Credentials: Cookies and authorization headers are allowed
-     *
-     * @return the configured {@link CorsConfigurationSource}
-     */
+    ///
+    /// Configures CORS (Cross-Origin Resource Sharing) settings.
+    ///
+    /// CORS is enabled for all endpoints (/**), allowing requests from:
+    /// - Origins: http://localhost:3000 (frontend development server)
+    /// - Methods: GET, POST, PUT, PATCH, DELETE, OPTIONS
+    /// - Headers: All headers are allowed
+    /// - Credentials: Cookies and authorization headers are allowed
+    ///
+    /// @return the configured CorsConfigurationSource
+    ///
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
-
         final CorsConfiguration configuration = new CorsConfiguration();
         configuration.setAllowedOrigins(List.of("http://localhost:3000"));
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
