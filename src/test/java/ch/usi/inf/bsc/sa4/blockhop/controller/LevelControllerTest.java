@@ -353,6 +353,9 @@ public class LevelControllerTest {
                 }
         }
 
+        /**
+         * Test class for deleteOwnLevel(final String levelId, final String userId).
+         */
         @Nested
         @DisplayName("When deleting a level")
         class WhenDeletingALevel {

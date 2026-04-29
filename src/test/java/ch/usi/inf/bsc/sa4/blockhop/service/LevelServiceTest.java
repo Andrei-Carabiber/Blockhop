@@ -94,6 +94,9 @@ class LevelServiceTest {
     /// A sample theme value used throughout the test suites.
     private static final String SAND = "SAND";
 
+    // A sample thumbnail value used throughout the test suites.
+    private static final String THUMBNAIL = "thumb123";
+
     // Mock Database
     @BeforeEach
     void setUp() {
@@ -606,7 +609,7 @@ class LevelServiceTest {
             final Uploader uploader = Mockito.mock(Uploader.class);
             Mockito.when(cloudinary.uploader()).thenReturn(uploader);
 
-            sampleLevel.setThumbnailPublicId("thumb123");
+            sampleLevel.setThumbnailPublicId(THUMBNAIL);
             sampleLevel.setThumbnailUrl("http://img.com/thumb.jpg");
 
             Mockito.when(levelRepository.findById(sampleLevel.getId()))
@@ -614,7 +617,7 @@ class LevelServiceTest {
 
             levelService.deleteOwnLevel(sampleLevel.getId(), USER_ID);
 
-            Mockito.verify(uploader).destroy(Mockito.eq("thumb123"), ArgumentMatchers.anyMap());
+            Mockito.verify(uploader).destroy(Mockito.eq(THUMBNAIL), ArgumentMatchers.anyMap());
             Mockito.verify(levelRepository).delete(sampleLevel);
             Assertions.assertEquals("", sampleLevel.getThumbnailPublicId());
             Assertions.assertEquals("", sampleLevel.getThumbnailUrl());
@@ -626,7 +629,7 @@ class LevelServiceTest {
             final Uploader uploader = Mockito.mock(Uploader.class);
             Mockito.when(cloudinary.uploader()).thenReturn(uploader);
 
-            sampleLevel.setThumbnailPublicId("thumb123");
+            sampleLevel.setThumbnailPublicId(THUMBNAIL);
             sampleLevel.setThumbnailUrl("http://img.com/thumb.jpg");
 
             Mockito.when(levelRepository.findById(sampleLevel.getId()))
@@ -634,7 +637,7 @@ class LevelServiceTest {
 
             Mockito.doThrow(new RuntimeException())
                     .when(uploader)
-                    .destroy(Mockito.eq("thumb123"), ArgumentMatchers.anyMap());
+                    .destroy(Mockito.eq(THUMBNAIL), ArgumentMatchers.anyMap());
 
             Assertions.assertThrows(ServerErrorException.class,
                     () -> levelService.deleteOwnLevel(sampleLevel.getId(), USER_ID));

@@ -10,6 +10,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ServerErrorException;
+
+import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.logging.Logger;
@@ -258,7 +260,7 @@ public class LevelService {
     /// @param originalLevel the level to duplicate
     /// @param userId        the id of the user duplicating
     /// @return the duplicated level
-    /// @throws SecurityException when the user is not the owner of the level and the level is not published
+    /// @throws SecurityException when the user is not the owner of an unpublished level 
     /// @throws NoSuchElementException if level is not found
     public Level duplicateOwnLevel(final Level originalLevel, final String userId) {
         if (originalLevel.getCreatorSwitchId().equals(userId) || originalLevel.isPublished()) {
@@ -272,7 +274,7 @@ public class LevelService {
     ///
     /// @param levelId       the ID of the level to update
     /// @param userId        the id of the user duplicating
-    /// @throws SecurityException when the user is not the owner of the level and the level is not published
+    /// @throws SecurityException when the user is not the owner of an unpublished level
     /// @throws NoSuchElementException when the level does not exist
     public void deleteOwnLevel(final String levelId, final String userId) {
         final Level level = levelRepository.findById(levelId).orElseThrow(() -> new NoSuchElementException(LEVEL_WITH_ID + levelId + DOES_NOT_EXIST));
@@ -286,7 +288,7 @@ public class LevelService {
                 cloudinary.uploader().destroy(level.getThumbnailPublicId(), ObjectUtils.emptyMap());
                 level.setThumbnailPublicId("");
                 level.setThumbnailUrl("");
-            } catch (Exception e) {
+            } catch (IOException e) {
                 throw new ServerErrorException("Failed to delete thumbnail.", e);
             }
         }
