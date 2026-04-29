@@ -50,7 +50,6 @@ public class UserControllerTest {
     private static final String USERNAME_2 = "emailofsomebody@lol.com";
 
     /// Explicit public constructor to satisfy PMD codestyle requirements.
-    @SuppressWarnings("PMD.UnnecessaryConstructor")
     public UserControllerTest() {
         // This constructor is intentionally empty. Nothing special is needed here.
     }
