@@ -10,10 +10,6 @@ import ch.usi.inf.bsc.sa4.blockhop.service.LevelService;
 @Component
 public class LevelValidator {
 
-    public LevelValidator() {
-        // Empty constructor, required by SonarQube
-    }
-
     /// Checks ownership of the level
     ///
     /// @param level  the level
