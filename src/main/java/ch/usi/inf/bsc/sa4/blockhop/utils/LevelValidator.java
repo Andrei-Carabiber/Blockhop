@@ -7,6 +7,7 @@ import ch.usi.inf.bsc.sa4.blockhop.service.LevelService;
 
 /// Validator to check ownership and publishability of level, 
 /// and whether it has been published already or has a thumbnail
+@SuppressWarnings("java:S1258")
 @Component
 public class LevelValidator {
 
