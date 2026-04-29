@@ -4,6 +4,8 @@ import ch.usi.inf.bsc.sa4.blockhop.controller.dto.UpdateLevelPropertiesDto;
 import ch.usi.inf.bsc.sa4.blockhop.model.*;
 import ch.usi.inf.bsc.sa4.blockhop.repository.AttemptRepository;
 import ch.usi.inf.bsc.sa4.blockhop.repository.LevelRepository;
+import ch.usi.inf.bsc.sa4.blockhop.utils.LevelValidator;
+
 import com.cloudinary.Cloudinary;
 import com.cloudinary.utils.ObjectUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -42,6 +44,9 @@ public class LevelService {
     private final AttemptRepository attemptRepository;
     /// cloudinary object for media
     private final Cloudinary cloudinary;
+
+    @Autowired
+    private LevelValidator levelValidator;
 
     /// Constructs an LevelService with the required dependencies.
     ///
@@ -333,62 +338,16 @@ public class LevelService {
     public Level publishLevel(final String levelId, final String userId) {
         final Level level = levelRepository.findById(levelId).orElseThrow(() -> new NoSuchElementException(LEVEL_WITH_ID + levelId + DOES_NOT_EXIST));
 
-        validateOwnership(level, userId);
-        validatePublishable(level);
-        validateNotPublished(level);
-        validateHasThumbnail(level);
+        levelValidator.validateOwnership(level, userId);
+        levelValidator.validatePublishable(level);
+        levelValidator.validateNotPublished(level);
+        levelValidator.validateHasThumbnail(level);
 
         level.setPublished(true);
         level.setLastPublishedAt(LocalDateTime.now(java.time.ZoneOffset.UTC));
 
         levelRepository.save(level);
         return level;
-    }
-
-    ///  Checks ownership of the level
-    ///
-    /// @param level the level
-    /// @param userId the userId
-    /// @throws SecurityException if the user is not owner
-    ///
-    private void validateOwnership(final Level level, final String userId) {
-        if (!level.getCreatorSwitchId().equals(userId)) {
-            throw new SecurityException(USER_NOT_OWNER_MESSAGE);
-        }
-    }
-
-    ///  Checks publishability of the level
-    ///
-    /// @param level the level
-    /// @throws IllegalStateException if the level not publishable
-    ///
-    private void validatePublishable(final Level level) {
-        if (!level.isPublishable()) {
-            throw new IllegalStateException("Level is not publishable");
-        }
-    }
-
-    ///  Checks if level already published
-    ///
-    /// @param level the level
-    /// @throws IllegalStateException if the level already published
-    ///
-    private void validateNotPublished(final Level level) {
-        if (level.isPublished()) {
-            throw new IllegalStateException(LEVEL_PUBLISHED_MESSAGE);
-        }
-    }
-
-    ///  Checks if level has thumbnail
-    ///
-    /// @param level the level
-    /// @throws IllegalStateException if level does not have thumbnail
-    ///
-    private void validateHasThumbnail(final Level level) {
-        if (level.getThumbnailUrl().isEmpty()
-                || level.getThumbnailPublicId().isEmpty()) {
-            throw new IllegalStateException("Level has no thumbnail.");
-        }
     }
 
     /// Unpublishes a previously published level.
