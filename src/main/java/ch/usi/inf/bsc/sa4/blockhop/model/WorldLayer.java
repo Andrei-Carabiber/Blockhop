@@ -102,7 +102,7 @@ public final class WorldLayer {
     ///
     /// @spec.requires x and y must be within grid bounds
     /// @spec.modifies nothing
-    /// @spec.effects returns the tile at tiles[y][x]
+    /// @spec.effects returns the tile at position (x, y) in the grid
     /// @param x the x coordinate
     /// @param y the y coordinate
     /// @return an integer representing the gid of the tile
@@ -137,7 +137,7 @@ public final class WorldLayer {
     ///
     /// @spec.requires x and y within bounds, gid must be non-negative
     /// @spec.modifies this
-    /// @spec.effects sets tiles[y][x] to the given gid
+    /// @spec.effects sets the tile at position (x, y) to the given gid
     /// @param x   the x coordinate
     /// @param y   the y coordinate
     /// @param gid the tile gid to set

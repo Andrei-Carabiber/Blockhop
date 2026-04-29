@@ -84,6 +84,7 @@ class LevelControllerTest {
     /// The string representation of the default clear condition type.
     private static final String NONE = "NONE";
 
+
     /// The MockMvc instance used to perform HTTP requests.
     @Autowired
     private MockMvc mockMvc;

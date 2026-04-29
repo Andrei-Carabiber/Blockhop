@@ -91,6 +91,9 @@ class AttemptControllerTest {
     /// The attribute name for the OAuth2 subject.
     private static final String SUB = "sub";
 
+    /// The content type used for JSON requests.
+    private static final String APPLICATION_JSON = "application/json";
+
     /// The fixed start time used across tests.
     private static final LocalDateTime START_TIME = LocalDateTime.of(2026, 3, 21, 14, 0);
 
@@ -175,7 +178,7 @@ class AttemptControllerTest {
 
         mockMvc.perform(post(COMPLETE_URL, ATTEMPT_ID)
                         .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER_ID)))
-                        .contentType("application/json")
+                        .contentType(APPLICATION_JSON)
                         .content(body))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath(COMPLETED_PATH).value(Boolean.TRUE));
@@ -191,7 +194,7 @@ class AttemptControllerTest {
 
         mockMvc.perform(post(COMPLETE_URL, ATTEMPT_ID)
                         .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER_ID)))
-                        .contentType("application/json")
+                        .contentType(APPLICATION_JSON)
                         .content(body))
                 .andExpect(status().isNotFound());
     }
@@ -209,7 +212,7 @@ class AttemptControllerTest {
 
         mockMvc.perform(post(COMPLETE_URL, ATTEMPT_ID)
                         .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER_ID)))
-                        .contentType("application/json")
+                        .contentType(APPLICATION_JSON)
                         .content(body))
                 .andExpect(status().isBadRequest());
     }
@@ -255,7 +258,7 @@ class AttemptControllerTest {
 
         mockMvc.perform(post(COMPLETE_URL, ATTEMPT_ID)
                         .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER_ID)))
-                        .contentType("application/json")
+                        .contentType(APPLICATION_JSON)
                         .content(createCompletionBody(LEVEL_ID, START_TIME.plusMinutes(5).toString(), true)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath(COMPLETED_PATH).value(Boolean.FALSE));
@@ -274,7 +277,7 @@ class AttemptControllerTest {
 
         mockMvc.perform(post(COMPLETE_URL, ATTEMPT_ID)
                         .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER_ID)))
-                        .contentType("application/json")
+                        .contentType(APPLICATION_JSON)
                         .content(createCompletionBody(LEVEL_ID, START_TIME.plusMinutes(5).toString(), false)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath(COMPLETED_PATH).value(Boolean.FALSE));
