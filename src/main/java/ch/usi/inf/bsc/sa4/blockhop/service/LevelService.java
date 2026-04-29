@@ -258,13 +258,40 @@ public class LevelService {
     /// @param originalLevel the level to duplicate
     /// @param userId        the id of the user duplicating
     /// @return the duplicated level
-    /// @throws SecurityException when the user is not the owner of the level
-    public Level duplicateOwnLevel(final Level originalLevel,final String userId) {
-        if (originalLevel.getCreatorSwitchId().equals(userId)) {
+    /// @throws SecurityException when the user is not the owner of the level and the level is not published
+    /// @throws NoSuchElementException if level is not found
+    public Level duplicateOwnLevel(final Level originalLevel, final String userId) {
+        if (originalLevel.getCreatorSwitchId().equals(userId) || originalLevel.isPublished()) {
             return createLevel(originalLevel.getTitle() + " (Copy)", userId, originalLevel.getDescription(), originalLevel.getWorldLayer(), originalLevel.getObjectLayer(), originalLevel.getClearCondition());
         }
-
+ 
         throw new SecurityException(USER_NOT_OWNER_MESSAGE);
+    }
+
+    /// Delete a level owned by the user.
+    ///
+    /// @param originalLevel the level to duplicate
+    /// @param userId        the id of the user duplicating
+    /// @return the duplicated level
+    /// @throws SecurityException when the user is not the owner of the level and the level is not published
+    public void deleteOwnLevel(final String levelId,final String userId) {
+        final Level level = levelRepository.findById(levelId).orElseThrow(() -> new NoSuchElementException(LEVEL_WITH_ID + levelId + DOES_NOT_EXIST));
+
+        if (!level.getCreatorSwitchId().equals(userId)) {
+            throw new SecurityException(USER_NOT_OWNER_MESSAGE);
+        }
+
+        if (!level.getThumbnailPublicId().isEmpty()) {
+            try {
+                cloudinary.uploader().destroy(level.getThumbnailPublicId(), ObjectUtils.emptyMap());
+                level.setThumbnailPublicId("");
+                level.setThumbnailUrl("");
+            } catch (Exception e) {
+                throw new ServerErrorException("Failed to delete thumbnail.", e);
+            }
+        }
+
+        levelRepository.delete(level);
     }
 
     /// Get:
