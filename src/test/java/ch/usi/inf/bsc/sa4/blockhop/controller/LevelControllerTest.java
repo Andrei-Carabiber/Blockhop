@@ -36,10 +36,15 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+
+///
+/// Unit tests for the LevelController.
+/// Verifies HTTP endpoints for creating, retrieving, updating, publishing, and duplicating levels.
+///
 @WebMvcTest(LevelController.class)
 @DisplayName("The level controller")
 @Import({SecurityConfiguration.class, MockMvcDefaultsTestConfiguration.class, LevelMapper.class})
-public class LevelControllerTest {
+class LevelControllerTest {
 
 
     /// The default name we use when we just need a generic level to test with.
@@ -78,15 +83,19 @@ public class LevelControllerTest {
     /// The string representation of the default clear condition type.
     private static final String NONE = "NONE";
 
+    /// The MockMvc instance used to perform HTTP requests.
     @Autowired
     private MockMvc mockMvc;
 
+    /// The ObjectMapper used to serialize request bodies.
     @Autowired
     private ObjectMapper objectMapper;
 
+    /// The mocked LevelService used to stub level-related operations.
     @MockitoBean
     private LevelService levelService;
 
+    /// The mocked UserRepository used to stub user lookups.
     @MockitoBean
     private UserRepository userRepository;
 
@@ -113,7 +122,7 @@ public class LevelControllerTest {
     @Test
     @DisplayName("POST /levels should create a level with 201 CREATED")
     void testPostCreateLevel() throws Exception {
-        CreateLevelDto dto = new CreateLevelDto(
+        final CreateLevelDto dto = new CreateLevelDto(
                 null,
                 LEVEL1,
                 "",
@@ -142,7 +151,7 @@ public class LevelControllerTest {
     @Test
     @DisplayName("POST /levels should return 400 bad request if clearCondition is invalid")
     void testPostCreateLevel400() throws Exception {
-        CreateLevelDto dto = new CreateLevelDto(
+        final CreateLevelDto dto = new CreateLevelDto(
                 null,
                 LEVEL1,
                 "",
