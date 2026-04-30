@@ -195,8 +195,9 @@ public class ObjectLayerController {
     /// @param y             the y coordinate
     /// @param authentication the authenticated user
     /// @param dto           the DTO containing the new object content
-    /// @return 200 OK with updated object, 400 if invalid, 403 if not creator,
-    ///         404 if not found, 409 if already published
+    /// @return 200 OK with updated object, 400 if invalid,
+    ///        403 if not creator, 404 if not found,
+    ///        409 if already published
     ///
     @PatchMapping("/{id}/objects/{x}/{y}")
     public ResponseEntity<ObjectLayerObjectDto> updateObjectProperty(

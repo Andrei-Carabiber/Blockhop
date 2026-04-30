@@ -42,11 +42,22 @@ class LevelTest { /* default */
     @DisplayName("the constructor")
     class ConstructorTest { /* default */
 
+        /// The title of the level under test.
         String title;
+
+        /// The creator switch id of the level under test.
         String creatorSwitchId;
+
+        /// The description of the level under test.
         String description;
+
+        /// The world layer of the level under test.
         WorldLayer worldLayer;
+
+        /// The object layer of the level under test.
         ObjectLayer objectLayer;
+
+        /// The clear condition of the level under test.
         ClearCondition clearCondition;
 
         @BeforeEach
