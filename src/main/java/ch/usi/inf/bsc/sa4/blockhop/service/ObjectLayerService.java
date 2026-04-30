@@ -1,6 +1,10 @@
 package ch.usi.inf.bsc.sa4.blockhop.service;
 
-import ch.usi.inf.bsc.sa4.blockhop.model.*;
+import ch.usi.inf.bsc.sa4.blockhop.model.Level;
+import ch.usi.inf.bsc.sa4.blockhop.model.ObjectLayer;
+import ch.usi.inf.bsc.sa4.blockhop.model.Position;
+import ch.usi.inf.bsc.sa4.blockhop.model.PlacedObject;
+import ch.usi.inf.bsc.sa4.blockhop.model.ObjectType;
 import ch.usi.inf.bsc.sa4.blockhop.repository.LevelRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -79,7 +83,7 @@ public class ObjectLayerService {
     /// @return `true` if an object exists at `(x, y)`, `false` otherwise.
     /// @throws IllegalArgumentException if `(x, y)` is outside the map boundaries.
     public boolean existsObjectAt(final ObjectLayer objectLayer, final int x, final int y) {
-        Position pos = new Position(x, y);
+        final Position pos = new Position(x, y);
         if (!validateCoordinates(pos)) {
             throw new IllegalArgumentException(POSITION_OUT_OF_BOUNDS + pos + OUT_OF_BOUNDS_SUFFIX);
         }
@@ -101,7 +105,7 @@ public class ObjectLayerService {
     /// @throws SecurityException if the user is not the creator of the level.
     public ObjectLayer getObjectLayerFromLevel(String levelId, String userId) {
 
-        Level level = levelService.getLevelById(levelId);
+        final Level level = levelService.getLevelById(levelId);
 
         if (level.isPublished()) {
             throw new IllegalStateException("Level " + levelId + " is already published. Cannot modify the object layer.");
@@ -127,7 +131,7 @@ public class ObjectLayerService {
     /// @throws IllegalArgumentException if `(x, y)` is outside the map boundaries.
     /// @throws NoSuchElementException no object exists at `(x, y)`.
     public PlacedObject getObjectAt(final ObjectLayer objectLayer, final int x, final int y){
-        Position pos = new Position(x, y);
+        final Position pos = new Position(x, y);
         if(!validateCoordinates(pos)){
             throw new IllegalArgumentException(POSITION_OUT_OF_BOUNDS + pos + OUT_OF_BOUNDS_SUFFIX);
         }
@@ -154,7 +158,7 @@ public class ObjectLayerService {
     /// or if no object exists at position `(x, y)`.
     /// @throws IllegalArgumentException if `(x, y)` is outside the map boundaries.
     public PlacedObject getObjectAtForLevel(final String levelId, final int x, final int y){
-        Level level = levelService.getLevelById(levelId);
+        final Level level = levelService.getLevelById(levelId);
         return getObjectAt(level.getObjectLayer(), x, y);
     }
 
@@ -172,12 +176,12 @@ public class ObjectLayerService {
     /// @throws IllegalArgumentException if `(x, y)` is outside the map boundaries.
     /// @throws IllegalStateException if an object already exists at position `(x, y)`.
     public ObjectLayer addObject(final ObjectLayer objectLayer, final int x, final int y, final PlacedObject object) {
-        Position pos = new Position(x, y);
+        final Position pos = new Position(x, y);
         if (!validateCoordinates(pos)) {
             throw new IllegalArgumentException(POSITION_OUT_OF_BOUNDS + pos + OUT_OF_BOUNDS_SUFFIX);
         }
 
-        Map<Position, PlacedObject> objects = objectLayer.getObjects();
+        final Map<Position, PlacedObject> objects = objectLayer.getObjects();
         if (objects.containsKey(pos)){
             throw new IllegalStateException(OBJECT_NOT_FOUND + pos + " already exists.");
         }
@@ -205,9 +209,9 @@ public class ObjectLayerService {
     ///
 
     public ObjectLayer addObjectToLevel(String levelId, String userId, int x, int y, ObjectType type) {
-        Level level = checkAndGetLevel(levelId, userId);
-        PlacedObject placedObject = new PlacedObject(type, ObjectType.NONE);
-        ObjectLayer updatedObjectLayer = addObject(level.getObjectLayer(), x, y, placedObject);
+        final Level level = checkAndGetLevel(levelId, userId);
+        final PlacedObject placedObject = new PlacedObject(type, ObjectType.NONE);
+        final ObjectLayer updatedObjectLayer = addObject(level.getObjectLayer(), x, y, placedObject);
         level.setObjectLayer(updatedObjectLayer);
 
         level.setNeedsRecompletionBeforePublish(true);
@@ -232,12 +236,12 @@ public class ObjectLayerService {
     /// @throws NoSuchElementException if no object exists at position `(x, y)`.
     ///
     public ObjectLayer removeObject(final ObjectLayer objectLayer, final int x, final int y) {
-        Position pos = new Position(x, y);
+        final Position pos = new Position(x, y);
         if (!validateCoordinates(pos)) {
             throw new IllegalArgumentException(POSITION_OUT_OF_BOUNDS + pos + OUT_OF_BOUNDS_SUFFIX);
         }
 
-        Map<Position, PlacedObject> objects = objectLayer.getObjects();
+        final Map<Position, PlacedObject> objects = objectLayer.getObjects();
         if (!objects.containsKey(pos)) {
             throw new NoSuchElementException(OBJECT_NOT_FOUND + pos + " does not exist.");
         }
@@ -264,8 +268,8 @@ public class ObjectLayerService {
     /// @throws NoSuchElementException if no object exists at position `(x, y)`.
     ///
     public ObjectLayer removeObjectFromLevel(String levelId, String userId, int x, int y) {
-        Level level = checkAndGetLevel(levelId, userId);
-        ObjectLayer updatedObjectLayer = removeObject(level.getObjectLayer(), x, y);
+        final Level level = checkAndGetLevel(levelId, userId);
+        final ObjectLayer updatedObjectLayer = removeObject(level.getObjectLayer(), x, y);
         level.setObjectLayer(updatedObjectLayer);
 
         level.setNeedsRecompletionBeforePublish(true);
@@ -289,13 +293,13 @@ public class ObjectLayerService {
     /// @throws SecurityException if the user is not the creator of the level;
     ///
     private Level checkAndGetLevel(String levelId, String userId) {
-        Level level = levelService.getLevelById(levelId);
+        final Level level = levelService.getLevelById(levelId);
 
         if (level.isPublished()) {
             throw new IllegalStateException("Level " + levelId + " is already published. Cannot modify the object layer.");
         }
 
-        String creatorSwitchId = level.getCreatorSwitchId();
+        final String creatorSwitchId = level.getCreatorSwitchId();
         if (!userId.equals(creatorSwitchId)) {
             throw new SecurityException("User '" + userId + "' is not the creator of the level.");
         }
@@ -320,7 +324,7 @@ public class ObjectLayerService {
     /// if `content` is invalid for that object type.
     /// @throws NoSuchElementException if no object exists at position `(x, y)`.
     public ObjectLayer updateObjectProperty(final ObjectLayer objectLayer, final int x, final int y, final ObjectType content) {
-        Position pos = new Position(x, y);
+        final Position pos = new Position(x, y);
         if (!validateCoordinates(pos)) {
             throw new IllegalArgumentException(POSITION_OUT_OF_BOUNDS + pos + OUT_OF_BOUNDS_SUFFIX);
         }
@@ -332,7 +336,7 @@ public class ObjectLayerService {
         PlacedObject currentObject = objectLayer.getObjectAt(pos);
         PlacedObject updatedObject = new PlacedObject(currentObject.getType(), content);
 
-        Map<Position, PlacedObject> objects = objectLayer.getObjects();
+        final Map<Position, PlacedObject> objects = objectLayer.getObjects();
         objects.put(new Position(pos), updatedObject);
         return new ObjectLayer(objects);
     }
@@ -366,15 +370,15 @@ public class ObjectLayerService {
                 throw new IllegalArgumentException("Invalid object content: " + newContent, e);
             }
 
-        Level level = checkAndGetLevel(levelId, userId);
-        ObjectLayer updatedLayer = updateObjectProperty(level.getObjectLayer(), x, y, content);
+        final Level level = checkAndGetLevel(levelId, userId);
+        final ObjectLayer updatedLayer = updateObjectProperty(level.getObjectLayer(), x, y, content);
         level.setObjectLayer(updatedLayer);
 
         level.setNeedsRecompletionBeforePublish(true);
 
         levelRepository.save(level);
 
-        Position position = new Position(x,y);
+        final Position position = new Position(x,y);
         return updatedLayer.getObjectAt(position);
     }
 }
