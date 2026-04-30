@@ -61,6 +61,21 @@ public class ObjectLayerControllerTest {
     /// Common coin type string.
     private static final String COIN_GOLD = "COIN_GOLD";
 
+    /// Base URL for object layer operations on level "level-1".
+    private static final String OBJECT_LAYER = "/levels/level-1/objectlayer";
+
+    /// URL targeting a specific object at position (1, 2) in level "level-1".
+    private static final String OBJECTS = "/levels/level-1/objects/1/2";
+
+    /// URL template for object operations on a level identified by {id}.
+    private static final String LEVEL_OBJECT = "/levels/{id}/objects";
+
+    /// Request body for placing a gold coin object in the object layer.
+    private static final String COIN_GOLD_BODY = """
+                            {
+                              "newContent": "COIN_GOLD"
+                            }
+                            """;
 
     /// MockMvc for simulating HTTP requests.
     @Autowired
@@ -89,7 +104,7 @@ public class ObjectLayerControllerTest {
             when(objectLayerService.addObjectToLevel(levelId, USER, addObjectDto.x(), addObjectDto.y(), addObjectDto.type()))
                     .thenReturn(null);
 
-            mockMvc.perform(post("/levels/{id}/objects", levelId)
+            mockMvc.perform(post(LEVEL_OBJECT, levelId)
                             .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER)))
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("""
@@ -114,7 +129,7 @@ public class ObjectLayerControllerTest {
             when(objectLayerService.addObjectToLevel(levelId, USER, 300, 1, ObjectType.BOX))
                     .thenThrow(IllegalArgumentException.class);
 
-            mockMvc.perform(post("/levels/{id}/objects", levelId)
+            mockMvc.perform(post(LEVEL_OBJECT, levelId)
                             .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER)))
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("""
@@ -134,7 +149,7 @@ public class ObjectLayerControllerTest {
             when(objectLayerService.addObjectToLevel(levelId, USER, 1, 1, ObjectType.BOX))
                     .thenThrow(SecurityException.class);
 
-            mockMvc.perform(post("/levels/{id}/objects", levelId)
+            mockMvc.perform(post(LEVEL_OBJECT, levelId)
                             .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER)))
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("""
@@ -154,7 +169,7 @@ public class ObjectLayerControllerTest {
             when(objectLayerService.addObjectToLevel(levelId, USER, 1, 1, ObjectType.BOX))
                     .thenThrow(IllegalStateException.class);
 
-            mockMvc.perform(post("/levels/{id}/objects", levelId)
+            mockMvc.perform(post(LEVEL_OBJECT, levelId)
                             .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER)))
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("""
@@ -182,7 +197,7 @@ public class ObjectLayerControllerTest {
             when(objectLayerService.removeObjectFromLevel(levelId, USER, removeObjectDto.x(), removeObjectDto.y()))
                     .thenReturn(null);
 
-            mockMvc.perform(delete("/levels/{id}/objects", levelId)
+            mockMvc.perform(delete(LEVEL_OBJECT, levelId)
                             .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER)))
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("""
@@ -208,7 +223,7 @@ public class ObjectLayerControllerTest {
             when(objectLayerService.removeObjectFromLevel(levelId, USER, 1, 1))
                     .thenThrow(IllegalArgumentException.class);
 
-            mockMvc.perform(delete("/levels/{id}/objects", levelId)
+            mockMvc.perform(delete(LEVEL_OBJECT, levelId)
                             .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER)))
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("""
@@ -229,7 +244,7 @@ public class ObjectLayerControllerTest {
             when(objectLayerService.removeObjectFromLevel(levelId, USER, 1, 1))
                     .thenThrow(SecurityException.class);
 
-            mockMvc.perform(delete("/levels/{id}/objects", levelId)
+            mockMvc.perform(delete(LEVEL_OBJECT, levelId)
                             .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER)))
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("""
@@ -250,7 +265,7 @@ public class ObjectLayerControllerTest {
             when(objectLayerService.removeObjectFromLevel(levelId, USER, 1, 1))
                     .thenThrow(IllegalStateException.class);
 
-            mockMvc.perform(delete("/levels/{id}/objects", levelId)
+            mockMvc.perform(delete(LEVEL_OBJECT, levelId)
                             .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER)))
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("""
@@ -276,7 +291,7 @@ public class ObjectLayerControllerTest {
             when(objectLayerService.getObjectLayerFromLevel(LEVEL, USER))
                     .thenReturn(objectLayer);
 
-            mockMvc.perform(get("/levels/level-1/objectlayer")
+            mockMvc.perform(get(OBJECT_LAYER)
                         .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER))))
                     .andExpect(status().isOk())
                     .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
@@ -289,7 +304,7 @@ public class ObjectLayerControllerTest {
             when(objectLayerService.getObjectLayerFromLevel(LEVEL, USER))
                     .thenThrow(new NoSuchElementException("Level not found."));
 
-            mockMvc.perform(get("/levels/level-1/objectlayer")
+            mockMvc.perform(get(OBJECT_LAYER)
                         .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER))))
                     .andExpect(status().isNotFound());
         }
@@ -300,7 +315,7 @@ public class ObjectLayerControllerTest {
             when(objectLayerService.getObjectLayerFromLevel(LEVEL, USER))
                     .thenThrow(SecurityException.class);
 
-            mockMvc.perform(get("/levels/level-1/objectlayer")
+            mockMvc.perform(get(OBJECT_LAYER)
                         .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER))))
                     .andExpect(status().isForbidden());
         }
@@ -311,7 +326,7 @@ public class ObjectLayerControllerTest {
             when(objectLayerService.getObjectLayerFromLevel(LEVEL, USER))
                     .thenThrow(IllegalStateException.class);
 
-            mockMvc.perform(get("/levels/level-1/objectlayer")
+            mockMvc.perform(get(OBJECT_LAYER)
                         .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER))))
                     .andExpect(status().isConflict());
         }
@@ -329,7 +344,7 @@ public class ObjectLayerControllerTest {
             when(objectLayerService.getObjectAtForLevel(LEVEL, 1, 2))
                     .thenReturn(object);
 
-            mockMvc.perform(get("/levels/level-1/objects/1/2")
+            mockMvc.perform(get(OBJECTS)
                         .with(oauth2Login().attributes(attrs -> attrs.put(SUB, "User1"))))
                     .andExpect(status().isOk())
                     .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
@@ -355,7 +370,7 @@ public class ObjectLayerControllerTest {
             when(objectLayerService.getObjectAtForLevel(LEVEL, 1, 2))
                     .thenThrow(new NoSuchElementException("Object does not exist."));
 
-            mockMvc.perform(get("/levels/level-1/objects/1/2")
+            mockMvc.perform(get(OBJECTS)
                     .with(oauth2Login().attributes(attrs -> attrs.put(SUB, "User1"))))
                     .andExpect(status().isNotFound());
         }
@@ -392,14 +407,10 @@ public class ObjectLayerControllerTest {
             when(objectLayerService.getObjectAtForLevel(LEVEL, 1, 2))
                     .thenReturn(updatedObject);
 
-            mockMvc.perform(patch("/levels/level-1/objects/1/2")
+            mockMvc.perform(patch(OBJECTS)
                             .with(oauth2Login().attributes(attrs -> attrs.put(SUB, CREATOR)))
                             .contentType(MediaType.APPLICATION_JSON)
-                            .content("""
-                                {
-                                  "newContent": "COIN_GOLD"
-                                }
-                                """))
+                            .content(COIN_GOLD_BODY))
                     .andExpect(status().isOk())
                     .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
                     .andExpect(jsonPath(TYPE).value(BOX))
@@ -420,11 +431,7 @@ public class ObjectLayerControllerTest {
             mockMvc.perform(patch("/levels/level-1/objects/-1/2")
                             .with(oauth2Login().attributes(attrs -> attrs.put(SUB, CREATOR)))
                             .contentType(MediaType.APPLICATION_JSON)
-                            .content("""
-                                {
-                                  "newContent": "COIN_GOLD"
-                                }
-                                """))
+                            .content(COIN_GOLD_BODY))
                     .andExpect(status().isBadRequest());
         }
 
@@ -440,7 +447,7 @@ public class ObjectLayerControllerTest {
                 "NOT_A_VALID_TYPE"
             )).thenThrow(new IllegalArgumentException("Invalid object content: NOT_A_VALID_TYPE"));
 
-            mockMvc.perform(patch("/levels/level-1/objects/1/2")
+            mockMvc.perform(patch(OBJECTS)
                             .with(oauth2Login().attributes(attrs -> attrs.put(SUB, CREATOR)))
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("""
@@ -462,14 +469,10 @@ public class ObjectLayerControllerTest {
                     COIN_GOLD
             )).thenThrow(new IllegalArgumentException("Invalid content"));
 
-            mockMvc.perform(patch("/levels/level-1/objects/1/2")
+            mockMvc.perform(patch(OBJECTS)
                             .with(oauth2Login().attributes(attrs -> attrs.put(SUB, CREATOR)))
                             .contentType(MediaType.APPLICATION_JSON)
-                            .content("""
-                                {
-                                  "newContent": "COIN_GOLD"
-                                }
-                                """))
+                            .content(COIN_GOLD_BODY))
                     .andExpect(status().isBadRequest());
         }
 
@@ -484,14 +487,10 @@ public class ObjectLayerControllerTest {
                     COIN_GOLD
             )).thenThrow(new SecurityException(""));
 
-            mockMvc.perform(patch("/levels/level-1/objects/1/2")
+            mockMvc.perform(patch(OBJECTS)
                             .with(oauth2Login().attributes(attrs -> attrs.put(SUB, "not-creator-1")))
                             .contentType(MediaType.APPLICATION_JSON)
-                            .content("""
-                                {
-                                  "newContent": "COIN_GOLD"
-                                }
-                                """))
+                            .content(COIN_GOLD_BODY))
                     .andExpect(status().isForbidden());
         }
 
@@ -507,14 +506,10 @@ public class ObjectLayerControllerTest {
                     COIN_GOLD
             )).thenThrow(new NoSuchElementException("Not found"));
 
-            mockMvc.perform(patch("/levels/level-1/objects/1/2")
+            mockMvc.perform(patch(OBJECTS)
                             .with(oauth2Login().attributes(attrs -> attrs.put(SUB, CREATOR)))
                             .contentType(MediaType.APPLICATION_JSON)
-                            .content("""
-                                {
-                                  "newContent": "COIN_GOLD"
-                                }
-                                """))
+                            .content(COIN_GOLD_BODY))
                     .andExpect(status().isNotFound());
         }
 
@@ -529,14 +524,10 @@ public class ObjectLayerControllerTest {
                     COIN_GOLD
             )).thenThrow(new IllegalStateException("Level already published"));
 
-            mockMvc.perform(patch("/levels/level-1/objects/1/2")
+            mockMvc.perform(patch(OBJECTS)
                             .with(oauth2Login().attributes(attrs -> attrs.put(SUB, CREATOR)))
                             .contentType(MediaType.APPLICATION_JSON)
-                            .content("""
-                                {
-                                  "newContent": "COIN_GOLD"
-                                }
-                                """))
+                            .content(COIN_GOLD_BODY))
                     .andExpect(status().isConflict());
         }
     }

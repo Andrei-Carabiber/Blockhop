@@ -49,6 +49,15 @@ public class UserControllerTest {
     /// Constant for the second test user's email.
     private static final String USERNAME_2 = "emailofsomebody@lol.com";
 
+    /// Endpoint for the current authenticated user.
+    private static final String ME = "/me";
+
+    /// OAuth2 attribute key for the subject (user ID).
+    private static final String SUB = "sub";
+
+    /// OAuth2 attribute key for the user's email address.
+    private static final String EMAIL = "email";
+
     /// Explicit public constructor to satisfy PMD codestyle requirements.
     public UserControllerTest() {
         // This constructor is intentionally empty. Nothing special is needed here.
@@ -70,17 +79,17 @@ public class UserControllerTest {
         @Test
         @DisplayName("should redirect to switchID page when not logged in")
         void shouldReturnUnauthenticatedUserWhenNotLoggingIn() throws Exception {
-            mockMvc.perform(get("/me"))
+            mockMvc.perform(get(ME))
                     .andExpect(status().isUnauthorized());
         }
 
         @Test
         @DisplayName("should return authenticated user with correct data")
         void shouldReturnAuthenticatedUser() throws Exception {
-            mockMvc.perform(get("/me")
+            mockMvc.perform(get(ME)
                             .with(oauth2Login().attributes(attrs -> {
-                                attrs.put("sub", SWITCH_ID_1);
-                                attrs.put("email", USERNAME_1);
+                                attrs.put(SUB, SWITCH_ID_1);
+                                attrs.put(EMAIL, USERNAME_1);
                             })))
                     .andExpect(status().isOk())
                     .andExpect(content().json("""
@@ -100,9 +109,9 @@ public class UserControllerTest {
             when(userService.getAuthenticatedUser(SWITCH_ID_2))
                     .thenReturn(Optional.of(new AuthenticatedUserDto(SWITCH_ID_2, "anonymous")));
 
-            mockMvc.perform(get("/me")
+            mockMvc.perform(get(ME)
                             .with(oauth2Login().attributes(attrs -> {
-                                attrs.put("sub", SWITCH_ID_2);
+                                attrs.put(SUB, SWITCH_ID_2);
                             })))
                     .andExpect(status().isOk())
                     .andExpect(content().json("""
@@ -119,10 +128,10 @@ public class UserControllerTest {
         @Test
         @DisplayName("should return correct data for different users")
         void shouldReturnCorrectDataForDifferentUsers() throws Exception {
-            mockMvc.perform(get("/me")
+            mockMvc.perform(get(ME)
                             .with(oauth2Login().attributes(attrs -> {
-                                attrs.put("sub", SWITCH_ID_2);
-                                attrs.put("email", USERNAME_2);
+                                attrs.put(SUB, SWITCH_ID_2);
+                                attrs.put(EMAIL, USERNAME_2);
                             })))
                     .andExpect(status().isOk())
                     .andExpect(content().json("""
@@ -155,8 +164,8 @@ public class UserControllerTest {
         void shouldReturnUserProfile() throws Exception {
             mockMvc.perform(get("/myprofile")
                             .with(oauth2Login().attributes(attrs -> {
-                                attrs.put("sub", SWITCH_ID_1);
-                                attrs.put("email", USERNAME_1);
+                                attrs.put(SUB, SWITCH_ID_1);
+                                attrs.put(EMAIL, USERNAME_1);
                             })))
                     .andExpect(status().isOk())
                     .andExpect(content().json("""
@@ -174,8 +183,8 @@ public class UserControllerTest {
         void shouldReturnCorrectProfileForDifferentUsers() throws Exception {
             mockMvc.perform(get("/myprofile")
                             .with(oauth2Login().attributes(attrs -> {
-                                attrs.put("sub", SWITCH_ID_2);
-                                attrs.put("email", USERNAME_2);
+                                attrs.put(SUB, SWITCH_ID_2);
+                                attrs.put(EMAIL, USERNAME_2);
                             })))
                     .andExpect(status().isOk())
                     .andExpect(content().json("""
