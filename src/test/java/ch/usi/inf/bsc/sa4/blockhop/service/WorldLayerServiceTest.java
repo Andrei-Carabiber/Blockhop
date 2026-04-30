@@ -49,6 +49,9 @@ class WorldLayerServiceTest {
     @Autowired
     private WorldLayerService service;
 
+    ///
+    /// Mock for LevelRepository.
+    ///
     @MockitoBean
     private final LevelRepository levelRepository = Mockito.mock(LevelRepository.class);
 

@@ -688,8 +688,6 @@ class LevelServiceTest {
 
             Assertions.assertAll(
                     () -> Assertions.assertFalse(sampleLevel.isPublished()),
-                    () -> Assertions.assertFalse(false),
-                    () -> Assertions.assertFalse(false),
                     () -> {
                         sampleLevel.setNeedsRecompletionBeforePublish(false);
                         Assertions.assertTrue(sampleLevel.isPublishable());
