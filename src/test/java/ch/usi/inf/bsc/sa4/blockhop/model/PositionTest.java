@@ -137,4 +137,26 @@ class PositionTest { /* default */
         Assertions.assertEquals(first.hashCode(), second.hashCode(), 
             () -> "Equal positions should have the same hash code");
     }
+
+    @Test
+    @DisplayName("equals() returns false when compared to null")
+    void equalsReturnsFalseForNull() {
+        final Position position = new Position(3, 5);
+        Assertions.assertNotEquals(null, position);
+    }
+
+    @Test
+    @DisplayName("equals() returns false when compared to a different type")
+    void equalsReturnsFalseForDifferentType() {
+        final Position position = new Position(3, 5);
+        Assertions.assertNotEquals("not a position", position);
+    }
+
+    @Test
+    @DisplayName("equals() returns false when x is equal but y differs")
+    void equalsReturnsFalseWhenOnlyXMatches() {
+        final Position first = new Position(3, 5);
+        final Position second = new Position(3, 9);
+        Assertions.assertNotEquals(first, second);
+    }
 }
