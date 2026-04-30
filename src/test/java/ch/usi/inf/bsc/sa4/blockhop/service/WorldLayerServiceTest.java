@@ -24,9 +24,9 @@ import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Assertions;
 
-/// 
+///
 ///Tests for the WorldLayerService class.
-/// 
+///
 @SpringBootTest(classes = WorldLayerService.class)
 @DisplayName("In the WorldLayer Service class")
 class WorldLayerServiceTest {
@@ -346,6 +346,32 @@ class WorldLayerServiceTest {
                     .thenReturn(java.util.Optional.of(level));
 
             Assertions.assertThrows(SecurityException.class, () -> service.getWorldLayerForLevel("id", "otherUser"));
+        }
+
+        @Test
+        @DisplayName("getWorldLayerForLevel throws NoSuchElementException if level not found")
+        void getWorldLayerLevelNotFound() {
+
+            Mockito.when(levelRepository.findById("missing"))
+                    .thenReturn(java.util.Optional.empty());
+
+            Assertions.assertThrows(NoSuchElementException.class,
+                    () -> service.getWorldLayerForLevel("missing", USER));
+        }
+
+        @Test
+        @DisplayName("getWorldLayerForLevel returns layer if unpublished and user is creator")
+        void getWorldLayerUnpublishedAsCreator() {
+
+            final Level level = createLevel(USER);
+            level.setPublished(false);
+
+            Mockito.when(levelRepository.findById("id"))
+                    .thenReturn(java.util.Optional.of(level));
+
+            final WorldLayer result = service.getWorldLayerForLevel("id", USER);
+
+            Assertions.assertNotNull(result);
         }
 
         @Test
