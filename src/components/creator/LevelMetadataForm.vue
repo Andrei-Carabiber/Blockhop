@@ -11,7 +11,6 @@
         required
       />
     </div>
-
     <div class="form-group">
       <label for="description">Description</label>
       <textarea
@@ -22,7 +21,6 @@
         rows="3"
       ></textarea>
     </div>
-
     <div class="form-group">
       <label for="clearConditionType">Clear Condition</label>
       <select
@@ -38,7 +36,6 @@
         <option value="BREAK_BOXES">Break boxes</option>
       </select>
     </div>
-
     <div v-if="clearCondition.type !== 'NONE'" class="form-group">
       <label for="clearConditionValue">Target value</label>
       <input
@@ -50,7 +47,22 @@
         required
       />
     </div>
-
+    <div class="form-group">
+      <label for="theme">Theme</label>
+      <select
+        id="theme"
+        :value="theme"
+        @change="$emit('update:theme', $event.target.value)"
+      >
+        <option value="GROUND">Ground</option>
+        <option value="DIRT">Dirt</option>
+        <option value="SAND">Sand</option>
+        <option value="SNOW">Snow</option>
+        <option value="STONE">Stone</option>
+        <option value="CASTLE">Castle</option>
+      </select>
+    </div>
+    <div v-if="themeError" class="form-error">{{ themeError }}</div>
     <div class="form-actions">
       <button type="submit">Save</button>
       <button type="button" @click="$emit('cancel')">Cancel</button>
@@ -73,10 +85,59 @@ export default {
       type: Object,
       default: () => ({ type: 'NONE', targetValue: 0 }),
     },
+    theme: {
+      type: String,
+      default: 'GROUND',
+    },
+    themeError: {
+      type: String,
+      default: null,
+    },
   },
-  emits: ['update:title', 'update:description', 'update:clearCondition', 'save', 'cancel'],
+  emits: ['update:title', 'update:description', 'update:clearCondition', 'update:theme', 'save', 'cancel'],
 }
 </script>
 
 <style scoped>
+.form-group {
+  margin-bottom: 1rem;
+}
+.form-group label {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-weight: bold;
+}
+.form-group input,
+.form-group textarea,
+.form-group select {
+  width: 100%;
+  padding: 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  background: var(--color-background);
+  color: var(--color-text);
+}
+.form-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+.form-actions button {
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  cursor: pointer;
+  background: var(--color-background);
+  color: var(--color-text);
+}
+.form-actions button[type="submit"] {
+  background: var(--color-text);
+  color: var(--color-background);
+}
+.form-error {
+  color: #a00;
+  font-size: 0.85rem;
+  margin-top: -0.5rem;
+  margin-bottom: 0.5rem;
+}
 </style>
