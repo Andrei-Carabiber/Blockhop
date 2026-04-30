@@ -1,5 +1,10 @@
 package ch.usi.inf.bsc.sa4.blockhop.model;
 
+import java.time.LocalDateTime;
+import java.util.Optional;
+import java.util.stream.Stream;
+
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -7,51 +12,30 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
-import java.time.LocalDateTime;
-import java.util.Optional;
-import java.util.stream.Stream;
 
-import org.junit.jupiter.api.Assertions;
-
-
-/**
- * Tests for Attempt class.
- */
+/// Tests for Attempt class.
 @DisplayName("In the Attempt class")
 class AttemptTest { /* default */
 
-    /**
-     * Sample USER ID.
-     */
+    /// Sample USER ID.
     private static final String VALID_USER_ID  = "user-123";
 
-    /**
-     * Sample LEVEL ID
-     */
+    /// Sample LEVEL ID.
     private static final String VALID_LEVEL_ID = "level-abc";
 
-    /**
-     * LocalDateTime START.
-     */
+    /// LocalDateTime START.
     private static final LocalDateTime START = LocalDateTime.of(2024, 1, 1, 10, 0, 0);
 
-    /**
-     * LocalDateTime END.
-     */
+    /// LocalDateTime END.
     private static final LocalDateTime END   = LocalDateTime.of(2024, 1, 1, 11, 0, 0);
 
-    /**
-     * Test suite for Attempt class.
-     */
     @Test
     @DisplayName("should instantiate the test suite")
     void testSuiteInstantiates() {
         Assertions.assertNotNull(new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START));
     }
 
-    /** 
-     * Tests for Attempt class constructors.
-    */
+    /// Tests for Attempt class constructors.
     @Nested
     @DisplayName("Constructor tests")
     class ConstructorTests { /* default */
@@ -60,7 +44,7 @@ class AttemptTest { /* default */
         @DisplayName("convenience constructor works as expected with valid in-progress input")
         void validConvenienceConstructorTest() {
             final Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
-    
+
             Assertions.assertAll("Verify Attempt properties",
                     () -> Assertions.assertEquals(VALID_USER_ID, attempt.getUserId()),
                     () -> Assertions.assertEquals(VALID_LEVEL_ID, attempt.getLevelId()),
@@ -69,12 +53,12 @@ class AttemptTest { /* default */
                     () -> Assertions.assertTrue(attempt.getEndedAt().isEmpty())
             );
         }
-    
+
         @Test
         @DisplayName("full constructor works as expected with valid completed input")
         void validFullConstructorCompletedTest() {
             final Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, true, START, Optional.of(END));
-    
+
             Assertions.assertAll("Verify Attempt properties",
                     () -> Assertions.assertEquals(VALID_USER_ID, attempt.getUserId()),
                     () -> Assertions.assertEquals(VALID_LEVEL_ID, attempt.getLevelId()),
@@ -83,18 +67,16 @@ class AttemptTest { /* default */
                     () -> Assertions.assertEquals(Optional.of(END), attempt.getEndedAt())
             );
         }
-    
+
         @Test
         @DisplayName("constructor accepts endedAt one nanosecond after startedAt")
         void boundaryEndedAtOneNanoAfterStart() {
             Assertions.assertDoesNotThrow(() ->
-                new Attempt(VALID_USER_ID, VALID_LEVEL_ID, true, START, Optional.of(START.plusNanos(1))));
+                    new Attempt(VALID_USER_ID, VALID_LEVEL_ID, true, START, Optional.of(START.plusNanos(1))));
         }
-    
-        /**
-         * Provider for invalid constructor input.
-         * @return Stream of Arguments.
-         */
+
+        /// Provider for invalid constructor input.
+        /// @return Stream of Arguments.
         private static Stream<Arguments> invalidConstructorInputProvider() {
             return Stream.of(
                     Arguments.of("   ", VALID_LEVEL_ID, "userId must not be blank"),
@@ -103,7 +85,7 @@ class AttemptTest { /* default */
                     Arguments.of(VALID_USER_ID, "",    "levelId must not be blank")
             );
         }
-    
+
         @ParameterizedTest(name = "constructor throws when userId={0} levelId={1}: expects \"{2}\"")
         @MethodSource("invalidConstructorInputProvider")
         void constructorThrowsOnInvalidInput(final String userId, final String levelId, final String expectedMessage) {
@@ -111,7 +93,7 @@ class AttemptTest { /* default */
                 Attempt _ = new Attempt(userId, levelId, START);
             });
         }
-    
+
         @Test
         @DisplayName("constructor throws when endedAt equals startedAt")
         void throwsOnEndedAtEqualToStartedAt() {
@@ -120,7 +102,7 @@ class AttemptTest { /* default */
                 Attempt _ = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, true, START, endedAt);
             });
         }
-    
+
         @Test
         @DisplayName("constructor throws when endedAt is before startedAt")
         void throwsOnEndedAtBeforeStartedAt() {
@@ -129,7 +111,7 @@ class AttemptTest { /* default */
                 Attempt _ = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, true, START, endedAt);
             });
         }
-    
+
         @Test
         @DisplayName("constructor throws when completed is true and endedAt is empty")
         void throwsOnCompletedTrueWithEmptyEndedAt() {
@@ -138,23 +120,22 @@ class AttemptTest { /* default */
                 Attempt _ = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, true, START, endedAt);
             });
         }
-    
+
         @Test
         @DisplayName("constructor throws when completed is false and endedAt is present")
         void throwsOnCompletedFalseWithPresentEndedAt() {
             final Optional<LocalDateTime> endedAt = Optional.of(END);
             Assertions.assertThrows(IllegalArgumentException.class, () -> {
-                Attempt _ =new Attempt(VALID_USER_ID, VALID_LEVEL_ID, false, START, endedAt);
+                Attempt _ = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, false, START, endedAt);
             });
-        } 
-    
+        }
+
         @Test
         @DisplayName("constructors initialize all progress counters to zero")
         void constructorsInitializeProgressToZero() {
-    
             final Attempt inProgress = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
             final Attempt completed = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, true, START, Optional.of(END));
-    
+
             Assertions.assertAll(
                     () -> Assertions.assertEquals(0, inProgress.getCoinsCollected()),
                     () -> Assertions.assertEquals(0, inProgress.getSnailsKilled()),
@@ -169,9 +150,7 @@ class AttemptTest { /* default */
     }
 
 
-    /**
-     * Tests for the complete() method.
-     */
+    /// Tests for the complete() method.
     @Nested
     @DisplayName("complete() method tests")
     class CompleteMethodTests { /* default */
@@ -229,18 +208,17 @@ class AttemptTest { /* default */
             final LocalDateTime invalidEndTime = START.minusMinutes(1);
 
             Assertions.assertAll(
-                    () -> Assertions.assertThrows(IllegalArgumentException.class, () -> attempt.complete(invalidEndTime, true), "endedAt must be strictly after startedAt"),
+                    () -> Assertions.assertThrows(IllegalArgumentException.class,
+                            () -> attempt.complete(invalidEndTime, true),
+                            "endedAt must be strictly after startedAt"),
                     () -> Assertions.assertFalse(attempt.isCompleted()),
                     () -> Assertions.assertTrue(attempt.getEndedAt().isEmpty())
             );
         }
-
     }
 
 
-    /**
-     * Tests for utility methods.
-     */
+    /// Tests for utility methods.
     @Nested
     @DisplayName("utility method tests")
     class UtilityMethodTests { /* default */
@@ -283,24 +261,21 @@ class AttemptTest { /* default */
                     () -> Assertions.assertTrue(result.contains("slimesKilled=3")),
                     () -> Assertions.assertTrue(result.contains("boxesBroken=4"))
             );
-
         }
-        
+
         @Test
         @DisplayName("equals() returns false when progress counters differ")
         void equalsReturnsFalseWhenProgressDiffers() {
             final Attempt first = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
             final Attempt second = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
-        
+
             second.addKilledSlimes(1);
-        
+
             Assertions.assertNotEquals(first, second);
         }
 
-        /**
-         * Provider for equals() tests
-         * @return Stream of Arguments.
-         */
+        /// Provider for equals() tests.
+        /// @return Stream of Arguments.
         private static Stream<Arguments> equalsProvider() {
             final Attempt base = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
             final Attempt same = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
@@ -333,9 +308,7 @@ class AttemptTest { /* default */
         }
     }
 
-    /** 
-     * Tests for mutator methods.
-     */
+    /// Tests for mutator methods.
     @Nested
     @DisplayName("mutator tests")
     class MutatorTests { /* default */
@@ -353,7 +326,6 @@ class AttemptTest { /* default */
         @Test
         @DisplayName("addKilledSnails() increases killed snails")
         void addKilledSnailsWorks() {
-
             final Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
 
             attempt.addKilledSnails(4);
@@ -408,7 +380,6 @@ class AttemptTest { /* default */
         @Test
         @DisplayName("addBrokenBoxes() throws when amount is negative")
         void addBrokenBoxesThrowsOnNegativeAmount() {
-
             final Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START);
 
             Assertions.assertThrows(IllegalArgumentException.class, () -> attempt.addBrokenBoxes(-1));

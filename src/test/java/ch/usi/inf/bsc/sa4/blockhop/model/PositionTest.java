@@ -1,22 +1,23 @@
 package ch.usi.inf.bsc.sa4.blockhop.model;
 import java.util.stream.Stream;
+
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
-import org.junit.jupiter.api.Assertions;
 
-/**
- * Tests for the Position class.
- */
+///
+/// Tests for the Position class.
+///
 @DisplayName("In the Position class")
 class PositionTest { /* default */
 
-    /**
-     * Provider for the validPositions test.
-     */
+    ///
+    /// Provider for the validPositions test.
+    ///
     private static Stream<Arguments> validPositionsProvider(){
         return Stream.of(
             Arguments.arguments(0, 0),
@@ -25,9 +26,9 @@ class PositionTest { /* default */
         );
     }
 
-    /**
-     * Provider for the invalidPositions test.
-     */
+    ///
+    /// Provider for the invalidPositions test.
+    ///
     private static Stream<Arguments> invalidPositionsProvider(){
         return Stream.of(
             Arguments.arguments(-1, 0),

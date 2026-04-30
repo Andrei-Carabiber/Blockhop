@@ -1,5 +1,11 @@
 package ch.usi.inf.bsc.sa4.blockhop.model;
 
+import java.util.Map;
+import java.util.NoSuchElementException;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Stream;
+
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -7,16 +13,9 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
-import java.util.Map;
-import java.util.NoSuchElementException;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.stream.Stream;
-
-import org.junit.jupiter.api.Assertions;
-
-/**
- * Tests for the ObjectLayer class.
- */
+///
+/// Tests for the ObjectLayer class.
+///
 @DisplayName("In the ObjectLayer class")
 class ObjectLayerTest { /* default */
 
@@ -27,9 +26,9 @@ class ObjectLayerTest { /* default */
         Assertions.assertNotNull(new Object(), "Mock test to prevent 0 tests warning");
     }
 
-    /**
-     * Test class for the ObjectLayer constructors.
-     */
+    ///
+    ///Test class for the ObjectLayer constructors.
+    ///
     @Nested
     @DisplayName("the constructors:")
     class Constructor { /* default */
@@ -42,10 +41,10 @@ class ObjectLayerTest { /* default */
             Assertions.assertTrue(objectLayer.getObjects().isEmpty());
         }
 
-        /**
-         * Provide test data for the ObjectLayer(Map<Position, 
-         * PlacedObject> objects) constructor
-         */
+        ///
+        /// Provide test data for the ObjectLayer(Map<Position,
+        /// PlacedObject> objects) constructor
+        ///
         private static Stream<Arguments> mapConstructorTestProvider() {
             return Stream.of(
                     Arguments.of(new Position(0,0),
@@ -164,9 +163,9 @@ class ObjectLayerTest { /* default */
             );
         }
 
-        /**
-         * Provide test data for the getObjectAt() method.
-         */
+        ///
+        /// Provide test data for the getObjectAt() method.
+        ///
         private static Stream<Arguments> getObjectAtTestProvider() {
             return Stream.of(
                 Arguments.of(
@@ -202,9 +201,9 @@ class ObjectLayerTest { /* default */
             );
         }
 
-        /**
-         * Provide test data for the testGetObjectAtInvalidPosition test.
-         */
+        ///
+        /// Provide test data for the testGetObjectAtInvalidPosition test.
+        ///
         private static Stream<Arguments> getObjectAtInvalidProvider() {
             return Stream.of(
                 Arguments.of(new ObjectLayer(Map.of()), new Position(1, 1)),
@@ -224,16 +223,16 @@ class ObjectLayerTest { /* default */
         }
     }
 
-    /**
-     * Test class for the ObjectLayer overridden methods.
-     */
+    ///
+    /// Test class for the ObjectLayer overridden methods.
+    ///
     @Nested
     @DisplayName("the overridden methods:")
     class ObjectLayerOverriddenMethods { /* default */
 
-        /**
-         * Provide test data for the equals() method.
-         */
+        ///
+        /// Provide test data for the equals() method.
+        ///
         private static Stream<Arguments> equalsTestProvider() {
             final ObjectLayer objectLayer = new ObjectLayer();
 

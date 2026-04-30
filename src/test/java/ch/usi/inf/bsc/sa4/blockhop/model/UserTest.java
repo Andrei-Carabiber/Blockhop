@@ -5,23 +5,23 @@ import org.junit.jupiter.api.Test;
 
 import org.junit.jupiter.api.Assertions;
 
-/**
- * Tests for the User class.
- */
+///
+///Tests for the User class.
+///
 @DisplayName("In the User class")
 class UserTest { /* default */
 
-    /**
-     * Sample switch id.
-     */
+    ///
+    /// Sample switch id.
+    ///
     private static final String ABC123_SWITCH_ID = "abc123";
-    /**
-     * Sample username 'mario'.
-     */
+    ///
+    /// Sample username 'mario'.
+    ///
     private static final String MARIO_NAME = "mario";
-    /**
-     * Sample user with switch id 'abc123' and username 'mario'.
-     */
+    ///
+    /// Sample user with switch id 'abc123' and username 'mario'.
+    ///
     private static final User MARIO_USER = new User(ABC123_SWITCH_ID, "mario");
 
     

@@ -1,18 +1,17 @@
 package ch.usi.inf.bsc.sa4.blockhop.model;
 
+import java.time.LocalDateTime;
+
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-import java.time.LocalDateTime;
 
-import org.junit.jupiter.api.Assertions;
-
-
-/**
- * Tests for the Level class.
- */
+///
+/// Tests for the Level class.
+///
 @DisplayName("In the Level class")
 class LevelTest { /* default */
 
@@ -26,9 +25,9 @@ class LevelTest { /* default */
         Assertions.assertNotNull(new Object(), "Mock test to prevent 0 tests warning");
     }
 
-    /**
-     * Tests for the constructor.
-     */
+    ///
+    /// Tests for the constructor.
+    ///
     @Nested
     @DisplayName("the constructor")
     class ConstructorTest { /* default */
@@ -220,9 +219,9 @@ class LevelTest { /* default */
     }
 
 
-    /**
-     * Utility functions.
-     */
+    ///
+    /// Utility functions.
+    ///
     @Nested
     @DisplayName("utility function")
     class UtilityMethodTests { /* default */

@@ -1,24 +1,23 @@
 package ch.usi.inf.bsc.sa4.blockhop.model;
 
+import java.util.Objects;
+import java.util.Optional;
+
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
 
-import java.util.Objects;
-import java.util.Optional;
-
-import org.junit.jupiter.api.Assertions;
-
-/**
- * Tests for the ClearCondition class.
- */
+///
+/// Tests for the ClearCondition class.
+///
 @DisplayName("In the ClearCondition class")
 class ClearConditionTest { /* default */
 
-    /**
-     * The ClearCondition object to get MAX_ENEMIES_TARGET.
-     */
+    ///
+    /// The ClearCondition object to get MAX_ENEMIES_TARGET.
+    ///
     private final ClearCondition clearCondition = new ClearCondition();
 
     @Test
@@ -28,9 +27,9 @@ class ClearConditionTest { /* default */
         Assertions.assertNotNull(new Object(), "Mock test to prevent 0 tests warning");
     }
 
-    /**
-     * Tests for the ClearCondition constructor.
-     */
+    ///
+    /// Tests for the ClearCondition constructor.
+    ///
     @Nested
     @DisplayName("Constructor Tests")
     class ConstructorTests { /* default */
@@ -239,9 +238,9 @@ class ClearConditionTest { /* default */
         }
     }
 
-    /**
-     * Tests for the utility methods.
-     */
+    ///
+    /// Tests for the utility methods.
+    ///
     @Nested
     @DisplayName("Utility Method Tests")
     class UtilityMethodTests { /* default */
