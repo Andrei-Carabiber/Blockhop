@@ -27,9 +27,9 @@ class AttemptDtoTest {
     @Test
     @DisplayName("from() maps an in-progress attempt correctly")
     void fromMapsInProgressAttempt() {
-        Attempt attempt = new Attempt(USER_ID, LEVEL_ID, START);
+        final Attempt attempt = new Attempt(USER_ID, LEVEL_ID, START);
 
-        AttemptDto dto = AttemptDto.from(attempt, false);
+        final AttemptDto dto = AttemptDto.from(attempt, false);
 
         Assertions.assertAll(
                 () -> Assertions.assertEquals(Optional.empty(), dto.id()),
@@ -49,9 +49,9 @@ class AttemptDtoTest {
     @Test
     @DisplayName("from() maps a completed attempt correctly")
     void fromMapsCompletedAttempt() {
-         Attempt attempt = new Attempt(USER_ID, LEVEL_ID, true, START, Optional.of(END));
+        final Attempt attempt = new Attempt(USER_ID, LEVEL_ID, true, START, Optional.of(END));
 
-         AttemptDto dto = AttemptDto.from(attempt, true);
+        final AttemptDto dto = AttemptDto.from(attempt, true);
 
         Assertions.assertAll(
                 () -> Assertions.assertTrue(dto.completed()),
@@ -69,7 +69,7 @@ class AttemptDtoTest {
         attempt.addKilledSlimes(2);
         attempt.addBrokenBoxes(4);
 
-         AttemptDto dto = AttemptDto.from(attempt, false);
+        final AttemptDto dto = AttemptDto.from(attempt, false);
 
         Assertions.assertAll(
                 () -> Assertions.assertEquals(3, dto.coinsCollected()),
@@ -82,8 +82,8 @@ class AttemptDtoTest {
     @Test
     @DisplayName("from() sets metClearCondition to false when not met")
     void fromSetsClearConditionFalse() {
-        Attempt attempt = new Attempt(USER_ID, LEVEL_ID, START);
-        AttemptDto dto = AttemptDto.from(attempt, false);
+        final Attempt attempt = new Attempt(USER_ID, LEVEL_ID, START);
+        final AttemptDto dto = AttemptDto.from(attempt, false);
         Assertions.assertFalse(dto.metClearCondition());
     }
 }
