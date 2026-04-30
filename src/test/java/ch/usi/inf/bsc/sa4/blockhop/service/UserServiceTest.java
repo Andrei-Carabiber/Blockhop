@@ -3,7 +3,11 @@ package ch.usi.inf.bsc.sa4.blockhop.service;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.AuthenticatedUserDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.UserProfileDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.UserStatsDto;
-import ch.usi.inf.bsc.sa4.blockhop.model.*;
+import ch.usi.inf.bsc.sa4.blockhop.model.User;
+import ch.usi.inf.bsc.sa4.blockhop.model.Level;
+import ch.usi.inf.bsc.sa4.blockhop.model.WorldLayer;
+import ch.usi.inf.bsc.sa4.blockhop.model.ObjectLayer;
+import ch.usi.inf.bsc.sa4.blockhop.model.ClearCondition;
 import ch.usi.inf.bsc.sa4.blockhop.repository.AttemptRepository;
 import ch.usi.inf.bsc.sa4.blockhop.repository.LevelRepository;
 import ch.usi.inf.bsc.sa4.blockhop.repository.UserRepository;
@@ -112,7 +116,7 @@ class UserServiceTest {
                 () -> Assertions.assertEquals(USERNAME, result.getUsername()),
                 
                 () -> {
-                    ArgumentCaptor<User> userCaptor = ArgumentCaptor.forClass(User.class);
+                    final ArgumentCaptor<User> userCaptor = ArgumentCaptor.forClass(User.class);
                     Mockito.verify(userRepository).save(userCaptor.capture());
         
                     final User capturedUser = userCaptor.getValue();

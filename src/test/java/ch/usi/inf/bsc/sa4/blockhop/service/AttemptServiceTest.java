@@ -1,7 +1,10 @@
 package ch.usi.inf.bsc.sa4.blockhop.service;
 
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.CompleteAttemptDto;
-import ch.usi.inf.bsc.sa4.blockhop.model.*;
+import ch.usi.inf.bsc.sa4.blockhop.model.ClearConditionType;
+import ch.usi.inf.bsc.sa4.blockhop.model.Level;
+import ch.usi.inf.bsc.sa4.blockhop.model.Attempt;
+import ch.usi.inf.bsc.sa4.blockhop.model.ClearCondition;
 import ch.usi.inf.bsc.sa4.blockhop.repository.AttemptRepository;
 import ch.usi.inf.bsc.sa4.blockhop.repository.LevelRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -335,29 +338,29 @@ class AttemptServiceTest {
          * Provider for the isSuccessful(Attempt, Level) test.
          */
         private static Stream<Arguments> clearConditionsProvider() {
-            LocalDateTime start = LocalDateTime.of(2024, 1, 1, 10, 0, 0);
-            LocalDateTime end   = LocalDateTime.of(2024, 1, 1, 11, 0, 0);
+            final LocalDateTime start = LocalDateTime.of(2024, 1, 1, 10, 0, 0);
+            final LocalDateTime end   = LocalDateTime.of(2024, 1, 1, 11, 0, 0);
 
-            Attempt completedCoinsOk = new Attempt(USER_ID, LEVEL_ID, true, start, Optional.of(end));
+            final Attempt completedCoinsOk = new Attempt(USER_ID, LEVEL_ID, true, start, Optional.of(end));
             completedCoinsOk.addCollectedCoins(10);
 
-            Attempt completedCoinsNotEnough = new Attempt(USER_ID, LEVEL_ID, true, start, Optional.of(end));
+            final Attempt completedCoinsNotEnough = new Attempt(USER_ID, LEVEL_ID, true, start, Optional.of(end));
             completedCoinsNotEnough.addCollectedCoins(2);
 
-            Attempt completedSnailsOk = new Attempt(USER_ID, LEVEL_ID, true, start, Optional.of(end));
+            final Attempt completedSnailsOk = new Attempt(USER_ID, LEVEL_ID, true, start, Optional.of(end));
             completedSnailsOk.addKilledSnails(3);
 
-            Attempt completedSlimesOk = new Attempt(USER_ID, LEVEL_ID, true, start, Optional.of(end));
+            final Attempt completedSlimesOk = new Attempt(USER_ID, LEVEL_ID, true, start, Optional.of(end));
             completedSlimesOk.addKilledSlimes(4);
 
-            Attempt completedBoxesOk = new Attempt(USER_ID, LEVEL_ID, true, start, Optional.of(end));
+            final Attempt completedBoxesOk = new Attempt(USER_ID, LEVEL_ID, true, start, Optional.of(end));
             completedBoxesOk.addBrokenBoxes(2);
 
-            Attempt completedEnemiesOk = new Attempt(USER_ID, LEVEL_ID, true, start, Optional.of(end));
+            final Attempt completedEnemiesOk = new Attempt(USER_ID, LEVEL_ID, true, start, Optional.of(end));
             completedEnemiesOk.addKilledSnails(2);
             completedEnemiesOk.addKilledSlimes(3);
 
-            Attempt inProgressCoinsOk = new Attempt(USER_ID, LEVEL_ID, start);
+            final Attempt inProgressCoinsOk = new Attempt(USER_ID, LEVEL_ID, start);
             inProgressCoinsOk.addCollectedCoins(10);
 
             return Stream.of(
@@ -394,26 +397,26 @@ class AttemptServiceTest {
         private static Stream<Arguments> matchesClearConditionProvider() {
             LocalDateTime start = LocalDateTime.of(2024, 1, 1, 10, 0, 0);
 
-            Attempt coinsEnough = new Attempt(USER_ID, LEVEL_ID, start);
+            final Attempt coinsEnough = new Attempt(USER_ID, LEVEL_ID, start);
             coinsEnough.addCollectedCoins(5);
 
-            Attempt coinsNotEnough = new Attempt(USER_ID, LEVEL_ID, start);
+            final Attempt coinsNotEnough = new Attempt(USER_ID, LEVEL_ID, start);
             coinsNotEnough.addCollectedCoins(2);
 
-            Attempt snailsEnough = new Attempt(USER_ID, LEVEL_ID, start);
+            final Attempt snailsEnough = new Attempt(USER_ID, LEVEL_ID, start);
             snailsEnough.addKilledSnails(3);
 
-            Attempt slimesEnough = new Attempt(USER_ID, LEVEL_ID, start);
+            final Attempt slimesEnough = new Attempt(USER_ID, LEVEL_ID, start);
             slimesEnough.addKilledSlimes(4);
 
-            Attempt boxesEnough = new Attempt(USER_ID, LEVEL_ID, start);
+            final Attempt boxesEnough = new Attempt(USER_ID, LEVEL_ID, start);
             boxesEnough.addBrokenBoxes(2);
 
-            Attempt enemiesEnough = new Attempt(USER_ID, LEVEL_ID, start);
+            final Attempt enemiesEnough = new Attempt(USER_ID, LEVEL_ID, start);
             enemiesEnough.addKilledSnails(2);
             enemiesEnough.addKilledSlimes(3);
 
-            Attempt enemiesNotEnough = new Attempt(USER_ID, LEVEL_ID, start);
+            final Attempt enemiesNotEnough = new Attempt(USER_ID, LEVEL_ID, start);
             enemiesNotEnough.addKilledSnails(1);
             enemiesNotEnough.addKilledSlimes(1);
 
