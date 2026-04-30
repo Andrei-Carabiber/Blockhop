@@ -186,7 +186,8 @@ public class ObjectLayerController {
     }
 
     ///
-    /// Updates the properties of the object at the given position in the specified level.
+    /// Updates the properties of the object
+    ///  at the given position in the specified level.
     ///
     /// @param levelId       the id of the level
     /// @param x             the x coordinate
