@@ -25,7 +25,6 @@ export default {
   /**
    * Fetches all levels created by the authenticated user.
    *
-   * @param {string} userId - the switch ID of the authenticated user
    * @returns {Promise<Array>} list of levels created by the user
    */
   async getLevelsCreatedByUser() {
@@ -56,13 +55,14 @@ export default {
    * @param {string} title - the title of the level
    * @param {string} description - the description of the level
    * @param {Object} clearCondition - the clear condition object
+   * @param {string} [theme="GROUND"] - the theme of the level
    * @returns {Promise<Object>} the newly created level
    */
-  async createLevel(title, description, clearCondition) {
+  async createLevel(title, description, clearCondition, theme = "GROUND") {
     const response = await fetch(`${BACKEND_URL}/levels`, {
       method: "POST",
       ...fetchOpts,
-      body: JSON.stringify({ title, description, clearCondition }),
+      body: JSON.stringify({ title, description, clearCondition, theme }),
     });
     return parseResponse(response, "Failed to create level");
   },
@@ -74,23 +74,27 @@ export default {
    * @param {string} title - the new title
    * @param {string} description - the new description
    * @param {Object} clearCondition - the new clear condition
+   * @param {string} [theme] - the new theme (optional)
    * @returns {Promise<Object>} the updated level
    */
-  async updateLevelProperties(levelId, title, description, clearCondition) {
+  async updateLevelProperties(levelId, title, description, clearCondition, theme) {
+    const body = { newTitle: title, newDescription: description, newCondition: clearCondition };
+    if (theme !== undefined) {
+      body.theme = theme;
+    }
     const response = await fetch(`${BACKEND_URL}/levels/${levelId}`, {
       method: "PATCH",
       ...fetchOpts,
-      body: JSON.stringify({ newTitle: title, newDescription: description, newCondition: clearCondition }),
+      body: JSON.stringify(body),
     });
     return parseResponse(response, "Failed to update level");
   },
 
-
-   /**
-   * Updates the metadata of an existing level.
+  /**
+   * Uploads a thumbnail for a level.
    *
    * @param {string} levelId - the ID of the level to update
-   * @param {Object} blob - the thumbnail
+   * @param {Object} blob - the thumbnail blob
    * @returns {Promise<Object>} the updated level
    */
   async uploadLevelThumbnail(levelId, blob) {
