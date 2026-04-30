@@ -163,14 +163,18 @@ export default {
         const existingObject = this.objects.find(o => o.x === tx && o.y === ty);
 
         if (this.selectedObject === "ERASE") {
-          if (existingObject) this.$emit("delete-object", { x: tx, y: ty, prevObject: { ...existingObject }});
+          if (existingObject) {
+            const op = { kind: "object.remove", x: tx, y: ty, prevObject: { ...existingObject } };
+            this.$emit("delete-object", { x: tx, y: ty}, op);
+          }
         }
         else if (this.selectedObject === "EDIT") {
           if (existingObject) this.$emit("edit-object", existingObject);
         }
         else {
           if (this.gidAt(tx, ty) !== 0) return;
-          this.$emit("add-object", { x: tx, y: ty, object: this.selectedObject });
+          const op = { kind: "object.add", x: tx, y: ty, nextObject: this.selectedObject };
+          this.$emit("add-object", { x: tx, y: ty, object: this.selectedObject }, op);
         }
       }
       else if (this.mode === "WorldLayer") {
@@ -178,13 +182,15 @@ export default {
 
         if (this.selectedWorldGid === 0) {
           if (prevGid != 0) {
-            this.$emit("remove-tile", { x: tx, y: ty, prevGid });
+            const op = { kind: "world.clear", x: tx, y: ty, prevGid: prevGid };
+            this.$emit("remove-tile", { x: tx, y: ty }, op);
           }          
         } else {
           if (this.objects.find(o => o.x === tx && o.y === ty)) return;
 
           if (prevGid !== this.selectedWorldGid) {
-            this.$emit("update:tiles", {x: tx, y: ty, gid: this.selectedWorldGid, prevGid});
+            const op = { kind: "world.set", x: tx, y: ty, prevGid: prevGid, nextGid: this.selectedWorldGid };
+            this.$emit("update:tiles", { x: tx, y: ty, gid: this.selectedWorldGid }, op);
           }
         }
       }
