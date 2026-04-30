@@ -1,6 +1,13 @@
 import Phaser from "phaser";
 import { EventBus } from "../EventBus.js";
-import { SLIME_SPEED, SNAIL_SPEED, SHELL_SPEED } from "./constants.js";
+import {
+  SLIME_SPEED,
+  SNAIL_SPEED,
+  SHELL_SPEED,
+  VELOCITY_BLOCK_THRESHOLD,
+  WALL_PROBE_OFFSET_X,
+  CLIFF_PROBE_OFFSET_Y
+} from "./constants.js";
 
 /**
  * enemyMovement.js
@@ -68,8 +75,8 @@ export function updateEnemies(scene, enemies, damageBodies, map, groundBodies) {
 
     if (enemy.enemyType === "Enemy_Snail") {
       // Check for ground one step ahead; flip direction if none.
-      const checkX = enemy.x + enemy.moveDir * (enemy.displayWidth * 0.5 + 4);
-      const checkY = enemy.y + enemy.displayHeight * 0.5 + 8;
+      const checkX = enemy.x + enemy.moveDir * (enemy.displayWidth * 0.5 + WALL_PROBE_OFFSET_X);
+      const checkY = enemy.y + enemy.displayHeight * 0.5 + CLIFF_PROBE_OFFSET_Y;
       if (
         Matter.Query.point(groundBodies, { x: checkX, y: checkY }).length === 0
       ) {
@@ -81,11 +88,11 @@ export function updateEnemies(scene, enemies, damageBodies, map, groundBodies) {
         // Velocity-based wall detection for regular tiles.
         const vx = enemy.body.velocity.x;
         const blocked =
-          (enemy.moveDir > 0 && vx < SNAIL_SPEED * 0.5) ||
-          (enemy.moveDir < 0 && vx > -SNAIL_SPEED * 0.5);
+          (enemy.moveDir > 0 && vx < SNAIL_SPEED * VELOCITY_BLOCK_THRESHOLD) ||
+          (enemy.moveDir < 0 && vx > -SNAIL_SPEED * VELOCITY_BLOCK_THRESHOLD);
         if (blocked) {
           const aheadX =
-            enemy.x + enemy.moveDir * (enemy.displayWidth * 0.5 + 4);
+            enemy.x + enemy.moveDir * (enemy.displayWidth * 0.5 + WALL_PROBE_OFFSET_X);
           const wallAhead =
             Matter.Query.point(groundBodies, { x: aheadX, y: enemy.y }).length >
             0;
@@ -103,11 +110,11 @@ export function updateEnemies(scene, enemies, damageBodies, map, groundBodies) {
       } else {
         const vx = enemy.body.velocity.x;
         const blocked =
-          (enemy.moveDir > 0 && vx < SLIME_SPEED * 0.5) ||
-          (enemy.moveDir < 0 && vx > -SLIME_SPEED * 0.5);
+          (enemy.moveDir > 0 && vx < SLIME_SPEED * VELOCITY_BLOCK_THRESHOLD) ||
+          (enemy.moveDir < 0 && vx > -SLIME_SPEED * VELOCITY_BLOCK_THRESHOLD);
         if (blocked) {
           const aheadX =
-            enemy.x + enemy.moveDir * (enemy.displayWidth * 0.5 + 4);
+            enemy.x + enemy.moveDir * (enemy.displayWidth * 0.5 + WALL_PROBE_OFFSET_X);
           const wallAhead =
             Matter.Query.point(groundBodies, { x: aheadX, y: enemy.y }).length >
             0;
@@ -166,14 +173,14 @@ export function updateShells(scene, shells, damageBodies, map, groundBodies) {
       } else {
         const vx = shell.body.velocity.x;
         const velocityBlocked =
-          (shell.moveDir > 0 && vx < SHELL_SPEED * 0.5) ||
-          (shell.moveDir < 0 && vx > -SHELL_SPEED * 0.5);
+          (shell.moveDir > 0 && vx < SHELL_SPEED * VELOCITY_BLOCK_THRESHOLD) ||
+          (shell.moveDir < 0 && vx > -SHELL_SPEED * VELOCITY_BLOCK_THRESHOLD);
         if (velocityBlocked) {
           // Confirm there is a solid body at the shell's mid-height just
           // ahead of it.  Tile-seam ghost collisions slow the shell but
           // have no body at that height; real walls do.
           const aheadX =
-            shell.x + shell.moveDir * (shell.displayWidth * 0.5 + 4);
+            shell.x + shell.moveDir * (shell.displayWidth * 0.5 + WALL_PROBE_OFFSET_X);
           const wallAhead =
             Matter.Query.point(groundBodies, { x: aheadX, y: shell.y }).length >
             0;

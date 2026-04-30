@@ -36,7 +36,9 @@ import {
   MAX_FALL_VY,
   WALK_SPEED,
   RUN_SPEED,
-  H_DECEL,
+  H_DECEL, FALL_BUFFER, BOUNDS_THICKNESS, PLAYER_HITBOX_WIDTH_RATIO, PLAYER_HITBOX_HEIGHT_OFFSET,
+  PLAYER_FEET_SENSOR_WIDTH_RATIO, PLAYER_FEET_SENSOR_HEIGHT, FOOT_SENSOR_Y_OFFSET, GROUND_CHECK_OFFSET,
+  DEFAULT_SPAWN_LOCATION, DOOR_ENTRY_TOLERANCE_RATIO, TILE_SIZE,
 } from "./mechanics/constants.js";
 import { createBgRow } from "./mechanics/background.js";
 import { resetGame } from "./mechanics/playerDamage.js";
@@ -132,8 +134,8 @@ function preload() {
 
   // tiles in spritesheet
   this.load.spritesheet("tiles", "assets/tiles.png", {
-    frameWidth: 128,
-    frameHeight: 128,
+    frameWidth: TILE_SIZE,
+    frameHeight: TILE_SIZE,
   });
   // coin images for spinning animation
   this.load.image("coin_gold", "assets/coin/coin_gold.png");
@@ -214,7 +216,7 @@ function create() {
   damageBodies = new Set(); // body.id for damage-dealing objects (module-level)
 
   // Spawn position – overridden by the Start_Flag handler if one exists.
-  const spawn = { x: 200, y: 200 };
+  const spawn = DEFAULT_SPAWN_LOCATION;
 
   const groundTileset = map.getTileset("tiles");
   const OBJECT_HANDLERS = createObjectHandlers(this, groundTileset, {
@@ -331,8 +333,8 @@ function create() {
     0,
     0,
     map.widthInPixels,
-    map.heightInPixels + 200, // extend bottom so player can fall off
-    64,
+    map.heightInPixels + FALL_BUFFER, // extend bottom so player can fall off
+      BOUNDS_THICKNESS,
     true, // left
     true, // right
     false, // top  – open so player can jump through
@@ -348,7 +350,7 @@ function create() {
 
   if (isThumbnailMode) player.visible = false;
 
-  player.setDisplaySize(128, 128); // fit a 128x128 tile
+  player.setDisplaySize(TILE_SIZE, TILE_SIZE); // fit a 128x128 tile
   // No bounce – Mario lands cleanly with no rubber-ball rebound.
   player.setBounce(0);
   player.setFixedRotation();
@@ -361,7 +363,7 @@ function create() {
   // Narrow the collision body to match the foot sensor width (40% of the
   // sprite).  This keeps the hitbox tight so the player doesn't snag on
   // tile edges with the sides of the sprite art.
-  player.setRectangle(player.displayWidth * 0.55, player.displayHeight - 8, {
+  player.setRectangle(player.displayWidth * PLAYER_HITBOX_WIDTH_RATIO, player.displayHeight - PLAYER_HITBOX_HEIGHT_OFFSET, {
     label: "player",
   });
 
@@ -370,9 +372,9 @@ function create() {
   // that can occur after a jump when the sensor lags a frame behind.
   footSensor = this.matter.add.rectangle(
     player.x,
-    player.y + player.displayHeight / 2 + 2,
-    player.displayWidth * 0.5,
-    16,
+    player.y + player.displayHeight / 2 + FOOT_SENSOR_Y_OFFSET,
+    player.displayWidth * PLAYER_FEET_SENSOR_WIDTH_RATIO,
+      PLAYER_FEET_SENSOR_HEIGHT,
     { isSensor: true, label: "playerSensor" },
   );
 
@@ -448,7 +450,7 @@ function update(time, delta) {
   // old groundContacts counter approach.
   {
     const MatterLib = Phaser.Physics.Matter.Matter;
-    const feetY = player.y + player.displayHeight / 2 + 4;
+    const feetY = player.y + player.displayHeight / 2 + GROUND_CHECK_OFFSET;
     const allBodies = MatterLib.Composite.allBodies(
       this.matter.world.localWorld,
     ).filter((b) => b !== player.body && b !== footSensor);
@@ -485,7 +487,7 @@ function update(time, delta) {
     for (const door of doors) {
       const doorCenterY = door.y - door.tileSize / 2;
       if (
-        Math.abs(player.x - door.x) < door.tileSize * 0.5 &&
+        Math.abs(player.x - door.x) < door.tileSize * DOOR_ENTRY_TOLERANCE_RATIO &&
         Math.abs(player.y - doorCenterY) < door.tileSize
       ) {
         completeLevel();
