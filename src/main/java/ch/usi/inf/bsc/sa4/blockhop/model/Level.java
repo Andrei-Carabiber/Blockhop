@@ -11,7 +11,7 @@ import org.springframework.data.mongodb.core.mapping.MongoId;
 
 ///
 /// @author Carabiber
-/// 
+///
 @Document("levels")
 public final class Level {
 
@@ -55,7 +55,6 @@ public final class Level {
     /// @spec.effects returns the level id
     /// @return the level id
     ///
-    @SuppressWarnings("NullAway")
     public String getId() {
         return id;
     }
@@ -100,6 +99,7 @@ public final class Level {
         this.thumbnailUrl = "";
         this.thumbnailPublicId = "";
         this.published = false;
+        this.id= "";
         this.needsRecompletionBeforePublish = true;
         this.theme = LevelTheme.GROUND.name();
     }
