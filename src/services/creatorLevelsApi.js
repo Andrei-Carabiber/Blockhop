@@ -152,6 +152,20 @@ export default {
     return parseResponse(response, "Failed to duplicate level");
   },
 
+   /**
+   * Deletes an existing level owned by the authenticated user.
+   *
+   * @param {string} levelId - the ID of the level to delete
+   * @returns {Promise<void>}
+   */
+  async deleteLevel(levelId) {
+      const response = await fetch(`${BACKEND_URL}/levels/${levelId}`, {
+      method: "DELETE",
+      ...fetchOpts,
+    });
+    await parseResponse(response, "Failed to delete level");  
+  },
+
   /**
    * Fetches basic stats for the authenticated user
    * (number of levels played and completed).

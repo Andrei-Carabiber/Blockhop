@@ -1,6 +1,6 @@
 <template>
   <div class="metadata-editor">
-    <h1>Edit Level</h1>
+    <h1 class="text-l font-semibold">Edit Level</h1>
 
     <p v-if="loading">Loading...</p>
     <p v-else-if="error" class="error">{{ error }}</p>
