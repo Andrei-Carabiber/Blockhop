@@ -33,7 +33,6 @@ import java.util.stream.Collectors;
 public class ObjectLayerController {
 
     ///The service used to manage object layer operations.
-    @SuppressWarnings("java:S100")
     private final ObjectLayerService objectLayerService;
 
     ///
