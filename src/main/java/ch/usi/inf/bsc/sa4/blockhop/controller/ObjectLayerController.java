@@ -23,7 +23,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 ///
 /// REST controller for managing objects within a level's object layer
@@ -146,7 +145,7 @@ public class ObjectLayerController {
                 e.getValue().getType(),
                 e.getValue().getContent()
             ))
-            .collect(Collectors.toList());
+            .toList();
         final ObjectLayerDto objectLayerDto = new ObjectLayerDto(objects);
 
         return ResponseEntity.ok(objectLayerDto);

@@ -80,27 +80,19 @@ public class WorldLayerService {
                 && pos.getY() >= 0 && pos.getY() < MAP_HEIGHT;
     }
 
-
-
-    ///  Updates the world layer for a level and returns the updated world layer
-    ///
-    /// @param levelID a string representing the id of the level
-    /// @param userID a string representing the id of the user
+    /// Updates the world layer tile for a level.
+    /// @param levelID the id of the level
+    /// @param userID the id of the user
     /// @param pos the position to modify
     /// @param gid the gid to place in the position
-    /// @spec.requires
-    ///       - the level must exist
-    ///       - the level must be unpublished
-    ///       - the requesting user must be the creator of the level
-    ///       - the provided position must be within valid bounds
-    ///       - the gid must correspond to a valid ground tile
-    /// @spec.effects saves the new level and changes the worldLayer object
-    /// related to that level
+    /// @spec.requires level must exist, be unpublished, user must be creator,
+    ///     pos must be valid, gid must be a valid ground tile
+    /// @spec.modifies the world layer of the level in the repository
+    /// @spec.effects saves the new level with the updated tile
     /// @return the updated WorldLayer
     /// @throws NoSuchElementException if the level does not exist
-    /// @throws IllegalArgumentException if the position is invalid or if the
-    ///         gid is not a valid ground tile
-    /// @throws SecurityException if the user is not the owner of the level
+    /// @throws IllegalArgumentException if pos or gid is invalid
+    /// @throws SecurityException if the user is not the owner
     /// @throws IllegalStateException if the level is already published
     public WorldLayer updateWorldLayerTileForLevel(
             final String levelID,

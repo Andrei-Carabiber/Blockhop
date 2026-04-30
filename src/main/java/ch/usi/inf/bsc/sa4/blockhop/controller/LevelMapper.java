@@ -15,7 +15,6 @@ import ch.usi.inf.bsc.sa4.blockhop.service.LevelService;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 /// Mapper responsible for converting Level entities and related models into DTOs.
 /// Centralizes all transformation logic to reduce coupling in LevelController.
@@ -26,7 +25,6 @@ public class LevelMapper {
     private final LevelService levelService;
 
     /// Repository for resolving creator display names.
-
     private final UserRepository userRepository;
 
     /// Constructs a new LevelMapper with required dependencies.
@@ -122,7 +120,7 @@ public class LevelMapper {
                         e.getKey().getY(),
                         e.getValue().getType(),
                         e.getValue().getContent()))
-                .collect(Collectors.toList());
+                .toList();
 
         return new LevelPlayDto(
                 level.getWorldLayer(),
