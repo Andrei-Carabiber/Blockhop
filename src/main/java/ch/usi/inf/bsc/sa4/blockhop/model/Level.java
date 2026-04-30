@@ -12,15 +12,17 @@ import org.springframework.data.mongodb.core.mapping.MongoId;
 ///
 /// @author Carabiber
 ///
+/// Represents a game level with its layers, settings and metadata.
 @Document("levels")
 public final class Level {
 
+    /// The unique identifier of the level.
     @Id
     @MongoId(FieldType.STRING)
 
     private String id;
     /// The switch ID of the creator of the level.
-    private String creatorSwitchId;
+    private final String creatorSwitchId;
     /// The title of the level.
     private String title;
     /// The description of the level.

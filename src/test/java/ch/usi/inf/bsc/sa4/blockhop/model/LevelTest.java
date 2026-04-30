@@ -18,6 +18,16 @@ class LevelTest { /* default */
     /// A sample theme value used throughout the test suites.
     private static final String SAND = "SAND";
 
+
+    /// A sample level title used throughout the test suites.
+    private static final String LEVEL= "Level1";
+
+    /// A sample creator id used throughout the test suites.
+    private static final String CREATOR_ID = "creatorId";
+
+    /// A sample description used throughout the test suites.
+    private static final String DESCRIPTION = "description";
+
     @Test
     @DisplayName("Mock test to prevent 0 tests warning when class only has nested tests")
     void mockTest() {
@@ -90,10 +100,9 @@ class LevelTest { /* default */
                             clearCondition));
         }
     }
-
-    /**
-     * Tests for the getter methods.
-     */
+    ///
+    /// Tests for the getter methods.
+    ///
     @Nested
     @DisplayName("the getters")
     class ImmutableTest { /* default */
@@ -123,19 +132,19 @@ class LevelTest { /* default */
         }
 
     }
-
-    /**
-     * Tests for the setter methods.
-     */
+    ///
+    /// Tests for the setter methods.
+    ///
     @DisplayName("The setter")
     @Nested
     class SetterTest { /* default */
 
+        /// The level under test.
         Level level;
 
         @BeforeEach
         void setUp() {
-            level = new Level("Level1", "creatorId", "description", new WorldLayer(), new ObjectLayer(),
+            level = new Level(LEVEL, CREATOR_ID, DESCRIPTION, new WorldLayer(), new ObjectLayer(),
                     new ClearCondition());
         }
 
@@ -230,7 +239,7 @@ class LevelTest { /* default */
 
         @BeforeEach
         void setUp() {
-            level = new Level("Level1", "creatorId", "description", new WorldLayer(), new ObjectLayer(),
+            level = new Level(LEVEL, CREATOR_ID, DESCRIPTION, new WorldLayer(), new ObjectLayer(),
                     new ClearCondition());
         }
 
@@ -259,9 +268,9 @@ class LevelTest { /* default */
             final ObjectLayer obj = new ObjectLayer();
             final ClearCondition cond = new ClearCondition();
 
-            final Level level1 = new Level("Level1", "creatorId", "description", world, obj, cond);
-            final Level level2 = new Level("Level1", "creatorId", "description", world, obj, cond);
-            final Level levelDiff = new Level("Level2", "creatorId", "description", world, obj, cond);
+            final Level level1 = new Level(LEVEL, CREATOR_ID, DESCRIPTION, world, obj, cond);
+            final Level level2 = new Level(LEVEL, CREATOR_ID, DESCRIPTION, world, obj, cond);
+            final Level levelDiff = new Level("Level2", CREATOR_ID, DESCRIPTION, world, obj, cond);
             final Object object = new Object();
 
             Assertions.assertAll(
@@ -281,9 +290,9 @@ class LevelTest { /* default */
         @Test
         @DisplayName("hashCode is the same for 2 identical objects")
         void sameHashCodeForIdenticalObjects() {
-            final Level level1 = new Level("Level1", "creatorId", "description", new WorldLayer(), new ObjectLayer(),
+            final Level level1 = new Level(LEVEL, CREATOR_ID, DESCRIPTION, new WorldLayer(), new ObjectLayer(),
                     new ClearCondition());
-            final Level level2 = new Level("Level1", "creatorId", "description", new WorldLayer(), new ObjectLayer(),
+            final Level level2 = new Level(LEVEL, CREATOR_ID, DESCRIPTION, new WorldLayer(), new ObjectLayer(),
                     new ClearCondition());
 
             if (level1.equals(level2)) {
@@ -294,9 +303,9 @@ class LevelTest { /* default */
         @Test
         @DisplayName("hashCode is different for 2 different objects")
         void differentHashCodeForDifferentObjects() {
-            final Level level1 = new Level("1", "creatorId", "description", new WorldLayer(), new ObjectLayer(),
+            final Level level1 = new Level("1", CREATOR_ID, DESCRIPTION, new WorldLayer(), new ObjectLayer(),
                     new ClearCondition());
-            final Level level2 = new Level("2", "creatorId", "description", new WorldLayer(), new ObjectLayer(),
+            final Level level2 = new Level("2", CREATOR_ID, DESCRIPTION, new WorldLayer(), new ObjectLayer(),
                     new ClearCondition());
 
             Assertions.assertNotEquals(level1.hashCode(), level2.hashCode());
@@ -305,8 +314,8 @@ class LevelTest { /* default */
         @Test
         @DisplayName("equals returns false when themes differ")
         void equalsReturnsFalseWhenThemesDiffer() {
-            final Level level1 = new Level("Level1", "creatorId", "description", new WorldLayer(), new ObjectLayer(), new ClearCondition());
-            final Level level2 = new Level("Level1", "creatorId", "description", new WorldLayer(), new ObjectLayer(), new ClearCondition());
+            final Level level1 = new Level(LEVEL, CREATOR_ID, DESCRIPTION, new WorldLayer(), new ObjectLayer(), new ClearCondition());
+            final Level level2 = new Level(LEVEL, CREATOR_ID, DESCRIPTION, new WorldLayer(), new ObjectLayer(), new ClearCondition());
             level2.setTheme(SAND);
             level2.setNeedsRecompletionBeforePublish(true);
             Assertions.assertNotEquals(level1, level2);
@@ -315,8 +324,8 @@ class LevelTest { /* default */
         @Test
         @DisplayName("hashCode differs when themes differ")
         void hashCodeDiffersWhenThemesDiffer() {
-            final Level level1 = new Level("Level1", "creatorId", "description", new WorldLayer(), new ObjectLayer(), new ClearCondition());
-            final Level level2 = new Level("Level1", "creatorId", "description", new WorldLayer(), new ObjectLayer(), new ClearCondition());
+            final Level level1 = new Level(LEVEL, CREATOR_ID, DESCRIPTION, new WorldLayer(), new ObjectLayer(), new ClearCondition());
+            final Level level2 = new Level(LEVEL, CREATOR_ID, DESCRIPTION, new WorldLayer(), new ObjectLayer(), new ClearCondition());
             level2.setTheme(SAND);
             Assertions.assertNotEquals(level1.hashCode(), level2.hashCode());
         }
@@ -324,8 +333,8 @@ class LevelTest { /* default */
         @Test
         @DisplayName("equals returns false when lastPublishedAt differs")
         void equalsReturnsFalseWhenLastPublishedAtDiffers() {
-            final Level level1 = new Level("Level1", "creatorId", "description", new WorldLayer(), new ObjectLayer(), new ClearCondition());
-            final Level level2 = new Level("Level1", "creatorId", "description", new WorldLayer(), new ObjectLayer(), new ClearCondition());
+            final Level level1 = new Level(LEVEL, CREATOR_ID, DESCRIPTION, new WorldLayer(), new ObjectLayer(), new ClearCondition());
+            final Level level2 = new Level(LEVEL, CREATOR_ID, DESCRIPTION, new WorldLayer(), new ObjectLayer(), new ClearCondition());
             level2.setLastPublishedAt(LocalDateTime.now());
             Assertions.assertNotEquals(level1, level2);
         }
