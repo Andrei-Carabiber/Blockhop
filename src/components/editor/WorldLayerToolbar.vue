@@ -3,7 +3,12 @@
 export default {
   name: "WorldLayerToolbar",
 
-  emits: ["gid-selected"],
+  props: {
+    canUndo: { type: Boolean, default: false },
+    canRedo: { type: Boolean, default: false }
+  },
+
+  emits: ["gid-selected", "undo", "redo"],
 
   data() {
     return {
@@ -65,13 +70,18 @@ export default {
 
 <template>
   <div class="world-layer-toolbar rounded-lg">
-    <h3 class="font-semibold"> World Layer </h3>
+    <h3 class="font-semibold"> World Layer Toolbar </h3>
     <div class="tiles-buttons">
       <div v-for="tile in availableTiles" :key="tile.gid"
         class="tile-btn justify-center rounded-lg hover:bg-gray-200 ease-in duration-200" @click="selectTile(tile.gid)">
         <div v-if="tile.gid !== 0" class="tile-image" :style="getTileBackgroundStyle(tile.gid)"></div>
         <span class="tile-name">{{ tile.name }}</span>
-      </div>
+      </div>  
+    </div>
+    
+    <div class="history-buttons">
+      <button :disabled="!canUndo" class="undo-btn justify-center rounded-lg hover:bg-gray-200 ease-in duration-200" @click="$emit('undo')"> Undo </button>
+      <button :disabled ="!canRedo" class="redo-btn justify-center rounded-lg hover:bg-gray-200 ease-in duration-200" @click="$emit('redo')"> Redo </button>
     </div>
   </div>
 
@@ -80,35 +90,59 @@ export default {
 <style scoped>
 .world-layer-toolbar {
   border: 1px solid #ccc;
-  padding: 0.5rem;
+  padding: 1rem;
   background: #fafafa;
-  min-width: 200px;
+  flex: 1;
+}
+
+h3 {
+  margin: 0 0 1rem 0;
+  font-size: 1.2rem;
+  font-weight: 600;
 }
 
 .tiles-buttons {
   display: flex;
   flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
 }
 
-.tile-btn {
+.history-buttons {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: center;
+}
+
+.tile-btn, .undo-btn, .redo-btn {
   background: #fff;
   border: 1px solid #aaa;
-  padding: 0.25rem 0.5rem;
-  margin: 0.25rem;
+  padding: 0.5rem;
   cursor: pointer;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.25rem;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 5rem;
+}
+
+.tile-btn:hover, .undo-btn:hover:not(:disabled), .redo-btn:hover:not(:disabled) {
+  background: #e0e0e0;
+}
+
+.undo-btn:disabled, .redo-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .tile-image {
-  width: 128px;
-  height: 128px;
+  width: 32px;
+  height: 32px;
 }
 
 .tile-name {
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   text-align: center;
 }
 </style>

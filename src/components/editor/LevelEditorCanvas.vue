@@ -2,7 +2,7 @@
 
 const WIDTH = 256;
 const HEIGHT = 14;
-const CELL = 16;
+const CELL = 75;
 
 function isValidTiles(grid) {
   if(!Array.isArray(grid) || grid.length !== HEIGHT) {
@@ -29,7 +29,7 @@ export default {
   },
 
   emits: [
-    "update:tiles", 
+    "update:tiles",
     "remove-tile",
     "add-object", 
     "delete-object",
@@ -163,7 +163,7 @@ export default {
         const existingObject = this.objects.find(o => o.x === tx && o.y === ty);
 
         if (this.selectedObject === "ERASE") {
-          if (existingObject) this.$emit("delete-object", { x: tx, y: ty });
+          if (existingObject) this.$emit("delete-object", { x: tx, y: ty, prevObject: { ...existingObject }});
         }
         else if (this.selectedObject === "EDIT") {
           if (existingObject) this.$emit("edit-object", existingObject);
@@ -174,11 +174,18 @@ export default {
         }
       }
       else if (this.mode === "WorldLayer") {
+        const prevGid = this.gidAt(tx, ty);
+
         if (this.selectedWorldGid === 0) {
-          this.$emit("remove-tile", { x: tx, y: ty });
+          if (prevGid != 0) {
+            this.$emit("remove-tile", { x: tx, y: ty, prevGid });
+          }          
         } else {
           if (this.objects.find(o => o.x === tx && o.y === ty)) return;
-          this.$emit("update:tiles", {x: tx, y: ty, gid: this.selectedWorldGid});
+
+          if (prevGid !== this.selectedWorldGid) {
+            this.$emit("update:tiles", {x: tx, y: ty, gid: this.selectedWorldGid, prevGid});
+          }
         }
       }
     }
@@ -206,6 +213,7 @@ export default {
   flex-direction: column;
   gap: 0.35rem;
 }
+
 .scroll {
   overflow: auto;
   max-width: 100%;
@@ -215,5 +223,6 @@ export default {
   display: block;
   cursor: crosshair;
   touch-action: none;
+  height: 15rem;
 }
 </style>

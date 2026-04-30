@@ -239,19 +239,27 @@ export default {
   display: flex;
   flex-direction: column;
   gap: 20px;
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
 }
+
 header {
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
+
 .error-box {
   color: red;
   border: 1px solid red;
   padding: 10px;
 }
+
 .toolbars {
   display: flex;
   gap: 20px;
+  align-items: flex-start;
+  flex-wrap: wrap;
 }
 </style>

@@ -18,9 +18,11 @@ export default {
 
   props: {
     selectedType: { type: String, default: "BOX" },
+    canUndo: { type: Boolean, default: false },
+    canRedo: { type: Boolean, default: false }
   },
 
-  emits: ["update:selectedType"],
+  emits: ["update:selectedType", "undo", "redo"],
 
   data() {
     return {
@@ -88,7 +90,9 @@ export default {
 
 <template>
   <div class="object-layer-toolbar rounded-lg">
-    <span class="title">Tools</span>
+    <h3 class="font-semibold"> Object Layer Toolbar </h3>
+
+    <span class="title"> Tools </span>
     <div class="buttons">
       <button
         v-for="tool in tools"
@@ -102,7 +106,7 @@ export default {
       </button>
     </div>
 
-    <span class="title">Objects</span>
+    <span class="title"> Objects </span>
     <div class="object-buttons">
       <div
         v-for="objectType in objectTypes"
@@ -115,75 +119,91 @@ export default {
         <span class="object-name">{{ objectName(objectType) }}</span>
       </div>
     </div>
+
+    <div class="history-buttons">
+      <button :disabled="!canUndo" class="undo-btn justify-center rounded-lg hover:bg-gray-200 ease-in duration-200" @click="$emit('undo')"> Undo </button>
+      <button :disabled ="!canRedo" class="redo-btn justify-center rounded-lg hover:bg-gray-200 ease-in duration-200" @click="$emit('redo')"> Redo </button>
+    </div>
   </div>
 </template>
 
 <style scoped>
 .object-layer-toolbar {
   border: 1px solid #ccc;
-  padding: 0.5rem;
+  padding: 1rem;
   background: #fafafa;
+  flex: 1;
 }
+
+h3 {
+  margin: 0 0 1rem 0;
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
 .title {
   display: block;
   font-weight: 600;
   margin-bottom: 0.5rem;
-  margin-top: 0.5rem;
+  margin-top: 1rem;
 }
+
 .title:first-of-type {
   margin-top: 0;
 }
-.buttons {
+
+.buttons, .history-buttons {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem;
-  margin-bottom: 0.5rem;
+  gap: 0.5rem;
+  justify-content: center;
 }
-.type-btn {
-  font-size: 0.75rem;
-  padding: 0.25rem 0.4rem;
-  cursor: pointer;
-  border: 1px solid #bbb;
-  background: #fff;
-}
-.type-btn:hover {
+
+.type-btn:hover, .undo-btn:hover:not(:disabled), .redo-btn:hover:not(:disabled) {
   background: #eee;
 }
-.type-btn.active {
-  border-color: #333;
-  outline: 2px solid #333;
-  outline-offset: 1px;
+
+.undo-btn:disabled, .redo-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
+
 .object-buttons {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.35rem;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
 }
-.object-btn {
+
+.type-btn, .object-btn, .undo-btn, .redo-btn {
   background: #fff;
   border: 1px solid #aaa;
-  padding: 0.25rem;
+  border-radius: 10px;
+  padding: 0.5rem;
   cursor: pointer;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.25rem;
-  transition: all 0.2s ease;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 5rem;
 }
+
 .object-btn:hover {
   background: #eee;
 }
-.object-btn.active {
-  border-color: #333;
-  outline: 2px solid #333;
-  outline-offset: 1px;
+
+.object-btn.active, .type-btn.active {
+  border: 3px solid #333;
+  background-color: #dcdcdc;
 }
+
 .object-image {
-  width: 64px;
-  height: 64px;
+  width: 32px;
+  height: 32px;
 }
+
 .object-name {
-  font-size: 0.6rem;
+  font-size: 0.7rem;
   text-align: center;
   word-break: break-word;
   max-width: 70px;
