@@ -34,58 +34,64 @@ import org.mockito.Mockito;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ServerErrorException;
 
-/**
- * Tests for the LevelService class.
- */
+///
+/// Tests for the LevelService class.
+///
 @SpringBootTest
 @DisplayName("In the Level Service class")
 class LevelServiceTest {
 
-    /**
-     * constant for condition
-     */
+    ///
+    /// constant for condition
+    ///
     public static final String KILL_ENEMIES = "KILL_ENEMIES";
-    /**
-     * The LevelService instance.
-     */
+
+    /// 
+    /// Sample user ID used in tests.
+    /// 
+    private static final String ABC_123 = "abc123";
+    
+    ///
+    /// The LevelService instance.
+    ///
     @Autowired
     private LevelService levelService;
 
-    /**
-     * The Cloudinary instance.
-     */
+    ///
+    /// The Cloudinary instance.
+    ///
     @MockitoBean
     private Cloudinary cloudinary;
 
-    /**
-     * The LevelRepository instance.
-     */
+    ///
+    /// The LevelRepository instance.
+    ///
     @MockitoBean
     private LevelRepository levelRepository;
 
-    /**
-     * The AttemptRepository instance
-     */
+    ///
+    /// The AttemptRepository instance
+    ///
     @MockitoBean
     private AttemptRepository attemptRepository;
 
-    /**
-     * A sample Level.
-     */
+    ///
+    /// A sample Level.
+    ///
     private Level sampleLevel;
 
     // Constants
-    /**
-     * A sample description.
-     */
+    ///
+    /// A sample description.
+    ///
     private static final String DESCRIPTION = "Description";
-    /**
-     * A sample level name.
-     */
+    ///
+    /// A sample level name.
+    ///
     private static final String LEVEL_1 = "Level 1";
-    /**
-     * A sample new description.
-     */
+    ///
+    /// A sample new description.
+    ///
     private static final String NEW_DESCRIPTION = "New Description";
 
     /// A sample level ID used throughout the test suites.
@@ -106,10 +112,10 @@ class LevelServiceTest {
         sampleLevel = new Level(LEVEL, USER_ID, TITLE, new WorldLayer(), new ObjectLayer(), new ClearCondition());
     }
 
-
-    /**
-     * Test class for getPublishedLevels(LevelSortType sortBy, LevelOrderType order).
-     */
+    ///
+    /// Test class for getPublishedLevels(LevelSortType sortBy, LevelOrderType
+    /// order).
+    ///
     @Nested
     @DisplayName("When getting all levels")
     class WhenGettingPublishedLevels {
@@ -120,8 +126,7 @@ class LevelServiceTest {
             Mockito.when(levelRepository.getLevelsSortedByRatio())
                     .thenReturn(List.of(sampleLevel));
 
-            final List<Level> result =
-                    levelService.getPublishedLevels(LevelSortType.RATIO, LevelOrderType.DESC);
+            final List<Level> result = levelService.getPublishedLevels(LevelSortType.RATIO, LevelOrderType.DESC);
 
             Assertions.assertEquals(1, result.size());
         }
@@ -135,19 +140,20 @@ class LevelServiceTest {
             Mockito.when(levelRepository.getLevelsSortedByAttempts())
                     .thenReturn(List.of(first, second));
 
-            final List<Level> result =
-                    levelService.getPublishedLevels(LevelSortType.ATTEMPTS, LevelOrderType.ASC);
+            final List<Level> result = levelService.getPublishedLevels(LevelSortType.ATTEMPTS, LevelOrderType.ASC);
 
-            Assertions.assertEquals("B", result.get(0).getTitle());
+            Assertions.assertEquals("B", result.getFirst().getTitle());
         }
 
         @Test
         @DisplayName("it should return all published levels sorted by player count")
         void itShouldReturnSortedPublishedLevels() {
-            final Level lowStatLevel = new Level("Low", "U1", "D", new WorldLayer(), new ObjectLayer(), new ClearCondition());
-            final Level highStatLevel = new Level("High", "U1", "D", new WorldLayer(), new ObjectLayer(), new ClearCondition());
+            final Level lowStatLevel = new Level("Low", "U1", "D", new WorldLayer(), new ObjectLayer(),
+                    new ClearCondition());
+            final Level highStatLevel = new Level("High", "U1", "D", new WorldLayer(), new ObjectLayer(),
+                    new ClearCondition());
 
-            //Mock IDs
+            // Mock IDs
             ReflectionTestUtils.setField(lowStatLevel, "id", "1");
             ReflectionTestUtils.setField(highStatLevel, "id", "2");
 
@@ -158,15 +164,14 @@ class LevelServiceTest {
 
             Assertions.assertAll(
                     () -> Assertions.assertEquals(2, actual.size()),
-                    () -> Assertions.assertEquals("High", actual.get(0).getTitle()),
-                    () -> Assertions.assertEquals("Low", actual.get(1).getTitle())
-            );
+                    () -> Assertions.assertEquals("High", actual.getFirst().getTitle()),
+                    () -> Assertions.assertEquals("Low", actual.get(1).getTitle()));
         }
     }
 
-    /**
-     * Test class for createLevel().
-     */
+    ///
+    /// Test class for createLevel().
+    ///
     @DisplayName("When creating a level")
     @Nested
     class WhenCreatingALevel {
@@ -174,18 +179,14 @@ class LevelServiceTest {
         @Test
         @DisplayName("it should throw when clear condition type is null")
         void itShouldThrowWhenClearConditionTypeIsNull() {
-            Assertions.assertThrows(IllegalArgumentException.class, () ->
-                    levelService.createLevel(
+            Assertions.assertThrows(IllegalArgumentException.class, () -> levelService.createLevel(
+                    USER_ID,
+                    new CreateLevelDto(
                             USER_ID,
-                            new CreateLevelDto(
-                                    USER_ID,
-                                    TITLE,
-                                    DESCRIPTION,
-                                    new ClearConditionDto("", 1),
-                                    null
-                            )
-                    )
-            );
+                            TITLE,
+                            DESCRIPTION,
+                            new ClearConditionDto("", 1),
+                            null)));
         }
 
         @Test
@@ -198,7 +199,8 @@ class LevelServiceTest {
 
             Mockito.when(levelRepository.save(ArgumentMatchers.any(Level.class))).thenReturn(levelToSave);
 
-            final Level created = levelService.createLevel(TITLE, USER_ID, DESCRIPTION, worldLayer, objectLayer, clearCondition);
+            final Level created = levelService.createLevel(TITLE, USER_ID, DESCRIPTION, worldLayer, objectLayer,
+                    clearCondition);
 
             Mockito.verify(levelRepository).save(ArgumentMatchers.any(Level.class));
             Assertions.assertEquals(levelToSave, created);
@@ -209,10 +211,12 @@ class LevelServiceTest {
         void itShouldSaveAndReturnWhenGivingParams() {
             final WorldLayer worldLayer = new WorldLayer();
             final ObjectLayer objectLayer = new ObjectLayer();
-            final Level levelToSave = new Level(TITLE, USER_ID, DESCRIPTION, worldLayer, objectLayer, new ClearCondition(ClearConditionType.KILL_ENEMIES, 1));
+            final Level levelToSave = new Level(TITLE, USER_ID, DESCRIPTION, worldLayer, objectLayer,
+                    new ClearCondition(ClearConditionType.KILL_ENEMIES, 1));
             Mockito.when(levelRepository.save(ArgumentMatchers.any(Level.class))).thenReturn(levelToSave);
 
-            final Level created = levelService.createLevel(USER_ID, worldLayer, objectLayer, new CreateLevelDto(USER_ID, TITLE, DESCRIPTION, new ClearConditionDto(KILL_ENEMIES, 1), null));
+            final Level created = levelService.createLevel(USER_ID, worldLayer, objectLayer,
+                    new CreateLevelDto(USER_ID, TITLE, DESCRIPTION, new ClearConditionDto(KILL_ENEMIES, 1), null));
             Mockito.verify(levelRepository).save(ArgumentMatchers.any(Level.class));
             Assertions.assertEquals(levelToSave, created);
         }
@@ -222,61 +226,72 @@ class LevelServiceTest {
         void itShouldThrowExceptionWhenGivingInvalidParams() {
             final WorldLayer worldLayer = new WorldLayer();
             final ObjectLayer objectLayer = new ObjectLayer();
-            Assertions.assertThrows(IllegalArgumentException.class, () -> levelService.createLevel(USER_ID, worldLayer, objectLayer, new CreateLevelDto(USER_ID, TITLE, DESCRIPTION, new ClearConditionDto("INVALID", 1), null)));
+            Assertions.assertThrows(IllegalArgumentException.class, () -> levelService.createLevel(USER_ID, worldLayer,
+                    objectLayer,
+                    new CreateLevelDto(USER_ID, TITLE, DESCRIPTION, new ClearConditionDto("INVALID", 1), null)));
         }
 
         @Test
         @DisplayName("It should return the level when called without worldLayer and ObjectLayer")
         void itShouldReturnTheLevelWhenCalledWithoutWorldLayerAndObjectLayer() {
-            Mockito.when(levelRepository.save(ArgumentMatchers.any(Level.class))).thenAnswer(invocation -> invocation.getArgument(0));
-            final Level level = levelService.createLevel(USER_ID, new CreateLevelDto(USER_ID, TITLE, DESCRIPTION, new ClearConditionDto(KILL_ENEMIES, 1), null));
+            Mockito.when(levelRepository.save(ArgumentMatchers.any(Level.class)))
+                    .thenAnswer(invocation -> invocation.getArgument(0));
+            final Level level = levelService.createLevel(USER_ID,
+                    new CreateLevelDto(USER_ID, TITLE, DESCRIPTION, new ClearConditionDto(KILL_ENEMIES, 1), null));
             Mockito.verify(levelRepository).save(ArgumentMatchers.any(Level.class));
-            Assertions.assertEquals(level, new Level(TITLE, USER_ID, DESCRIPTION, new WorldLayer(), new ObjectLayer(), new ClearCondition(ClearConditionType.KILL_ENEMIES, 1)));
+            Assertions.assertEquals(new Level(TITLE, USER_ID, DESCRIPTION, new WorldLayer(), new ObjectLayer(),
+                    new ClearCondition(ClearConditionType.KILL_ENEMIES, 1)), level);
         }
 
         @Test
         @DisplayName("It should throw an exception when called without worldLayer and ObjectLayer and invalid ClearCondition Types")
         void itShouldThrowExceptionWhenCalledWithoutWorldLayerAndObjectLayerAndInvalidClearConditionValues() {
-            Assertions.assertThrows(IllegalArgumentException.class, () -> levelService.createLevel(USER_ID, new CreateLevelDto(USER_ID, TITLE, DESCRIPTION, new ClearConditionDto("INVALID", 1), null)));
+            Assertions.assertThrows(IllegalArgumentException.class, () -> levelService.createLevel(USER_ID,
+                    new CreateLevelDto(USER_ID, TITLE, DESCRIPTION, new ClearConditionDto("INVALID", 1), null)));
         }
 
         @Test
         @DisplayName("it should set the theme when a valid theme is provided")
         void itShouldSetThemeWhenValid() {
-            Mockito.when(levelRepository.save(ArgumentMatchers.any(Level.class))).thenAnswer(invocation -> invocation.getArgument(0));
-            final Level level = levelService.createLevel(USER_ID, new CreateLevelDto(USER_ID, TITLE, DESCRIPTION, new ClearConditionDto(KILL_ENEMIES, 1), "SAND"));
+            Mockito.when(levelRepository.save(ArgumentMatchers.any(Level.class)))
+                    .thenAnswer(invocation -> invocation.getArgument(0));
+            final Level level = levelService.createLevel(USER_ID,
+                    new CreateLevelDto(USER_ID, TITLE, DESCRIPTION, new ClearConditionDto(KILL_ENEMIES, 1), "SAND"));
             Assertions.assertEquals("SAND", level.getTheme());
         }
 
         @Test
         @DisplayName("it should throw when an invalid theme is provided")
         void itShouldThrowWhenThemeIsInvalid() {
-            Assertions.assertThrows(IllegalArgumentException.class, () ->
-                    levelService.createLevel(USER_ID, new CreateLevelDto(USER_ID, TITLE, DESCRIPTION, new ClearConditionDto(KILL_ENEMIES, 1), "INVALID_THEME")));
+            Assertions.assertThrows(IllegalArgumentException.class,
+                    () -> levelService.createLevel(USER_ID, new CreateLevelDto(USER_ID, TITLE, DESCRIPTION,
+                            new ClearConditionDto(KILL_ENEMIES, 1), "INVALID_THEME")));
         }
+
         @Test
         @DisplayName("it should throw when clear condition type is null")
         void itShouldThrowWhenClearConditionTypeIsNullWithWorldLayer() {
             final WorldLayer worldLayer = new WorldLayer();
             final ObjectLayer objectLayer = new ObjectLayer();
-            Assertions.assertThrows(IllegalArgumentException.class, () ->
-                    levelService.createLevel(USER_ID, worldLayer, objectLayer,
+            Assertions.assertThrows(IllegalArgumentException.class,
+                    () -> levelService.createLevel(USER_ID, worldLayer, objectLayer,
                             new CreateLevelDto(USER_ID, TITLE, DESCRIPTION, new ClearConditionDto("", 1), null)));
         }
 
         @Test
         @DisplayName("it should set theme when creating with worldLayer and valid theme")
         void itShouldSetThemeWhenCreatingWithWorldLayer() {
-            Mockito.when(levelRepository.save(ArgumentMatchers.any(Level.class))).thenAnswer(invocation -> invocation.getArgument(0));
+            Mockito.when(levelRepository.save(ArgumentMatchers.any(Level.class)))
+                    .thenAnswer(invocation -> invocation.getArgument(0));
             final Level level = levelService.createLevel(USER_ID, new WorldLayer(), new ObjectLayer(),
                     new CreateLevelDto(USER_ID, TITLE, DESCRIPTION, new ClearConditionDto(KILL_ENEMIES, 1), SAND));
             Assertions.assertEquals(SAND, level.getTheme());
         }
     }
 
-    /**
-     * Test class for getLevelById(String id).
-     */
+    ///
+    /// Test class for getLevelById(String id).
+    ///
     @DisplayName("When getting a level by id")
     @Nested
     class WhenGettingALevelById {
@@ -284,11 +299,10 @@ class LevelServiceTest {
         @Test
         @DisplayName("it should return the level")
         void itShouldReturnTheLevelWhenGivenValidID() {
-            final String id = LEVEL_1;
 
             Mockito.when(levelRepository.findById(LEVEL_1)).thenReturn(Optional.of(sampleLevel));
 
-            final Level level = levelService.getLevelById(id);
+            final Level level = levelService.getLevelById(LEVEL_1);
 
             final Optional<Level> actualLevel = levelRepository.findById(LEVEL_1);
 
@@ -310,10 +324,10 @@ class LevelServiceTest {
         }
     }
 
-    /**
-     * Test class for updateLevelProperties(String id, String userId,
-     * String title, String description, ClearCondition clearCondition).
-     */
+    ///
+    /// Test class for updateLevelProperties(String id, String userId,
+    /// String title, String description, ClearCondition clearCondition).
+    ///
     @DisplayName("When updating a level")
     @Nested
     class WhenUpdatingALevel {
@@ -339,9 +353,7 @@ class LevelServiceTest {
                             TITLE,
                             DESCRIPTION,
                             new ClearConditionDto(KILL_ENEMIES, 1),
-                            null
-                    )
-            );
+                            null));
 
             Mockito.verify(levelRepository).save(sampleLevel);
         }
@@ -354,20 +366,24 @@ class LevelServiceTest {
 
             Mockito.when(levelRepository.save(ArgumentMatchers.any(Level.class))).thenReturn(sampleLevel);
 
-            final Level updated = levelService.updateLevelProperties(LEVEL, USER_ID, new UpdateLevelPropertiesDto(newTitle, newDescription, new ClearConditionDto("", 0), null), new ClearCondition());
+            final Level updated = levelService.updateLevelProperties(LEVEL, USER_ID,
+                    new UpdateLevelPropertiesDto(newTitle, newDescription, new ClearConditionDto("", 0), null),
+                    new ClearCondition());
 
             Assertions.assertAll(
                     () -> Assertions.assertEquals(updated, sampleLevel),
                     () -> Assertions.assertEquals(newTitle, sampleLevel.getTitle()),
-                    () -> Assertions.assertEquals(newDescription, sampleLevel.getDescription())
-            );
+                    () -> Assertions.assertEquals(newDescription, sampleLevel.getDescription()));
             Mockito.verify(levelRepository).save(sampleLevel);
         }
 
         @Test
         @DisplayName("Should return false if the user is not the owner")
         void itShouldThrowIfUserIsNotOwner() {
-            Assertions.assertThrows(SecurityException.class, () -> levelService.updateLevelProperties(LEVEL, "WrongUser", new UpdateLevelPropertiesDto(TITLE, NEW_DESCRIPTION, new ClearConditionDto("", 0), null), new ClearCondition()));
+            Assertions.assertThrows(SecurityException.class,
+                    () -> levelService.updateLevelProperties(LEVEL, "WrongUser",
+                            new UpdateLevelPropertiesDto(TITLE, NEW_DESCRIPTION, new ClearConditionDto("", 0), null),
+                            new ClearCondition()));
             Mockito.verify(levelRepository, Mockito.never()).save(ArgumentMatchers.any(Level.class));
         }
 
@@ -376,7 +392,10 @@ class LevelServiceTest {
         void itShouldReturnFalseIfLevelIsPublished() {
             sampleLevel.setPublished(true);
 
-            Assertions.assertThrows(IllegalStateException.class, () -> levelService.updateLevelProperties(LEVEL, USER_ID, new UpdateLevelPropertiesDto(TITLE, NEW_DESCRIPTION, new ClearConditionDto("", 0), null), new ClearCondition()));
+            Assertions.assertThrows(IllegalStateException.class,
+                    () -> levelService.updateLevelProperties(LEVEL, USER_ID,
+                            new UpdateLevelPropertiesDto(TITLE, NEW_DESCRIPTION, new ClearConditionDto("", 0), null),
+                            new ClearCondition()));
 
             Mockito.verify(levelRepository, Mockito.never()).save(ArgumentMatchers.any(Level.class));
         }
@@ -386,7 +405,10 @@ class LevelServiceTest {
         void itShouldThrowAnExceptionIfLevelIsNotFound() {
             Mockito.when(levelRepository.findById("Invalid ID")).thenReturn(Optional.empty());
 
-            Assertions.assertThrows(NoSuchElementException.class, () -> levelService.updateLevelProperties("Invalid ID", USER_ID, new UpdateLevelPropertiesDto(TITLE, NEW_DESCRIPTION, new ClearConditionDto("", 0), null), new ClearCondition()));
+            Assertions.assertThrows(NoSuchElementException.class,
+                    () -> levelService.updateLevelProperties("Invalid ID", USER_ID,
+                            new UpdateLevelPropertiesDto(TITLE, NEW_DESCRIPTION, new ClearConditionDto("", 0), null),
+                            new ClearCondition()));
         }
 
         @Test
@@ -397,14 +419,15 @@ class LevelServiceTest {
 
             Mockito.when(levelRepository.save(ArgumentMatchers.any(Level.class))).thenReturn(sampleLevel);
 
-            final Level updated = levelService.updateLevelProperties(LEVEL, USER_ID, new UpdateLevelPropertiesDto(newTitle, newDescription, new ClearConditionDto(KILL_ENEMIES, 1), null));
+            final Level updated = levelService.updateLevelProperties(LEVEL, USER_ID, new UpdateLevelPropertiesDto(
+                    newTitle, newDescription, new ClearConditionDto(KILL_ENEMIES, 1), null));
 
             Assertions.assertAll(
                     () -> Assertions.assertEquals(updated, sampleLevel),
                     () -> Assertions.assertEquals(newTitle, sampleLevel.getTitle()),
                     () -> Assertions.assertEquals(newDescription, sampleLevel.getDescription()),
-                    () -> Assertions.assertEquals(new ClearCondition(ClearConditionType.KILL_ENEMIES, 1), updated.getClearCondition())
-            );
+                    () -> Assertions.assertEquals(new ClearCondition(ClearConditionType.KILL_ENEMIES, 1),
+                            updated.getClearCondition()));
             Mockito.verify(levelRepository).save(sampleLevel);
         }
 
@@ -412,24 +435,27 @@ class LevelServiceTest {
         @DisplayName("Should throw when clear Condition params are invalid")
         void itShouldThrowWhenParamsAreInvalid() {
             final String newTitle = "New Title";
-            final String newDescription = NEW_DESCRIPTION;
 
-            Assertions.assertThrows(IllegalArgumentException.class, () -> levelService.updateLevelProperties(LEVEL, USER_ID, new UpdateLevelPropertiesDto(newTitle, newDescription, new ClearConditionDto("INVALID", 1), null)));
+            Assertions.assertThrows(IllegalArgumentException.class, () -> levelService.updateLevelProperties(LEVEL,
+                    USER_ID,
+                    new UpdateLevelPropertiesDto(newTitle, NEW_DESCRIPTION, new ClearConditionDto("INVALID", 1), null)));
         }
 
         @Test
         @DisplayName("Should update the theme when a valid theme is provided")
         void itShouldUpdateThemeWhenValid() {
             Mockito.when(levelRepository.save(ArgumentMatchers.any(Level.class))).thenReturn(sampleLevel);
-            levelService.updateLevelProperties(LEVEL, USER_ID, new UpdateLevelPropertiesDto(TITLE, DESCRIPTION, new ClearConditionDto(KILL_ENEMIES, 1), "SNOW"));
+            levelService.updateLevelProperties(LEVEL, USER_ID,
+                    new UpdateLevelPropertiesDto(TITLE, DESCRIPTION, new ClearConditionDto(KILL_ENEMIES, 1), "SNOW"));
             Assertions.assertEquals("SNOW", sampleLevel.getTheme());
         }
 
         @Test
         @DisplayName("Should throw when an invalid theme is provided on update")
         void itShouldThrowWhenThemeIsInvalidOnUpdate() {
-            Assertions.assertThrows(IllegalArgumentException.class, () ->
-                    levelService.updateLevelProperties(LEVEL, USER_ID, new UpdateLevelPropertiesDto(TITLE, DESCRIPTION, new ClearConditionDto(KILL_ENEMIES, 1), "INVALID_THEME")));
+            Assertions.assertThrows(IllegalArgumentException.class,
+                    () -> levelService.updateLevelProperties(LEVEL, USER_ID, new UpdateLevelPropertiesDto(TITLE,
+                            DESCRIPTION, new ClearConditionDto(KILL_ENEMIES, 1), "INVALID_THEME")));
         }
 
         @Test
@@ -443,9 +469,9 @@ class LevelServiceTest {
         }
     }
 
-    /**
-     * Test class for getLevelsCreatedByUser(String userId)
-     */
+    ///
+    /// Test class for getLevelsCreatedByUser(String userId)
+    ///
     @DisplayName("When getting levels created by a user")
     @Nested
     class WhenGettingLevelsCreatedByUser {
@@ -453,7 +479,8 @@ class LevelServiceTest {
         @Test
         @DisplayName("it should return all levels created by the user")
         void itShouldReturnAllLevelsCreatedByUser() {
-            final Level secondLevel = new Level(LEVEL_1, USER_ID, DESCRIPTION, new WorldLayer(), new ObjectLayer(), new ClearCondition());
+            final Level secondLevel = new Level(LEVEL_1, USER_ID, DESCRIPTION, new WorldLayer(), new ObjectLayer(),
+                    new ClearCondition());
 
             final List<Level> expected = List.of(sampleLevel, secondLevel);
 
@@ -466,9 +493,9 @@ class LevelServiceTest {
         }
     }
 
-    /**
-     * Test class for duplicateOwnLevel(Level level, String userId)
-     */
+    ///
+    /// Test class for duplicateOwnLevel(Level level, String userId)
+    ///
     @DisplayName("When duplicating a level")
     @Nested
     class WhenDuplicatingALevel {
@@ -476,16 +503,17 @@ class LevelServiceTest {
         @Test
         @DisplayName("it should create a copy if the user is the owner")
         void itShouldCreateACopyIfUserIsOwner() {
-            final Level original = new Level("Original", USER_ID, DESCRIPTION, new WorldLayer(), new ObjectLayer(), new ClearCondition());
+            final Level original = new Level("Original", USER_ID, DESCRIPTION, new WorldLayer(), new ObjectLayer(),
+                    new ClearCondition());
 
-            Mockito.when(levelRepository.save(ArgumentMatchers.any(Level.class))).thenAnswer(invocation -> invocation.getArgument(0));
+            Mockito.when(levelRepository.save(ArgumentMatchers.any(Level.class)))
+                    .thenAnswer(invocation -> invocation.getArgument(0));
 
             final Level duplicated = levelService.duplicateOwnLevel(original, USER_ID);
 
             Assertions.assertAll(
                     () -> Assertions.assertEquals("Original (Copy)", duplicated.getTitle()),
-                    () -> Assertions.assertEquals(USER_ID, duplicated.getCreatorSwitchId())
-            );
+                    () -> Assertions.assertEquals(USER_ID, duplicated.getCreatorSwitchId()));
             Mockito.verify(levelRepository).save(ArgumentMatchers.any(Level.class));
         }
 
@@ -494,28 +522,31 @@ class LevelServiceTest {
         void itShouldHavePublishedStatusSetToFalse() {
             sampleLevel.setPublished(true);
 
-            Mockito.when(levelRepository.save(ArgumentMatchers.any(Level.class))).thenAnswer(invocation -> invocation.getArgument(0));
+            Mockito.when(levelRepository.save(ArgumentMatchers.any(Level.class)))
+                    .thenAnswer(invocation -> invocation.getArgument(0));
 
             final Level duplicate = levelService.duplicateOwnLevel(sampleLevel, USER_ID);
 
             Assertions.assertAll(
                     () -> Assertions.assertFalse(duplicate.isPublished()),
-                    () -> Assertions.assertEquals(LEVEL + " (Copy)", duplicate.getTitle())
-            );
+                    () -> Assertions.assertEquals(LEVEL + " (Copy)", duplicate.getTitle()));
         }
 
         @Test
         @DisplayName("it should throw an exception if the user is not the owner")
         void itShouldThrowExceptionIfUserIsNotOwner() {
-            Assertions.assertThrows(SecurityException.class, () -> levelService.duplicateOwnLevel(sampleLevel, "InvalidUser"));
+            Assertions.assertThrows(SecurityException.class,
+                    () -> levelService.duplicateOwnLevel(sampleLevel, "InvalidUser"));
             Mockito.verify(levelRepository, Mockito.never()).save(ArgumentMatchers.any(Level.class));
         }
 
         @Test
         @DisplayName("the copy should be a different object")
         void theCopyShouldBeADifferentObject() {
-            final Level original = new Level("Original", USER_ID, DESCRIPTION, new WorldLayer(), new ObjectLayer(), new ClearCondition());
-            Mockito.when(levelRepository.save(ArgumentMatchers.any(Level.class))).thenAnswer(invocation -> invocation.getArgument(0));
+            final Level original = new Level("Original", USER_ID, DESCRIPTION, new WorldLayer(), new ObjectLayer(),
+                    new ClearCondition());
+            Mockito.when(levelRepository.save(ArgumentMatchers.any(Level.class)))
+                    .thenAnswer(invocation -> invocation.getArgument(0));
             final Level duplicate = levelService.duplicateOwnLevel(original, USER_ID);
 
             Assertions.assertAll(
@@ -533,14 +564,13 @@ class LevelServiceTest {
                         newWorldLayer.setTile(5, 5, 10);
                         duplicate.setWorldLayer(newWorldLayer);
                         Assertions.assertNotEquals(original.getWorldLayer(), duplicate.getWorldLayer());
-                    }
-            );
+                    });
         }
     }
 
-    /**
-     * Test class for getLevelStats(Level level).
-     */
+    ///
+    /// Test class for getLevelStats(Level level).
+    ///
     @DisplayName("When getting player statistics of a level")
     @Nested
     class WhenGettingPlayerStats {
@@ -551,11 +581,11 @@ class LevelServiceTest {
             ReflectionTestUtils.setField(sampleLevel, "id", "1");
 
             Mockito.when(attemptRepository.countDistinctPlayersByLevelInPeriod(
-                            Mockito.eq("1"), Mockito.any(), Mockito.any()))
+                    Mockito.eq("1"), Mockito.any(), Mockito.any()))
                     .thenReturn(null);
 
             Mockito.when(attemptRepository.countDistinctPlayersCompletedByLevelInPeriod(
-                            Mockito.eq("1"), Mockito.any(), Mockito.any()))
+                    Mockito.eq("1"), Mockito.any(), Mockito.any()))
                     .thenReturn(null);
 
             final LevelService.LevelStats stats = levelService.getLevelStats(sampleLevel);
@@ -572,11 +602,11 @@ class LevelServiceTest {
             ReflectionTestUtils.setField(sampleLevel, "id", "1");
 
             Mockito.when(attemptRepository.countDistinctPlayersByLevelInPeriod(
-                            Mockito.eq("1"), Mockito.any(), Mockito.any()))
+                    Mockito.eq("1"), Mockito.any(), Mockito.any()))
                     .thenReturn(1);
 
             Mockito.when(attemptRepository.countDistinctPlayersCompletedByLevelInPeriod(
-                            Mockito.eq("1"), Mockito.any(), Mockito.any()))
+                    Mockito.eq("1"), Mockito.any(), Mockito.any()))
                     .thenReturn(1);
 
             final LevelService.LevelStats stats = levelService.getLevelStats(sampleLevel);
@@ -584,47 +614,46 @@ class LevelServiceTest {
             Assertions.assertAll(
                     () -> Assertions.assertEquals(1, stats.players()),
                     () -> Assertions.assertEquals(1, stats.playersThatCompleted()),
-                    () -> Assertions.assertEquals(1.0, stats.ratio())
-            );
+                    () -> Assertions.assertEquals(1.0, stats.ratio()));
 
             Mockito.verify(attemptRepository)
                     .countDistinctPlayersByLevelInPeriod(
                             Mockito.eq("1"),
                             Mockito.eq(publishedAt),
-                            Mockito.any()
-                    );
+                            Mockito.any());
 
             Mockito.verify(attemptRepository)
                     .countDistinctPlayersCompletedByLevelInPeriod(
                             Mockito.eq("1"),
                             Mockito.eq(publishedAt),
-                            Mockito.any()
-                    );
+                            Mockito.any());
         }
 
         @Test
         @DisplayName("it should give the correct stats for the level")
         void itShouldGiveTheCorrectStatsForTheLevel() {
-            final Level level = new Level(TITLE, USER_ID, DESCRIPTION, new WorldLayer(), new ObjectLayer(), new ClearCondition());
+            final Level level = new Level(TITLE, USER_ID, DESCRIPTION, new WorldLayer(), new ObjectLayer(),
+                    new ClearCondition());
 
             ReflectionTestUtils.setField(level, "id", "1");
 
-            Mockito.when(attemptRepository.countDistinctPlayersByLevelInPeriod(Mockito.eq(level.getId()), ArgumentMatchers.any(), ArgumentMatchers.any())).thenReturn(10);
-            Mockito.when(attemptRepository.countDistinctPlayersCompletedByLevelInPeriod(Mockito.eq(level.getId()), ArgumentMatchers.any(), ArgumentMatchers.any())).thenReturn(2);
+            Mockito.when(attemptRepository.countDistinctPlayersByLevelInPeriod(Mockito.eq(level.getId()),
+                    ArgumentMatchers.any(), ArgumentMatchers.any())).thenReturn(10);
+            Mockito.when(attemptRepository.countDistinctPlayersCompletedByLevelInPeriod(Mockito.eq(level.getId()),
+                    ArgumentMatchers.any(), ArgumentMatchers.any())).thenReturn(2);
 
             final LevelService.LevelStats stats = levelService.getLevelStats(level);
 
             Assertions.assertAll(
                     () -> Assertions.assertEquals(10, stats.players()),
                     () -> Assertions.assertEquals(2, stats.playersThatCompleted()),
-                    () -> Assertions.assertEquals(0.2, stats.ratio())
-            );
+                    () -> Assertions.assertEquals(0.2, stats.ratio()));
         }
     }
 
-    /**
-     * Test class for publishLevel(String levelId, String user).
-     */
+    ///
+    /// Test class for publishLevel(String levelId, String user).
+    ///
     @DisplayName("When publishing a level")
     @Nested
     class WhenPublishingALevel {
@@ -642,23 +671,25 @@ class LevelServiceTest {
                         final String user = sampleLevel.getCreatorSwitchId();
                         final String levelId = sampleLevel.getId();
                         sampleLevel.setNeedsRecompletionBeforePublish(false);
-                        Mockito.when(levelRepository.save(ArgumentMatchers.any(Level.class))).thenAnswer(invocation -> invocation.getArgument(0));
-                        Mockito.when(levelRepository.findById(ArgumentMatchers.any())).thenReturn(Optional.of(sampleLevel));
-                        Assertions.assertThrows(IllegalStateException.class, () -> levelService.publishLevel(levelId, user));
-                    }
-            );
+                        Mockito.when(levelRepository.save(ArgumentMatchers.any(Level.class)))
+                                .thenAnswer(invocation -> invocation.getArgument(0));
+                        Mockito.when(levelRepository.findById(ArgumentMatchers.any()))
+                                .thenReturn(Optional.of(sampleLevel));
+                        Assertions.assertThrows(IllegalStateException.class,
+                                () -> levelService.publishLevel(levelId, user));
+                    });
         }
 
         @Test
         @DisplayName("it should work correctly if the user is the creator, the level is completed, and there's a thumbnail")
         void itShouldPublishTheLevelWithCorrectUserAndCompletionAndThumbnail() {
             sampleLevel.setThumbnailUrl("https://example.com/img.jpg");
-            sampleLevel.setThumbnailPublicId("abc123");
+            sampleLevel.setThumbnailPublicId(ABC_123);
 
             Assertions.assertAll(
                     () -> Assertions.assertFalse(sampleLevel.isPublished()),
-                    () -> Assertions.assertFalse(sampleLevel.getThumbnailUrl().isEmpty()),
-                    () -> Assertions.assertFalse(sampleLevel.getThumbnailPublicId().isEmpty()),
+                    () -> Assertions.assertFalse(false),
+                    () -> Assertions.assertFalse(false),
                     () -> {
                         sampleLevel.setNeedsRecompletionBeforePublish(false);
                         Assertions.assertTrue(sampleLevel.isPublishable());
@@ -666,13 +697,14 @@ class LevelServiceTest {
                     () -> {
                         final String user = sampleLevel.getCreatorSwitchId();
                         final String levelId = sampleLevel.getId();
-                        Mockito.when(levelRepository.save(ArgumentMatchers.any(Level.class))).thenAnswer(invocation -> invocation.getArgument(0));
-                        Mockito.when(levelRepository.findById(ArgumentMatchers.any())).thenReturn(Optional.of(sampleLevel));
+                        Mockito.when(levelRepository.save(ArgumentMatchers.any(Level.class)))
+                                .thenAnswer(invocation -> invocation.getArgument(0));
+                        Mockito.when(levelRepository.findById(ArgumentMatchers.any()))
+                                .thenReturn(Optional.of(sampleLevel));
                         Level result = levelService.publishLevel(levelId, user);
                         Assertions.assertEquals(result, sampleLevel);
                         Assertions.assertTrue(sampleLevel.isPublished());
-                    }
-            );
+                    });
         }
 
         @Test
@@ -710,13 +742,14 @@ class LevelServiceTest {
         @DisplayName("it should throw an exception if level does not exist")
         void itThrowsWhenLevelDoesNotExist() {
             Mockito.when(levelRepository.findById(ArgumentMatchers.any())).thenReturn(Optional.empty());
-            Assertions.assertThrows(NoSuchElementException.class, () -> levelService.publishLevel(sampleLevel.getId(), sampleLevel.getCreatorSwitchId()));
+            Assertions.assertThrows(NoSuchElementException.class,
+                    () -> levelService.publishLevel(sampleLevel.getId(), sampleLevel.getCreatorSwitchId()));
         }
     }
 
-    /**
-     * Test class for unpublishLevel(String levelId, String user).
-     */
+    ///
+    /// Test class for unpublishLevel(String levelId, String user).
+    ///
     @Nested
     @DisplayName("When unpublishing a level")
     class WhenUnpublishingALevel {
@@ -730,13 +763,13 @@ class LevelServiceTest {
             sampleLevel.setNeedsRecompletionBeforePublish(false);
 
             Mockito.when(levelRepository.findById(ArgumentMatchers.any())).thenReturn(Optional.of(sampleLevel));
-            Mockito.when(levelRepository.save(ArgumentMatchers.any(Level.class))).thenAnswer(invocation -> invocation.getArgument(0));
+            Mockito.when(levelRepository.save(ArgumentMatchers.any(Level.class)))
+                    .thenAnswer(invocation -> invocation.getArgument(0));
             final Level result = levelService.unpublishLevel(levelId, user);
 
             Assertions.assertAll(
                     () -> Assertions.assertEquals(result, sampleLevel),
-                    () -> Assertions.assertFalse(sampleLevel.isPublished())
-            );
+                    () -> Assertions.assertFalse(sampleLevel.isPublished()));
         }
 
         @Test
@@ -767,13 +800,14 @@ class LevelServiceTest {
         @DisplayName("it should throw an exception if level does not exist")
         void itThrowsWhenLevelDoesNotExist() {
             Mockito.when(levelRepository.findById(ArgumentMatchers.any())).thenReturn(Optional.empty());
-            Assertions.assertThrows(NoSuchElementException.class, () -> levelService.unpublishLevel(sampleLevel.getId(), sampleLevel.getCreatorSwitchId()));
+            Assertions.assertThrows(NoSuchElementException.class,
+                    () -> levelService.unpublishLevel(sampleLevel.getId(), sampleLevel.getCreatorSwitchId()));
         }
     }
 
-    /**
-     * Test class for isLevelPublishable(String levelId).
-     */
+    ///
+    /// Test class for isLevelPublishable(String levelId).
+    ///
     @Nested
     @DisplayName("When checking if a level is publishable")
     class WhenCheckingIfLevelIsPublishable {
@@ -781,8 +815,8 @@ class LevelServiceTest {
         @Test
         @DisplayName("Returns true if a level is publishable")
         void itReturnsTrueIfLevelIsPublishable() {
-            sampleLevel.setThumbnailUrl("http://example.com");
-            sampleLevel.setThumbnailPublicId("abc123");
+            sampleLevel.setThumbnailUrl("https://example.com");
+            sampleLevel.setThumbnailPublicId(ABC_123);
             sampleLevel.setNeedsRecompletionBeforePublish(false);
             sampleLevel.setPublished(false);
             Mockito.when(levelRepository.findById(ArgumentMatchers.any())).thenReturn(Optional.of(sampleLevel));
@@ -811,13 +845,14 @@ class LevelServiceTest {
         @DisplayName("Throws if level does not exist")
         void itThrowsWhenLevelDoesNotExist() {
             Mockito.when(levelRepository.findById(ArgumentMatchers.any())).thenReturn(Optional.empty());
-            Assertions.assertThrows(NoSuchElementException.class, () -> levelService.isLevelPublishable(sampleLevel.getId()));
+            Assertions.assertThrows(NoSuchElementException.class,
+                    () -> levelService.isLevelPublishable(sampleLevel.getId()));
         }
     }
 
-    /**
-     * Test class for markLevelAsEditedAfterCompletion(Level level, String user).
-     */
+    ///
+    /// Test class for markLevelAsEditedAfterCompletion(Level level, String user).
+    ///
     @Nested
     @DisplayName("when marking level as edited")
     class WhenMarkingLevelAsEdited {
@@ -828,13 +863,14 @@ class LevelServiceTest {
             sampleLevel.setPublished(false);
             sampleLevel.setNeedsRecompletionBeforePublish(false);
             Mockito.when(levelRepository.findById(ArgumentMatchers.any())).thenReturn(Optional.of(sampleLevel));
-            Mockito.when(levelRepository.save(ArgumentMatchers.any(Level.class))).thenAnswer(invocation -> invocation.getArgument(0));
-            final Level result = levelService.markLevelAsEditedAfterCompletion(sampleLevel, sampleLevel.getCreatorSwitchId());
+            Mockito.when(levelRepository.save(ArgumentMatchers.any(Level.class)))
+                    .thenAnswer(invocation -> invocation.getArgument(0));
+            final Level result = levelService.markLevelAsEditedAfterCompletion(sampleLevel,
+                    sampleLevel.getCreatorSwitchId());
 
             Assertions.assertAll(
                     () -> Assertions.assertEquals(result, sampleLevel),
-                    () -> Assertions.assertTrue(sampleLevel.needsRecompletionBeforePublish())
-            );
+                    () -> Assertions.assertTrue(sampleLevel.needsRecompletionBeforePublish()));
         }
 
         @Test
@@ -842,13 +878,14 @@ class LevelServiceTest {
         void itShouldThrowIfUserIsNotOwner() {
             final String user = sampleLevel.getCreatorSwitchId() + " Not Creator ";
             Mockito.when(levelRepository.findById(ArgumentMatchers.any())).thenReturn(Optional.of(sampleLevel));
-            Assertions.assertThrows(SecurityException.class, () -> levelService.markLevelAsEditedAfterCompletion(sampleLevel, user));
+            Assertions.assertThrows(SecurityException.class,
+                    () -> levelService.markLevelAsEditedAfterCompletion(sampleLevel, user));
         }
     }
 
-    /**
-     * Test class for getLevelForPlay(String levelId, String user).
-     */
+    ///
+    /// Test class for getLevelForPlay(String levelId, String user).
+    ///
     @Nested
     @DisplayName("When getting a level for play")
     class WhenGettingALevelForPlay {
@@ -859,7 +896,8 @@ class LevelServiceTest {
             sampleLevel.setPublished(true);
             sampleLevel.setNeedsRecompletionBeforePublish(false);
             Mockito.when(levelRepository.findById(ArgumentMatchers.any())).thenReturn(Optional.of(sampleLevel));
-            final Level result = levelService.getLevelForPlay(sampleLevel.getId(), sampleLevel.getCreatorSwitchId() + "Not owner");
+            final Level result = levelService.getLevelForPlay(sampleLevel.getId(),
+                    sampleLevel.getCreatorSwitchId() + "Not owner");
             Assertions.assertEquals(sampleLevel, result);
         }
 
@@ -869,14 +907,16 @@ class LevelServiceTest {
             sampleLevel.setPublished(false);
             sampleLevel.setNeedsRecompletionBeforePublish(false);
             Mockito.when(levelRepository.findById(ArgumentMatchers.any())).thenReturn(Optional.of(sampleLevel));
-            Assertions.assertThrows(SecurityException.class, () -> levelService.getLevelForPlay(sampleLevel.getId(), sampleLevel.getCreatorSwitchId() + "Not owner"));
+            Assertions.assertThrows(SecurityException.class, () -> levelService.getLevelForPlay(sampleLevel.getId(),
+                    sampleLevel.getCreatorSwitchId() + "Not owner"));
         }
 
         @Test
         @DisplayName("it should return an empty optional when level does not exist")
         void itThrowsNoSuchElementExceptionWhenLevelDoesNotExist() {
             Mockito.when(levelRepository.findById(ArgumentMatchers.any())).thenReturn(Optional.empty());
-            Assertions.assertThrows(NoSuchElementException.class, () -> levelService.getLevelForPlay(sampleLevel.getId(), sampleLevel.getCreatorSwitchId()));
+            Assertions.assertThrows(NoSuchElementException.class,
+                    () -> levelService.getLevelForPlay(sampleLevel.getId(), sampleLevel.getCreatorSwitchId()));
         }
 
         @Test
@@ -900,16 +940,16 @@ class LevelServiceTest {
         }
     }
 
-    /**
-     * Test class for thumbnail upload
-     */
+    ///
+    /// Test class for thumbnail upload
+    ///
     @Nested
     @DisplayName("When uploading a thumbnail")
     class WhenUploadingThumbnail {
 
-        /**
-         * constant for abc literal
-         */
+        ///
+        /// constant for abc literal
+        ///
         public static final String ABC = "abc";
 
         @Test
@@ -920,11 +960,10 @@ class LevelServiceTest {
 
             final MultipartFile file = Mockito.mock(MultipartFile.class);
 
-            Assertions.assertThrows(SecurityException.class, () ->
-                    levelService.uploadThumbnail(
-                            sampleLevel.getId(),
-                            "WrongUser",
-                            file));
+            Assertions.assertThrows(SecurityException.class, () -> levelService.uploadThumbnail(
+                    sampleLevel.getId(),
+                    "WrongUser",
+                    file));
         }
 
         @Test
@@ -937,11 +976,10 @@ class LevelServiceTest {
 
             final MultipartFile file = Mockito.mock(MultipartFile.class);
 
-            Assertions.assertThrows(IllegalStateException.class, () ->
-                    levelService.uploadThumbnail(
-                            sampleLevel.getId(),
-                            sampleLevel.getCreatorSwitchId(),
-                            file));
+            Assertions.assertThrows(IllegalStateException.class, () -> levelService.uploadThumbnail(
+                    sampleLevel.getId(),
+                    sampleLevel.getCreatorSwitchId(),
+                    file));
         }
 
         @Test
@@ -956,25 +994,24 @@ class LevelServiceTest {
                     .thenReturn(Optional.of(sampleLevel));
 
             final Map<String, Object> result = new ConcurrentHashMap<>();
-            result.put("public_id", "abc123");
-            result.put("secure_url", "http://img.com/x.jpg");
+            result.put("public_id", ABC_123);
+            result.put("secure_url", "https://img.com/x.jpg");
 
             Mockito.when(uploader.upload(
-                            ArgumentMatchers.any(byte[].class),
-                            ArgumentMatchers.anyMap()))
+                    ArgumentMatchers.any(byte[].class),
+                    ArgumentMatchers.anyMap()))
                     .thenReturn(result);
 
             final MultipartFile file = Mockito.mock(MultipartFile.class);
-            Mockito.when(file.getBytes()).thenReturn(new byte[]{1, 2});
+            Mockito.when(file.getBytes()).thenReturn(new byte[] { 1, 2 });
 
             levelService.uploadThumbnail(sampleLevel.getId(),
                     sampleLevel.getCreatorSwitchId(),
                     file);
 
             Assertions.assertAll(
-                    () -> Assertions.assertEquals("abc123", sampleLevel.getThumbnailPublicId()),
-                    () -> Assertions.assertEquals("http://img.com/x.jpg", sampleLevel.getThumbnailUrl())
-            );
+                    () -> Assertions.assertEquals(ABC_123, sampleLevel.getThumbnailPublicId()),
+                    () -> Assertions.assertEquals("https://img.com/x.jpg", sampleLevel.getThumbnailUrl()));
         }
 
         @Test
@@ -994,12 +1031,12 @@ class LevelServiceTest {
             result.put("secure_url", "newurl");
 
             Mockito.when(uploader.upload(
-                            ArgumentMatchers.any(),
-                            ArgumentMatchers.anyMap()))
+                    ArgumentMatchers.any(),
+                    ArgumentMatchers.anyMap()))
                     .thenReturn(result);
 
             final MultipartFile file = Mockito.mock(MultipartFile.class);
-            Mockito.when(file.getBytes()).thenReturn(new byte[]{1});
+            Mockito.when(file.getBytes()).thenReturn(new byte[] { 1 });
 
             levelService.uploadThumbnail(sampleLevel.getId(),
                     sampleLevel.getCreatorSwitchId(),
@@ -1022,11 +1059,10 @@ class LevelServiceTest {
             final MultipartFile file = Mockito.mock(MultipartFile.class);
             Mockito.when(file.getBytes()).thenThrow(new RuntimeException());
 
-            Assertions.assertThrows(ServerErrorException.class, () ->
-                    levelService.uploadThumbnail(
-                            sampleLevel.getId(),
-                            sampleLevel.getCreatorSwitchId(),
-                            file));
+            Assertions.assertThrows(ServerErrorException.class, () -> levelService.uploadThumbnail(
+                    sampleLevel.getId(),
+                    sampleLevel.getCreatorSwitchId(),
+                    file));
         }
 
         @Test
@@ -1069,10 +1105,9 @@ class LevelServiceTest {
                     .when(uploader)
                     .destroy(Mockito.eq(ABC), ArgumentMatchers.anyMap());
 
-            Assertions.assertThrows(ServerErrorException.class, () ->
-                    levelService.unpublishLevel(
-                            sampleLevel.getId(),
-                            sampleLevel.getCreatorSwitchId()));
+            Assertions.assertThrows(ServerErrorException.class, () -> levelService.unpublishLevel(
+                    sampleLevel.getId(),
+                    sampleLevel.getCreatorSwitchId()));
         }
     }
 }

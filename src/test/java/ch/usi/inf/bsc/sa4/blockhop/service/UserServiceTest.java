@@ -24,51 +24,51 @@ import org.junit.jupiter.api.BeforeEach;
 import org.mockito.ArgumentMatchers;
 import org.mockito.Mockito;
 
-/**
- * Tests for the UserService class.
- */
+///
+///Tests for the UserService class.
+///
 @DisplayName("In the UserService class")
 class UserServiceTest {
 
-    /**
-     * The UserService to test.
-     */
+    ///
+    /// The UserService to test.
+    ///
     private UserRepository userRepository;
 
-    /**
-     * The UserService to test.
-     */
+    ///
+    /// The UserService to test.
+    ///
     private UserService userService;
 
-    /**
-     * The Attempt repo
-     */
+    ///
+    /// The Attempt repo
+    ///
     private AttemptRepository attemptRepository;
-    /**
-     * The Level repo
-     */
+    ///
+    ///The Level repo
+    ///
     private LevelRepository levelRepository;
 
     // Constants
-    /**
-     * A sample switch ID: "switch-123".
-     */
+    ///
+    /// A sample switch ID: "switch-123".
+    ///
     private static final String SWITCH_ID_1 = "switch-123";
-    /**
-     * A sample switch ID: "switch-456".
-     */
+    ///
+    /// A sample switch ID: "switch-456".
+    ///
     private static final String SWITCH_ID_2 = "switch-456";
-    /**
-     * A sample switch ID: "switch-789.
-     */
+    ///
+    /// A sample switch ID: "switch-789.
+    ///
     private static final String SWITCH_ID_3 = "switch-789";
-    /**
-     * A sample switch ID: "switch-999".
-     */
+    ///
+    /// A sample switch ID: "switch-999".
+    ///
     private static final String SWITCH_ID_4 = "switch-999";
-    /**
-     * A sample username: "jk67".
-     */
+    ///
+    /// A sample username: "jk67".
+    ///
     private static final String USERNAME = "jk67";
 
 
@@ -81,9 +81,9 @@ class UserServiceTest {
         this.userService = new UserService(userRepository, attemptRepository, levelRepository);
     }
 
-    /**
-     * Test class for getOrCreateUserAfterLogin(String switchId, String username).
-     */
+    ///
+    /// Test class for getOrCreateUserAfterLogin(String switchId, String username).
+    ///
     @Nested
     @DisplayName("getOrCreateUserAfterLogin")
     class GetOrCreateUserAfterLoginTests {
@@ -128,9 +128,9 @@ class UserServiceTest {
         }
     }
 
-    /**
-     * Test class for getUserProfile(String switchId).
-     */
+    ///
+    /// Test class for getUserProfile(String switchId).
+    ///
     @Nested
     @DisplayName("getUserProfile")
     class GetUserProfileTests {
@@ -161,9 +161,9 @@ class UserServiceTest {
         }
     }
 
-    /**
-     * Test class for getUserStats(String switchId).
-     */
+    ///
+    /// Test class for getUserStats(String switchId).
+    ///
     @Nested
     @DisplayName("getUserStats")
     class GetUserStatsTests {
@@ -241,9 +241,9 @@ class UserServiceTest {
         }
     }
 
-    /**
-     * Test class for getAuthenticatedUser(String switchId).
-     */
+    ///
+    ///Test class for getAuthenticatedUser(String switchId).
+    ///
     @Nested
     @DisplayName("getAuthenticatedUser")
     class GetAuthenticatedUserTests {
