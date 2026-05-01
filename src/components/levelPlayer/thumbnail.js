@@ -1,4 +1,6 @@
 import StartGame from "./main";
+import { THEMES, DEFAULT_THEME } from "./mechanics/themes.js";
+
 
 /**
  * 
@@ -82,23 +84,34 @@ function generateCrop(mapData) {
  * @param {number} width Canvas width
  * @param {number} height Canvas height
  * @param {object} mapData Tilemap JSON data
+ * @param {string} theme Level theme key
  * @returns {Promise<Blob>}
  */
 export function generateThumbnail({
   width,
   height,
   mapData,
+  theme,
 }) {
   return new Promise((resolve, reject) => {
+
+    const assets = THEMES[theme] ?? DEFAULT_THEME;
+    const themedMapData = {
+      ...mapData,
+      tilesets: mapData.tilesets?.map((tilesetData) => ({
+        ...tilesetData,
+        image: `${assets.tiles}.png`,
+      })),
+    };
 
     const renderScale = 0.25;
 
     // Calculate canvas dimensions based on tilemap size to maintain aspect ratio
-    const { x, y, width: cropWidth, height: cropHeight } = generateCrop(mapData);
+    const { x, y, width: cropWidth, height: cropHeight } = generateCrop(themedMapData);
 
     // Scaling values
-    const scaledWidth = mapData.width * mapData.tilewidth * renderScale;
-    const scaledHeight = mapData.height * mapData.tileheight * renderScale;
+    const scaledWidth = themedMapData.width * themedMapData.tilewidth * renderScale;
+    const scaledHeight = themedMapData.height * themedMapData.tileheight * renderScale;
     const scaledX = x * renderScale;
     const scaledY = y * renderScale;
     const scaledCropWidth = cropWidth * renderScale;
@@ -113,7 +126,7 @@ export function generateThumbnail({
     tempContainer.style.height = scaledHeight + "px";
     document.body.appendChild(tempContainer);
 
-    let game = StartGame(tempContainer, scaledWidth, scaledHeight, mapData, true);
+    let game = StartGame(tempContainer, scaledWidth, scaledHeight, themedMapData, true, theme);
 
     game.events.once("ready", () => {
       const scene = game.scene.getScene("main");
