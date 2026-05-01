@@ -18,6 +18,7 @@ import {EventBus} from "../EventBus";
 import {burstEffect} from "./effects.js";
 import {hitDamage} from "./playerDamage.js";
 import {
+    COIN_DISPLAY_SCALE,
     COIN_POP_HEIGHT_MULTIPLIER,
     CRUSH_TOLERANCE_X, CRUSH_TOLERANCE_Y, HORIZONTAL_CONTACT_THRESHOLD,
     JUMP_VY,
