@@ -1,8 +1,12 @@
 <script>
+import { THEMES, DEFAULT_THEME } from "../levelPlayer/mechanics/themes.js";
+
 
 const WIDTH = 256;
 const HEIGHT = 14;
 const CELL = 16;
+const TILESET_TILE_SIZE = 128;
+const TILESET_COLUMNS = 10;
 
 function isValidTiles(grid) {
   if(!Array.isArray(grid) || grid.length !== HEIGHT) {
@@ -23,7 +27,7 @@ export default {
     tiles: { type: Array, required: true },
     selectedWorldGid: { type: Number, default: 1 },
     mode: { type: String, default: "WorldLayer" }, // "WorldLayer" or "ObjectLayer"
-
+    theme: {type: String, default: "GROUND"},
     objects: { type: Array, default: () => [] },
     selectedObject: { type: String, default: "" },
   },
@@ -38,7 +42,9 @@ export default {
   data() {
     return {
       canvasWidth: WIDTH * CELL,
-      canvasHeight: HEIGHT * CELL
+      canvasHeight: HEIGHT * CELL,
+      tilesetImage: null,
+      tilesetKey: ""
     };
   },
 
@@ -55,10 +61,17 @@ export default {
         this.drawCanvas();
       },
     },
+    theme() {
+      this.loadTilesetImage();
+      this.drawCanvas();
+    },
   },
 
   mounted() {
-    this.$nextTick(() => {this.drawCanvas()});
+    this.$nextTick(() => {
+      this.loadTilesetImage();
+      this.drawCanvas();
+    });
   },
 
   methods: {
@@ -66,6 +79,57 @@ export default {
       if (!isValidTiles(this.tiles)) return 0;
       return this.tiles[y][x] || 0;
     },
+
+    loadTilesetImage() {
+      const assets = THEMES[this.theme] ?? DEFAULT_THEME;
+
+      if (this.tilesetKey === assets.tiles && this.tilesetImage) {
+        return;
+      }
+
+      const img = new Image();
+      this.tilesetKey = assets.tiles;
+      this.tilesetImage = img;
+
+      img.onload = () => {
+        if (this.tilesetKey === assets.tiles) {
+          this.drawCanvas();
+        }
+      };
+
+      img.src = `/assets/${assets.tiles}.png`;
+    },
+
+    drawTile(ctx, gid, x, y) {
+      if (gid === 0) return;
+
+      const assets = THEMES[this.theme] ?? DEFAULT_THEME;
+
+      if (this.tilesetKey !== assets.tiles) {
+        this.loadTilesetImage();
+      }
+
+      if (!this.tilesetImage || !this.tilesetImage.complete) {
+        return;
+      }
+
+      const tileIndex = gid - 1;
+      const sourceX = (tileIndex % TILESET_COLUMNS) * TILESET_TILE_SIZE;
+      const sourceY = Math.floor(tileIndex / TILESET_COLUMNS) * TILESET_TILE_SIZE;
+
+      ctx.drawImage(
+        this.tilesetImage,
+        sourceX,
+        sourceY,
+        TILESET_TILE_SIZE,
+        TILESET_TILE_SIZE,
+        x * CELL,
+        y * CELL,
+        CELL,
+        CELL
+      );
+    },
+
 
     drawCanvas() {
       const el = this.$refs.canvasRef;
@@ -84,13 +148,9 @@ export default {
       for (let y = 0; y < HEIGHT; y++) {
         for (let x = 0; x < WIDTH; x++) {
           const g = this.gidAt(x, y);
-          if (g === 0) {
-            ctx.fillStyle = "#1e1e1e";
-          } else {
-            const t = Math.min(255, 80 + (g % 12) * 12);
-            ctx.fillStyle = `rgb(${t}, ${120 + (g % 7) * 10}, ${90})`;
-          }
+          ctx.fillStyle = "#1e1e1e";
           ctx.fillRect(x * CELL, y * CELL, CELL, CELL);
+          this.drawTile(ctx, g, x, y);
 
           ctx.strokeStyle = "#333";
           ctx.lineWidth = 0.5;
