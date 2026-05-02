@@ -17,12 +17,10 @@ export default {
   name: "ObjectLayerToolbar",
 
   props: {
-    selectedType: { type: String, default: "BOX" },
-    canUndo: { type: Boolean, default: false },
-    canRedo: { type: Boolean, default: false }
+    selectedType: { type: String, default: "BOX" }
   },
 
-  emits: ["update:selectedType", "undo", "redo"],
+  emits: ["update:selectedType"],
 
   data() {
     return {
@@ -120,10 +118,6 @@ export default {
       </div>
     </div>
 
-    <div class="history-buttons">
-      <button :disabled="!canUndo" class="undo-btn justify-center rounded-lg hover:bg-gray-200 ease-in duration-200" @click="$emit('undo')"> Undo </button>
-      <button :disabled ="!canRedo" class="redo-btn justify-center rounded-lg hover:bg-gray-200 ease-in duration-200" @click="$emit('redo')"> Redo </button>
-    </div>
   </div>
 </template>
 
@@ -152,19 +146,14 @@ h3 {
   margin-top: 0;
 }
 
-.buttons, .history-buttons {
+.buttons {
   display: flex;
   gap: 0.5rem;
   justify-content: center;
 }
 
-.type-btn:hover, .undo-btn:hover:not(:disabled), .redo-btn:hover:not(:disabled) {
+.type-btn:hover {
   background: #eee;
-}
-
-.undo-btn:disabled, .redo-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
 }
 
 .object-buttons {
@@ -174,7 +163,7 @@ h3 {
   margin-bottom: 1.5rem;
 }
 
-.type-btn, .object-btn, .undo-btn, .redo-btn {
+.type-btn, .object-btn {
   background: #fff;
   border: 1px solid #aaa;
   border-radius: 10px;

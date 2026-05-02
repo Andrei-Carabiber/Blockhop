@@ -369,9 +369,15 @@ export default {
 <template>
   <div class="level-editor-container">
     <header>
-      <h1>Level Editor</h1>
-      <p> Current Mode: {{ mode }} | GID: {{ selectedWorldGid }} </p>
-      <button @click="$router.push({ name: 'play', params: { id: levelId }, query: { fromEditor: levelId } })">▶ Play</button>
+      <div class="header-left">
+        <h1>Level Editor</h1>
+        <p> Current Mode: {{ mode }} | GID: {{ selectedWorldGid }} </p>
+      </div>
+      <div class="header-actions">
+        <button :disabled="!canUndo" @click="handleUndo">Undo</button>
+        <button :disabled="!canRedo" @click="handleRedo">Redo</button>
+        <button @click="$router.push({ name: 'play', params: { id: levelId }, query: { fromEditor: levelId } })">▶ Play</button>
+      </div>
     </header>
     
     <div class="error-box" v-for="error in errors" :key="error">
@@ -394,19 +400,11 @@ export default {
 
     <div class="toolbars">
       <WorldLayerToolbar
-        :canUndo="canUndo"
-        :canRedo="canRedo"
         @gid-selected="handleGidSelection"
-        @undo="handleUndo"
-        @redo="handleRedo"
       />
       <ObjectLayerToolbar 
          :selectedType="selectedObject"
-         :canUndo="canUndo"
-         :canRedo="canRedo"
          @update:selected-type="handleObjectSelection"
-         @undo="handleUndo"
-         @redo="handleRedo"
       />
       
       <ObjectPropertyPanel 
@@ -439,6 +437,28 @@ header {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.header-actions {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.header-actions button {
+  padding: 0.5rem 0.9rem;
+  border: 1px solid #aaa;
+  background: #fff;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.header-actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .error-box {

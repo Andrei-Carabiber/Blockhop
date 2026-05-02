@@ -3,12 +3,9 @@
 export default {
   name: "WorldLayerToolbar",
 
-  props: {
-    canUndo: { type: Boolean, default: false },
-    canRedo: { type: Boolean, default: false }
-  },
+  props: {},
 
-  emits: ["gid-selected", "undo", "redo"],
+  emits: ["gid-selected"],
 
   data() {
     return {
@@ -79,10 +76,6 @@ export default {
       </div>  
     </div>
     
-    <div class="history-buttons">
-      <button :disabled="!canUndo" class="undo-btn justify-center rounded-lg hover:bg-gray-200 ease-in duration-200" @click="$emit('undo')"> Undo </button>
-      <button :disabled ="!canRedo" class="redo-btn justify-center rounded-lg hover:bg-gray-200 ease-in duration-200" @click="$emit('redo')"> Redo </button>
-    </div>
   </div>
 
 </template>
@@ -108,13 +101,7 @@ h3 {
   margin-bottom: 1.5rem;
 }
 
-.history-buttons {
-  display: flex;
-  gap: 0.5rem;
-  justify-content: center;
-}
-
-.tile-btn, .undo-btn, .redo-btn {
+.tile-btn {
   background: #fff;
   border: 1px solid #aaa;
   padding: 0.5rem;
@@ -127,13 +114,8 @@ h3 {
   width: 5rem;
 }
 
-.tile-btn:hover, .undo-btn:hover:not(:disabled), .redo-btn:hover:not(:disabled) {
+.tile-btn:hover {
   background: #e0e0e0;
-}
-
-.undo-btn:disabled, .redo-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
 }
 
 .tile-image {
