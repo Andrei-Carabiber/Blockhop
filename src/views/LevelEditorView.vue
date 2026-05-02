@@ -10,6 +10,11 @@ import ObjectPropertyPanel from '@/components/editor/ObjectPropertyPanel.vue'
 import WorldLayerApi from '@/services/worldLayerEditorApi.js'
 import ObjectLayerApi from '@/services/objectLayerEditorApi.js'
 
+// Import the editor history factory (per-session undo/redo stacks).
+import { createHistory } from '@/components/editor/editorHistory.js'
+
+const HISTORY_LIMIT = 100;
+
 export default {
   name: "LevelEditorView",
 
@@ -42,16 +47,160 @@ export default {
       isSavingProperties: false,
       propertyError: "",
 
-      errors: []
+      errors: [],
+
+      // Reactive mirrors of the (non-reactive) history state, bound to the toolbars.
+      canUndo: false,
+      canRedo: false
     }
   },
 
+  created() {
+    // Per-editor-session history. Kept off `data` so Vue does not proxy the closures.
+    this.history = createHistory({ limit: HISTORY_LIMIT });
+  },
+
   async mounted() {
+    window.addEventListener("keydown", this.onKeydown);
     await this.handleWorldLayerFetch();
     await this.handleObjectLayerFetch();
   },
 
+  beforeUnmount() {
+    window.removeEventListener("keydown", this.onKeydown);
+    // Leaving the editor view clears the stacks (per-session requirement).
+    this.history.clear();
+    this.syncHistoryFlags();
+  },
+
   methods: {
+
+    // ----- HISTORY ----- //
+
+    syncHistoryFlags() {
+      this.canUndo = this.history.canUndo();
+      this.canRedo = this.history.canRedo();
+    },
+
+    pushOp(op) {
+      if (!op) return;
+      this.history.push(op);
+      this.syncHistoryFlags();
+    },
+
+    onKeydown(event) {
+      // Do not hijack keystrokes when the user is typing in a form field
+      // (e.g. the object property panel input).
+      const target = event.target;
+      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) {
+        return;
+      }
+
+      // Ctrl on Win/Linux, Cmd on Mac.
+      const isMeta = event.ctrlKey || event.metaKey;
+      if (!isMeta) return;
+      if (event.key.toLowerCase() !== "z") return;
+
+      event.preventDefault();
+      if (event.shiftKey) {
+        this.handleRedo();
+      } else {
+        this.handleUndo();
+      }
+    },
+
+    async handleUndo() {
+      const op = this.history.undo();
+      this.syncHistoryFlags();
+      if (!op) return; // no-op on empty stack
+      await this.applyOp(op, /* reverse */ true);
+    },
+
+    async handleRedo() {
+      const op = this.history.redo();
+      this.syncHistoryFlags();
+      if (!op) return; // no-op when redo stack is empty
+      await this.applyOp(op, /* reverse */ false);
+    },
+
+    // Apply an op against the existing editor APIs. Does NOT touch the history.
+    async applyOp(op, reverse) {
+      try {
+        this.errors = [];
+
+        switch (op.kind) {
+          case "world.set": {
+            // forward: set nextGid. reverse: restore prevGid (or clear if 0).
+            if (reverse) {
+              if (op.prevGid && op.prevGid !== 0) {
+                const r = await WorldLayerApi.updateTileInWorldLayer(this.levelId, op.x, op.y, op.prevGid);
+                this.tiles = r.tiles;
+              } else {
+                const r = await WorldLayerApi.removeTileFromWorldLayer(this.levelId, op.x, op.y);
+                this.tiles = r.tiles;
+              }
+            } else {
+              const r = await WorldLayerApi.updateTileInWorldLayer(this.levelId, op.x, op.y, op.nextGid);
+              this.tiles = r.tiles;
+            }
+            break;
+          }
+
+          case "world.clear": {
+            // forward: remove tile. reverse: restore prevGid.
+            if (reverse) {
+              const r = await WorldLayerApi.updateTileInWorldLayer(this.levelId, op.x, op.y, op.prevGid);
+              this.tiles = r.tiles;
+            } else {
+              const r = await WorldLayerApi.removeTileFromWorldLayer(this.levelId, op.x, op.y);
+              this.tiles = r.tiles;
+            }
+            break;
+          }
+
+          case "object.add": {
+            // forward: add nextObject. reverse: remove it.
+            if (reverse) {
+              await ObjectLayerApi.removeObject(this.levelId, op.x, op.y, op.nextObject);
+            } else {
+              await ObjectLayerApi.addObject(this.levelId, op.x, op.y, op.nextObject);
+            }
+            await this.handleObjectLayerFetch();
+            break;
+          }
+
+          case "object.remove": {
+            // forward: remove prevObject. reverse: re-add it (and restore content if any).
+            if (reverse) {
+              await ObjectLayerApi.addObject(this.levelId, op.x, op.y, op.prevObject.type);
+              const prevContent = op.prevObject.content;
+              if (prevContent !== undefined && prevContent !== null && prevContent !== "") {
+                await ObjectLayerApi.updateObjectProperty(this.levelId, op.x, op.y, prevContent);
+              }
+            } else {
+              await ObjectLayerApi.removeObject(this.levelId, op.x, op.y, op.prevObject.type);
+            }
+            await this.handleObjectLayerFetch();
+            break;
+          }
+
+          case "object.update": {
+            // forward: write nextContent. reverse: write prevContent.
+            const value = reverse ? op.prevContent : op.nextContent;
+            await ObjectLayerApi.updateObjectProperty(this.levelId, op.x, op.y, value);
+            await this.handleObjectLayerFetch();
+            break;
+          }
+
+          default:
+            // Unknown op kind: ignore so undo/redo cannot throw.
+            break;
+        }
+      } catch (error) {
+        console.log("Error applying history op:", error);
+        this.errors.push("Error applying history op: " + error.message);
+      }
+    },
 
     // ----- WORLD LAYER ----- //
 
@@ -75,26 +224,28 @@ export default {
       this.mode = "WorldLayer"
     },
 
-    async handleTileUpdate({x, y, gid}) {
+    async handleTileUpdate({x, y, gid}, op) {
       try {
         // Clean error messages.
         this.errors = []
         // Update the tile in the world layer.
         const response = await WorldLayerApi.updateTileInWorldLayer(this.levelId, x, y, gid)
         this.tiles = response.tiles;
+        this.pushOp(op);
       } catch (error) {
         console.log("Error updating world layer:", error);
         this.errors.push("Error updating world layer: " + error.message);
       }
     },
 
-    async handleTileRemove({x, y}) {
+    async handleTileRemove({x, y}, op) {
       try {
         // Clean error messages.
         this.errors = []
         // Remove the tile from the world layer.
         const response = await WorldLayerApi.removeTileFromWorldLayer(this.levelId, x, y)
         this.tiles = response.tiles;
+        this.pushOp(op);
       } catch (error) {
         console.log("Error removing tile from world layer:", error);
         this.errors.push("Error removing tile from world layer: " + error.message);
@@ -123,20 +274,21 @@ export default {
       this.selectedWorldGid = 0
     },
 
-    async handleObjectAdd({x, y, object}) {
+    async handleObjectAdd({x, y, object}, op) {
       try {
         // Clean error messages.
         this.errors = []
         // Add the object to the object layer.
-        const response = await ObjectLayerApi.addObject(this.levelId, x, y, object)
+        await ObjectLayerApi.addObject(this.levelId, x, y, object)
         await this.handleObjectLayerFetch();
+        this.pushOp(op);
       } catch (error) {
         console.log("Error adding object to object layer:", error);
         this.errors.push("Error adding object to object layer: " + error.message);
       }
     },
 
-    async handleObjectRemove({x, y}) {
+    async handleObjectRemove({x, y}, op) {
       try {
         // Clean error messages.
         this.errors = []
@@ -144,8 +296,19 @@ export default {
         const objToRemove = this.objects.find(obj => obj.x === x && obj.y === y)
         const objType = objToRemove ? objToRemove.type : null;
         // Remove the object from the object layer.
-        const response = await ObjectLayerApi.removeObject(this.levelId, x, y, objType)
+        await ObjectLayerApi.removeObject(this.levelId, x, y, objType)
         await this.handleObjectLayerFetch();
+
+        // Prefer the snapshot the canvas captured pre-remove; fall back to the local copy
+        // so the inverse op can restore both type and content.
+        const prevObject = (op && op.prevObject) ? op.prevObject : objToRemove;
+        if (prevObject) {
+          this.pushOp({
+            kind: "object.remove",
+            x, y,
+            prevObject: { ...prevObject }
+          });
+        }
       } catch (error) {
         console.log("Error removing object from object layer:", error);
         this.errors.push("Error removing object from object layer: " + error.message);
@@ -160,19 +323,37 @@ export default {
 
     async handlePropertySave() {
       if (!this.editingObject) return;
-      
+
       this.isSavingProperties = true;
       this.propertyError = "";
       try {
-        await ObjectLayerApi.updateObjectProperty(
-          this.levelId, 
-          this.editingObject.x, 
-          this.editingObject.y, 
-          this.editingObject.content
+        // Capture the previous content BEFORE the PATCH so we can build the inverse op.
+        const before = this.objects.find(
+          o => o.x === this.editingObject.x && o.y === this.editingObject.y
         );
-        
+        const prevContent = before ? before.content : null;
+        const nextContent = this.editingObject.content;
+
+        await ObjectLayerApi.updateObjectProperty(
+          this.levelId,
+          this.editingObject.x,
+          this.editingObject.y,
+          nextContent
+        );
+
         await this.handleObjectLayerFetch();
-        this.propertyPanelVisible = false; 
+
+        if (prevContent !== nextContent) {
+          this.pushOp({
+            kind: "object.update",
+            x: this.editingObject.x,
+            y: this.editingObject.y,
+            prevContent,
+            nextContent
+          });
+        }
+
+        this.propertyPanelVisible = false;
       } catch (error) {
         console.error("Error saving object properties:", error);
         this.propertyError = error.message;
@@ -212,10 +393,20 @@ export default {
     />
 
     <div class="toolbars">
-      <WorldLayerToolbar @gid-selected="handleGidSelection"/> 
+      <WorldLayerToolbar
+        :canUndo="canUndo"
+        :canRedo="canRedo"
+        @gid-selected="handleGidSelection"
+        @undo="handleUndo"
+        @redo="handleRedo"
+      />
       <ObjectLayerToolbar 
-         :selectedType="selectedObject" 
+         :selectedType="selectedObject"
+         :canUndo="canUndo"
+         :canRedo="canRedo"
          @update:selected-type="handleObjectSelection"
+         @undo="handleUndo"
+         @redo="handleRedo"
       />
       
       <ObjectPropertyPanel 
