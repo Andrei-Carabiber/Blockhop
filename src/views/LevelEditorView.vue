@@ -13,6 +13,9 @@ import ObjectLayerApi from '@/services/objectLayerEditorApi.js'
 // Import the editor history factory (per-session undo/redo stacks).
 import { createHistory } from '@/components/editor/editorHistory.js'
 
+// Icons for the editor buttons. 
+import { PlayIcon, ArrowUturnLeftIcon, ArrowUturnRightIcon } from '@heroicons/vue/24/solid'
+
 const HISTORY_LIMIT = 100;
 
 export default {
@@ -22,7 +25,10 @@ export default {
     LevelEditorCanvas,
     WorldLayerToolbar,
     ObjectLayerToolbar,
-    ObjectPropertyPanel
+    ObjectPropertyPanel,
+    PlayIcon,
+    ArrowUturnLeftIcon,
+    ArrowUturnRightIcon
   },
 
   data() {
@@ -374,9 +380,17 @@ export default {
         <p> Current Mode: {{ mode }} | GID: {{ selectedWorldGid }} </p>
       </div>
       <div class="header-actions">
-        <button :disabled="!canUndo" @click="handleUndo">Undo</button>
-        <button :disabled="!canRedo" @click="handleRedo">Redo</button>
-        <button @click="$router.push({ name: 'play', params: { id: levelId }, query: { fromEditor: levelId } })">▶ Play</button>
+        <button :disabled="!canUndo" @click="handleUndo">
+          <ArrowUturnLeftIcon class="size-4"></ArrowUturnLeftIcon>
+          Undo</button>
+        <button :disabled="!canRedo" @click="handleRedo">
+          <ArrowUturnRightIcon class="size-4"></ArrowUturnRightIcon>
+          Redo
+        </button>
+        <button @click="$router.push({ name: 'play', params: { id: levelId }, query: { fromEditor: levelId } })">
+          <PlayIcon class="size-4"></PlayIcon>
+          Play
+        </button>
       </div>
     </header>
     
@@ -454,6 +468,9 @@ header {
   background: #fff;
   border-radius: 8px;
   cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 5px;
 }
 
 .header-actions button:disabled {
