@@ -68,8 +68,8 @@ export default {
 </script>
 
 <template>
-  <div class="world-layer-toolbar glass-div rounded-lg">
-    <h3 class="font-semibold"> World Layer </h3>
+  <div class="world-layer-toolbar rounded-lg">
+    <h3 class="font-semibold"> World Layer Toolbar </h3>
     <div class="tiles-buttons">
       <div v-for="tile in availableTiles" :key="tile.gid"
         class="tile-btn justify-center rounded-lg ease-in duration-200"
@@ -84,28 +84,38 @@ export default {
 
 <style scoped>
 .world-layer-toolbar {
-  padding: 0.5rem;
-  min-width: 200px;
+  border: 1px solid #ccc;
+  padding: 1rem;
+  flex: 1;
+}
+
+h3 {
+  margin: 0 0 1rem 0;
+  font-size: 1.2rem;
+  font-weight: 600;
 }
 
 .tiles-buttons {
   display: flex;
   flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
 }
 
 .tile-btn {
   border: 1px solid #aaa;
-  padding: 0.25rem 0.5rem;
-  margin: 0.25rem;
+  padding: 0.5rem;
   cursor: pointer;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.25rem;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 5rem;
 }
 
 .tile-btn:hover {
-  background: #eee;
+  background: #e0e0e0;
 }
 
 .dark .tile-btn:hover {
@@ -120,12 +130,12 @@ export default {
 
 
 .tile-image {
-  width: 128px;
-  height: 128px;
+  width: 32px;
+  height: 32px;
 }
 
 .tile-name {
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   text-align: center;
 }
 </style>
