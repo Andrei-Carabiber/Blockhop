@@ -41,7 +41,7 @@ export default {
         "ENEMY_SNAIL": 92,
         "DECORATION": 67,
         "DECORATION_2": 77,
-        "DECORATION_3": 87, 
+        "DECORATION_3": 87,
         "BOX": 41,
         "EXIT": 116,
       }
@@ -76,11 +76,11 @@ export default {
       };
     },
     objectName(objectType) {
-    var objectType = objectType.replace('_', ' ').toLowerCase().split(' ');
-    for (var i = 0; i < objectType.length; i++) {
-        objectType[i] = objectType[i].charAt(0).toUpperCase() + objectType[i].substring(1);     
-    }
-    return objectType.join(' '); 
+      var objectType = objectType.replace('_', ' ').toLowerCase().split(' ');
+      for (var i = 0; i < objectType.length; i++) {
+        objectType[i] = objectType[i].charAt(0).toUpperCase() + objectType[i].substring(1);
+      }
+      return objectType.join(' ');
     }
   },
 };
@@ -92,41 +92,29 @@ export default {
 
     <span class="title"> Tools </span>
     <div class="buttons">
-      <button
-        v-for="tool in tools"
-        :key="tool"
-        type="button"
-        class="type-btn"
-        :class="{ active: selectedType === tool }"
-        @click="select(tool)"
-      >
+      <button v-for="tool in tools" :key="tool" type="button" class="type-btn rounded-lg"
+        :class="{ active: selectedType === tool }" @click="select(tool)">
         {{ tool }}
       </button>
     </div>
 
     <span class="title"> Objects </span>
     <div class="object-buttons">
-      <div
-        v-for="objectType in objectTypes"
-        :key="objectType"
-        class="object-btn rounded-lg"
-        :class="{ active: selectedType === objectType }"
-        @click="select(objectType)"
-      >
+      <div v-for="objectType in objectTypes" :key="objectType" class="object-btn rounded-lg"
+        :class="{ active: selectedType === objectType }" @click="select(objectType)">
         <div class="object-image" :style="getObjectBackgroundStyle(objectType)"></div>
         <span class="object-name">{{ objectName(objectType) }}</span>
       </div>
     </div>
-
   </div>
 </template>
 
 <style scoped>
 .object-layer-toolbar {
   border: 1px solid #ccc;
-  padding: 1rem;
   background: #fafafa;
   flex: 1;
+  padding: 0.5rem;
 }
 
 h3 {
@@ -152,8 +140,21 @@ h3 {
   justify-content: center;
 }
 
+.type-btn {
+  font-size: 0.75rem;
+  padding: 0.25rem 0.4rem;
+  cursor: pointer;
+  border: 1px solid #bbb;
+}
+
 .type-btn:hover {
   background: #eee;
+}
+
+.type-btn.active {
+  border-color: #333;
+  outline: 2px solid #333;
+  outline-offset: 1px;
 }
 
 .object-buttons {
@@ -178,12 +179,17 @@ h3 {
 }
 
 .object-btn:hover {
-  background: #eee;
+  background: #e6e6e6fd;
+}
+
+.dark .object-btn:hover,
+.type-btn:hover {
+  background: #e6e6e69e;
 }
 
 .object-btn.active, .type-btn.active {
   border: 3px solid #333;
-  background-color: #dcdcdc;
+  background-color: #d1d1d1c5;
 }
 
 .object-image {

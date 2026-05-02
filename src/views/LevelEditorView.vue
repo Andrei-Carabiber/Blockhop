@@ -13,7 +13,7 @@ import ObjectLayerApi from '@/services/objectLayerEditorApi.js'
 // Import the editor history factory (per-session undo/redo stacks).
 import { createHistory } from '@/components/editor/editorHistory.js'
 
-// Icons for the editor buttons. 
+// Icons for the editor buttons.
 import { PlayIcon, ArrowUturnLeftIcon, ArrowUturnRightIcon } from '@heroicons/vue/24/solid'
 
 const HISTORY_LIMIT = 100;
@@ -413,9 +413,7 @@ export default {
     />
 
     <div class="toolbars">
-      <WorldLayerToolbar
-        @gid-selected="handleGidSelection"
-      />
+      <WorldLayerToolbar :selectedGid="selectedWorldGid" @selected-gid="handleGidSelection"/>
       <ObjectLayerToolbar 
          :selectedType="selectedObject"
          @update:selected-type="handleObjectSelection"

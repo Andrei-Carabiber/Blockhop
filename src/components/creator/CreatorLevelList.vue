@@ -15,7 +15,7 @@ export default {
     /** Error message to display, or null if no error */
     error: { type: String, default: null },
   },
-  emits: ['publish', 'unpublish', 'edit', 'editLayout'],
+  emits: ['publish', 'unpublish', 'edit', 'editLayout', 'duplicate', 'delete'],
 }
 </script>
 
@@ -38,7 +38,7 @@ export default {
       <li
         v-for="level in levels"
         :key="level.id"
-        class="level-item"
+        class="level-item dark glass-div rounded"
       >
         <div class="level-info">
           <span class="level-title">{{ level.title }}</span>
@@ -51,6 +51,14 @@ export default {
         </div>
 
         <div class="level-actions">
+          <button type="button" class="btn cursor-pointer ease-in duration-200" @click="$emit('delete', level)">
+            Delete
+          </button>
+
+          <button type="button" class="btn cursor-pointer ease-in duration-200" @click="$emit('duplicate', level)">
+            Duplicate
+          </button>
+
           <button v-if="!level.published" type="button" class="btn cursor-pointer ease-in duration-200" @click="$emit('edit', level)">
             Edit Properties
           </button>
@@ -127,9 +135,6 @@ export default {
   justify-content: space-between;
   align-items: center;
   padding: 0.75rem 1rem;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  background: #fafafa;
 }
 
 .level-info {
@@ -165,10 +170,16 @@ export default {
   border: 1px solid #bbb;
   border-radius: 4px;
   font-size: 0.85rem;
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
 }
 
 .btn:hover {
   background: #eee;
+}
+
+.dark .btn:hover {
+  background: #9392928e;
 }
 
 .btn-editor {
@@ -176,8 +187,16 @@ export default {
   color: #1a5fa8;
 }
 
+.dark .btn-editor {
+  color: rgb(47, 122, 201);
+}
+
 .btn-editor:hover {
   background: #e8f0fb;
+}
+
+.dark .btn-editor:hover {
+  background: #92bfff;
 }
 
 .btn-publish {
@@ -189,6 +208,10 @@ export default {
   background: #eaf4ea;
 }
 
+.dark .btn-publish:hover {
+  background: #79ff79;
+}
+
 .btn-unpublish {
   border-color: #a00;
   color: #a00;
@@ -196,5 +219,9 @@ export default {
 
 .btn-unpublish:hover {
   background: #fdecea;
+}
+
+.dark .btn-unpublish:hover {
+  background: #ff7161;
 }
 </style>

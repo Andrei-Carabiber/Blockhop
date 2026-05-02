@@ -1,6 +1,6 @@
 <template>
   <div class="metadata-editor">
-    <h1>Edit Level</h1>
+    <h1 class="text-l font-semibold">Edit Level</h1>
 
     <p v-if="loading">Loading...</p>
     <p v-else-if="error" class="error">{{ error }}</p>
@@ -10,6 +10,8 @@
         v-model:title="title"
         v-model:description="description"
         v-model:clearCondition="clearCondition"
+        v-model:theme="theme"
+        :themeError="themeError"
         @save="saveLevel"
         @cancel="goBack"
       />
@@ -34,6 +36,8 @@ export default {
       title: '',
       description: '',
       clearCondition: { type: 'NONE', targetValue: 0 },
+      theme: 'GROUND',
+      themeError: '',
     }
   },
   async mounted() {
@@ -42,6 +46,7 @@ export default {
       this.title = level.title || ''
       this.description = level.description || ''
       this.clearCondition = level.clearCondition || { type: 'NONE', targetValue: 0 }
+      this.theme = level.theme || 'GROUND'
     } catch (e) {
       this.error = 'Failed to load level.'
     } finally {
@@ -51,16 +56,23 @@ export default {
   methods: {
     async saveLevel() {
       this.saveError = ''
+      this.themeError = ''
       try {
         await creatorLevelsApi.updateLevelProperties(
           this.$route.params.id,
           this.title,
           this.description,
           this.clearCondition,
+          this.theme,
         )
         this.$router.push({ name: 'dashboard' })
       } catch (e) {
-        this.saveError = 'Failed to save level.'
+        const msg = e?.message || ''
+        if (msg.toLowerCase().includes('theme')) {
+          this.themeError = msg
+        } else {
+          this.saveError = 'Failed to save level.'
+        }
       }
     },
     goBack() {
