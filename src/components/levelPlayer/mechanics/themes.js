@@ -1,75 +1,89 @@
+/**
+ * themes.js
+ * 
+ *
+ * Background mapping
+ *   desert   = SAND theme
+ *   ground   = GROUND, SNOW, STONE, CASTLE themes
+ *   mushroom = DIRT theme
+ *   background_solid_sky.png  = layer 1 and layer 4 for every theme
+ *   background_clouds.png     = layer 2 for every theme
+ *
+ * Player mapping
+ *   beige  = DIRT
+ *   green  = GROUND
+ *   blue   = SNOW
+ *   pink   = CASTLE, STONE
+ *   yellow = SAND
+ */
+
+const BG = "assets/background/overworld";
+
+const SHARED_LAYER1 = "bg_sky_solid";      
+const SHARED_LAYER2 = "bg_clouds";        
+const SHARED_LAYER4 = "bg_sky_solid";      
+
 export const THEMES = {
   GROUND: {
     key: "GROUND",
-    tiles: "tiles_ground",
-    player: "player_ground",
     backgrounds: [
-      "bg_ground_1",
-      "bg_ground_2",
-      "bg_ground_3",
-      "bg_ground_4"
-    ]
+      SHARED_LAYER1,
+      SHARED_LAYER2,
+      "bg_ground_fade_trees",
+      SHARED_LAYER4,
+    ],
+    player: "player_green",
   },
-
   DIRT: {
     key: "DIRT",
-    tiles: "tiles_dirt",
-    player: "player_dirt",
     backgrounds: [
-      "bg_dirt_1",
-      "bg_dirt_2",
-      "bg_dirt_3",
-      "bg_dirt_4"
-    ]
+      SHARED_LAYER1,
+      SHARED_LAYER2,
+      "bg_mushroom_fade",
+      SHARED_LAYER4,
+    ],
+    player: "player_beige",
   },
-
   SAND: {
     key: "SAND",
-    tiles: "tiles_sand",
-    player: "player_sand",
     backgrounds: [
-      "bg_sand_1",
-      "bg_sand_2",
-      "bg_sand_3",
-      "bg_sand_4"
-    ]
+      SHARED_LAYER1,
+      SHARED_LAYER2,
+      "bg_desert_fade",
+      SHARED_LAYER4,
+    ],
+    player: "player_yellow",
   },
-
   STONE: {
     key: "STONE",
-    tiles: "tiles_stone",
-    player: "player_stone",
     backgrounds: [
-      "bg_stone_1",
-      "bg_stone_2",
-      "bg_stone_3",
-      "bg_stone_4"
-    ]
+      SHARED_LAYER1,
+      SHARED_LAYER2,
+      "bg_ground_fade_hills",
+      SHARED_LAYER4,
+    ],
+    player: "player_pink",
   },
-
   SNOW: {
     key: "SNOW",
-    tiles: "tiles_snow",
-    player: "player_snow",
     backgrounds: [
-      "bg_snow_1",
-      "bg_snow_2",
-      "bg_snow_3",
-      "bg_snow_4"
-    ]
+      SHARED_LAYER1,
+      SHARED_LAYER2,
+      "bg_ground_fade_trees",
+      SHARED_LAYER4,
+    ],
+    player: "player_blue",
   },
-
   CASTLE: {
     key: "CASTLE",
-    tiles: "tiles_castle",
-    player: "player_castle",
     backgrounds: [
-      "bg_castle_1",
-      "bg_castle_2",
-      "bg_castle_3",
-      "bg_castle_4"
-    ]
-  }
+      SHARED_LAYER1,
+      SHARED_LAYER2,
+      "bg_ground_color_trees",
+      SHARED_LAYER4,
+    ],
+    player: "player_pink",
+  },
 };
 
 export const DEFAULT_THEME = THEMES.GROUND;

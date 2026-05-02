@@ -43,6 +43,7 @@ import { resetGame } from "./mechanics/playerDamage.js";
 import { updateEnemies, updateShells } from "./mechanics/enemyMovement.js";
 import { createObjectHandlers } from "./mechanics/objectHandlers.js";
 import { setupCollisionHandlers } from "./mechanics/collisionHandlers.js";
+import { THEMES, DEFAULT_THEME } from "./mechanics/themes.js";
 
 var config = {
   type: Phaser.AUTO,
@@ -75,6 +76,7 @@ var shells = []; // active shell sprites
 var doors = []; // door image pairs { bottom, top, x, y, tileSize }
 var damageBodies; // Set of body.id values that deal damage to the player
 var isThumbnailMode = false;
+var currentTheme = DEFAULT_THEME;
 
 // All mutable boolean / numeric game-state flags live here so they can be
 // passed by reference to extracted mechanics functions.
@@ -112,6 +114,7 @@ function preload() {
     this.load.tilemapTiledJSON("map", "assets/map1.json");
   }
 
+
   // background layers (4 vertically stacked images)
   this.load.image(
     "bg_layer1",
@@ -130,10 +133,17 @@ function preload() {
     "assets/background/overworld/background_solid_sky.png",
   );
 
+  // theme backgrounds
+  // desert
+
+
+
   // tiles in spritesheet
   this.load.spritesheet("tiles", "assets/tiles.png", {
     frameWidth: 128,
     frameHeight: 128,
+    margin: 1,
+    spacing: 1
   });
   // coin images for spinning animation
   this.load.image("coin_gold", "assets/coin/coin_gold.png");
@@ -154,7 +164,8 @@ function preload() {
     "assets/enemies/snail.json",
   );
   // player animations
-  this.load.atlas("player", "assets/player.png", "assets/player.json");
+  this.load.atlas("player", "assets/player/green/alienGreen.png", "assets/player/green/alienGreen.json");
+  
 }
 
 function create() {
@@ -596,8 +607,10 @@ function update(time, delta) {
   }
 }
 
-const StartGame = (parent, width, height, mapData, isThumbnail) => {
+const StartGame = (parent, width, height, mapData, isThumbnail, themeKey) => {
+
   if (mapData) mapDataObj = mapData;
+  currentTheme = THEMES[themeKey] || DEFAULT_THEME;
   isThumbnailMode = isThumbnail;
   return new Phaser.Game({ ...config, parent, width, height });
 };
