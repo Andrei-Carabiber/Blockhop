@@ -86,7 +86,6 @@ export default {
 .world-layer-toolbar {
   border: 1px solid #ccc;
   padding: 1rem;
-  background: #fafafa;
   flex: 1;
 }
 
@@ -117,10 +116,6 @@ h3 {
 
 .tile-btn:hover {
   background: #e0e0e0;
-}
-
-.tile-btn:hover {
-  background: #eee;
 }
 
 .dark .tile-btn:hover {

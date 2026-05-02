@@ -92,7 +92,7 @@ export default {
 
     <span class="title"> Tools </span>
     <div class="buttons">
-      <button v-for="tool in tools" :key="tool" type="button" class="type-btn rounded-lg"
+      <button v-for="tool in tools" :key="tool" type="button" class="type-btn rounded-lg ease-in duration-200"
         :class="{ active: selectedType === tool }" @click="select(tool)">
         {{ tool }}
       </button>
@@ -100,7 +100,7 @@ export default {
 
     <span class="title"> Objects </span>
     <div class="object-buttons">
-      <div v-for="objectType in objectTypes" :key="objectType" class="object-btn rounded-lg"
+      <div v-for="objectType in objectTypes" :key="objectType" class="object-btn rounded-lg ease-in duration-200"
         :class="{ active: selectedType === objectType }" @click="select(objectType)">
         <div class="object-image" :style="getObjectBackgroundStyle(objectType)"></div>
         <span class="object-name">{{ objectName(objectType) }}</span>
@@ -112,9 +112,8 @@ export default {
 <style scoped>
 .object-layer-toolbar {
   border: 1px solid #ccc;
-  background: #fafafa;
   flex: 1;
-  padding: 0.5rem;
+  padding: 1rem;
 }
 
 h3 {
@@ -152,9 +151,11 @@ h3 {
 }
 
 .type-btn.active {
-  border-color: #333;
-  outline: 2px solid #333;
-  outline-offset: 1px;
+  background-color: #c5c5c5c5;
+}
+
+.dark.type-btn.active {
+  background-color: #d1d1d1c5;
 }
 
 .object-buttons {
@@ -165,7 +166,6 @@ h3 {
 }
 
 .type-btn, .object-btn {
-  background: #fff;
   border: 1px solid #aaa;
   border-radius: 10px;
   padding: 0.5rem;
@@ -188,7 +188,6 @@ h3 {
 }
 
 .object-btn.active, .type-btn.active {
-  border: 3px solid #333;
   background-color: #d1d1d1c5;
 }
 

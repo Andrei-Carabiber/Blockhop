@@ -37,10 +37,10 @@ export default {
 </script>
 
 <template>
-  <aside v-if="visible" class="object-property-panel">
+  <aside v-if="visible" class="object-property-panel rounded-lg">
     <header class="header">
       <h2 class="heading">Object Properties</h2>
-      <button type="button" class="close-btn" @click="onClose">Close</button>
+      <button type="button" class="close-btn rounded-lg" @click="onClose">Close</button>
     </header>
 
     <p class="coords">
@@ -80,9 +80,8 @@ export default {
 <style scoped>
 .object-property-panel {
   border: 1px solid #ccc;
-  padding: 0.75rem;
+  padding: 1rem;
   max-width: 22rem;
-  background: #fafafa;
 }
 
 .header {
