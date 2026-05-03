@@ -31,7 +31,7 @@ class WorldLayerTest { /* default */
     @DisplayName("the constructor")
     class ConstructorTest { /* default */
 
-
+        /// The valid tiles array used for constructor tests.
         int[][] validTiles;
 
         @BeforeEach
@@ -131,6 +131,7 @@ class WorldLayerTest { /* default */
     @Nested
     @DisplayName("toString()")
     class ToStringTest { /* default */
+        /// The world layer instance under test.
         WorldLayer layer;
 
         @BeforeEach
@@ -206,6 +207,7 @@ class WorldLayerTest { /* default */
     @Nested
     @DisplayName("getTiles()")
     class GetTilesTest{ /* default */
+        /// The world layer instance under test.
         WorldLayer layer;
 
         @BeforeEach
@@ -240,6 +242,8 @@ class WorldLayerTest { /* default */
     @Nested
     @DisplayName("getTile()")
     class GetTileTest{ /* default */
+
+        /// The world layer instance under test.
         WorldLayer layer;
 
         @BeforeEach
@@ -296,6 +300,8 @@ class WorldLayerTest { /* default */
     @Nested
     @DisplayName("setTile()")
     class SetTileTest { /* default */
+
+        /// The world layer instance under test.
         WorldLayer layer;
 
         @BeforeEach
@@ -343,6 +349,7 @@ class WorldLayerTest { /* default */
     @DisplayName("checkBounds()")
     class CheckBoundsTest { /* default */
 
+        /// The world layer instance under test.
         WorldLayer layer;
 
         @BeforeEach
@@ -390,6 +397,8 @@ class WorldLayerTest { /* default */
     @Nested
     @DisplayName("isTilesValid()")
     class IsTilesValidTest { /* default */
+
+        /// The world layer instance under test.
         WorldLayer layer;
 
         @BeforeEach

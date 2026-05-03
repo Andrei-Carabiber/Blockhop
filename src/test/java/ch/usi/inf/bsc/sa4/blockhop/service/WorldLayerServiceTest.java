@@ -46,6 +46,7 @@ class WorldLayerServiceTest {
     ///
     private static final String USER = "user";
 
+    /// The service used to manage world layer operations.
     @Autowired
     private WorldLayerService service;
 
