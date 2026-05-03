@@ -78,6 +78,31 @@ var damageBodies; // Set of body.id values that deal damage to the player
 var isThumbnailMode = false;
 var currentTheme = DEFAULT_THEME;
 
+
+const BG_ROOT = "assets/background/overworld";
+const BG_PATHS = {
+  // shared
+  bg_sky_solid:          `${BG_ROOT}/background_solid_sky.png`,
+  bg_clouds:             `${BG_ROOT}/background_clouds.png`,
+  // ground / snow / stone / castle scenery
+  bg_ground_fade_trees:  `${BG_ROOT}/themes/ground/background_fade_trees.png`,
+  bg_ground_fade_hills:  `${BG_ROOT}/themes/ground/background_fade_hills.png`,
+  bg_ground_color_trees: `${BG_ROOT}/themes/ground/background_color_trees.png`,
+  // desert (sand theme)
+  bg_desert_fade:        `${BG_ROOT}/themes/desert/background_fade_desert.png`,
+  // mushroom (dirt theme)
+  bg_mushroom_fade:      `${BG_ROOT}/themes/mushroom/background_fade_mushrooms.png`,
+};
+
+
+const PLAYER_PATHS = {
+  player_green:  { png: "assets/player/green/alienGreen.png",  json: "assets/player/green/alienGreen.json"  },
+  player_beige:  { png: "assets/player/beige/alienGreen.png",  json: "assets/player/beige/alienGreen.json"  },
+  player_blue:   { png: "assets/player/blue/alienGreen.png",   json: "assets/player/blue/alienGreen.json"   },
+  player_pink:   { png: "assets/player/pink/alienGreen.png",   json: "assets/player/pink/alienGreen.json"   },
+  player_yellow: { png: "assets/player/yellow/alienGreen.png", json: "assets/player/yellow/alienGreen.json" },
+};
+
 // All mutable boolean / numeric game-state flags live here so they can be
 // passed by reference to extracted mechanics functions.
 const state = {
@@ -116,26 +141,17 @@ function preload() {
 
 
   // background layers (4 vertically stacked images)
-  this.load.image(
-    "bg_layer1",
-    "assets/background/overworld/background_solid_sky.png",
-  );
-  this.load.image(
-    "bg_layer2",
-    "assets/background/overworld/background_clouds.png",
-  );
-  this.load.image(
-    "bg_layer3",
-    "assets/background/overworld/background_fade_trees.png",
-  );
-  this.load.image(
-    "bg_layer4",
-    "assets/background/overworld/background_solid_sky.png",
-  );
 
-  // theme backgrounds
-  // desert
-
+  const bgKeys = [...new Set(currentTheme.backgrounds)];
+  for (const key of bgKeys) {
+    const path = BG_PATHS[key];
+    if (path) {
+      this.load.image(key, path);
+    } else {
+      console.warn(`[preload] No path found for background key "${key}"`);
+    }
+  }
+  
 
 
   // tiles in spritesheet
@@ -145,6 +161,7 @@ function preload() {
     margin: 1,
     spacing: 1
   });
+
   // coin images for spinning animation
   this.load.image("coin_gold", "assets/coin/coin_gold.png");
   this.load.image("coin_gold_side", "assets/coin/coin_gold_side.png");
@@ -163,8 +180,16 @@ function preload() {
     "assets/enemies/snail.png",
     "assets/enemies/snail.json",
   );
+
   // player animations
-  this.load.atlas("player", "assets/player/green/alienGreen.png", "assets/player/green/alienGreen.json");
+  const playerKey = currentTheme.player;
+  const playerPaths = PLAYER_PATHS[playerKey];
+  if (playerPaths) {
+    this.load.atlas(playerKey, playerPaths.png, playerPaths.json);
+  } else {
+    console.warn(`[preload] No paths found for player key "${playerKey}"`);
+  }
+
   
 }
 
@@ -328,13 +353,12 @@ function create() {
     // TileSprite tiles the SOURCE texture, so we use regular images scaled to fit
     var sliceH = gameHeight / 4;
 
-    createBgRow(this, 0, "bg_layer1", -4, mapWidth, sliceH);
-    createBgRow(this, sliceH, "bg_layer2", -3, mapWidth, sliceH);
-    createBgRow(this, sliceH * 2, "bg_layer3", -2, mapWidth, sliceH);
-    createBgRow(this, sliceH * 3, "bg_layer4", -1, mapWidth, sliceH);
+     currentTheme.backgrounds.forEach((key, i) => {
+      createBgRow(this, sliceH * i, key, -(4 - i), mapWidth, sliceH);
+    });
   }
   else {
-    createBgRow(this, 0, "bg_layer1", -4, mapWidth, gameHeight);
+    createBgRow(this, 0, currentTheme.backgrounds[0], -4, mapWidth, gameHeight);
   }
 
   // set the boundaries of our game world
@@ -355,7 +379,8 @@ function create() {
   }
 
   // create the player sprite at the spawn point set by Start_Flag (or default)
-  player = this.matter.add.sprite(spawn.x, spawn.y, "player");
+  const playerKey = currentTheme.player;
+  player = this.matter.add.sprite(spawn.x, spawn.y, playerKey);
 
   if (isThumbnailMode) player.visible = false;
 
@@ -424,7 +449,7 @@ function create() {
   // player walk animation
   this.anims.create({
     key: "walk",
-    frames: this.anims.generateFrameNames("player", {
+    frames: this.anims.generateFrameNames(playerKey, {
       prefix: "p1_walk",
       start: 1,
       end: 11,
@@ -436,7 +461,7 @@ function create() {
   // idle with only one frame, so repeat is not needed
   this.anims.create({
     key: "idle",
-    frames: [{ key: "player", frame: "p1_stand" }],
+    frames: [{ key: playerKey, frame: "p1_stand" }],
     frameRate: 10,
   });
 
