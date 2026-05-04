@@ -1,10 +1,11 @@
 <script>
-import { THEMES, DEFAULT_THEME } from "../levelPlayer/mechanics/themes.js";
 
 
 const WIDTH = 256;
 const HEIGHT = 14;
 const CELL = 16;
+const TILESET_KEY = "tiles";
+const TILESET_IMAGE = "/assets/tiles.png"
 const TILESET_TILE_SIZE = 128;
 const TILESET_COLUMNS = 10;
 
@@ -81,31 +82,27 @@ export default {
     },
 
     loadTilesetImage() {
-      const assets = THEMES[this.theme] ?? DEFAULT_THEME;
-
-      if (this.tilesetKey === assets.tiles && this.tilesetImage) {
+      if (this.tilesetKey === TILESET_KEY && this.tilesetImage) {
         return;
       }
 
       const img = new Image();
-      this.tilesetKey = assets.tiles;
+      this.tilesetKey = TILESET_KEY;
       this.tilesetImage = img;
 
       img.onload = () => {
-        if (this.tilesetKey === assets.tiles) {
+        if (this.tilesetKey === TILESET_KEY) {
           this.drawCanvas();
         }
       };
 
-      img.src = `/assets/${assets.tiles}.png`;
+      img.src = TILESET_IMAGE;
     },
 
     drawTile(ctx, gid, x, y) {
       if (gid === 0) return;
 
-      const assets = THEMES[this.theme] ?? DEFAULT_THEME;
-
-      if (this.tilesetKey !== assets.tiles) {
+      if (this.tilesetKey !== TILESET_KEY) {
         this.loadTilesetImage();
       }
 

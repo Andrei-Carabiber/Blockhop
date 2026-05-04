@@ -11,15 +11,12 @@ import { THEMES, DEFAULT_THEME } from "./themes.js";
  * @param {Phaser.Scene} scene
  * @param {number} y                  top edge of the row in world coordinates
  * @param {string} theme              level theme key
- * @param {number} backgroundIndex    index of the theme background layer
+ * @param {string} key                texture key loaded in preload()
  * @param {number} depth              render depth (use negatives to place behind the tilemap)
  * @param {number} mapWidth           total pixel width of the level
  * @param {number} sliceH             height of this background slice in pixels
  */
-export function createBgRow(scene, y, theme, backgroundIndex, depth, mapWidth, sliceH) {
-  const assets = THEMES[theme] ?? DEFAULT_THEME;
-  const key = assets.backgrounds[backgroundIndex];
-
+export function createBgRow(scene, y, key, depth, mapWidth, sliceH) {
   const img = scene.textures.get(key).getSourceImage();
   const scale = sliceH / img.height;
   const scaledW = img.width * scale;
