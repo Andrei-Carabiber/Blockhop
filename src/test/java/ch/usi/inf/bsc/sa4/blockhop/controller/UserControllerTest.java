@@ -27,7 +27,6 @@ import org.springframework.test.web.servlet.MockMvc;
 @WebMvcTest(UserController.class)
 @DisplayName("User Controller")
 @Import({SecurityConfiguration.class, MockMvcDefaultsTestConfiguration.class})
-@SuppressWarnings("PMD.AtLeastOneConstructor")
 public class UserControllerTest {
 
     /// Mocked user service to handle business logic during controller tests.
