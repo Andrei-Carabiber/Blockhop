@@ -1,5 +1,3 @@
-import { THEMES, DEFAULT_THEME } from "./themes.js";
-
 /**
  * Tile a background image horizontally across the full map width.
  *
@@ -10,7 +8,6 @@ import { THEMES, DEFAULT_THEME } from "./themes.js";
  *
  * @param {Phaser.Scene} scene
  * @param {number} y                  top edge of the row in world coordinates
- * @param {string} theme              level theme key
  * @param {string} key                texture key loaded in preload()
  * @param {number} depth              render depth (use negatives to place behind the tilemap)
  * @param {number} mapWidth           total pixel width of the level

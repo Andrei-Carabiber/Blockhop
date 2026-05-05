@@ -1,5 +1,5 @@
 <script>
-
+import { DEFAULT_THEME, THEMES } from "../levelPlayer/mechanics/themes.js";
 
 const WIDTH  = 256;
 const HEIGHT = 14;
@@ -112,11 +112,16 @@ export default {
       if (!this.tilesetImage || !this.tilesetLoaded) return;
 
           // new math for new spritesheet
-          const frame  = gid - 1;                            
-          const col    = frame % TILESET_COLUMNS;
-          const row    = Math.floor(frame / TILESET_COLUMNS);
-          const srcX   = TILE_MARGIN + col * TILE_STEP;
-          const srcY   = TILE_MARGIN + row * TILE_STEP;
+          const theme = THEMES[this.theme] ?? DEFAULT_THEME;
+          const base = DEFAULT_THEME.tileset_index;
+          const frame = gid - 1;
+          const themedFrame = frame >= base && frame <= base + 27
+            ? frame + theme.tileset_index - base
+            : frame;
+          const col = themedFrame % TILESET_COLUMNS;
+          const row = Math.floor(themedFrame / TILESET_COLUMNS);
+          const srcX = TILE_MARGIN + col * TILE_STEP;
+          const srcY = TILE_MARGIN + row * TILE_STEP;
       ctx.drawImage(
         this.tilesetImage,
         srcX,
