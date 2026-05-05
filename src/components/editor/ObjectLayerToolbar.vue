@@ -13,6 +13,30 @@ const OBJECT_TYPES = [
   "EXIT",
 ];
 
+const TILESET_IMAGE   = "/assets/tiles.png";
+const TILESET_COLUMNS = 18;
+const TILE_SIZE       = 128;
+const TILE_STEP       = 129;  
+const TILE_MARGIN     = 1;
+const SHEET_W         = TILESET_COLUMNS * TILE_STEP + TILE_MARGIN; //2323
+const SHEET_H         = SHEET_W;
+
+//Maps each object type string to its 0-based frame index in the new spritesheet.
+//Enemy frames are placeholders (no sprite in the sheet)
+const OBJECT_GID_MAP = {
+  SPAWN:        50,   
+  COIN_BRONZE:  34,   
+  COIN_SILVER:  38,   
+  COIN_GOLD:    36,   
+  ENEMY_SLIME:  null,
+  ENEMY_SNAIL:  null,
+  DECORATION:   31,   // bush
+  DECORATION_2: 62,  // grass purple
+  DECORATION_3: 32,   // cactus
+  BOX:          1,    // block_coin
+  EXIT:         43,   // door_open
+};
+
 export default {
   name: "ObjectLayerToolbar",
 
@@ -26,25 +50,6 @@ export default {
     return {
       objectTypes: OBJECT_TYPES,
       tools: ["EDIT", "ERASE"],
-      tilesetConfig: {
-        image: "/assets/tiles.png",
-        tileWidth: 128,
-        tileHeight: 128,
-        columns: 10 // from tileset in map1.json
-      },
-      objectGidMap: {
-        "SPAWN": 69,
-        "COIN_BRONZE": 129,
-        "COIN_SILVER": 119,
-        "COIN_GOLD": 109,
-        "ENEMY_SLIME": 91,
-        "ENEMY_SNAIL": 92,
-        "DECORATION": 67,
-        "DECORATION_2": 77,
-        "DECORATION_3": 87,
-        "BOX": 41,
-        "EXIT": 116,
-      }
     };
   },
 
@@ -52,28 +57,41 @@ export default {
     select(objectType) {
       this.$emit("update:selectedType", objectType);
     },
+    // checks for existence of sprite for given object in sheet
+     hasSprite(objectType) {
+      return OBJECT_GID_MAP[objectType] !== null &&
+             OBJECT_GID_MAP[objectType] !== undefined;
+    },
     getObjectBackgroundStyle(objectType) {
-      const gid = this.objectGidMap[objectType];
+      const gid = OBJECT_GID_MAP[objectType];
       if (!gid) return {};
 
-      const tileIndex = gid - 1; // gid is 1-indexed
-      const col = tileIndex % this.tilesetConfig.columns;
-      const row = Math.floor(tileIndex / this.tilesetConfig.columns);
+    
+      const col = gid % TILESET_COLUMNS;
+      const row = Math.floor(gid / TILESET_COLUMNS);
 
-      const scale = 0.5;
-      const displaySize = 64;
-      const fullWidth = 1280 * scale;
-      const fullHeight = 2560 * scale;
+    
+      const displaySize = 32;
+       const scale   = displaySize / TILE_SIZE;
+      const fullWidth = SHEET_W * scale;
+      const fullHeight = SHEET_H * scale;
 
-      const offsetX = col * displaySize;
-      const offsetY = row * displaySize;
+      const offsetX = (TILE_MARGIN + col * TILE_STEP) * scale;
+      const offsetY = (TILE_MARGIN + row * TILE_STEP) * scale;
 
       return {
-        backgroundImage: `url('${this.tilesetConfig.image}')`,
+        backgroundImage: `url('${TILESET_IMAGE}')`,
         backgroundPosition: `-${offsetX}px -${offsetY}px`,
         backgroundSize: `${fullWidth}px ${fullHeight}px`,
         backgroundRepeat: 'no-repeat'
       };
+    },
+    placeholderColor(objectType) {
+      const colors = {
+        ENEMY_SLIME: "#4caf50",
+        ENEMY_SNAIL: "#ff9800",
+      };
+      return colors[objectType] ?? "#888";
     },
     objectName(objectType) {
       var objectType = objectType.replace('_', ' ').toLowerCase().split(' ');
@@ -92,17 +110,36 @@ export default {
 
     <span class="title"> Tools </span>
     <div class="buttons">
-      <button v-for="tool in tools" :key="tool" type="button" class="type-btn rounded-lg ease-in duration-200"
-        :class="{ active: selectedType === tool }" @click="select(tool)">
+      <button 
+        v-for="tool in tools" 
+        :key="tool" 
+        type="button" 
+        class="type-btn rounded-lg ease-in duration-200"
+        :class="{ active: selectedType === tool }" 
+        @click="select(tool)"
+        >
         {{ tool }}
       </button>
     </div>
 
     <span class="title"> Objects </span>
     <div class="object-buttons">
-      <div v-for="objectType in objectTypes" :key="objectType" class="object-btn rounded-lg ease-in duration-200"
-        :class="{ active: selectedType === objectType }" @click="select(objectType)">
-        <div class="object-image" :style="getObjectBackgroundStyle(objectType)"></div>
+      <div 
+      v-for="objectType in objectTypes" 
+      :key="objectType" 
+      class="object-btn rounded-lg ease-in duration-200"
+      :class="{ active: selectedType === objectType }"
+       @click="select(objectType)"
+       >
+        <div 
+        v-if="hasSprite(objectType)"
+        class="object-image" 
+        :style="getObjectBackgroundStyle(objectType)"></div>
+        <div
+          v-else
+          class="object-image placeholder-icon"
+          :style="{ backgroundColor: placeholderColor(objectType) }"
+        ></div>
         <span class="object-name">{{ objectName(objectType) }}</span>
       </div>
     </div>
@@ -195,7 +232,10 @@ h3 {
   width: 32px;
   height: 32px;
 }
-
+.placeholder-icon {
+  border-radius: 4px;
+  opacity: 0.85;
+}
 .object-name {
   font-size: 0.7rem;
   text-align: center;
