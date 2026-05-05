@@ -18,7 +18,7 @@ const TILESET_COLUMNS = 18;
 const TILE_SIZE       = 128;
 const TILE_STEP       = 129;  
 const TILE_MARGIN     = 0;
-const SHEET_W         = TILESET_COLUMNS * TILE_STEP; //2323
+const SHEET_W         = TILESET_COLUMNS * TILE_STEP; //2322
 const SHEET_H         = SHEET_W;
 
 //Maps each object type string to its 0-based frame index in the new spritesheet.
@@ -31,9 +31,9 @@ const OBJECT_GID_MAP = {
   ENEMY_SLIME:  null,
   ENEMY_SNAIL:  null,
   DECORATION:   31,   // bush
-  DECORATION_2: 62,  // grass purple
+  DECORATION_2: 45,  // grass purple
   DECORATION_3: 32,   // cactus
-  BOX:          1,    // block_coin
+  BOX:          8,    // block_coin
   EXIT:         43,   // door_open
 };
 
@@ -73,11 +73,11 @@ export default {
     
       const displaySize = 32;
        const scale   = displaySize / TILE_SIZE;
-      const fullWidth = SHEET_W * scale;
-      const fullHeight = SHEET_H * scale;
+      const fullWidth = Math.round(SHEET_W * scale) ;
+      const fullHeight = Math.round(SHEET_H * scale);
 
-      const offsetX = (TILE_MARGIN + col * TILE_STEP) * scale;
-      const offsetY = (TILE_MARGIN + row * TILE_STEP) * scale;
+      const offsetX = Math.round((TILE_MARGIN + col * TILE_STEP) * scale);
+      const offsetY = Math.round((TILE_MARGIN + row * TILE_STEP) * scale);
 
       return {
         backgroundImage: `url('${TILESET_IMAGE}')`,
@@ -94,11 +94,10 @@ export default {
       return colors[objectType] ?? "#888";
     },
     objectName(objectType) {
-      var objectType = objectType.replace('_', ' ').toLowerCase().split(' ');
-      for (var i = 0; i < objectType.length; i++) {
-        objectType[i] = objectType[i].charAt(0).toUpperCase() + objectType[i].substring(1);
-      }
-      return objectType.join(' ');
+      return objectType
+        .replace(/_/g, " ")
+        .toLowerCase()
+        .replace(/\b\w/g, c => c.toUpperCase());
     }
   },
 };

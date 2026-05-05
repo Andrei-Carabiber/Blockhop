@@ -22,8 +22,8 @@ const TERRAIN_OFFSETS = [
 ];
 
 const FUNCTIONAL_TILES = [
-  { gid: 30,  name: "Semisolid" },  // bridge
-  { gid: 126, name: "Damage" },     // spikes
+  { gid: 31,  name: "Semisolid" },  // bridge
+  { gid: 127, name: "Damage" },     // spikes
 ];
 
 
@@ -44,13 +44,12 @@ export default {
     theme: { type: String, default: "GROUND" },
   },
 
-  emits: ["update:selected-gid"],
+  emits: ["selected-gid"],
 
   computed: {
     //build the full tile list for the current theme
     availableTiles() {
-      const base = THEMES[this.theme].tilesetIndex ?? DEFAULT_THEME.tilesetIndex;
-
+      const base = (THEMES[this.theme] ?? DEFAULT_THEME).tilesetIndex;
       const terrain = TERRAIN_OFFSETS.map(({ offset, name }) => ({
         gid:  base + offset + 1,   // 1-indexed GID
         name,
@@ -82,15 +81,15 @@ export default {
       const srcX   = TILE_MARGIN + col * TILE_STEP;
       const srcY   = TILE_MARGIN + row * TILE_STEP;
 
-      const bgX    = -(srcX * scale);
-      const bgY    = -(srcY * scale);
-      const bgW    = SHEET_W * scale;
-      const bgH    = SHEET_H * scale;
+      const bgX    = -Math.round(srcX * scale);
+      const bgY    = -Math.round(srcY * scale);
+      const bgW    = Math.round(SHEET_W * scale);
+      const bgH    = Math.round(SHEET_H * scale);
       
 
       return {
         backgroundImage: `url('${TILESET_IMAGE}')`,
-        backgroundPosition: `-${bgX}px -${bgY}px`,
+        backgroundPosition: `${bgX}px ${bgY}px`,
         backgroundSize:    `${bgW}px ${bgH}px`, // Full tileset size from map1.json
         backgroundRepeat: 'no-repeat'
       };

@@ -92,7 +92,7 @@ export default {
         this.errors = []
         
         const response = await LevelApi.getLevelById(this.levelId);
-        this.theme = response.theme;
+        this.theme = (response.theme || "GROUND").toUpperCase();
 
       } catch (error) {
 
@@ -433,8 +433,8 @@ export default {
     />
 
     <div class="toolbars">
-      <WorldLayerToolbar :selectedGid="selectedWorldGid" :theme="theme" @selected-gid="handleGidSelection"/>
-      <ObjectLayerToolbar 
+      <WorldLayerToolbar v-if="theme" :selectedGid="selectedWorldGid" :theme="theme" @selected-gid="handleGidSelection"/>
+      <ObjectLayerToolbar  v-if="theme"
          :selectedType="selectedObject"
          @update:selected-type="handleObjectSelection"
       />

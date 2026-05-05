@@ -5,7 +5,7 @@ const WIDTH  = 256;
 const HEIGHT = 14;
 const CELL   = 75;
 // spritesheet-tiles-double.png: 18 columns, margin=1, spacing=1, tile=128×128
-const TILESET_IMAGE   = "/assets/spritesheet-tiles-double.png";
+const TILESET_IMAGE   = "/assets/tiles.png";
 const TILESET_COLUMNS = 18;
 const TILE_SIZE       = 128;   
 const TILE_STEP       = 129;   //1px spacing between tiles
