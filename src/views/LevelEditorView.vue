@@ -433,7 +433,7 @@ export default {
     />
 
     <div class="toolbars">
-      <WorldLayerToolbar :selectedGid="selectedWorldGid" @selected-gid="handleGidSelection"/>
+      <WorldLayerToolbar :selectedGid="selectedWorldGid" :theme="theme" @selected-gid="handleGidSelection"/>
       <ObjectLayerToolbar 
          :selectedType="selectedObject"
          @update:selected-type="handleObjectSelection"
