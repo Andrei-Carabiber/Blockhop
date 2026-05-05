@@ -31,24 +31,28 @@ public class SecurityConfiguration {
     ///
     /// @param http the HttpSecurity object for configuring HTTP security
     /// @return the configured SecurityFilterChain
-    /// @throws Exception if an error occurs while configuring security
+    /// @throws IllegalStateException if an error occurs while configuring security
     ///
     @Bean
-    public SecurityFilterChain filterChain(final HttpSecurity http) throws Exception {
-        return http
-                .cors(Customizer.withDefaults())
-                .csrf(csrf -> csrf.disable())
-                .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/me/**").authenticated()
-                        .anyRequest().authenticated())
-                .exceptionHandling(ex -> ex
-                        .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
-                .oauth2Login(oauth2 -> oauth2
-                        .defaultSuccessUrl("http://localhost:3000/", true))
-                .logout(logout -> logout
-                        .deleteCookies("JSESSIONID")
-                        .logoutSuccessHandler((req, res, auth) -> res.setStatus(HttpStatus.OK.value())))
-                .build();
+    public SecurityFilterChain filterChain(final HttpSecurity http) {
+        try {
+            return http
+                    .cors(Customizer.withDefaults())
+                    .csrf(csrf -> csrf.disable())
+                    .authorizeHttpRequests(auth -> auth
+                            .requestMatchers("/me/**").authenticated()
+                            .anyRequest().authenticated())
+                    .exceptionHandling(ex -> ex
+                            .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
+                    .oauth2Login(oauth2 -> oauth2
+                            .defaultSuccessUrl("http://localhost:3000/", true))
+                    .logout(logout -> logout
+                            .deleteCookies("JSESSIONID")
+                            .logoutSuccessHandler((req, res, auth) -> res.setStatus(HttpStatus.OK.value())))
+                    .build();
+        } catch (final Exception e) {
+            throw new IllegalStateException("Failed to configure SecurityFilterChain", e);
+        }
     }
 
     ///

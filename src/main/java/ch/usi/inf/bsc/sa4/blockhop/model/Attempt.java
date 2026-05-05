@@ -299,27 +299,28 @@ public class Attempt {
     /// Compares this Attempt with another object for equality.
     @Override
     public boolean equals(final Object o) {
+        final boolean result;
         if (this == o) {
-            return true;
+            result = true;
+        } else if (o instanceof Attempt other) {
+            if (id != null && other.id != null) {
+                result = Objects.equals(id, other.id);
+            } else {
+                result = Objects.equals(id, other.id)
+                        && Objects.equals(userId, other.userId)
+                        && Objects.equals(levelId, other.levelId)
+                        && completed == other.completed
+                        && Objects.equals(startedAt, other.startedAt)
+                        && Objects.equals(endedAt, other.endedAt)
+                        && coinsCollected == other.coinsCollected
+                        && snailsKilled == other.snailsKilled
+                        && slimesKilled == other.slimesKilled
+                        && boxesBroken == other.boxesBroken;
+            }
+        } else {
+            result = false;
         }
-        if (!(o instanceof Attempt other)) {
-            return false;
-        }
-
-        if (id != null && other.id != null) {
-            return Objects.equals(id, other.id);
-        }
-
-        return Objects.equals(id, other.id)
-                && Objects.equals(userId, other.userId)
-                && Objects.equals(levelId, other.levelId)
-                && completed == other.completed
-                && Objects.equals(startedAt, other.startedAt)
-                && Objects.equals(endedAt, other.endedAt)
-                && coinsCollected == other.coinsCollected
-                && snailsKilled == other.snailsKilled
-                && slimesKilled == other.slimesKilled
-                && boxesBroken == other.boxesBroken;
+        return result;
     }
 
     /// Returns a hash code consistent with equals().
