@@ -28,8 +28,8 @@ const OBJECT_GID_MAP = {
   COIN_BRONZE:  34,   
   COIN_SILVER:  38,   
   COIN_GOLD:    36,   
-  ENEMY_SLIME:  null,
-  ENEMY_SNAIL:  null,
+  ENEMY_SLIME:  63,
+  ENEMY_SNAIL:  64,
   DECORATION:   31,   // bush
   DECORATION_2: 45,  // grass purple
   DECORATION_3: 32,   // cactus

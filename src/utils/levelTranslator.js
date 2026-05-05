@@ -7,9 +7,13 @@ const MAP_WIDTH = 64;
 const MAP_HEIGHT = 14;
 export default function translateLevelToTiledJSON(backendLevel) {
     const tiles2D = backendLevel.worldLayer.tiles;
-    const height = tiles2D.length;
-    const width = tiles2D[0].length;
-    const flatData = tiles2D.flat();
+
+    // Trim each row to MAP_WIDTH and take MAP_HEIGHT rows.
+    // The backend WorldLayer is 256 wide; only the first 64 columns are used.
+    const trimmed = tiles2D.slice(0, MAP_HEIGHT).map(row => row.slice(0, MAP_WIDTH));
+    const flatData = trimmed.flat();
+    const height = trimmed.length;
+    const width = MAP_WIDTH;
 
     const rawObjects = backendLevel.objectLayer.objects || [];
     const TILE_SIZE = 128;
@@ -20,8 +24,8 @@ export default function translateLevelToTiledJSON(backendLevel) {
         COIN_BRONZE: 35,  // Item_Coin_Bronze   (id 34  = coin_bronze)
         COIN_SILVER: 39,  // Item_Coin_Silver   (id 38  = coin_silver)
         COIN_GOLD: 37,  // Item_Coin_Gold     (id 36  = coin_gold)
-        ENEMY_SLIME: 401, // Enemy_Slime_Normal (id 400, placeholder)
-        ENEMY_SNAIL: 402, // Enemy_Snail        (id 401, placeholder)
+        ENEMY_SLIME: 64, // Enemy_Slime_Normal (id 63, placeholder)
+        ENEMY_SNAIL: 65, // Enemy_Snail        (id 64, placeholder)
         DECORATION: 32,  // Decoration         (id 31  = bush)
         DECORATION_2: 45, // Decoration         (id 115 = mushroom_red)
         DECORATION_3: 33,  // Decoration         (id 32  = cactus)
@@ -286,6 +290,8 @@ export default function translateLevelToTiledJSON(backendLevel) {
                         "id": 62,
                         "type": "Decoration"
                     },
+                    { "id": 63, "type": "Enemy_Slime_Normal" },
+                    { "id": 64, "type": "Enemy_Snail" },
                     {
                         "id": 121,
                         "type": "Decoration"
