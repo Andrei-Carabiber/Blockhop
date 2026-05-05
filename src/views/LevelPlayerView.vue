@@ -34,7 +34,8 @@ export default {
       boxesBroken: 0,
       
       width: window.innerWidth * gameScaleWidth,
-      height: window.innerHeight * gameScaleHeight
+      height: window.innerHeight * gameScaleHeight,
+
     };
   },
 
@@ -200,6 +201,7 @@ export default {
         <p class="text-center">Clear Condition: {{clearCondition}} | {{ clearConditionCurrentStatus() }}</p>
         <LevelPlayer
             @current-active-scene="onSceneReady"
+            :theme=level.theme
             :width=width
             :height=height
             :mapData="level"/>

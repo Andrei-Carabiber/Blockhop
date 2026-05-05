@@ -10,6 +10,7 @@ export default {
   name: 'LevelPlayer',
 
   props: {
+    theme: { type: String, default: 'GROUND' },
     width:  { type: Number, default: () => window.innerWidth * gameScaleWidth },
     height: { type: Number, default: () => window.innerHeight * gameScaleHeight },
     mapData: { type: Object, required: true },
@@ -23,13 +24,14 @@ export default {
     };
   },
 
-  mounted() {
+  async mounted() {
     this.game = StartGame(
       'game-container',
       this.width,
       this.height,
       this.mapData,
-      false
+      false,
+      this.theme
     );
 
     window.addEventListener('resize', this.handleResize);
