@@ -1,5 +1,5 @@
 <template>
-  <RouterLink class="w-fit text-title bg-gray-100 rounded px-5 py-2 hover:bg-gray-200 flex gap-1 ease-in duration-200" to="/">
+  <RouterLink class="w-fit glass-card text-title bg-gray-100 rounded px-5 py-2 hover:bg-gray-200 flex gap-1" to="/">
     <ArrowLeftIcon class="size-6"></ArrowLeftIcon>
     Go back
   </RouterLink>

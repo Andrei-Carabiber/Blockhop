@@ -9,6 +9,14 @@
  * in the same frame.
  */
 
+import {
+  DAMAGE_KNOCKBACK_FRAMES,
+  DAMAGE_KNOCKBACK_X,
+  DAMAGE_KNOCKBACK_Y, DEATH_LAUNCH_VY,
+  PLAYER_SMALL_SCALE, RESTART_DELAY_DEATH_MS, RESTART_DELAY_FALL_MS,
+  SHAKE_DAMAGE_DURATION_MS, SHAKE_DAMAGE_INTENSITY, SHAKE_DEATH_DURATION_MS, SHAKE_DEATH_INTENSITY
+} from "./constants.js";
+
 /**
  * React to the player touching a damage body.
  *
@@ -28,13 +36,13 @@ export function hitDamage(scene, player, damageSource, state) {
     state.isSmall = true;
     state.isInvincible = true;
 
-    player.setScale(1.15);
+    player.setScale(PLAYER_SMALL_SCALE);
 
     // Strong knockback impulse away from the damage source.
-    const knockbackX = player.x < damageSource.x ? -14 : 14;
-    player.setVelocity(knockbackX, -10);
-    state.knockbackFrames = 25; // ~0.4 s of locked input at 60 fps
-    scene.cameras.main.shake(200, 0.007);
+    const knockbackX = player.x < damageSource.x ? -DAMAGE_KNOCKBACK_X : DAMAGE_KNOCKBACK_X;
+    player.setVelocity(knockbackX, DAMAGE_KNOCKBACK_Y);
+    state.knockbackFrames = DAMAGE_KNOCKBACK_FRAMES; // ~0.4 s of locked input at 60 fps
+    scene.cameras.main.shake(SHAKE_DAMAGE_DURATION_MS, SHAKE_DAMAGE_INTENSITY);
 
     // Flash the player to show invincibility.
     scene.tweens.add({
@@ -70,21 +78,21 @@ export function resetGame(scene, player, state, fromFall = false) {
 
   if (fromFall) {
     // Fell off screen – no animation, restart promptly.
-    scene.time.delayedCall(300, () => {
+    scene.time.delayedCall(RESTART_DELAY_FALL_MS, () => {
       scene.scene.restart();
     });
     return;
   }
 
   // Mario-style death: short camera shake, launch up, fall back down.
-  scene.cameras.main.shake(150, 0.012);
+  scene.cameras.main.shake(SHAKE_DEATH_DURATION_MS, SHAKE_DEATH_INTENSITY);
 
   // Stop horizontal motion and launch the sprite straight up.
   state.knockbackFrames = 0;
-  player.setVelocity(0, -16);
+  player.setVelocity(0, DEATH_LAUNCH_VY);
 
   // Wait long enough for the arc to complete, then restart.
-  scene.time.delayedCall(1500, () => {
+  scene.time.delayedCall(RESTART_DELAY_DEATH_MS, () => {
     scene.scene.restart();
   });
 }

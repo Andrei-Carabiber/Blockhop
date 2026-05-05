@@ -3,7 +3,11 @@
 export default {
   name: "WorldLayerToolbar",
 
-  emits: ["gid-selected"],
+  props: {
+    selectedGid: { type: Number, default: 1},
+  },
+
+  emits: ["update:selected-gid"],
 
   data() {
     return {
@@ -40,7 +44,7 @@ export default {
 
   methods: {
     selectTile(gid) {
-      this.$emit("gid-selected", gid);
+      this.$emit("selected-gid", gid);
     },
     getTileBackgroundStyle(gid) {
       if (gid === 0) return {}; // erase
@@ -65,10 +69,11 @@ export default {
 
 <template>
   <div class="world-layer-toolbar rounded-lg">
-    <h3 class="font-semibold"> World Layer </h3>
+    <h3 class="font-semibold"> World Layer Toolbar </h3>
     <div class="tiles-buttons">
       <div v-for="tile in availableTiles" :key="tile.gid"
-        class="tile-btn justify-center rounded-lg hover:bg-gray-200 ease-in duration-200" @click="selectTile(tile.gid)">
+        class="tile-btn justify-center rounded-lg ease-in duration-200"
+        :class="{ active: selectedGid === tile.gid, erase: tile.gid === 0 }" @click="selectTile(tile.gid)">
         <div v-if="tile.gid !== 0" class="tile-image" :style="getTileBackgroundStyle(tile.gid)"></div>
         <span class="tile-name">{{ tile.name }}</span>
       </div>
@@ -80,35 +85,57 @@ export default {
 <style scoped>
 .world-layer-toolbar {
   border: 1px solid #ccc;
-  padding: 0.5rem;
-  background: #fafafa;
-  min-width: 200px;
+  padding: 1rem;
+  flex: 1;
+}
+
+h3 {
+  margin: 0 0 1rem 0;
+  font-size: 1.2rem;
+  font-weight: 600;
 }
 
 .tiles-buttons {
   display: flex;
   flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
 }
 
 .tile-btn {
-  background: #fff;
   border: 1px solid #aaa;
-  padding: 0.25rem 0.5rem;
-  margin: 0.25rem;
+  padding: 0.5rem;
   cursor: pointer;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.25rem;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 5rem;
 }
 
+.tile-btn:hover {
+  background: #e0e0e0;
+}
+
+.dark .tile-btn:hover {
+  background: #e6e6e69e;
+}
+.tile-btn.active:not(.erase) {
+  background-color: #c5c5c5c5;
+}
+.dark .tile-btn.active:not(.erase) {
+  background-color: #d1d1d1c5;
+}
+
+
 .tile-image {
-  width: 128px;
-  height: 128px;
+  width: 32px;
+  height: 32px;
 }
 
 .tile-name {
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   text-align: center;
 }
 </style>
