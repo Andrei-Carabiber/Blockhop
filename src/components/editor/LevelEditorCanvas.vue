@@ -1,14 +1,15 @@
 <script>
 
 
-const WIDTH = 256;
+const WIDTH  = 256;
 const HEIGHT = 14;
-const CELL = 75;
-const TILESET_KEY = "tiles";
-const TILESET_IMAGE = "/assets/tiles.png"
-const TILESET_TILE_SIZE = 128;
-const TILESET_COLUMNS = 10;
-
+const CELL   = 75;
+// spritesheet-tiles-double.png: 18 columns, margin=1, spacing=1, tile=128×128
+const TILESET_IMAGE   = "/assets/spritesheet-tiles-double.png";
+const TILESET_COLUMNS = 18;
+const TILE_SIZE       = 128;   
+const TILE_STEP       = 129;   //1px spacing between tiles
+const TILE_MARGIN     = 1;     //1px margin around the whole image
 function isValidTiles(grid) {
   if(!Array.isArray(grid) || grid.length !== HEIGHT) {
     return false;
@@ -45,7 +46,7 @@ export default {
       canvasWidth: WIDTH * CELL,
       canvasHeight: HEIGHT * CELL,
       tilesetImage: null,
-      tilesetKey: ""
+      tilesetLoaded: false,
     };
   },
 
@@ -63,7 +64,6 @@ export default {
       },
     },
     theme() {
-      this.loadTilesetImage();
       this.drawCanvas();
     },
   },
@@ -82,44 +82,47 @@ export default {
     },
 
     loadTilesetImage() {
-      if (this.tilesetKey === TILESET_KEY && this.tilesetImage) {
+      if (this.tilesetImage) {
         return;
       }
 
       const img = new Image();
-      this.tilesetKey = TILESET_KEY;
+      
       this.tilesetImage = img;
 
       img.onload = () => {
-        if (this.tilesetKey === TILESET_KEY) {
-          this.drawCanvas();
-        }
+        this.tilesetLoaded = true;
+        this.drawCanvas();        
+      };
+
+       img.onerror = () => {
+        console.error("[LevelEditorCanvas] Failed to load tileset:", TILESET_IMAGE);
       };
 
       img.src = TILESET_IMAGE;
     },
 
+    // Draw a single tile from the new spritesheet onto the canvas.
+    // Source origin for frame N:
+    //   srcX = TILE_MARGIN + (N % COLUMNS) * TILE_STEP
+    //   srcY = TILE_MARGIN + floor(N / COLUMNS) * TILE_STEP
     drawTile(ctx, gid, x, y) {
       if (gid === 0) return;
 
-      if (this.tilesetKey !== TILESET_KEY) {
-        this.loadTilesetImage();
-      }
+      if (!this.tilesetImage || !this.tilesetLoaded) return;
 
-      if (!this.tilesetImage || !this.tilesetImage.complete) {
-        return;
-      }
-
-      const tileIndex = gid - 1;
-      const sourceX = (tileIndex % TILESET_COLUMNS) * TILESET_TILE_SIZE;
-      const sourceY = Math.floor(tileIndex / TILESET_COLUMNS) * TILESET_TILE_SIZE;
-
+          // new math for new spritesheet
+          const frame  = gid - 1;                            
+          const col    = frame % TILESET_COLUMNS;
+          const row    = Math.floor(frame / TILESET_COLUMNS);
+          const srcX   = TILE_MARGIN + col * TILE_STEP;
+          const srcY   = TILE_MARGIN + row * TILE_STEP;
       ctx.drawImage(
         this.tilesetImage,
-        sourceX,
-        sourceY,
-        TILESET_TILE_SIZE,
-        TILESET_TILE_SIZE,
+        srcX,
+        srcY,
+        TILE_SIZE,
+        TILE_SIZE,
         x * CELL,
         y * CELL,
         CELL,
@@ -135,6 +138,10 @@ export default {
       }
       const ctx = el.getContext("2d");
       if (!ctx) {
+        return;
+      }
+       if (!this.tilesetLoaded) {
+        this.loadTilesetImage();
         return;
       }
 
