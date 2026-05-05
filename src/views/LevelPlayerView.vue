@@ -36,6 +36,8 @@ export default {
       width: window.innerWidth * gameScaleWidth,
       height: window.innerHeight * gameScaleHeight,
 
+      theme: null
+
     };
   },
 
@@ -172,6 +174,8 @@ export default {
       this.clearCondition = rawLevel.clearCondition.type;
       this.clearConditionTarget = rawLevel.clearCondition.targetValue;
       this.level = translateLevelToTiledJSON(rawLevel);
+      this.theme = rawLevel.theme || 'GROUND';
+
     } catch (err) {
       this.error = 'Could not load level.';
       console.error('Fetch error:', err);
@@ -201,7 +205,7 @@ export default {
         <p class="text-center">Clear Condition: {{clearCondition}} | {{ clearConditionCurrentStatus() }}</p>
         <LevelPlayer
             @current-active-scene="onSceneReady"
-            :theme=level.theme
+            :theme=theme
             :width=width
             :height=height
             :mapData="level"/>
