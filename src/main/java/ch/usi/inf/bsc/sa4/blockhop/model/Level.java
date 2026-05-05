@@ -331,11 +331,10 @@ public final class Level {
     /// @spec.requires nothing
     /// @spec.modifies this
     /// @spec.effects updates the needsRecompletionBeforePublish flag
-    /// @param needsRecompletionBeforePublish true if recompletion is needed,
-    ///                                       false otherwise
+    /// @param needsRecomplete true if recompletion is needed, false otherwise
     ///
-    public void setNeedsRecompletionBeforePublish(final boolean needsRecompletionBeforePublish) {
-        this.needsRecompletionBeforePublish = needsRecompletionBeforePublish;
+    public void setNeedsRecompletionBeforePublish(final boolean needsRecomplete) {
+        this.needsRecompletionBeforePublish = needsRecomplete;
     }
 
     /// Sets the last published timestamp of the level.
