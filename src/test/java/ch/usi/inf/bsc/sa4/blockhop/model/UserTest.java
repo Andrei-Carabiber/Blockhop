@@ -5,25 +5,27 @@ import org.junit.jupiter.api.Test;
 
 import org.junit.jupiter.api.Assertions;
 
-/**
- * Tests for the User class.
- */
+///
+///Tests for the User class.
+///
 @DisplayName("In the User class")
 class UserTest { /* default */
 
-    /**
-     * Sample switch id.
-     */
+    ///
+    /// Sample switch id.
+    ///
     private static final String ABC123_SWITCH_ID = "abc123";
-    /**
-     * Sample username 'mario'.
-     */
+    ///
+    /// Sample username 'mario'.
+    ///
     private static final String MARIO_NAME = "mario";
-    /**
-     * Sample user with switch id 'abc123' and username 'mario'.
-     */
+    ///
+    /// Sample user with switch id 'abc123' and username 'mario'.
+    ///
     private static final User MARIO_USER = new User(ABC123_SWITCH_ID, "mario");
 
+    /// Sample username 'luigi'.
+    private static final String LUIGI ="luigi" ;
     
     /// Tests that the constructor correctly creates a user with valid values
     @Test
@@ -61,9 +63,9 @@ class UserTest { /* default */
     void setUsernameUpdatesUsername() {
         final User user = new User("abc123", "mario");
 
-        user.setUsername("luigi");
+        user.setUsername(LUIGI);
 
-        Assertions.assertEquals("luigi", user.getUsername());
+        Assertions.assertEquals(LUIGI, user.getUsername());
     }
 
     /// Tests that the constructor throws an exception when switchId is blank
@@ -99,12 +101,13 @@ class UserTest { /* default */
         Assertions.assertEquals("username must not be empty", exception.getMessage());
     }
 
-    /// Tests that two users with the same switchId are equal, even if they have different usernames
+    /// Tests that two users with the same switchId are equal,
+    ///  even if they have different usernames
     @Test
     @DisplayName("equals returns true for users with the same switchId")
     void equalsReturnsTrueForSameSwitchId() {
         final User first = MARIO_USER;
-        final User second = new User(ABC123_SWITCH_ID, "luigi");
+        final User second = new User(ABC123_SWITCH_ID, LUIGI);
 
         Assertions.assertEquals(first, second);
     }
@@ -142,7 +145,7 @@ class UserTest { /* default */
     @DisplayName("hashCode is the same for equal users")
     void hashCodeIsSameForEqualUsers() {
         final User first = MARIO_USER;
-        final User second = new User(ABC123_SWITCH_ID, "luigi");
+        final User second = new User(ABC123_SWITCH_ID, LUIGI);
 
         Assertions.assertEquals(first.hashCode(), second.hashCode());
     }

@@ -54,4 +54,5 @@ public record AttemptDto(
                 attempt.getBoxesBroken(),
                 metClearCondition
         );
-}}
+    }
+}

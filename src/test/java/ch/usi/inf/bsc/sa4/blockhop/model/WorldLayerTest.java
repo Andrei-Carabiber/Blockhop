@@ -6,15 +6,15 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Assertions;
 
-/**
- * Tests for the WorldLayer class.
- */
+///
+/// Tests for the WorldLayer class.
+///
 @DisplayName("In the WorldLayer class")
 class WorldLayerTest { /* default */
 
-    /**
-     * The layer to get the width and height.
-     */
+    ///
+    /// The layer to get the width and height.
+    ///
     private final WorldLayer worldLayer = new WorldLayer();
     
     @Test
@@ -24,14 +24,14 @@ class WorldLayerTest { /* default */
         Assertions.assertNotNull(new Object(), "Mock test to prevent 0 tests warning");
     }
 
-    /**
-     * Tests for the WorldLayer constructor
-     */
+    ///
+    ///Tests for the WorldLayer constructor
+    ///
     @Nested
     @DisplayName("the constructor")
     class ConstructorTest { /* default */
 
-
+        /// The valid tiles array used for constructor tests.
         int[][] validTiles;
 
         @BeforeEach
@@ -125,12 +125,13 @@ class WorldLayerTest { /* default */
         }
     }
 
-    /**
-     * Tests for the toString() method.
-     */
+    ///
+    /// Tests for the toString() method.
+    ///
     @Nested
     @DisplayName("toString()")
     class ToStringTest { /* default */
+        /// The world layer instance under test.
         WorldLayer layer;
 
         @BeforeEach
@@ -152,9 +153,9 @@ class WorldLayerTest { /* default */
         }
     }
 
-    /**
-     * Tests for the equals() method.
-     */
+    ///
+    /// Tests for the equals() method.
+    ///
     @Nested
     @DisplayName("equals()")
     class EqualsTest { /* default */
@@ -200,12 +201,13 @@ class WorldLayerTest { /* default */
         }
     }
 
-    /**
-     * Tests for the getTiles() method.
-     */
+    ///
+    /// Tests for the getTiles() method.
+    ///
     @Nested
     @DisplayName("getTiles()")
     class GetTilesTest{ /* default */
+        /// The world layer instance under test.
         WorldLayer layer;
 
         @BeforeEach
@@ -234,12 +236,14 @@ class WorldLayerTest { /* default */
         }
     }
 
-    /**
-     * Tests for the getTile() method.
-     */
+    ///
+    /// Tests for the getTile() method.
+    ///
     @Nested
     @DisplayName("getTile()")
     class GetTileTest{ /* default */
+
+        /// The world layer instance under test.
         WorldLayer layer;
 
         @BeforeEach
@@ -270,9 +274,9 @@ class WorldLayerTest { /* default */
         }
     }
 
-    /**
-     * Tests for the hashcode() method.
-     */
+    ///
+    /// Tests for the hashcode() method.
+    ///
     @Nested
     @DisplayName("hashcode()")
     class HashcodeTest { /* default */
@@ -290,12 +294,14 @@ class WorldLayerTest { /* default */
         }
     }
 
-    /**
-     * Tests for the setTile() method.
-     */
+    ///
+    /// Tests for the setTile() method.
+    ///
     @Nested
     @DisplayName("setTile()")
     class SetTileTest { /* default */
+
+        /// The world layer instance under test.
         WorldLayer layer;
 
         @BeforeEach
@@ -336,13 +342,14 @@ class WorldLayerTest { /* default */
         }
     }
 
-    /**
-     * Tests for the checkBounds() method.
-     */
+    ///
+    /// Tests for the checkBounds() method.
+    ///
     @Nested
     @DisplayName("checkBounds()")
     class CheckBoundsTest { /* default */
 
+        /// The world layer instance under test.
         WorldLayer layer;
 
         @BeforeEach
@@ -384,12 +391,14 @@ class WorldLayerTest { /* default */
         }
     }
 
-    /**
-     * Tests for the isTilesValid() method.
-     */
+    ///
+    /// Tests for the isTilesValid() method.
+    ///
     @Nested
     @DisplayName("isTilesValid()")
     class IsTilesValidTest { /* default */
+
+        /// The world layer instance under test.
         WorldLayer layer;
 
         @BeforeEach

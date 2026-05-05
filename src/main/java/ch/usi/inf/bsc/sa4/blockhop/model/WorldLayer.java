@@ -4,22 +4,24 @@ import java.util.Arrays;
 import java.util.Objects;
 import org.springframework.data.annotation.PersistenceCreator;
 
-/// Represents the world (tile) layer of a level.
 ///
-/// @spec.requires nothing
-/// @spec.modifies nothing
-/// @spec.effects provides tile grid data
+/// Represents the world (tile) layer of a level.
 ///
 public final class WorldLayer {
 
+    /// The height of the tile grid.
     public static final int HEIGHT = 14;
+
+    /// The width of the tile grid.
     public static final int WIDTH = 256;
 
+    /// The two-dimensional array of tile GIDs representing the grid.
     private int[][] tiles;
 
 
     /* CONSTRUCTORS */
 
+    ///
     /// Creates an empty WorldLayer.
     ///
     /// @spec.requires nothing
@@ -31,6 +33,7 @@ public final class WorldLayer {
         this.tiles = new int[HEIGHT][WIDTH];
     }
 
+    ///
     /// Static factory method that creates a WorldLayer from a tiles array.
     ///
     /// @spec.requires tiles must have dimensions HEIGHT×WIDTH
@@ -47,6 +50,7 @@ public final class WorldLayer {
         return wl;
     }
 
+    ///
     /// Copy constructor for WorldLayer.
     ///
     /// @spec.requires nothing
@@ -54,7 +58,7 @@ public final class WorldLayer {
     /// @spec.effects creates a new WorldLayer with a deep copy of other
     /// @param other the WorldLayer to copy
     ///
-    public WorldLayer(WorldLayer other) {
+    public WorldLayer(final WorldLayer other) {
         this.tiles = new int[HEIGHT][WIDTH];
         if (other != null && other.tiles != null) {
             for (int y = 0; y < Math.min(other.tiles.length, HEIGHT); y++) {
@@ -64,27 +68,26 @@ public final class WorldLayer {
     }
 
     ///
-    /// Gets the width
-    /// 
-    /// @spec.requires nothing.
-    /// @spec.effects nothing.
+    /// Gets the width.
+    ///
     /// @return the width
+    ///
     public int getWidth() {
         return WIDTH;
     }
 
     ///
-    /// Gets the height
-    /// 
-    /// @spec.requires nothing.
-    /// @spec.effects nothing.
+    /// Gets the height.
+    ///
     /// @return the height
+    ///
     public int getHeight() {
         return HEIGHT;
     }
 
-    /// Returns a copy of the tiles grid
-    /// 
+    ///
+    /// Returns a copy of the tiles grid.
+    ///
     /// @spec.requires nothing
     /// @spec.modifies nothing
     /// @spec.effects returns a deep copy of the tile grid
@@ -94,11 +97,12 @@ public final class WorldLayer {
         return Arrays.stream(tiles).map(int[]::clone).toArray(int[][]::new);
     }
 
+    ///
     /// Returns the tile gid at position (x, y).
     ///
     /// @spec.requires x and y must be within grid bounds
     /// @spec.modifies nothing
-    /// @spec.effects returns the tile at `tiles[y][x]`
+    /// @spec.effects returns the tile at position (x, y) in the grid
     /// @param x the x coordinate
     /// @param y the y coordinate
     /// @return an integer representing the gid of the tile
@@ -109,6 +113,7 @@ public final class WorldLayer {
         return tiles[y][x];
     }
 
+    ///
     /// Returns whether the tile at (x, y) is empty.
     ///
     /// @spec.requires x and y must be within grid bounds
@@ -127,17 +132,18 @@ public final class WorldLayer {
 
     /* MUTATORS */
 
+    ///
     /// Sets the tile gid at position (x, y).
     ///
     /// @spec.requires x and y within bounds, gid must be non-negative
     /// @spec.modifies this
-    /// @spec.effects sets `tiles[y][x]` to the given gid
+    /// @spec.effects sets the tile at position (x, y) to the given gid
     /// @param x   the x coordinate
     /// @param y   the y coordinate
     /// @param gid the tile gid to set
-    /// @throws IllegalArgumentException if position is out of bounds or gid < 0
+    /// @throws IllegalArgumentException if position is out of bounds or gid &lt; 0
     ///
-    public void setTile(int x, int y, int gid) {
+    public void setTile(final int x, final int y, final int gid) {
         checkBounds(x, y);
         if (gid < 0) {
             throw new IllegalArgumentException("invalid tile gid");
@@ -148,6 +154,7 @@ public final class WorldLayer {
 
     /* VALIDATORS */
 
+    ///
     /// Checks that the given position is within bounds.
     ///
     /// @spec.requires nothing
@@ -157,12 +164,13 @@ public final class WorldLayer {
     /// @param y the y coordinate
     /// @throws IllegalArgumentException if x or y are out of bounds
     ///
-    public void checkBounds(int x, int y) {
+    public void checkBounds(final int x, final int y) {
         if (x < 0 || x >= WIDTH || y < 0 || y >= HEIGHT) {
             throw new IllegalArgumentException("Position outside of bounds");
         }
     }
 
+    ///
     /// Validates the dimensions of a tiles array.
     ///
     /// @spec.requires nothing
@@ -174,16 +182,17 @@ public final class WorldLayer {
     public static void validateTiles(final int[]... tiles) {
         if (tiles.length != HEIGHT) {
             throw new IllegalArgumentException(
-                "tiles provided do not respect system requirements: height");
+                    "tiles provided do not respect system requirements: height");
         }
         for (final int[] row : tiles) {
             if (row.length != WIDTH) {
                 throw new IllegalArgumentException(
-                    "tiles provided do not respect system requirements: width");
+                        "tiles provided do not respect system requirements: width");
             }
         }
     }
 
+    ///
     /// Kept for backwards compatibility. Delegates to validateTiles.
     ///
     /// @spec.requires nothing
@@ -199,6 +208,7 @@ public final class WorldLayer {
 
     /* OVERRIDDEN METHODS */
 
+    ///
     /// Returns a string representation of the WorldLayer.
     ///
     /// @spec.requires nothing
@@ -212,6 +222,7 @@ public final class WorldLayer {
                 + ", tiles=" + Arrays.deepToString(tiles) + "}";
     }
 
+    ///
     /// Checks whether this WorldLayer equals another object.
     ///
     /// @spec.requires nothing
@@ -221,11 +232,12 @@ public final class WorldLayer {
     /// @return true if the objects are equal, false otherwise
     ///
     @Override
-    public boolean equals(Object obj) {
+    public boolean equals(final Object obj) {
         return this == obj || (obj instanceof WorldLayer other
                 && Arrays.deepEquals(this.tiles, other.getTiles()));
     }
 
+    ///
     /// Returns the hash code of this WorldLayer.
     ///
     /// @spec.requires nothing

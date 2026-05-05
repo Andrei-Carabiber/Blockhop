@@ -52,7 +52,7 @@ public class UserService {
     public User getOrCreateUserAfterLogin(final String switchId, final String username) {
         final Optional<User> userOptional = userRepository.findById(switchId);
 
-        User newUser = new User(switchId, username);
+        final User newUser = new User(switchId, username);
         return userOptional.orElseGet(() -> userRepository.save(newUser));
     }
 

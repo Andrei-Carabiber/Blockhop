@@ -11,17 +11,18 @@ import org.springframework.data.mongodb.core.mapping.MongoId;
 
 ///
 /// @author Carabiber
-/// 
+///
+/// Represents a game level with its layers, settings and metadata.
 @Document("levels")
 public final class Level {
 
+    /// The unique identifier of the level.
     @Id
     @MongoId(FieldType.STRING)
-    @SuppressWarnings("NullAway.Init")
 
     private String id;
     /// The switch ID of the creator of the level.
-    private String creatorSwitchId;
+    private final String creatorSwitchId;
     /// The title of the level.
     private String title;
     /// The description of the level.
@@ -56,7 +57,6 @@ public final class Level {
     /// @spec.effects returns the level id
     /// @return the level id
     ///
-    @SuppressWarnings("NullAway")
     public String getId() {
         return id;
     }
@@ -70,7 +70,7 @@ public final class Level {
     /// @return the same title if valid
     /// @throws IllegalArgumentException if title is blank
     ///
-    public static String validateName(String title) {
+    public static String validateName(final String title) {
         if (title.isBlank()) {
             throw new IllegalArgumentException("String cannot be empty");
         }
@@ -101,6 +101,7 @@ public final class Level {
         this.thumbnailUrl = "";
         this.thumbnailPublicId = "";
         this.published = false;
+        this.id= "";
         this.needsRecompletionBeforePublish = true;
         this.theme = LevelTheme.GROUND.name();
     }
@@ -226,7 +227,7 @@ public final class Level {
     /// @param title the new title of the level
     /// @throws IllegalArgumentException if title is blank
     ///
-    public void setTitle(String title) {
+    public void setTitle( final String title) {
         this.title = validateName(title);
     }
 
@@ -237,7 +238,7 @@ public final class Level {
     /// @spec.effects updates the description
     /// @param description the new description of the level
     ///
-    public void setDescription(String description) {
+    public void setDescription(final String description) {
         this.description = description;
     }
 
@@ -260,7 +261,7 @@ public final class Level {
     ///              needsRecompletionBeforePublish to true
     /// @param worldLayer the new worldLayer object
     ///
-    public void setWorldLayer(WorldLayer worldLayer) {
+    public void setWorldLayer(final WorldLayer worldLayer) {
         this.worldLayer = new WorldLayer(worldLayer);
         this.needsRecompletionBeforePublish = true;
     }
@@ -274,7 +275,7 @@ public final class Level {
     ///              needsRecompletionBeforePublish to true
     /// @param clearCondition the new clear condition of the level
     ///
-    public void setClearCondition(ClearCondition clearCondition) {
+    public void setClearCondition(final ClearCondition clearCondition) {
         this.clearCondition = new ClearCondition(clearCondition);
         this.needsRecompletionBeforePublish = true;
     }
@@ -287,7 +288,7 @@ public final class Level {
     ///              needsRecompletionBeforePublish to true
     /// @param objectLayer the new objectLayer object
     ///
-    public void setObjectLayer(ObjectLayer objectLayer) {
+    public void setObjectLayer(final ObjectLayer objectLayer) {
         this.objectLayer = new ObjectLayer(objectLayer);
         this.needsRecompletionBeforePublish = true;
     }
@@ -299,7 +300,7 @@ public final class Level {
     /// @spec.effects updates the thumbnail URL
     /// @param thumbnailUrl the new thumbnail URL of the level
     ///
-    public void setThumbnailUrl(String thumbnailUrl) {
+    public void setThumbnailUrl(final String thumbnailUrl) {
         this.thumbnailUrl = thumbnailUrl;
     }
 
@@ -310,7 +311,7 @@ public final class Level {
     /// @spec.effects updates the thumbnail public ID
     /// @param thumbnailPublicId the new thumbnail public ID of the level
     ///
-    public void setThumbnailPublicId(String thumbnailPublicId) {
+    public void setThumbnailPublicId(final String thumbnailPublicId) {
         this.thumbnailPublicId = thumbnailPublicId;
     }
 
@@ -321,7 +322,7 @@ public final class Level {
     /// @spec.effects updates the published flag
     /// @param published true to publish, false to unpublish
     ///
-    public void setPublished(boolean published) {
+    public void setPublished(final boolean published) {
         this.published = published;
     }
 
@@ -333,7 +334,7 @@ public final class Level {
     /// @param needsRecompletionBeforePublish true if recompletion is needed,
     ///                                       false otherwise
     ///
-    public void setNeedsRecompletionBeforePublish(boolean needsRecompletionBeforePublish) {
+    public void setNeedsRecompletionBeforePublish(final boolean needsRecompletionBeforePublish) {
         this.needsRecompletionBeforePublish = needsRecompletionBeforePublish;
     }
 
@@ -416,7 +417,7 @@ public final class Level {
     /// @return true if the objects are equal, false otherwise
     ///
     @Override
-    public boolean equals(Object o) {
+    public boolean equals(final Object o) {
         return this == o || (o instanceof Level other
                 && Objects.equals(id, other.id)
                 && Objects.equals(title, other.title)

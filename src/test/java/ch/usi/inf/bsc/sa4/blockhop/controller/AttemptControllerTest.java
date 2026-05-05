@@ -3,9 +3,17 @@ package ch.usi.inf.bsc.sa4.blockhop.controller;
 import ch.usi.inf.bsc.sa4.blockhop.configuration.SecurityConfiguration;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.CompleteAttemptDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.UserStatsDto;
-import ch.usi.inf.bsc.sa4.blockhop.model.*;
 
-import ch.usi.inf.bsc.sa4.blockhop.service.*;
+
+import ch.usi.inf.bsc.sa4.blockhop.model.Attempt;
+import ch.usi.inf.bsc.sa4.blockhop.model.ClearCondition;
+import ch.usi.inf.bsc.sa4.blockhop.model.Level;
+import ch.usi.inf.bsc.sa4.blockhop.model.ObjectLayer;
+import ch.usi.inf.bsc.sa4.blockhop.model.WorldLayer;
+
+import ch.usi.inf.bsc.sa4.blockhop.service.LevelService;
+import ch.usi.inf.bsc.sa4.blockhop.service.UserService;
+import ch.usi.inf.bsc.sa4.blockhop.service.AttemptService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -82,6 +90,9 @@ class AttemptControllerTest {
 
     /// The attribute name for the OAuth2 subject.
     private static final String SUB = "sub";
+
+    /// The content type used for JSON requests.
+    private static final String APPLICATION_JSON = "application/json";
 
     /// The fixed start time used across tests.
     private static final LocalDateTime START_TIME = LocalDateTime.of(2026, 3, 21, 14, 0);
@@ -167,7 +178,7 @@ class AttemptControllerTest {
 
         mockMvc.perform(post(COMPLETE_URL, ATTEMPT_ID)
                         .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER_ID)))
-                        .contentType("application/json")
+                        .contentType(APPLICATION_JSON)
                         .content(body))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath(COMPLETED_PATH).value(Boolean.TRUE));
@@ -183,7 +194,7 @@ class AttemptControllerTest {
 
         mockMvc.perform(post(COMPLETE_URL, ATTEMPT_ID)
                         .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER_ID)))
-                        .contentType("application/json")
+                        .contentType(APPLICATION_JSON)
                         .content(body))
                 .andExpect(status().isNotFound());
     }
@@ -201,7 +212,7 @@ class AttemptControllerTest {
 
         mockMvc.perform(post(COMPLETE_URL, ATTEMPT_ID)
                         .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER_ID)))
-                        .contentType("application/json")
+                        .contentType(APPLICATION_JSON)
                         .content(body))
                 .andExpect(status().isBadRequest());
     }
@@ -247,7 +258,7 @@ class AttemptControllerTest {
 
         mockMvc.perform(post(COMPLETE_URL, ATTEMPT_ID)
                         .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER_ID)))
-                        .contentType("application/json")
+                        .contentType(APPLICATION_JSON)
                         .content(createCompletionBody(LEVEL_ID, START_TIME.plusMinutes(5).toString(), true)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath(COMPLETED_PATH).value(Boolean.FALSE));
@@ -266,7 +277,7 @@ class AttemptControllerTest {
 
         mockMvc.perform(post(COMPLETE_URL, ATTEMPT_ID)
                         .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER_ID)))
-                        .contentType("application/json")
+                        .contentType(APPLICATION_JSON)
                         .content(createCompletionBody(LEVEL_ID, START_TIME.plusMinutes(5).toString(), false)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath(COMPLETED_PATH).value(Boolean.FALSE));

@@ -104,7 +104,7 @@ public class AttemptService {
     /// @param levelId the id of the level
     /// @return a list of attempts by the user on the level
     ///
-    public List<Attempt> getAttemptsForUserAndLevel(String userId, String levelId) {
+    public List<Attempt> getAttemptsForUserAndLevel(final String userId, final String levelId) {
         return attemptRepository.findAllByUserIdAndLevelId(userId, levelId);
     }
 
@@ -168,7 +168,7 @@ public class AttemptService {
     ///
     public boolean matchesClearCondition(final Attempt attempt, final ClearCondition clearCondition) {
         final ClearConditionType type = clearCondition.getType();
-        int targetValue = clearCondition.getValue();
+        final int targetValue = clearCondition.getValue();
 
         return switch (type) {
             case NONE -> true;

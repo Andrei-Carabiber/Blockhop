@@ -1,7 +1,10 @@
 package ch.usi.inf.bsc.sa4.blockhop.service;
 
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.CompleteAttemptDto;
-import ch.usi.inf.bsc.sa4.blockhop.model.*;
+import ch.usi.inf.bsc.sa4.blockhop.model.ClearConditionType;
+import ch.usi.inf.bsc.sa4.blockhop.model.Level;
+import ch.usi.inf.bsc.sa4.blockhop.model.Attempt;
+import ch.usi.inf.bsc.sa4.blockhop.model.ClearCondition;
 import ch.usi.inf.bsc.sa4.blockhop.repository.AttemptRepository;
 import ch.usi.inf.bsc.sa4.blockhop.repository.LevelRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -22,47 +25,46 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.Assertions;
 import org.mockito.ArgumentMatchers;
 
-/**
- * Tests for the AttemptService class.
- */
+///
+/// Tests for the AttemptService class.
+///
 @DisplayName("In the AttemptService class")
 class AttemptServiceTest {
 
-    /**
-     * Sample User ID.
-     */
+    /// Sample User ID.
     private static final String USER_ID    = "user-123";
-    /**
-     * Sample Level ID.
-     */
+
+    /// Sample Level ID.
     private static final String LEVEL_ID   = "level-abc";
-    /**
-     * Sample Creator ID.
-     */
+
+    /// Sample Creator ID.
     private static final String CREATOR_ID = "creator-456";
 
-    /**
-     * Sample start time and end time.
-     */
+    /// Sample start time.
     private static final LocalDateTime START = LocalDateTime.of(2024, 1, 1, 10, 0, 0);
-    /**
-     * Sample end time.
-     */
+
+    /// Sample end time.
     private static final LocalDateTime END   = LocalDateTime.of(2024, 1, 1, 11, 0, 0);
 
-    /**
-     *
-     */
+    /// Sample attempt ID.
     private static final String ATTEMPT_1 = "attempt-1";
 
-    /**
-     * Mock repositories and services.
-     */
+    /// The attempt repository mock.
     private AttemptRepository attemptRepository;
+
+    /// The level repository mock.
     private LevelRepository levelRepository;
+
+    /// The attempt service under test.
     private AttemptService attemptService;
+
+    /// A mock level that is published.
     private Level publishedLevel;
+
+    /// A mock level that is not published.
     private Level unpublishedLevel;
+
+    /// A mock level that is not published and owned by the test user.
     private Level unpublishedLevelByCreator;
 
     @BeforeEach
@@ -90,12 +92,13 @@ class AttemptServiceTest {
         Mockito.when(unpublishedLevelByCreator.getClearCondition()).thenReturn(new ClearCondition());
     }
 
-    /**
-     * Test class for startAttempt().
-     */
+    ///
+    /// Test class for startAttempt().
+    ///
     @Nested
     @DisplayName("startAttempt()")
     class StartAttempt {
+
         @Test
         @DisplayName("creates and saves a new in-progress attempt on a published level")
         void testStartAttemptOnPublishedLevel() {
@@ -105,9 +108,9 @@ class AttemptServiceTest {
             final Attempt result = attemptService.startAttempt(USER_ID, publishedLevel);
 
             Assertions.assertAll(
-                () -> Assertions.assertEquals(USER_ID, result.getUserId()),
-                () -> Assertions.assertFalse(result.isCompleted()),
-                () -> Assertions.assertTrue(result.getEndedAt().isEmpty())
+                    () -> Assertions.assertEquals(USER_ID, result.getUserId()),
+                    () -> Assertions.assertFalse(result.isCompleted()),
+                    () -> Assertions.assertTrue(result.getEndedAt().isEmpty())
             );
         }
 
@@ -128,9 +131,9 @@ class AttemptServiceTest {
         }
     }
 
-    /**
-     * Tests for completeAttempt().
-     */
+    ///
+    /// Tests for completeAttempt().
+    ///
     @Nested
     @DisplayName("completeAttempt()")
     class CompleteAttempt {
@@ -142,12 +145,12 @@ class AttemptServiceTest {
             Mockito.when(attemptRepository.findById(ATTEMPT_1)).thenReturn(Optional.of(attempt));
             Mockito.when(attemptRepository.save(ArgumentMatchers.any(Attempt.class))).thenAnswer(i -> i.getArgument(0));
 
-        final CompleteAttemptDto completeAttemptDto = new CompleteAttemptDto("attempt-1", END, true, 0, 0,0,0);
-        final Attempt result = attemptService.completeAttempt(ATTEMPT_1, publishedLevel,completeAttemptDto);
+            final CompleteAttemptDto completeAttemptDto = new CompleteAttemptDto(ATTEMPT_1, END, true, 0, 0, 0, 0);
+            final Attempt result = attemptService.completeAttempt(ATTEMPT_1, publishedLevel, completeAttemptDto);
 
             Assertions.assertAll(
-                () -> Assertions.assertTrue(result.isCompleted()),
-                () -> Assertions.assertEquals(Optional.of(END), result.getEndedAt())
+                    () -> Assertions.assertTrue(result.isCompleted()),
+                    () -> Assertions.assertEquals(Optional.of(END), result.getEndedAt())
             );
         }
 
@@ -156,10 +159,10 @@ class AttemptServiceTest {
         void testCompleteAttemptNotFound() {
             Mockito.when(attemptRepository.findById("missing")).thenReturn(Optional.empty());
 
-        final CompleteAttemptDto completeAttemptDto = new CompleteAttemptDto("missing", END, true, 0, 0,0,0);
-        Assertions.assertThrows(NoSuchElementException.class,
-                () -> attemptService.completeAttempt("missing", publishedLevel,completeAttemptDto));
-    }
+            final CompleteAttemptDto completeAttemptDto = new CompleteAttemptDto("missing", END, true, 0, 0, 0, 0);
+            Assertions.assertThrows(NoSuchElementException.class,
+                    () -> attemptService.completeAttempt("missing", publishedLevel, completeAttemptDto));
+        }
 
         /// Verifies that completeAttempt() succeeds when the gate has not been reached.
         @Test
@@ -169,10 +172,10 @@ class AttemptServiceTest {
             Mockito.when(attemptRepository.findById(ATTEMPT_1)).thenReturn(Optional.of(attempt));
             Mockito.when(attemptRepository.save(ArgumentMatchers.any(Attempt.class))).thenAnswer(i -> i.getArgument(0));
 
-        final CompleteAttemptDto completeAttemptDto = new CompleteAttemptDto(ATTEMPT_1, END, false, 0, 0,0,0);
-        final Attempt result = attemptService.completeAttempt(ATTEMPT_1, publishedLevel, completeAttemptDto);
-        Assertions.assertTrue(result.isCompleted());
-    }
+            final CompleteAttemptDto completeAttemptDto = new CompleteAttemptDto(ATTEMPT_1, END, false, 0, 0, 0, 0);
+            final Attempt result = attemptService.completeAttempt(ATTEMPT_1, publishedLevel, completeAttemptDto);
+            Assertions.assertTrue(result.isCompleted());
+        }
 
         @Test
         @DisplayName("throws when the attempt does not belong to the level")
@@ -180,10 +183,10 @@ class AttemptServiceTest {
             final Attempt attempt = new Attempt(USER_ID, "other-level", START);
             Mockito.when(attemptRepository.findById(ATTEMPT_1)).thenReturn(Optional.of(attempt));
 
-        final CompleteAttemptDto completeAttemptDto = new CompleteAttemptDto(ATTEMPT_1, END, true, 0, 0,0,0);
-        Assertions.assertThrows(IllegalArgumentException.class,
-                () -> attemptService.completeAttempt(ATTEMPT_1, publishedLevel, completeAttemptDto));
-    }
+            final CompleteAttemptDto completeAttemptDto = new CompleteAttemptDto(ATTEMPT_1, END, true, 0, 0, 0, 0);
+            Assertions.assertThrows(IllegalArgumentException.class,
+                    () -> attemptService.completeAttempt(ATTEMPT_1, publishedLevel, completeAttemptDto));
+        }
 
         @Test
         @DisplayName("marks level as recompleted when creator completes successfully")
@@ -195,15 +198,14 @@ class AttemptServiceTest {
             Mockito.when(attemptRepository.findById(ATTEMPT_1)).thenReturn(Optional.of(attempt));
             Mockito.when(attemptRepository.save(ArgumentMatchers.any(Attempt.class))).thenAnswer(i -> i.getArgument(0));
 
-        final CompleteAttemptDto completeAttemptDto = new CompleteAttemptDto(ATTEMPT_1, END, true, 0, 0,3,0);
-        final Attempt result = attemptService.completeAttempt(ATTEMPT_1, unpublishedLevelByCreator, completeAttemptDto);
-
+            final CompleteAttemptDto completeAttemptDto = new CompleteAttemptDto(ATTEMPT_1, END, true, 0, 0, 3, 0);
+            final Attempt result = attemptService.completeAttempt(ATTEMPT_1, unpublishedLevelByCreator, completeAttemptDto);
 
             Assertions.assertAll(
-                () -> Mockito.verify(unpublishedLevelByCreator).setNeedsRecompletionBeforePublish(false),
-                () -> Mockito.verify(levelRepository).save(unpublishedLevelByCreator),
-                () -> Assertions.assertTrue(result.isCompleted()),
-                () -> Assertions.assertEquals(Optional.of(END), result.getEndedAt())
+                    () -> Mockito.verify(unpublishedLevelByCreator).setNeedsRecompletionBeforePublish(false),
+                    () -> Mockito.verify(levelRepository).save(unpublishedLevelByCreator),
+                    () -> Assertions.assertTrue(result.isCompleted()),
+                    () -> Assertions.assertEquals(Optional.of(END), result.getEndedAt())
             );
         }
 
@@ -217,22 +219,20 @@ class AttemptServiceTest {
             Mockito.when(attemptRepository.findById(ATTEMPT_1)).thenReturn(Optional.of(attempt));
             Mockito.when(attemptRepository.save(ArgumentMatchers.any(Attempt.class))).thenAnswer(i -> i.getArgument(0));
 
-            final CompleteAttemptDto completeAttemptDto = new CompleteAttemptDto("attempt-1", END, true, 0, 0,2,0);
+            final CompleteAttemptDto completeAttemptDto = new CompleteAttemptDto(ATTEMPT_1, END, true, 0, 0, 2, 0);
             final Attempt result = attemptService.completeAttempt(ATTEMPT_1, unpublishedLevelByCreator, completeAttemptDto);
 
-
-
             Assertions.assertAll(
-                () -> Mockito.verify(unpublishedLevelByCreator, Mockito.never()).setNeedsRecompletionBeforePublish(false),
-                () -> Mockito.verify(levelRepository, Mockito.never()).save(unpublishedLevelByCreator),
-                () -> Assertions.assertTrue(result.isCompleted())
+                    () -> Mockito.verify(unpublishedLevelByCreator, Mockito.never()).setNeedsRecompletionBeforePublish(false),
+                    () -> Mockito.verify(levelRepository, Mockito.never()).save(unpublishedLevelByCreator),
+                    () -> Assertions.assertTrue(result.isCompleted())
             );
         }
     }
 
-    /**
-     * Test class for getAttemptsForUserAndLevel(String, String).
-     */
+    ///
+    /// Test class for getAttemptsForUserAndLevel(String, String).
+    ///
     @Nested
     @DisplayName("getAttemptsForUserAndLevel()")
     class GetAttemptsForUserAndLevel {
@@ -262,10 +262,9 @@ class AttemptServiceTest {
         }
     }
 
-
-    /**
-     * Test class for hasCreatorCompletedLevelFromScratch(Level).
-     */
+    ///
+    /// Test class for hasCreatorCompletedLevelFromScratch(Level).
+    ///
     @Nested
     @DisplayName("hasCreatorCompletedLevelFromScratch()")
     class HasCreatorCompletedLevelFromScratch {
@@ -287,9 +286,9 @@ class AttemptServiceTest {
         }
     }
 
-    /**
-     * Test class for isSuccessful(Attempt, Level).
-     */
+    ///
+    /// Test class for isSuccessful(Attempt, Level).
+    ///
     @Nested
     @DisplayName("isSuccessful(Attempt)")
     class IsSuccessfulByAttempt {
@@ -324,40 +323,38 @@ class AttemptServiceTest {
         }
     }
 
-    /**
-     * Test class for isSuccessful(Attempt, Level).
-     */
+    ///
+    /// Test class for isSuccessful(Attempt, Level).
+    ///
     @Nested
     @DisplayName("isSuccessful(Attempt, Level)")
     class IsSuccessfulByAttemptAndLevel {
 
-        /**
-         * Provider for the isSuccessful(Attempt, Level) test.
-         */
+        /// Provider for the isSuccessful(Attempt, Level) test.
         private static Stream<Arguments> clearConditionsProvider() {
-            LocalDateTime start = LocalDateTime.of(2024, 1, 1, 10, 0, 0);
-            LocalDateTime end   = LocalDateTime.of(2024, 1, 1, 11, 0, 0);
+            final LocalDateTime start = LocalDateTime.of(2024, 1, 1, 10, 0, 0);
+            final LocalDateTime end   = LocalDateTime.of(2024, 1, 1, 11, 0, 0);
 
-            Attempt completedCoinsOk = new Attempt(USER_ID, LEVEL_ID, true, start, Optional.of(end));
+            final Attempt completedCoinsOk = new Attempt(USER_ID, LEVEL_ID, true, start, Optional.of(end));
             completedCoinsOk.addCollectedCoins(10);
 
-            Attempt completedCoinsNotEnough = new Attempt(USER_ID, LEVEL_ID, true, start, Optional.of(end));
+            final Attempt completedCoinsNotEnough = new Attempt(USER_ID, LEVEL_ID, true, start, Optional.of(end));
             completedCoinsNotEnough.addCollectedCoins(2);
 
-            Attempt completedSnailsOk = new Attempt(USER_ID, LEVEL_ID, true, start, Optional.of(end));
+            final Attempt completedSnailsOk = new Attempt(USER_ID, LEVEL_ID, true, start, Optional.of(end));
             completedSnailsOk.addKilledSnails(3);
 
-            Attempt completedSlimesOk = new Attempt(USER_ID, LEVEL_ID, true, start, Optional.of(end));
+            final Attempt completedSlimesOk = new Attempt(USER_ID, LEVEL_ID, true, start, Optional.of(end));
             completedSlimesOk.addKilledSlimes(4);
 
-            Attempt completedBoxesOk = new Attempt(USER_ID, LEVEL_ID, true, start, Optional.of(end));
+            final Attempt completedBoxesOk = new Attempt(USER_ID, LEVEL_ID, true, start, Optional.of(end));
             completedBoxesOk.addBrokenBoxes(2);
 
-            Attempt completedEnemiesOk = new Attempt(USER_ID, LEVEL_ID, true, start, Optional.of(end));
+            final Attempt completedEnemiesOk = new Attempt(USER_ID, LEVEL_ID, true, start, Optional.of(end));
             completedEnemiesOk.addKilledSnails(2);
             completedEnemiesOk.addKilledSlimes(3);
 
-            Attempt inProgressCoinsOk = new Attempt(USER_ID, LEVEL_ID, start);
+            final Attempt inProgressCoinsOk = new Attempt(USER_ID, LEVEL_ID, start);
             inProgressCoinsOk.addCollectedCoins(10);
 
             return Stream.of(
@@ -375,45 +372,43 @@ class AttemptServiceTest {
         @ParameterizedTest(name = "should return {2} for {3}")
         @MethodSource("clearConditionsProvider")
         void testIsSuccessful(final Attempt attempt, final ClearCondition clearCondition,
-                                     final boolean expected, final String description) {
+                              final boolean expected, final String description) {
             Mockito.when(publishedLevel.getClearCondition()).thenReturn(clearCondition);
             Assertions.assertEquals(expected, attemptService.isSuccessful(attempt, publishedLevel));
         }
     }
 
-    /**
-     * Test class for matchesClearCondition(Attempt, ClearCondition).
-     */
+    ///
+    /// Test class for matchesClearCondition(Attempt, ClearCondition).
+    ///
     @Nested
     @DisplayName("matchesClearCondition(Attempt, ClearCondition)")
     class MatchesClearConditionTests {
 
-        /**
-         * Provider for the matchesClearCondition test.
-         */
+        /// Provider for the matchesClearCondition test.
         private static Stream<Arguments> matchesClearConditionProvider() {
-            LocalDateTime start = LocalDateTime.of(2024, 1, 1, 10, 0, 0);
+            final LocalDateTime start = LocalDateTime.of(2024, 1, 1, 10, 0, 0);
 
-            Attempt coinsEnough = new Attempt(USER_ID, LEVEL_ID, start);
+            final Attempt coinsEnough = new Attempt(USER_ID, LEVEL_ID, start);
             coinsEnough.addCollectedCoins(5);
 
-            Attempt coinsNotEnough = new Attempt(USER_ID, LEVEL_ID, start);
+            final Attempt coinsNotEnough = new Attempt(USER_ID, LEVEL_ID, start);
             coinsNotEnough.addCollectedCoins(2);
 
-            Attempt snailsEnough = new Attempt(USER_ID, LEVEL_ID, start);
+            final Attempt snailsEnough = new Attempt(USER_ID, LEVEL_ID, start);
             snailsEnough.addKilledSnails(3);
 
-            Attempt slimesEnough = new Attempt(USER_ID, LEVEL_ID, start);
+            final Attempt slimesEnough = new Attempt(USER_ID, LEVEL_ID, start);
             slimesEnough.addKilledSlimes(4);
 
-            Attempt boxesEnough = new Attempt(USER_ID, LEVEL_ID, start);
+            final Attempt boxesEnough = new Attempt(USER_ID, LEVEL_ID, start);
             boxesEnough.addBrokenBoxes(2);
 
-            Attempt enemiesEnough = new Attempt(USER_ID, LEVEL_ID, start);
+            final Attempt enemiesEnough = new Attempt(USER_ID, LEVEL_ID, start);
             enemiesEnough.addKilledSnails(2);
             enemiesEnough.addKilledSlimes(3);
 
-            Attempt enemiesNotEnough = new Attempt(USER_ID, LEVEL_ID, start);
+            final Attempt enemiesNotEnough = new Attempt(USER_ID, LEVEL_ID, start);
             enemiesNotEnough.addKilledSnails(1);
             enemiesNotEnough.addKilledSlimes(1);
 
@@ -435,17 +430,18 @@ class AttemptServiceTest {
         @ParameterizedTest(name = "should return {2} for {3}")
         @MethodSource("matchesClearConditionProvider")
         void testMatchesClearCondition(final Attempt attempt, final ClearCondition clearCondition,
-                                              final boolean expected, final String description) {
+                                       final boolean expected, final String description) {
             Assertions.assertEquals(expected, attemptService.matchesClearCondition(attempt, clearCondition));
         }
     }
 
-    /**
-     * Test class for validateAttempt.
-     */
+    ///
+    /// Test class for validateAttempt.
+    ///
     @Nested
     @DisplayName("validateAttempt")
     class ValidateAttempt {
+
         @Test
         @DisplayName("throws when a non-creator attempts an unpublished level")
         void testValidateAttemptUnpublishedNonCreator() {
@@ -464,12 +460,11 @@ class AttemptServiceTest {
         void testValidateAttemptCreatorUnpublished() {
             Assertions.assertDoesNotThrow(() -> attemptService.validateAttempt(USER_ID, unpublishedLevelByCreator));
         }
-
     }
 
-    /**
-     * Test class for getLevelsPlayedByUserId.
-     */
+    ///
+    /// Test class for getLevelsPlayedByUserId.
+    ///
     @Nested
     @DisplayName("getLevelsPlayedByUserId")
     class GetLevelsPlayedByUserId {
@@ -495,12 +490,13 @@ class AttemptServiceTest {
         }
     }
 
-    /**
-     * Test class for getLevelsCompletedByUserId.
-     */
+    ///
+    /// Test class for getLevelsCompletedByUserId.
+    ///
     @Nested
     @DisplayName("getLevelsCompletedByUserId")
     class GetLevelsCompletedByUserId {
+
         @Test
         @DisplayName("returns the count of distinct levels completed by a user")
         void testGetLevelsCompletedByUserId() {

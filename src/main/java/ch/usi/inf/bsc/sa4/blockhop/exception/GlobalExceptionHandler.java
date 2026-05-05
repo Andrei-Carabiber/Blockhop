@@ -9,10 +9,10 @@ import java.nio.file.AccessDeniedException;
 import java.util.NoSuchElementException;
 import java.util.Objects;
 
-/**
- * Global exception handler that maps application exceptions
- * to HTTP responses.
- */
+///
+/// Global exception handler that maps application exceptions
+/// to HTTP responses.
+///
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 

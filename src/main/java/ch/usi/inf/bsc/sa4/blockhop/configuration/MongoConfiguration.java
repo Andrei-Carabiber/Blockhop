@@ -13,12 +13,16 @@ import org.springframework.data.convert.WritingConverter;
 import org.springframework.data.mongodb.core.convert.MongoCustomConversions;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.logging.Logger;
 
+
+///
+/// Configuration class for MongoDB settings.
+/// Registers custom converters for reading and writing MongoDB documents.
+///
 @Configuration
 public class MongoConfiguration {
 
@@ -111,15 +115,18 @@ public class MongoConfiguration {
         }
 
         private Position parsePositionKey(final String key) {
+            final Position result;
             if (key.startsWith("Position{")) {
                 final String inner = key.substring(9, key.length() - 1);
                 final String[] parts = inner.split(", ");
                 final int x = Integer.parseInt(parts[0].substring(2));
                 final int y = Integer.parseInt(parts[1].substring(2));
-                return new Position(x, y);
+                result = new Position(x, y);
+            } else {
+                final String[] parts = key.split(",");
+                result = new Position(Integer.parseInt(parts[0]), Integer.parseInt(parts[1]));
             }
-            final String[] parts = key.split(",");
-            return new Position(Integer.parseInt(parts[0]), Integer.parseInt(parts[1]));
+            return result;
         }
     }
 }

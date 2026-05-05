@@ -1,25 +1,24 @@
 package ch.usi.inf.bsc.sa4.blockhop.model;
-import org.junit.jupiter.params.provider.Arguments;
-
 import java.util.stream.Stream;
+
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
-import org.junit.jupiter.api.Assertions;
-
-/**
- * Tests for the PlacedObject class.
- */
+///
+///Tests for the PlacedObject class.
+///
 @DisplayName("In the PlacedObject class")
 class PlacedObjectTest{ /* default */
 
-    /**
-     * Provide valid box test data for the 
-     * PlacedObject(ObjectType, ObjectType) constructor.
-     */
+    ///
+    /// Provide valid box test data for the
+    /// PlacedObject(ObjectType, ObjectType) constructor.
+    ///
     private static Stream<Arguments> validContentsProvider(){
         return Stream.of(
             // Valid box contents
@@ -36,10 +35,10 @@ class PlacedObjectTest{ /* default */
         );
     }
 
-    /**
-     * Provide invalid box test data for the 
-     * PlacedObject(ObjectType, ObjectType) constructor.
-     */
+    ///
+    /// Provide invalid box test data for the
+    /// PlacedObject(ObjectType, ObjectType) constructor.
+    ///
     private static Stream<Arguments> invalidBoxContentsProvider(){
         return Stream.of(
             Arguments.arguments(ObjectType.BOX, ObjectType.BOX),
@@ -51,10 +50,10 @@ class PlacedObjectTest{ /* default */
         );
     }
 
-    /**
-     * Provide invalid non-box test data for the 
-     * PlacedObject(ObjectType, ObjectType) constructor.
-     */
+    ///
+     /// Provide invalid non-box test data for the
+     /// PlacedObject(ObjectType, ObjectType) constructor.
+     ///
     private static Stream<Arguments> invalidNonBoxObjectsProvider(){
         return Stream.of(
             Arguments.arguments(ObjectType.KEY, ObjectType.COIN_BRONZE),

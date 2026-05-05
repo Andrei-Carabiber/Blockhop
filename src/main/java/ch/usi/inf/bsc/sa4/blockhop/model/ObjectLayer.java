@@ -7,6 +7,10 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 import org.springframework.data.annotation.PersistenceCreator;
 
+///
+/// Represents the object layer of a level,
+/// containing placed objects at specific positions.
+///
 public class ObjectLayer {
 
     /// The map of positions to placed objects in this layer.
@@ -35,7 +39,7 @@ public class ObjectLayer {
     /// @spec.effects initializes this object with a deep copy of other
     /// @param other the ObjectLayer to copy
     ///
-    public ObjectLayer(ObjectLayer other) {
+    public ObjectLayer(final ObjectLayer other) {
         this.objects = other.objects.entrySet().stream()
                 .collect(Collectors.toMap(
                         e -> new Position(e.getKey()),
@@ -53,7 +57,7 @@ public class ObjectLayer {
     /// @spec.effects assigns this.objects to a new map with the given content
     /// @param objects a Map containing the object layer data
     ///
-    public ObjectLayer(Map<Position, PlacedObject> objects) {
+    public ObjectLayer(final Map<Position, PlacedObject> objects) {
         this.objects = objects.entrySet().stream()
                 .collect(Collectors.toMap(
                         e -> new Position(e.getKey()),
@@ -129,9 +133,8 @@ public class ObjectLayer {
     /// @return true if the objects are equal, false otherwise
     ///
     @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        return (o instanceof ObjectLayer that) && Objects.equals(objects, that.objects);
+    public boolean equals(final Object o) {
+        return this == o || (o instanceof ObjectLayer that && Objects.equals(objects, that.objects));
     }
 
     ///

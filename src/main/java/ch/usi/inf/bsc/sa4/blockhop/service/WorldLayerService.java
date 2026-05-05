@@ -38,6 +38,12 @@ public class WorldLayerService {
     /// Error message constant for when a level is not found in the repository.
     private static final String ERR_LEVEL_NOT_FOUND = "Level not found";
 
+    /// Error message prefix for out-of-bounds position.
+    private static final String POSITION_OUT_OF_BOUNDS = "Position ";
+
+    /// Error message suffix for out-of-bounds position.
+    private static final String OUT_OF_BOUNDS_SUFFIX = " is outside the map boundaries.";
+
 
     /// Constructs the service with the given level repository.
     ///
@@ -58,7 +64,7 @@ public class WorldLayerService {
     /// @throws IllegalArgumentException if pos is out of map boundaries
     public int getTileAt(final WorldLayer worldLayer, final Position pos) {
         if (!validateCoordinates(pos)) {
-            throw new IllegalArgumentException("Position " + pos + " is outside the map boundaries.");
+            throw new IllegalArgumentException(POSITION_OUT_OF_BOUNDS + pos + OUT_OF_BOUNDS_SUFFIX );
         }
 
         return worldLayer.getTile(pos.getX(), pos.getY());
@@ -74,27 +80,19 @@ public class WorldLayerService {
                 && pos.getY() >= 0 && pos.getY() < MAP_HEIGHT;
     }
 
-
-
-    ///  Updates the world layer for a level and returns the updated world layer
-    ///
-    /// @param levelID a string representing the id of the level
-    /// @param userID a string representing the id of the user
+    /// Updates the world layer tile for a level.
+    /// @param levelID the id of the level
+    /// @param userID the id of the user
     /// @param pos the position to modify
     /// @param gid the gid to place in the position
-    /// @spec.requires
-    ///       - the level must exist
-    ///       - the level must be unpublished
-    ///       - the requesting user must be the creator of the level
-    ///       - the provided position must be within valid bounds
-    ///       - the gid must correspond to a valid ground tile
-    /// @spec.effects saves the new level and changes the worldLayer object
-    /// related to that level
+    /// @spec.requires level must exist, be unpublished, user must be creator,
+    ///     pos must be valid, gid must be a valid ground tile
+    /// @spec.modifies the world layer of the level in the repository
+    /// @spec.effects saves the new level with the updated tile
     /// @return the updated WorldLayer
     /// @throws NoSuchElementException if the level does not exist
-    /// @throws IllegalArgumentException if the position is invalid or if the
-    ///         gid is not a valid ground tile
-    /// @throws SecurityException if the user is not the owner of the level
+    /// @throws IllegalArgumentException if pos or gid is invalid
+    /// @throws SecurityException if the user is not the owner
     /// @throws IllegalStateException if the level is already published
     public WorldLayer updateWorldLayerTileForLevel(
             final String levelID,
@@ -113,7 +111,7 @@ public class WorldLayerService {
             throw new SecurityException("Level not owned by user");
         }
         if(!validateCoordinates(pos)){
-          throw new IllegalArgumentException("Position " + pos + " is outside the map boundaries.");
+          throw new IllegalArgumentException(POSITION_OUT_OF_BOUNDS + pos + OUT_OF_BOUNDS_SUFFIX );
         }
         if (!GROUND_GIDS.contains(gid)) {
             throw new IllegalArgumentException("Only ground tiles allowed in world layer");
@@ -143,7 +141,7 @@ public class WorldLayerService {
     /// @throws IllegalArgumentException if pos is out of map boundaries
     public WorldLayer withTileAt(final WorldLayer worldLayer, final Position pos, final int gid) {
         if (!validateCoordinates(pos)) {
-            throw new IllegalArgumentException("Position " + pos + " is outside the map boundaries.");
+            throw new IllegalArgumentException(POSITION_OUT_OF_BOUNDS + pos + OUT_OF_BOUNDS_SUFFIX );
         }
 
         final WorldLayer copy = new WorldLayer(worldLayer);
@@ -157,12 +155,12 @@ public class WorldLayerService {
     /// @param pos        the position
     /// @spec.requires nothing
     /// @spec.modifies nothing
-    /// @spec.effects returns a new WorldLayer equal to worldLayer except the tile at
-    ///               pos is set to 0
+    /// @spec.effects returns a new WorldLayer equal to worldLayer
+    ///               except the tile at pos is set to 0
     /// @throws IllegalArgumentException if pos is out of map boundaries
     public WorldLayer withoutTileAt(final WorldLayer worldLayer, final Position pos) {
         if (!validateCoordinates(pos)) {
-            throw new IllegalArgumentException("Position " + pos + " is outside the map boundaries.");
+            throw new IllegalArgumentException(POSITION_OUT_OF_BOUNDS + pos + OUT_OF_BOUNDS_SUFFIX );
         }
 
         final WorldLayer copy = new WorldLayer(worldLayer);
@@ -172,22 +170,13 @@ public class WorldLayerService {
     }
 
     /// Clears a tile in the world layer of a specific level.
-    ///
     /// @param levelId the id of the level
-    /// @param dto     a DTO containing the x and y coordinates of the tile to clear
+    /// @param dto     a DTO containing the x and y coordinates of the tile
     /// @param userId  the id of the user requesting the operation
-    ///
     /// @spec.requires levelId, pos, and userId are not null
-    ///
-    /// @spec.modifies the world layer of the specified level stored in the
-    ///                repository
-    ///
-    /// @spec.effects retrieves the level identified by levelId, verifies that the
-    ///               userId matches the creator of the level, verifies that the
-    ///               level is not published, clears the tile at the coordinates provided
-    ///               by dto in the world layer (setting it to 0), updates the level with the
-    ///               modified world layer, and persists the changes
-    ///
+    /// @spec.modifies the world layer of the specified level in the repository
+    /// @spec.effects clears the tile at the coordinates in dto (setting it to 0),
+    ///               then saves the updated level
     /// @throws NoSuchElementException if the level does not exist
     /// @throws IllegalArgumentException if the coordinates in dto are invalid
     /// @throws SecurityException if the user is not the creator of the level
@@ -207,7 +196,7 @@ public class WorldLayerService {
 
         final Position pos = new Position(dto.getX(), dto.getY());
         if (!validateCoordinates(pos)) {
-            throw new IllegalArgumentException("Position " + pos + " is outside the map boundaries.");
+            throw new IllegalArgumentException(POSITION_OUT_OF_BOUNDS + pos + OUT_OF_BOUNDS_SUFFIX );
         }
 
 
