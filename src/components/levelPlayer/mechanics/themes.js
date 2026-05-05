@@ -31,6 +31,7 @@ export const THEMES = {
       SHARED_LAYER4,
     ],
     player: "player_green",
+    tileset_index: 166
   },
   DIRT: {
     key: "DIRT",
@@ -41,6 +42,7 @@ export const THEMES = {
       SHARED_LAYER4,
     ],
     player: "player_beige",
+    tileset_index: 138
   },
   SAND: {
     key: "SAND",
@@ -51,6 +53,7 @@ export const THEMES = {
       SHARED_LAYER4,
     ],
     player: "player_yellow",
+    tileset_index: 222
   },
   STONE: {
     key: "STONE",
@@ -61,6 +64,7 @@ export const THEMES = {
       SHARED_LAYER4,
     ],
     player: "player_pink",
+    tileset_index: 194
   },
   SNOW: {
     key: "SNOW",
@@ -71,6 +75,7 @@ export const THEMES = {
       SHARED_LAYER4,
     ],
     player: "player_blue",
+    tileset_index: 250
   },
   CASTLE: {
     key: "CASTLE",
@@ -81,6 +86,7 @@ export const THEMES = {
       SHARED_LAYER4,
     ],
     player: "player_pink",
+    tileset_index: 278
   },
 };
 
