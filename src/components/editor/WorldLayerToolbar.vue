@@ -33,7 +33,7 @@ const TILE_SIZE       = 128;
 const TILE_STEP       = 129;   
 const TILE_MARGIN     = 0;     
 // Full rendered size of the spritesheet (used for background-size).
-const SHEET_W = TILESET_COLUMNS * TILE_STEP; // 2322
+const SHEET_W = TILESET_COLUMNS * TILE_STEP - 1; // 2322
 const SHEET_H = SHEET_W;
 
 export default {
@@ -49,7 +49,7 @@ export default {
   computed: {
     //build the full tile list for the current theme
     availableTiles() {
-      const base = (THEMES[this.theme] ?? DEFAULT_THEME).tilesetIndex;
+      const base = (THEMES[this.theme] ?? DEFAULT_THEME).tileset_index;
       const terrain = TERRAIN_OFFSETS.map(({ offset, name }) => ({
         gid:  base + offset + 1,   // 1-indexed GID
         name,
