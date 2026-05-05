@@ -24,7 +24,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.util.ReflectionTestUtils;
 
-import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -951,17 +950,13 @@ class LevelServiceTest {
         ///
         public static final String ABC = "abc";
 
-        /**
-         * The LevelRepository instance.
-         */
-        @MockitoBean
-        private LevelRepository levelRepository;
+        @Test
+        @DisplayName("it should reject thumbnail upload by non-owner")
+        void uploadThumbnailRejectsNonOwner() {
+            Mockito.when(levelRepository.findById(sampleLevel.getId()))
+                    .thenReturn(Optional.of(sampleLevel));
 
-        /**
-         * The AttemptRepository instance
-         */
-        @MockitoBean
-        private AttemptRepository attemptRepository;
+            final MultipartFile file = Mockito.mock(MultipartFile.class);
 
             Assertions.assertThrows(SecurityException.class, () -> levelService.uploadThumbnail(
                     sampleLevel.getId(),
@@ -969,22 +964,15 @@ class LevelServiceTest {
                     file));
         }
 
-        /**
-         * Test class for getPublishedLevels(LevelSortType sortBy, LevelOrderType
-         * order).
-         */
-        @Nested
-        @DisplayName("When getting all levels")
-        class WhenGettingPublishedLevels {
+        @Test
+        @DisplayName("it should reject thumbnail upload for published level")
+        void uploadThumbnailRejectsPublishedLevel() {
+            sampleLevel.setPublished(true);
 
-                @Test
-                @DisplayName("it should return published levels sorted by ratio")
-                void itShouldReturnSortedByRatio() {
-                        Mockito.when(levelRepository.getLevelsSortedByRatio())
-                                        .thenReturn(List.of(sampleLevel));
+            Mockito.when(levelRepository.findById(sampleLevel.getId()))
+                    .thenReturn(Optional.of(sampleLevel));
 
-                        final List<Level> result = levelService.getPublishedLevels(LevelSortType.RATIO,
-                                        LevelOrderType.DESC);
+            final MultipartFile file = Mockito.mock(MultipartFile.class);
 
             Assertions.assertThrows(IllegalStateException.class, () -> levelService.uploadThumbnail(
                     sampleLevel.getId(),
@@ -992,34 +980,16 @@ class LevelServiceTest {
                     file));
         }
 
-        /**
-         * Test class for createLevel().
-         */
-        @DisplayName("When creating a level")
-        @Nested
-        class WhenCreatingALevel {
+        @Test
+        @DisplayName("it should upload a thumbnail when owner uploads to unpublished level")
+        void uploadThumbnailWorks() throws Exception {
+            final Uploader uploader = Mockito.mock(Uploader.class);
+            Mockito.when(cloudinary.uploader()).thenReturn(uploader);
 
-                @Test
-                @DisplayName("it should throw when clear condition type is null")
-                void itShouldThrowWhenClearConditionTypeIsNull() {
-                        Assertions.assertThrows(IllegalArgumentException.class, () -> levelService.createLevel(
-                                        USER_ID,
-                                        new CreateLevelDto(
-                                                        USER_ID,
-                                                        TITLE,
-                                                        DESCRIPTION,
-                                                        new ClearConditionDto("", 1),
-                                                        null)));
-                }
+            sampleLevel.setPublished(false);
 
-                @Test
-                @DisplayName("it should save and return the new level")
-                void itShouldSaveAndReturnTheNewLevel() {
-                        final WorldLayer worldLayer = new WorldLayer();
-                        final ObjectLayer objectLayer = new ObjectLayer();
-                        final ClearCondition clearCondition = new ClearCondition();
-                        final Level levelToSave = new Level(TITLE, USER_ID, DESCRIPTION, worldLayer, objectLayer,
-                                        clearCondition);
+            Mockito.when(levelRepository.findById(sampleLevel.getId()))
+                    .thenReturn(Optional.of(sampleLevel));
 
             final Map<String, Object> result = new ConcurrentHashMap<>();
             result.put("public_id", ABC_123);
@@ -1033,35 +1003,30 @@ class LevelServiceTest {
             final MultipartFile file = Mockito.mock(MultipartFile.class);
             Mockito.when(file.getBytes()).thenReturn(new byte[] { 1, 2 });
 
-                @Test
-                @DisplayName("it should save and return the new level when giving clearCondition by valid params")
-                void itShouldSaveAndReturnWhenGivingParams() {
-                        final WorldLayer worldLayer = new WorldLayer();
-                        final ObjectLayer objectLayer = new ObjectLayer();
-                        final Level levelToSave = new Level(TITLE, USER_ID, DESCRIPTION, worldLayer, objectLayer,
-                                        new ClearCondition(ClearConditionType.KILL_ENEMIES, 1));
-                        Mockito.when(levelRepository.save(ArgumentMatchers.any(Level.class))).thenReturn(levelToSave);
+            levelService.uploadThumbnail(sampleLevel.getId(),
+                    sampleLevel.getCreatorSwitchId(),
+                    file);
 
             Assertions.assertAll(
                     () -> Assertions.assertEquals(ABC_123, sampleLevel.getThumbnailPublicId()),
                     () -> Assertions.assertEquals("https://img.com/x.jpg", sampleLevel.getThumbnailUrl()));
         }
 
-        /**
-         * Test class for getLevelById(String id).
-         */
-        @DisplayName("When getting a level by id")
-        @Nested
-        class WhenGettingALevelById {
+        @Test
+        @DisplayName("should delete old thumbnail when uploading new one")
+        void uploadThumbnailDeletesOldOne() throws Exception {
+            final Uploader uploader = Mockito.mock(Uploader.class);
+            Mockito.when(cloudinary.uploader()).thenReturn(uploader);
 
-                @Test
-                @DisplayName("it should return the level")
-                void itShouldReturnTheLevelWhenGivenValidID() {
-                        final String id = LEVEL_1;
+            sampleLevel.setThumbnailPublicId("old");
+            sampleLevel.setThumbnailUrl("oldurl");
 
-                        Mockito.when(levelRepository.findById(LEVEL_1)).thenReturn(Optional.of(sampleLevel));
+            Mockito.when(levelRepository.findById(sampleLevel.getId()))
+                    .thenReturn(Optional.of(sampleLevel));
 
-                        final Level level = levelService.getLevelById(id);
+            final Map<String, Object> result = new ConcurrentHashMap<>();
+            result.put("public_id", "new");
+            result.put("secure_url", "newurl");
 
             Mockito.when(uploader.upload(
                     ArgumentMatchers.any(),
@@ -1071,38 +1036,26 @@ class LevelServiceTest {
             final MultipartFile file = Mockito.mock(MultipartFile.class);
             Mockito.when(file.getBytes()).thenReturn(new byte[] { 1 });
 
-                        Assertions.assertEquals(actualLevel.get(), level);
-                }
+            levelService.uploadThumbnail(sampleLevel.getId(),
+                    sampleLevel.getCreatorSwitchId(),
+                    file);
 
-                @Test
-                @DisplayName("it should throw an exception when given an invalid ID")
-                void itShouldThrowAnExceptionWhenGivenInvalidID() {
-                        final String id = "Invalid ID";
-
-                        Mockito.when(levelRepository.findById(id)).thenReturn(Optional.empty());
-
-                        Assertions.assertThrows(NoSuchElementException.class, () -> levelService.getLevelById(id));
-                }
+            Mockito.verify(uploader).destroy(
+                    Mockito.eq("old"),
+                    ArgumentMatchers.anyMap());
         }
 
-        /**
-         * Test class for updateLevelProperties(String id, String userId,
-         * String title, String description, ClearCondition clearCondition).
-         */
-        @DisplayName("When updating a level")
-        @Nested
-        class WhenUpdatingALevel {
+        @Test
+        @DisplayName("it should throw ServerErrorException when Cloudinary upload fails")
+        void uploadThumbnailThrowsServerError() throws Exception {
+            final Uploader uploader = Mockito.mock(Uploader.class);
+            Mockito.when(cloudinary.uploader()).thenReturn(uploader);
 
-                @BeforeEach
-                void setUp2() {
-                        Mockito.when(levelRepository.findById(LEVEL)).thenReturn(Optional.of(sampleLevel));
-                }
+            Mockito.when(levelRepository.findById(sampleLevel.getId()))
+                    .thenReturn(Optional.of(sampleLevel));
 
-                @Test
-                @DisplayName("it should not replace clear condition when unchanged")
-                void itShouldNotReplaceClearConditionWhenUnchanged() {
-                        sampleLevel.setClearCondition(
-                                        new ClearCondition(ClearConditionType.KILL_ENEMIES, 1));
+            final MultipartFile file = Mockito.mock(MultipartFile.class);
+            Mockito.when(file.getBytes()).thenThrow(new RuntimeException());
 
             Assertions.assertThrows(ServerErrorException.class, () -> levelService.uploadThumbnail(
                     sampleLevel.getId(),
@@ -1110,52 +1063,49 @@ class LevelServiceTest {
                     file));
         }
 
-        /**
-         * Test class for getLevelsCreatedByUser(String userId)
-         */
-        @DisplayName("When getting levels created by a user")
-        @Nested
-        class WhenGettingLevelsCreatedByUser {
+        @Test
+        @DisplayName("should delete thumbnail when unpublishing")
+        void unpublishDeletesThumbnail() throws Exception {
+            final Uploader uploader = Mockito.mock(Uploader.class);
+            Mockito.when(cloudinary.uploader()).thenReturn(uploader);
 
-                @Test
-                @DisplayName("it should return all levels created by the user")
-                void itShouldReturnAllLevelsCreatedByUser() {
-                        final Level secondLevel = new Level(LEVEL_1, USER_ID, DESCRIPTION, new WorldLayer(),
-                                        new ObjectLayer(),
-                                        new ClearCondition());
+            sampleLevel.setPublished(true);
+            sampleLevel.setThumbnailPublicId(ABC);
+            sampleLevel.setThumbnailUrl("url");
 
-                        final List<Level> expected = List.of(sampleLevel, secondLevel);
+            Mockito.when(levelRepository.findById(sampleLevel.getId()))
+                    .thenReturn(Optional.of(sampleLevel));
 
-                        Mockito.when(levelRepository.findAllByCreatorSwitchId(USER_ID)).thenReturn(expected);
+            levelService.unpublishLevel(
+                    sampleLevel.getId(),
+                    sampleLevel.getCreatorSwitchId());
 
-                        final List<Level> actual = levelService.getLevelsCreatedByUser(USER_ID);
+            Mockito.verify(uploader).destroy(
+                    Mockito.eq(ABC),
+                    ArgumentMatchers.anyMap());
 
-                        Assertions.assertEquals(expected, actual);
-                        Mockito.verify(levelRepository).findAllByCreatorSwitchId(USER_ID);
-                }
+            Assertions.assertEquals("", sampleLevel.getThumbnailPublicId());
         }
 
-        /**
-         * Test class for duplicateOwnLevel(Level level, String userId)
-         */
-        @DisplayName("When duplicating a level")
-        @Nested
-        class WhenDuplicatingALevel {
+        @Test
+        @DisplayName("it should throw ServerErrorException when thumbnail deletion fails during unpublish")
+        void unpublishThumbnailDeleteFails() throws Exception {
+            final Uploader uploader = Mockito.mock(Uploader.class);
+            Mockito.when(cloudinary.uploader()).thenReturn(uploader);
 
-                @Test
-                @DisplayName("it should create a copy if the user is the owner")
-                void itShouldCreateACopyIfUserIsOwner() {
-                        final Level original = new Level("Original", USER_ID, DESCRIPTION, new WorldLayer(),
-                                        new ObjectLayer(),
-                                        new ClearCondition());
+            sampleLevel.setPublished(true);
+            sampleLevel.setThumbnailPublicId(ABC);
 
-                        Mockito.when(levelRepository.save(ArgumentMatchers.any(Level.class)))
-                                        .thenAnswer(invocation -> invocation.getArgument(0));
+            Mockito.when(levelRepository.findById(sampleLevel.getId()))
+                    .thenReturn(Optional.of(sampleLevel));
 
-                        final Level duplicated = levelService.duplicateOwnLevel(original, USER_ID);
+            Mockito.doThrow(new RuntimeException())
+                    .when(uploader)
+                    .destroy(Mockito.eq(ABC), ArgumentMatchers.anyMap());
 
             Assertions.assertThrows(ServerErrorException.class, () -> levelService.unpublishLevel(
                     sampleLevel.getId(),
                     sampleLevel.getCreatorSwitchId()));
         }
+    }
 }
