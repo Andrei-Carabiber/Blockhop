@@ -130,8 +130,6 @@ function preload() {
   
 
   if (mapDataObj) {
-       console.log("Using mapDataObj, tileset columns:", 
-      mapDataObj.tilesets?.[0]?.columns);
     
     // remap gids to right theme
     const targetBase = currentTheme.tileset_index ?? DEFAULT_THEME.tileset_index;
@@ -167,7 +165,6 @@ function preload() {
 
   }
   else {
-    console.log("Loading map1.json from disk");
     this.load.tilemapTiledJSON("map", "assets/map1.json");
   }
 
@@ -241,12 +238,6 @@ function create() {
   shells = [];
   doors = [];
 
-  //here
-  const rawMap = this.cache.tilemap.get("map");
-
-  console.log("tileset columns:", rawMap?.data?.tilesets?.[0]?.columns);
-  console.log("tilecount:", rawMap?.data?.tilesets?.[0]?.tilecount);
-  console.log("data length:", rawMap?.data?.layers?.[0]?.data?.length);
 
   map = this.make.tilemap({ key: "map" });
 
