@@ -26,6 +26,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.multipart.MultipartFile;
@@ -150,13 +151,13 @@ public class LevelController {
         return ResponseEntity.ok(levelMapper.toDetails(updated));
     }
 
-    /// Duplicates an existing level for its creator.
+    /// Duplicates an existing level.
     ///
     /// @param levelId        the level's unique ID to duplicate
     /// @param authentication the OAuth2 authentication token of the requesting user
     /// @return ResponseEntity with:
     /// - 201 Created and LevelDetailsDto of the duplicated level if successful
-    /// - 403 Forbidden if the user is not the owner of the original level
+    /// - 403 Forbidden if the user is not the owner of an unplished level
     /// - 404 Not Found if the original level does not exist
     @PostMapping("/{id}/duplicate")
     public ResponseEntity<LevelDetailsDto> duplicateLevel(
@@ -167,6 +168,24 @@ public class LevelController {
         final Level original = levelService.getLevelById(levelId);
         final Level copy = levelService.duplicateOwnLevel(original, userId);
         return ResponseEntity.status(HttpStatus.CREATED).body(levelMapper.toDetails(copy));
+    }
+
+    /// Deletes an existing level.
+    ///
+    /// @param levelId        the level's unique ID to duplicate
+    /// @param authentication the OAuth2 authentication token of the requesting user
+    /// @return ResponseEntity with:
+    /// - 200 OK
+    /// - 403 Forbidden if the user is not the owner of the original level
+    /// - 404 Not Found if the original level does not exist
+    @DeleteMapping("/{id}")
+    public ResponseEntity<LevelDetailsDto> deleteLevel(
+            @PathVariable("id") final String levelId,
+            final OAuth2AuthenticationToken authentication) {
+
+        final String userId = authentication.getPrincipal().getName();
+        levelService.deleteOwnLevel(levelId, userId);
+        return ResponseEntity.ok().build();
     }
 
     /// Publishes a level, making it visible to all players.
@@ -210,6 +229,7 @@ public class LevelController {
     /// @param levelId        the unique ID of the level
     ///                       for which the thumbnail is uploaded
     /// @param thumbnail the thumbnail of the level
+    /// @param authentication the OAuth2 authentication token of the requesting user
     /// @return ResponseEntity with:
     /// - 200 OK if the thumbnail was successfully uploaded
     /// - 403 Forbidden if the user is not the creator of the level,

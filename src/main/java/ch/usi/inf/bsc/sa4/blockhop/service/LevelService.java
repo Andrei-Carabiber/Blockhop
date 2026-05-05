@@ -13,12 +13,16 @@ import ch.usi.inf.bsc.sa4.blockhop.model.LevelOrderType;
 
 import ch.usi.inf.bsc.sa4.blockhop.repository.AttemptRepository;
 import ch.usi.inf.bsc.sa4.blockhop.repository.LevelRepository;
+import ch.usi.inf.bsc.sa4.blockhop.utils.LevelValidator;
+
 import com.cloudinary.Cloudinary;
 import com.cloudinary.utils.ObjectUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ServerErrorException;
+
+import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.logging.Logger;
@@ -49,6 +53,10 @@ public class LevelService {
     private final AttemptRepository attemptRepository;
     /// cloudinary object for media
     private final Cloudinary cloudinary;
+
+    /// validator for level
+    @Autowired
+    private LevelValidator levelValidator;
 
     /// Constructs an LevelService with the required dependencies.
     ///
@@ -267,13 +275,40 @@ public class LevelService {
     /// @param originalLevel the level to duplicate
     /// @param userId        the id of the user duplicating
     /// @return the duplicated level
-    /// @throws SecurityException when the user is not the owner of the level
-    public Level duplicateOwnLevel(final Level originalLevel,final String userId) {
-        if (originalLevel.getCreatorSwitchId().equals(userId)) {
+    /// @throws SecurityException when the user is not the owner of an unpublished level 
+    /// @throws NoSuchElementException if level is not found
+    public Level duplicateOwnLevel(final Level originalLevel, final String userId) {
+        if (originalLevel.getCreatorSwitchId().equals(userId) || originalLevel.isPublished()) {
             return createLevel(originalLevel.getTitle() + " (Copy)", userId, originalLevel.getDescription(), originalLevel.getWorldLayer(), originalLevel.getObjectLayer(), originalLevel.getClearCondition());
         }
-
+ 
         throw new SecurityException(USER_NOT_OWNER_MESSAGE);
+    }
+
+    /// Delete a level owned by the user.
+    ///
+    /// @param levelId       the ID of the level to update
+    /// @param userId        the id of the user duplicating
+    /// @throws SecurityException when the user is not the owner of an unpublished level
+    /// @throws NoSuchElementException when the level does not exist
+    public void deleteOwnLevel(final String levelId, final String userId) {
+        final Level level = levelRepository.findById(levelId).orElseThrow(() -> new NoSuchElementException(LEVEL_WITH_ID + levelId + DOES_NOT_EXIST));
+
+        if (!level.getCreatorSwitchId().equals(userId)) {
+            throw new SecurityException(USER_NOT_OWNER_MESSAGE);
+        }
+
+        if (!level.getThumbnailPublicId().isEmpty()) {
+            try {
+                cloudinary.uploader().destroy(level.getThumbnailPublicId(), ObjectUtils.emptyMap());
+                level.setThumbnailPublicId("");
+                level.setThumbnailUrl("");
+            } catch (IOException e) {
+                throw new ServerErrorException("Failed to delete thumbnail.", e);
+            }
+        }
+
+        levelRepository.delete(level);
     }
 
     /// Get:
@@ -313,62 +348,16 @@ public class LevelService {
     public Level publishLevel(final String levelId, final String userId) {
         final Level level = levelRepository.findById(levelId).orElseThrow(() -> new NoSuchElementException(LEVEL_WITH_ID + levelId + DOES_NOT_EXIST));
 
-        validateOwnership(level, userId);
-        validatePublishable(level);
-        validateNotPublished(level);
-        validateHasThumbnail(level);
+        levelValidator.validateOwnership(level, userId);
+        levelValidator.validatePublishable(level);
+        levelValidator.validateNotPublished(level);
+        levelValidator.validateHasThumbnail(level);
 
         level.setPublished(true);
         level.setLastPublishedAt(LocalDateTime.now(java.time.ZoneOffset.UTC));
 
         levelRepository.save(level);
         return level;
-    }
-
-    ///  Checks ownership of the level
-    ///
-    /// @param level the level
-    /// @param userId the userId
-    /// @throws SecurityException if the user is not owner
-    ///
-    private void validateOwnership(final Level level, final String userId) {
-        if (!level.getCreatorSwitchId().equals(userId)) {
-            throw new SecurityException(USER_NOT_OWNER_MESSAGE);
-        }
-    }
-
-    ///  Checks publishability of the level
-    ///
-    /// @param level the level
-    /// @throws IllegalStateException if the level not publishable
-    ///
-    private void validatePublishable(final Level level) {
-        if (!level.isPublishable()) {
-            throw new IllegalStateException("Level is not publishable");
-        }
-    }
-
-    ///  Checks if level already published
-    ///
-    /// @param level the level
-    /// @throws IllegalStateException if the level already published
-    ///
-    private void validateNotPublished(final Level level) {
-        if (level.isPublished()) {
-            throw new IllegalStateException(LEVEL_PUBLISHED_MESSAGE);
-        }
-    }
-
-    ///  Checks if level has thumbnail
-    ///
-    /// @param level the level
-    /// @throws IllegalStateException if level does not have thumbnail
-    ///
-    private void validateHasThumbnail(final Level level) {
-        if (level.getThumbnailUrl().isEmpty()
-                || level.getThumbnailPublicId().isEmpty()) {
-            throw new IllegalStateException("Level has no thumbnail.");
-        }
     }
 
     /// Unpublishes a previously published level.
