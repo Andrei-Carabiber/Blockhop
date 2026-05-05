@@ -6,27 +6,19 @@ import { DEFAULT_THEME, THEMES } from '../levelPlayer/mechanics/themes';
 // Each theme's tiles start at a different base frame in spritesheet-tiles-double.png.
 // GID = base_frame + offset + 1  (Tiled GIDs are 1-indexed)
 const TERRAIN_OFFSETS = [
-  { offset: 7,  name: "Top" },
-  { offset: 8,  name: "Top Left" },
+  { offset: 7,  name: "Top"       },
+  { offset: 8,  name: "Top Left"  },
   { offset: 9,  name: "Top Right" },
-  { offset: 5,  name: "Left" },
-  { offset: 6,  name: "Right" },
-  { offset: 4,  name: "Center" },
-  { offset: 1,  name: "Bottom" },
-  { offset: 2,  name: "Bot Left" },
+  { offset: 5,  name: "Left"      },
+  { offset: 6,  name: "Right"     },
+  { offset: 4,  name: "Center"    },
+  { offset: 1,  name: "Bottom"    },
+  { offset: 2,  name: "Bot Left"  },
   { offset: 3,  name: "Bot Right" },
-  { offset: 0,  name: "Block" },
-  { offset: 15, name: "H Left" },
-  { offset: 16, name: "H Mid" },
-  { offset: 19, name: "H Right" },
-  { offset: 20, name: "Ramp A" },
-  { offset: 21, name: "Ramp B" },
-  { offset: 22, name: "Ramp C" },
-  { offset: 23, name: "Ramp SA" },
-  { offset: 24, name: "Ramp SB" },
-  { offset: 25, name: "Vert Bot" },
-  { offset: 26, name: "Vert Mid" },
-  { offset: 27, name: "Vert Top" },
+  { offset: 0,  name: "Block"     },
+  { offset: 15, name: "H Left"    },
+  { offset: 16, name: "H Mid"     },
+  { offset: 19, name: "H Right"   },
 ];
 
 const FUNCTIONAL_TILES = [
@@ -39,9 +31,9 @@ const TILESET_IMAGE   = "/assets/tiles.png";
 const TILESET_COLUMNS = 18;
 const TILE_SIZE       = 128;   
 const TILE_STEP       = 129;   
-const TILE_MARGIN     = 1;     
+const TILE_MARGIN     = 0;     
 // Full rendered size of the spritesheet (used for background-size).
-const SHEET_W = TILESET_COLUMNS * TILE_STEP + TILE_MARGIN; // 2323
+const SHEET_W = TILESET_COLUMNS * TILE_STEP; // 2322
 const SHEET_H = SHEET_W;
 
 export default {
@@ -77,7 +69,7 @@ export default {
       this.$emit("selected-gid", gid);
     },
     getTileBackgroundStyle(gid) {
-      if (gid === 0) return {}; // erase
+      if (!gid ||gid === 0) return {}; // erase
 
       const tileIndex = gid - 1; // gid is 1-indexed
       const col = tileIndex % TILESET_COLUMNS;

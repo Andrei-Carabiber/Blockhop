@@ -17,8 +17,8 @@ const TILESET_IMAGE   = "/assets/tiles.png";
 const TILESET_COLUMNS = 18;
 const TILE_SIZE       = 128;
 const TILE_STEP       = 129;  
-const TILE_MARGIN     = 1;
-const SHEET_W         = TILESET_COLUMNS * TILE_STEP + TILE_MARGIN; //2323
+const TILE_MARGIN     = 0;
+const SHEET_W         = TILESET_COLUMNS * TILE_STEP; //2323
 const SHEET_H         = SHEET_W;
 
 //Maps each object type string to its 0-based frame index in the new spritesheet.

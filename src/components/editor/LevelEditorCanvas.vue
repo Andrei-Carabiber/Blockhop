@@ -9,7 +9,7 @@ const TILESET_IMAGE   = "/assets/spritesheet-tiles-double.png";
 const TILESET_COLUMNS = 18;
 const TILE_SIZE       = 128;   
 const TILE_STEP       = 129;   //1px spacing between tiles
-const TILE_MARGIN     = 1;     //1px margin around the whole image
+const TILE_MARGIN     = 0;     
 function isValidTiles(grid) {
   if(!Array.isArray(grid) || grid.length !== HEIGHT) {
     return false;
