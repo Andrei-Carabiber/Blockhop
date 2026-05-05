@@ -17,8 +17,6 @@
  *   yellow = SAND
  */
 
-const BG = "assets/background/overworld";
-
 const SHARED_LAYER1 = "bg_sky_solid";      
 const SHARED_LAYER2 = "bg_clouds";        
 const SHARED_LAYER4 = "bg_sky_solid";      

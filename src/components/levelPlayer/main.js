@@ -97,10 +97,10 @@ const BG_PATHS = {
 
 const PLAYER_PATHS = {
   player_green:  { png: "assets/player/green/alienGreen.png",  json: "assets/player/green/alienGreen.json"  },
-  player_beige:  { png: "assets/player/beige/alienGreen.png",  json: "assets/player/beige/alienGreen.json"  },
-  player_blue:   { png: "assets/player/blue/alienGreen.png",   json: "assets/player/blue/alienGreen.json"   },
-  player_pink:   { png: "assets/player/pink/alienGreen.png",   json: "assets/player/pink/alienGreen.json"   },
-  player_yellow: { png: "assets/player/yellow/alienGreen.png", json: "assets/player/yellow/alienGreen.json" },
+  player_beige:  { png: "assets/player/beige/alienBeige.png",  json: "assets/player/beige/alienBeige.json"  },
+  player_blue:   { png: "assets/player/blue/alienBlue.png",   json: "assets/player/blue/alienBlue.json"   },
+  player_pink:   { png: "assets/player/pink/alienPink.png",   json: "assets/player/pink/alienPink.json"   },
+  player_yellow: { png: "assets/player/yellow/alienYellow.png", json: "assets/player/yellow/alienYellow.json" },
 };
 
 // All mutable boolean / numeric game-state flags live here so they can be
