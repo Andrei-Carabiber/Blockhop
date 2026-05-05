@@ -260,10 +260,17 @@ function create() {
       const tileset = tile.tileset;
       const tileData = tileset.tileData[tile.index - tileset.firstgid];
       const label = tileData?.type ?? "tile";
-      tile.physics.matterBody.body.label = label;
+      const body = tile.physics.matterBody.body;
+      body.label = label;
+      // Tiles with a non-convex `objectgroup` polygon (e.g. the Damage spike)
+      // become compound bodies; Matter reports collisions on the child parts,
+      // so the label has to be propagated to every part — not just the root —
+      // otherwise checks like `otherBody.label === "Damage"` always miss.
+      if (body.parts && body.parts.length > 1) {
+        for (const part of body.parts) part.label = label;
+      }
       if (label === "Semisolid") {
-        tile.physics.matterBody.body.collisionFilter.category =
-          CATEGORY_SEMISOLID;
+        body.collisionFilter.category = CATEGORY_SEMISOLID;
       }
     }
   });
