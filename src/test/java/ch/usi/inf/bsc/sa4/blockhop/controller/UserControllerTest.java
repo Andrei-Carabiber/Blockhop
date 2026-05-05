@@ -27,6 +27,7 @@ import org.springframework.test.web.servlet.MockMvc;
 @WebMvcTest(UserController.class)
 @DisplayName("User Controller")
 @Import({SecurityConfiguration.class, MockMvcDefaultsTestConfiguration.class})
+@SuppressWarnings("PMD.AtLeastOneConstructor")
 public class UserControllerTest {
 
     /// Mocked user service to handle business logic during controller tests.
@@ -57,11 +58,6 @@ public class UserControllerTest {
 
     /// OAuth2 attribute key for the user's email address.
     private static final String EMAIL = "email";
-
-    /// Explicit public constructor to satisfy PMD codestyle requirements.
-    public UserControllerTest() {
-        // This constructor is intentionally empty. Nothing special is needed here.
-    }
 
     /// Tests for the GET /me endpoint.
     @Nested

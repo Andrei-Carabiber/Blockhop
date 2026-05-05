@@ -10,11 +10,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 /// Configuration class providing default MockMvc settings for authenticated tests.
 /// This ensures CSRF tokens are included by default in test requests.
 @TestConfiguration(proxyBeanMethods = false)
+@SuppressWarnings("PMD.AtLeastOneConstructor")
 public class MockMvcDefaultsTestConfiguration {
-    /// Explicit default constructor to satisfy PMD codestyle requirements.
-    public MockMvcDefaultsTestConfiguration() {
-        // This constructor is intentionally empty. Nothing special is needed here.
-    }
 
     /// Configures MockMvc to apply CSRF to all requests by default.
     @Bean
