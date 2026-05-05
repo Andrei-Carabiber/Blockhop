@@ -55,8 +55,8 @@
         @change="$emit('update:theme', $event.target.value)"
       >
 
-      <option v-for="theme in THEMES" :key="theme" :value="theme">
-        {{ theme.charAt(0) + theme.slice(1).toLowerCase() }}
+      <option v-for="theme in THEMES" :key="theme" :value="theme.key">
+        {{ theme.key}}
       </option>
 
       </select>
@@ -73,6 +73,11 @@
 import { THEMES } from '../levelPlayer/mechanics/themes';
 
 export default {
+  data() {
+    return {
+      THEMES,
+    };
+  },
   props: {
     title: {
       type: String,
