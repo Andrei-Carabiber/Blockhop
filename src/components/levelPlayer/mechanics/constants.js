@@ -73,6 +73,9 @@ export const MAX_FALL_VY = 18;
 export const WALK_SPEED = 8;
 export const RUN_SPEED = 10;
 
+// The minimum speed for a character. If the speed is lower than this, then it should be 0!
+export const MIN_CHARACTER_SPEED = 0.25
+
 // Fraction of horizontal speed kept per frame when no direction key is held.
 // Values below 1 create a short skid before stopping (like Mario on ice).
 // 0.80 gives a snappy but perceptible deceleration.

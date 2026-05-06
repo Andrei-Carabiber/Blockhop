@@ -38,7 +38,7 @@ import {
     RUN_SPEED,
     H_DECEL, FALL_BUFFER, BOUNDS_THICKNESS, PLAYER_HITBOX_WIDTH_RATIO, PLAYER_HITBOX_HEIGHT_OFFSET,
     PLAYER_FEET_SENSOR_WIDTH_RATIO, PLAYER_FEET_SENSOR_HEIGHT, FOOT_SENSOR_Y_OFFSET, GROUND_CHECK_OFFSET,
-    DEFAULT_SPAWN_LOCATION, DOOR_ENTRY_TOLERANCE_RATIO, TILE_SIZE,
+    DEFAULT_SPAWN_LOCATION, DOOR_ENTRY_TOLERANCE_RATIO, TILE_SIZE, MIN_CHARACTER_SPEED,
 } from "./mechanics/constants.js";
 import {createBgRow} from "./mechanics/background.js";
 import {resetGame} from "./mechanics/playerDamage.js";
@@ -449,7 +449,7 @@ function update(time, delta) {
     // Query ground contact directly: check whether a point 4 px below the
     // player's feet overlaps any solid body.  This is frame-accurate and
     // immune to the event-ordering / sensor-sleep issues that plagued the
-    // old groundContacts counter approach.
+    // old groundContacts counter approach. Check if either the center or one of the edges touches the ground
     {
         const MatterLib = Phaser.Physics.Matter.Matter;
         const feetY = player.y + player.displayHeight / 2 + GROUND_CHECK_OFFSET;
@@ -457,7 +457,9 @@ function update(time, delta) {
             this.matter.world.localWorld,
         ).filter((b) => b !== player.body && b !== footSensor);
         state.isOnGround =
-            MatterLib.Query.point(allBodies, {x: player.x, y: feetY}).length > 0;
+            MatterLib.Query.point(allBodies, {x: player.x, y: feetY}).length > 0 ||
+            MatterLib.Query.point(allBodies, {x: player.body.bounds.min.x, y: feetY}).length > 0 ||
+            MatterLib.Query.point(allBodies, {x: player.body.bounds.max.x, y: feetY}).length > 0
     }
 
     // Pre-compute the set of solid bodies used for enemy/shell wall queries.
@@ -548,7 +550,13 @@ function update(time, delta) {
         // Decelerate instead of stopping instantly.
         // Multiplying by H_DECEL each frame bleeds speed off quickly but
         // gives a short, perceptible skid – like Mario on a normal surface.
-        player.setVelocityX(vx * H_DECEL);
+        let newVx = vx * H_DECEL;
+
+        if (Math.abs(newVx) < MIN_CHARACTER_SPEED) {
+            newVx = 0;
+        }
+
+        player.setVelocityX(newVx);
         player.anims.play("idle", true);
     }
 
