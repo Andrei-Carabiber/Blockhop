@@ -1,5 +1,9 @@
 package ch.usi.inf.bsc.sa4.blockhop.model;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
 import java.util.Objects;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
@@ -17,6 +21,9 @@ public class User {
 
     /// The display username of this user.
     private String username;
+
+    /// The list of level IDs marked as favorites by this user, ordered by recent.
+    private final List<String> favorites = new ArrayList<>();
 
     /// Constructs a new User.
     /// @spec.requires nothing
@@ -58,14 +65,48 @@ public class User {
         this.username = validateUsername(username);
     }
 
+    /// Returns an unmodifiable view of this user's favorite level IDs.
+    /// @spec.requires nothing
+    /// @spec.modifies nothing
+    /// @spec.effects returns an unmodifiable List of level IDs that this user has marked as favorite,
+    ///     ordered from most recently added to least recently added
+    /// @return an unmodifiable view of the favorites list
+    public List<String> getFavorites() {
+        return Collections.unmodifiableList(favorites);
+    }
+
+    /// Adds a level ID to this user's favorites.
+    /// @spec.requires levelId is not null
+    /// @spec.modifies this
+    /// @spec.effects if levelId is not already present in favorites, inserts it at the front of the list
+    ///     so that it appears as the most recent favorite; otherwise the list is left unchanged
+    /// @param levelId the identifier of the level to mark as favorite
+    public void addFavorite(final String levelId) {
+        if (!favorites.contains(levelId)) {
+            favorites.add(0, levelId);
+        }
+    }
+
+    /// Removes a level ID from this user's favorites.
+    /// @spec.requires levelId is not null
+    /// @spec.modifies this
+    /// @spec.effects if levelId is present in favorites, removes it from the list;
+    ///     otherwise the list is left unchanged
+    /// @param levelId the identifier of the level to remove from favorites
+    public void removeFavorite(final String levelId) {
+        favorites.remove(levelId);
+    }
+
     /// Returns a string representation of this user.
     /// @spec.requires nothing
     /// @spec.modifies nothing
     /// @spec.effects returns a String representation of the user
-    /// @return a string containing the SWITCH id and username
+    /// @return a string containing the SWITCH id and username and favorites
     @Override
     public String toString() {
-        return "User{" + "switchId='" + switchId + '\'' + ", username='" + username + '\'' + '}';
+        return "User{" + "switchId='" + switchId + '\''
+                + ", username='" + username +  '\''
+                + ", favorites=" + favorites + '}';
     }
 
     /// Compares this user with another object for equality.
