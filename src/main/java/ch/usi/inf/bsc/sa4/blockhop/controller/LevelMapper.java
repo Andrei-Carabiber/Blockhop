@@ -105,6 +105,7 @@ public class LevelMapper {
                 stats.players(),
                 stats.playersThatCompleted(),
                 stats.ratio(),
+                stats.totalAttemtps(),
                 level.getThumbnailUrl(),
                 level.getTheme());
     }

@@ -179,7 +179,7 @@ public class LevelService {
     ///
     ///
     /// @return list of published levels, sorted by number of attempts
-    public List<Level> getFilteredLevels(final LevelSearchCriteriaDTO searchCriteria){
+    public List<Level> searchLevels(final LevelSearchCriteriaDTO searchCriteria){
         final List<Level> publishedLevels = getPublishedLevels(LevelSortType.ATTEMPTS, LevelOrderType.DESC);
 
 
@@ -331,13 +331,14 @@ public class LevelService {
 
         final Integer players = attemptRepository.countDistinctPlayersByLevelInPeriod(level.getId(), startOfTime, endOfTime);
         final Integer playersThatCompleted = attemptRepository.countDistinctPlayersCompletedByLevelInPeriod(level.getId(), startOfTime, endOfTime);
+
         final int playersCount = players != null ? players : 0;
         final int completedCount = playersThatCompleted != null ? playersThatCompleted : 0;
 
-        return playersCount == 0 ? new LevelStats(0, 0, 0) : new LevelStats(playersCount, completedCount, (double) completedCount / playersCount);
+        return playersCount == 0 ? new LevelStats(0, 0, 0, 0) : new LevelStats(playersCount, completedCount, (double) completedCount / playersCount, players);
     }
 
-    public record LevelStats(int players, int playersThatCompleted, double ratio) {
+    public record LevelStats(int players, int playersThatCompleted, double ratio, int totalAttemtps) {
     }
 
     /// Publishes a level if all publishability conditions are satisfied.

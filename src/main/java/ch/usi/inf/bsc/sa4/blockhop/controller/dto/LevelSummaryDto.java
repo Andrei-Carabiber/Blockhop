@@ -9,6 +9,7 @@ public record LevelSummaryDto(
     int playersPlayed,
     int playersCompleted,
     double clearRate,
+    int totalAttempts,
     String thumbnailUrl,
     String theme
 ) {}

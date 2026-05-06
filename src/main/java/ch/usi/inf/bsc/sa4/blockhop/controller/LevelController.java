@@ -290,7 +290,7 @@ public class LevelController {
         final List<LevelTheme> themes = LevelTheme.fromCommaSeparated(themesEncoded);
 
         final LevelSearchCriteriaDTO searchCriteriaDTO = new LevelSearchCriteriaDTO(minClearRate, maxClearRate, minAttempts, maxAttempts, themes, query, maxResults);
-        final List<LevelSummaryDto> filteredLevels = levelService.getFilteredLevels(searchCriteriaDTO).stream()
+        final List<LevelSummaryDto> filteredLevels = levelService.searchLevels(searchCriteriaDTO).stream()
                 .map(levelMapper::toSummary)
                 .collect(Collectors.toList());
         return ResponseEntity.ok(filteredLevels);
