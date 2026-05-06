@@ -81,6 +81,10 @@ export const MIN_CHARACTER_SPEED = 0.25
 // 0.80 gives a snappy but perceptible deceleration.
 export const H_DECEL = 0.8;
 
+
+//Number of frames in which you can jump while in air (not touching any ground)
+export const COYOTE_FRAMES = 10;
+
 // ── PLAYER HITBOX & SENSORS ───────────────────────────────────────────────
 //
 // Tolerances that dictate how forgiving the collision detection feels.

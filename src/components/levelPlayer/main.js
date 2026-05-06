@@ -38,7 +38,7 @@ import {
     RUN_SPEED,
     H_DECEL, FALL_BUFFER, BOUNDS_THICKNESS, PLAYER_HITBOX_WIDTH_RATIO, PLAYER_HITBOX_HEIGHT_OFFSET,
     PLAYER_FEET_SENSOR_WIDTH_RATIO, PLAYER_FEET_SENSOR_HEIGHT, FOOT_SENSOR_Y_OFFSET, GROUND_CHECK_OFFSET,
-    DEFAULT_SPAWN_LOCATION, DOOR_ENTRY_TOLERANCE_RATIO, TILE_SIZE, MIN_CHARACTER_SPEED,
+    DEFAULT_SPAWN_LOCATION, DOOR_ENTRY_TOLERANCE_RATIO, TILE_SIZE, MIN_CHARACTER_SPEED, COYOTE_FRAMES,
 } from "./mechanics/constants.js";
 import {createBgRow} from "./mechanics/background.js";
 import {resetGame} from "./mechanics/playerDamage.js";
@@ -166,6 +166,7 @@ function create() {
     state.doorOpen = false;
     state.knockbackFrames = 0;
     state.jumpHoldFrames = 0;
+    state.coyoteFrames = 0;
     state.jumpKeyWasDown = false;
     state.deathEventFired = false;
     completeLevel = null;
@@ -560,16 +561,28 @@ function update(time, delta) {
         player.anims.play("idle", true);
     }
 
+    // ── Coyote Time ────────────
+    if (state.isOnGround) {
+        // While touching ground, keep the grace period refreshed
+        state.coyoteFrames = COYOTE_FRAMES;
+    } else {
+        // While in the air, count down to zero
+        state.coyoteFrames = Math.max(0, state.coyoteFrames - 1);
+    }
+
     // ── Variable-height jump ──────────────────────────────────────────────
     // Detect a *fresh* key press (edge trigger, not a sustained hold).
     // This prevents the player from holding jump across a landing to bounce.
     var jumpJustPressed = cursors.up.isDown && !state.jumpKeyWasDown;
     state.jumpKeyWasDown = cursors.up.isDown;
 
-    if (jumpJustPressed && state.isOnGround) {
+    const canJump = state.isOnGround || state.coyoteFrames > 0;
+
+    if (jumpJustPressed && canJump) {
         // Initial impulse: sets upward velocity immediately on key press.
         player.setVelocityY(JUMP_VY);
         state.jumpHoldFrames = 0; // reset the hold counter for this new jump
+        state.coyoteFrames = 0;
     } else if (
         cursors.up.isDown &&
         vy < 0 &&
