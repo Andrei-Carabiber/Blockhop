@@ -1,5 +1,6 @@
 package ch.usi.inf.bsc.sa4.blockhop.service;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.CreateLevelDto;
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelSearchCriteriaDTO;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.UpdateLevelPropertiesDto;
 
 import ch.usi.inf.bsc.sa4.blockhop.model.Level;
@@ -181,13 +182,11 @@ public class LevelService {
         return mutableLevels;
     }
 
-    public List<Level> getFilteredLevels(final double minClearRate,
-                                         final double maxClearRate,
-                                         final int minAttempts,
-                                         final int maxAttempts,
-                                         final String theme,
-                                         final String query,
-                                         final int maxResults){
+    /// Get all published levels filtered by the criteria
+    ///
+    ///
+    /// @return list of published levels, sorted by number of attempts
+    public List<Level> getFilteredLevels(final LevelSearchCriteriaDTO searchCriteria){
         final List<Level> publishedLevels = getPublishedLevels(LevelSortType.ATTEMPTS, LevelOrderType.DESC);
 
 

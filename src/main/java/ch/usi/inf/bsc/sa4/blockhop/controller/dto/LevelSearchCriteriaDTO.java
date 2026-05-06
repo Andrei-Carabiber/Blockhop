@@ -2,6 +2,8 @@ package ch.usi.inf.bsc.sa4.blockhop.controller.dto;
 
 import ch.usi.inf.bsc.sa4.blockhop.model.LevelTheme;
 
+import java.util.List;
+
 /// Data Transfer Object containing the data needed to play a level.
 ///
 /// @param minClearRate   the minimum of the ratio of completions to attempts
@@ -17,12 +19,25 @@ import ch.usi.inf.bsc.sa4.blockhop.model.LevelTheme;
 /// @spec.effects  provides level search criteria data for API
 ///                /levels/search and /levels/search/random endpoints
 public record LevelSearchCriteriaDTO(
-        int minClearRate,
-        int maxClearRate,
+        double minClearRate,
+        double maxClearRate,
         int minAttempts,
         int maxAttempts,
-        LevelTheme theme,
+        List<LevelTheme> theme,
         String q,
         int maxResult
 ) {
+
+    public LevelSearchCriteriaDTO {
+        if (minClearRate < 0 || maxClearRate > 1)
+            throw new IllegalArgumentException("Clear rate must be between 0 and 1");
+        if (minClearRate > maxClearRate)
+            throw new IllegalArgumentException("minClearRate must be <= maxClearRate");
+        if (minAttempts < 0)
+            throw new IllegalArgumentException("minAttempts must be non-negative");
+        if (minAttempts > maxAttempts)
+            throw new IllegalArgumentException("minAttempts must be <= maxAttempts");
+        if (maxResult <= 0)
+            throw new IllegalArgumentException("maxResult must be positive");
+    }
 }
