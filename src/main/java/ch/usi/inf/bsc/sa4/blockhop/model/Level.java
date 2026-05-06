@@ -20,7 +20,7 @@ public final class Level {
     @Id
     @MongoId(FieldType.STRING)
 
-    private String id;
+    private @Nullable String id;
     /// The switch ID of the creator of the level.
     private final String creatorSwitchId;
     /// The title of the level.
@@ -57,6 +57,7 @@ public final class Level {
     /// @spec.effects returns the level id
     /// @return the level id
     ///
+    @SuppressWarnings("NullAway")
     public String getId() {
         return id;
     }
@@ -101,7 +102,6 @@ public final class Level {
         this.thumbnailUrl = "";
         this.thumbnailPublicId = "";
         this.published = false;
-        this.id= "";
         this.needsRecompletionBeforePublish = true;
         this.theme = LevelTheme.GROUND.name();
     }

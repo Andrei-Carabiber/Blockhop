@@ -83,6 +83,7 @@ class LevelTest { /* default */
                 () -> Assertions.assertFalse(level.isPublished()),
                 () -> Assertions.assertEquals(creatorSwitchId, level.getCreatorSwitchId()),
                 () -> Assertions.assertEquals(description, level.getDescription()),
+                () -> Assertions.assertNull(level.getId()),
                 () -> Assertions.assertEquals("", level.getThumbnailUrl())
             );
         }
