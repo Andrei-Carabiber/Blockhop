@@ -123,4 +123,60 @@ public class UserService {
         return userOptional.map(user -> new AuthenticatedUserDto(switchId, user.getUsername()));
 
     }
+
+    /// Adds a level to the favorites of the given user.
+    ///
+    /// @spec.requires switchId and levelId must not be null
+    /// @spec.modifies the user document in the database
+    /// @spec.effects adds levelId to the user's favorites list at the front
+    ///               (most-recent-first); idempotent if already present
+    /// @param switchId the SWITCH authentication ID of the user
+    /// @param levelId  the ID of the level to add to favorites
+    /// @throws java.util.NoSuchElementException if the user does not exist
+    /// @throws java.util.NoSuchElementException if the level does not exist
+    public void addFavorite(final String switchId, final String levelId) {
+        if (!levelRepository.existsById(levelId)) {
+            throw new java.util.NoSuchElementException("Level not found: " + levelId);
+        }
+        final User user = userRepository.findById(switchId)
+                .orElseThrow(() -> new java.util.NoSuchElementException("User not found: " + switchId));
+        user.addFavorite(levelId);
+        userRepository.save(user);
+    }
+
+    /// Removes a level from the favorites of the given user.
+    ///
+    /// @spec.requires switchId and levelId must not be null
+    /// @spec.modifies the user document in the database
+    /// @spec.effects removes levelId from the user's favorites list;
+    ///               idempotent if not present
+    /// @param switchId the SWITCH authentication ID of the user
+    /// @param levelId  the ID of the level to remove from favorites
+    /// @throws java.util.NoSuchElementException if the user does not exist
+    public void removeFavorite(final String switchId, final String levelId) {
+        final User user = userRepository.findById(switchId)
+                .orElseThrow(() -> new java.util.NoSuchElementException("User not found: " + switchId));
+        user.removeFavorite(levelId);
+        userRepository.save(user);
+    }
+
+    /// Returns the list of levels favorited by the given user, most-recent first.
+    /// Levels that have been deleted are silently skipped.
+    ///
+    /// @spec.requires switchId must not be null
+    /// @spec.modifies nothing
+    /// @spec.effects returns the favorite levels of the user, most-recent first;
+    ///               returns an empty list if the user has no favorites or
+    ///               does not exist
+    /// @param switchId the SWITCH authentication ID of the user
+    /// @return the list of favorite Level entities, most-recent first
+    public List<Level> listFavorites(final String switchId) {
+        return userRepository.findById(switchId)
+                .map(user -> user.getFavorites().stream()
+                        .map(levelRepository::findById)
+                        .filter(Optional::isPresent)
+                        .map(Optional::get)
+                        .collect(Collectors.toList()))
+                .orElseGet(List::of);
+    }
 }
