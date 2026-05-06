@@ -27,8 +27,9 @@ public enum LevelTheme {
     /// @throws IllegalArgumentException if a theme in the string is not a valid theme
     public static List<LevelTheme> fromCommaSeparated(final String value) {
 
-        if (value == null || value.isBlank()) return List.of(values());
-        return Arrays.stream(value.split(","))
+        return value == null || value.isBlank()
+                ?  List.of(values())
+                : Arrays.stream(value.split(","))
                 .map(String::trim)
                 .filter(s -> !s.isEmpty())
                 .map(LevelTheme::valueOf)

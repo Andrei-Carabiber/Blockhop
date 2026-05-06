@@ -29,15 +29,20 @@ public record LevelSearchCriteriaDTO(
 ) {
 
     public LevelSearchCriteriaDTO {
-        if (minClearRate < 0 || maxClearRate > 1)
+        if (minClearRate < 0 || maxClearRate > 1){
             throw new IllegalArgumentException("Clear rate must be between 0 and 1");
-        if (minClearRate > maxClearRate)
+        }
+        if (minClearRate > maxClearRate) {
             throw new IllegalArgumentException("minClearRate must be <= maxClearRate");
-        if (minAttempts < 0)
+        }
+        if (minAttempts < 0) {
             throw new IllegalArgumentException("minAttempts must be non-negative");
-        if (minAttempts > maxAttempts)
+        }
+        if (minAttempts > maxAttempts) {
             throw new IllegalArgumentException("minAttempts must be <= maxAttempts");
-        if (maxResult <= 0)
+        }
+        if (maxResult <= 0) {
             throw new IllegalArgumentException("maxResult must be positive");
+        }
     }
 }
