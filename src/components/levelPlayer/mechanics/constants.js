@@ -28,7 +28,7 @@ export const FALL_BUFFER = 200;
 export const BOUNDS_THICKNESS = 64;
 
 // Default start position if no Start_Flag is found on the map
-export const DEFAULT_SPAWN_LOCATION = { x: 200, y: 200 };
+export const DEFAULT_SPAWN_LOCATION = {x: 200, y: 200};
 
 // How precisely centered the player must be to enter a door (ratio of tile width)
 export const DOOR_ENTRY_TOLERANCE_RATIO = 0.5;
@@ -141,6 +141,24 @@ export const COIN_DISPLAY_SCALE = 0.6;
 
 // How high a coin pops up when collected out of a box (multiplier of TILE_SIZE)
 export const COIN_POP_HEIGHT_MULTIPLIER = 1.5;
+
+
+// Vertical distance (px) below the top of a semisolid platform
+// below which it behaves as a sensor (pass-through).
+export const SEMISOLID_LANDING_TOLERANCE = 20;
+
+// The y velocity threshold used to trigger pass-through behavior.
+export const SEMISOLID_VELOCITY_THRESHOLD = -0.01;
+
+// The downward velocity (falling speed) at which the engine starts
+// applying extra tolerance to prevent "tunneling" (falling through
+// a floor due to high speed/low frame rate).
+export const FAST_FALL_THRESHOLD = 10;
+
+// Multiplier applied to the landing tolerance during high-speed falls.
+// This increases the "catch" area to ensure the physics engine has
+// enough frames to resolve the collision before the player passes through.
+export const FAST_FALL_TOLERANCE_MULTIPLIER = 2;
 
 // ── PLAYER DAMAGE & KNOCKBACK ─────────────────────────────────────────────
 

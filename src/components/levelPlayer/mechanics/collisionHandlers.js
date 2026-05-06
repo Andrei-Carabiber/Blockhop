@@ -18,14 +18,60 @@ import {EventBus} from "../EventBus";
 import {burstEffect} from "./effects.js";
 import {hitDamage} from "./playerDamage.js";
 import {
+    CATEGORY_SEMISOLID,
     COIN_DISPLAY_SCALE,
     COIN_POP_HEIGHT_MULTIPLIER,
-    CRUSH_TOLERANCE_X, CRUSH_TOLERANCE_Y, HORIZONTAL_CONTACT_THRESHOLD,
+    CRUSH_TOLERANCE_X, CRUSH_TOLERANCE_Y,
+    HORIZONTAL_CONTACT_THRESHOLD,
     JUMP_VY,
     SHELL_SCALE,
     SNAIL_RESPAWN_DELAY_MS, STOMP_BOUNCE_MULTIPLIER,
     TILE_SIZE
 } from "./constants.js";
+import Phaser from "phaser";
+import {semisolidShouldBeSensor} from "@/components/levelPlayer/mechanics/semisolidLogic.js";
+
+// Handles the pass-through logic for semisolid platforms.
+// Replaces the old velocity-based mask toggling to prevent flickering.
+export function setupSemisolidCollisionHandler(scene, player) {
+    const processPair = (pair) => {
+        const {bodyA, bodyB} = pair;
+        const isPlayerA = bodyA === player.body;
+        const isPlayerB = bodyB === player.body;
+
+        if (!isPlayerA && !isPlayerB) return;
+
+        const otherBody = isPlayerA ? bodyB : bodyA;
+
+        if (otherBody.collisionFilter.category === CATEGORY_SEMISOLID) {
+            const playerBottom = player.body.bounds.max.y;
+            const platformTop = otherBody.bounds.min.y;
+            const playerSpeed = player.body.velocity.y;
+            pair.isSensor = semisolidShouldBeSensor(
+                playerBottom,
+                platformTop,
+                playerSpeed
+            );
+
+            console.log(playerBottom, platformTop, pair.isSensor)
+        }
+    };
+
+    const handler = (event) => {
+        if (!player?.body) return;
+        event.pairs.forEach(processPair);
+    };
+
+    scene.matter.world.on("collisionstart", handler);
+    scene.matter.world.on("collisionactive", handler);
+
+    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+        if (scene?.matter?.world) {
+            scene.matter.world.off("collisionstart", handler);
+            scene.matter.world.off("collisionactive", handler);
+        }
+    });
+}
 
 /**
  * Register all Matter collision listeners on the scene.

@@ -44,7 +44,7 @@ import {createBgRow} from "./mechanics/background.js";
 import {resetGame} from "./mechanics/playerDamage.js";
 import {updateEnemies, updateShells} from "./mechanics/enemyMovement.js";
 import {createObjectHandlers} from "./mechanics/objectHandlers.js";
-import {setupCollisionHandlers} from "./mechanics/collisionHandlers.js";
+import {setupCollisionHandlers, setupSemisolidCollisionHandler} from "./mechanics/collisionHandlers.js";
 
 var config = {
     type: Phaser.AUTO,
@@ -388,13 +388,10 @@ function create() {
             footSensor.collisionFilter.mask = 0;
             return;
         }
-        // When the player is moving upward, exclude semisolid category so the
-        // body (and foot sensor) pass straight through.  When falling or standing,
-        // include it so the platform acts as solid ground from the top.
-        const mask =
-            player.body.velocity.y < 0
-                ? CATEGORY_DEFAULT
-                : CATEGORY_DEFAULT | CATEGORY_SEMISOLID;
+        // The semisolid platform behaves either as normal ground or as a pass-through platform.
+        // This gets decided by SemisolidCollisionHandler
+        const mask = CATEGORY_DEFAULT | CATEGORY_SEMISOLID;
+
         // Always collide with enemies (damage + stomp); foot sensor excludes
         // them so enemies don't register as ground.
         player.body.collisionFilter.mask =
@@ -413,6 +410,9 @@ function create() {
         groundTileset,
         transformShellToSnail,
     });
+
+    //Decides semiplatofrm behavior
+    setupSemisolidCollisionHandler(this, player);
 
     // player walk animation
     this.anims.create({
