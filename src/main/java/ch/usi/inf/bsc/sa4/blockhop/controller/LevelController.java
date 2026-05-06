@@ -9,6 +9,7 @@ import ch.usi.inf.bsc.sa4.blockhop.model.Level;
 import ch.usi.inf.bsc.sa4.blockhop.model.LevelOrderType;
 import ch.usi.inf.bsc.sa4.blockhop.model.LevelSortType;
 
+import ch.usi.inf.bsc.sa4.blockhop.model.LevelTheme;
 import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -20,15 +21,7 @@ import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelPlayDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelSummaryDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.UpdateLevelPropertiesDto;
 import ch.usi.inf.bsc.sa4.blockhop.service.LevelService;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 /// REST Controller for managing game levels.
@@ -270,5 +263,44 @@ public class LevelController {
         final String userId = authentication.getPrincipal().getName();
         final Level level = levelService.getLevelForPlay(levelId, userId);
         return ResponseEntity.ok(levelMapper.toPlay(level));
+    }
+
+
+
+    /// Returns the summary data for levels meeting the search criteria
+    /// Each level returned is published and if no criteria are specified
+    /// it just returns the published levels
+    ///
+    /// @param levelId        the unique ID of the level to retrieve for play
+    /// @param authentication the OAuth2 authentication token of the requesting user
+    /// @return ResponseEntity with:
+    /// - 200 OK and a LevelPlayDto containing the world
+    ///         layer, object layer, and clear condition
+    /// - 403 Forbidden if the level is not published and the user is not its creator
+    /// - 404 Not Found if the level does not exist
+    @GetMapping("/search")
+    public ResponseEntity<List<LevelSummaryDto>> getSearchedLevels(
+            @RequestParam(defaultValue = "0") final double minClearRate,
+            @RequestParam(defaultValue = "1") final double maxClearRate,
+            @RequestParam(defaultValue = "0") final int minAttempts,
+            @RequestParam(required = false) final int maxAttempts,
+            @RequestParam(defaultValue = "GROUND,DIRT,SNOW,STONE,CASTLE,SAND") final String theme,
+            @RequestParam(defaultValue = " ") final String query,
+            @RequestParam(defaultValue = "200") final int maxResults,
+            final OAuth2AuthenticationToken authentication
+    ){
+
+        final List<LevelSummaryDto> filteredLevels = levelService.getFilteredLevels(
+                        minClearRate,
+                        maxClearRate,
+                        minAttempts,
+                        maxAttempts,
+                        theme,
+                        query,
+                        maxResults
+                ).stream()
+                .map(levelMapper::toSummary)
+                .collect(Collectors.toList());
+        return ResponseEntity.ok(filteredLevels);
     }
 }

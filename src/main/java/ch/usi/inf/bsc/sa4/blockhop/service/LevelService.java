@@ -181,6 +181,19 @@ public class LevelService {
         return mutableLevels;
     }
 
+    public List<Level> getFilteredLevels(final double minClearRate,
+                                         final double maxClearRate,
+                                         final int minAttempts,
+                                         final int maxAttempts,
+                                         final String theme,
+                                         final String query,
+                                         final int maxResults){
+        final List<Level> publishedLevels = getPublishedLevels(LevelSortType.ATTEMPTS, LevelOrderType.DESC);
+
+
+        return publishedLevels;
+    }
+
     /// Get the full details of a specific level by its ID.
     ///
     /// @param id the ID of the level
