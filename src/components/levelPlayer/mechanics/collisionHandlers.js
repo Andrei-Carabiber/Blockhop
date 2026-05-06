@@ -52,8 +52,6 @@ export function setupSemisolidCollisionHandler(scene, player) {
                 platformTop,
                 playerSpeed
             );
-
-            console.log(playerBottom, platformTop, pair.isSensor)
         }
     };
 
