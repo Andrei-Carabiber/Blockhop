@@ -33,5 +33,6 @@ public record LevelDetailsDto(
     double clearRate,
     ClearConditionDto clearCondition,
     String thumbnailURL,
-    String theme
+    String theme,
+    boolean isFavorited
 ) {}

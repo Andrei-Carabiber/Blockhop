@@ -1,7 +1,5 @@
 package ch.usi.inf.bsc.sa4.blockhop.controller;
 
-
-
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.ClearConditionDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelDetailsDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelPlayDto;
@@ -15,6 +13,7 @@ import ch.usi.inf.bsc.sa4.blockhop.service.LevelService;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
+import java.util.Optional;
 
 /// Mapper responsible for converting Level entities and related models into DTOs.
 /// Centralizes all transformation logic to reduce coupling in LevelController.
@@ -24,7 +23,7 @@ public class LevelMapper {
     /// Service for retrieving level statistics.
     private final LevelService levelService;
 
-    /// Repository for resolving creator display names.
+    /// Repository for resolving creator display names and favorites.
     private final UserRepository userRepository;
 
     /// Constructs a new LevelMapper with required dependencies.
@@ -66,14 +65,37 @@ public class LevelMapper {
                 clearCondition.getValue());
     }
 
-    /// Converts a Level entity into a detailed DTO including statistics.
+    /// Computes whether the given level is among the favorites of the current user.
+    /// Returns false if no current user is provided or if the user is not found.
+    ///
+    /// @param level          the level to check
+    /// @param currentUserId  the SWITCH id of the current user, if any
+    /// @return true if the level is in the user's favorites, false otherwise
+    private boolean isFavoritedBy(final Level level, final Optional<String> currentUserId) {
+        return currentUserId
+                .flatMap(userRepository::findById)
+                .map(user -> user.getFavorites().contains(level.getId()))
+                .orElse(false);
+    }
+
+    /// Converts a Level entity into a detailed DTO. No current user is associated,
+    /// so isFavorited defaults to false.
     ///
     /// @param level the level entity to process
     /// @return a LevelDetailsDto containing all level data and statistics
-    /// @throws IllegalArgumentException if the level is null
     public LevelDetailsDto toDetails(final Level level) {
+        return toDetails(level, Optional.empty());
+    }
+
+    /// Converts a Level entity into a detailed DTO including per-user fields.
+    ///
+    /// @param level          the level entity to process
+    /// @param currentUserId  the SWITCH id of the current user, if any
+    /// @return a LevelDetailsDto containing all level data, statistics and per-user fields
+    public LevelDetailsDto toDetails(final Level level, final Optional<String> currentUserId) {
         final LevelService.LevelStats stats = levelService.getLevelStats(level);
         final ClearConditionDto clearConditionDto = toClearConditionDto(level.getClearCondition());
+        final boolean isFavorited = isFavoritedBy(level, currentUserId);
 
         return new LevelDetailsDto(
                 level.getId(),
@@ -87,15 +109,28 @@ public class LevelMapper {
                 stats.ratio(),
                 clearConditionDto,
                 level.getThumbnailUrl(),
-                level.getTheme());
+                level.getTheme(),
+                isFavorited);
     }
 
-    /// Converts a Level entity into a summary DTO including statistics.
+    /// Converts a Level entity into a summary DTO. No current user is associated,
+    /// so isFavorited defaults to false.
     ///
     /// @param level the level entity to process
     /// @return a LevelSummaryDto containing summary data and statistics
     public LevelSummaryDto toSummary(final Level level) {
+        return toSummary(level, Optional.empty());
+    }
+
+    /// Converts a Level entity into a summary DTO including per-user fields.
+    ///
+    /// @param level          the level entity to process
+    /// @param currentUserId  the SWITCH id of the current user, if any
+    /// @return a LevelSummaryDto containing summary data, statistics and per-user fields
+    public LevelSummaryDto toSummary(final Level level, final Optional<String> currentUserId) {
         final LevelService.LevelStats stats = levelService.getLevelStats(level);
+        final boolean isFavorited = isFavoritedBy(level, currentUserId);
+
         return new LevelSummaryDto(
                 level.getId(),
                 level.getTitle(),
@@ -106,7 +141,8 @@ public class LevelMapper {
                 stats.playersThatCompleted(),
                 stats.ratio(),
                 level.getThumbnailUrl(),
-                level.getTheme());
+                level.getTheme(),
+                isFavorited);
     }
 
     /// Converts a Level entity into a play DTO containing world and object layers.
