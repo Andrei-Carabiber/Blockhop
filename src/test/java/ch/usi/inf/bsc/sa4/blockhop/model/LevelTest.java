@@ -150,7 +150,15 @@ class LevelTest { /* default */
             Assertions.assertNotSame(clearCondition, level.getClearCondition());
         }
 
+        @Test
+        @DisplayName("getCheckpoints returns a copy")
+        void testGetCheckpointsReturnsCopy() {
+            final List<CheckpointPosition> checkpoints = new ArrayList<>();
+            final Level level = new Level("Title", "Creator", "Desc", new WorldLayer(), new ObjectLayer(), new ClearCondition(), checkpoints);
+            Assertions.assertNotSame(checkpoints, level.getCheckpoints());
+        }
     }
+
     ///
     /// Tests for the setter methods.
     ///
@@ -243,6 +251,32 @@ class LevelTest { /* default */
                     () -> Assertions.assertEquals(SAND, level.getTheme()),
                     () -> Assertions.assertTrue(level.needsRecompletionBeforePublish())
             );
+        }
+
+        @Test
+        @DisplayName("for checkpoints works as expected")
+        void checkpointsSetter() {
+            final List<CheckpointPosition> checkpoints = new ArrayList<>();
+            level.setCheckpoints(checkpoints);
+            Assertions.assertEquals(checkpoints, level.getCheckpoints());
+        }
+
+        @Test
+        @DisplayName("for checkpoints should throw an IllegalArgumentException if there are more than 3 checkpoints")
+        void tooManyCheckpoints() {
+            final List<CheckpointPosition> checkpoints = new ArrayList<>();
+            for (int i = 0; i < 4; i++) {
+                checkpoints.add(new CheckpointPosition(0, 0));
+            }
+            Assertions.assertThrows(IllegalArgumentException.class, () -> level.setCheckpoints(checkpoints));
+        }
+
+        @Test
+        @DisplayName("for checkpoints should throw an IllegalStateException if there is a ClearCondition")
+        void checkpointsWithClearCondition() {
+            level.setClearCondition(new ClearCondition(ClearConditionType.KILL_ENEMIES, 1));
+            final List<CheckpointPosition> checkpoints = new ArrayList<>();
+            Assertions.assertThrows(IllegalStateException.class, () -> level.setCheckpoints(checkpoints));
         }
     }
 
