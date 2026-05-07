@@ -8,6 +8,7 @@ import ch.usi.inf.bsc.sa4.blockhop.model.LevelOrderType;
 import ch.usi.inf.bsc.sa4.blockhop.model.LevelSortType;
 import ch.usi.inf.bsc.sa4.blockhop.model.WorldLayer;
 import ch.usi.inf.bsc.sa4.blockhop.model.ObjectLayer;
+import ch.usi.inf.bsc.sa4.blockhop.model.CheckpointPosition;
 import ch.usi.inf.bsc.sa4.blockhop.model.ClearCondition;
 import ch.usi.inf.bsc.sa4.blockhop.model.ClearConditionType;
 import ch.usi.inf.bsc.sa4.blockhop.repository.AttemptRepository;
@@ -109,7 +110,7 @@ class LevelServiceTest {
     // Mock Database
     @BeforeEach
     void setUp() {
-        sampleLevel = new Level(LEVEL, USER_ID, TITLE, new WorldLayer(), new ObjectLayer(), new ClearCondition());
+        sampleLevel = new Level(LEVEL, USER_ID, TITLE, new WorldLayer(), new ObjectLayer(), new ClearCondition(), new ArrayList<>());
     }
 
     ///
@@ -134,8 +135,8 @@ class LevelServiceTest {
         @Test
         @DisplayName("it should reverse levels when ascending order requested")
         void itShouldReverseForAscendingOrder() {
-            final Level first = new Level("A", "U1", "", new WorldLayer(), new ObjectLayer(), new ClearCondition());
-            final Level second = new Level("B", "U1", "", new WorldLayer(), new ObjectLayer(), new ClearCondition());
+            final Level first = new Level("A", "U1", "", new WorldLayer(), new ObjectLayer(), new ClearCondition(), new ArrayList<>());
+            final Level second = new Level("B", "U1", "", new WorldLayer(), new ObjectLayer(), new ClearCondition(), new ArrayList<>());
 
             Mockito.when(levelRepository.getLevelsSortedByAttempts())
                     .thenReturn(List.of(first, second));
@@ -149,9 +150,9 @@ class LevelServiceTest {
         @DisplayName("it should return all published levels sorted by player count")
         void itShouldReturnSortedPublishedLevels() {
             final Level lowStatLevel = new Level("Low", "U1", "D", new WorldLayer(), new ObjectLayer(),
-                    new ClearCondition());
+                    new ClearCondition(), new ArrayList<>());
             final Level highStatLevel = new Level("High", "U1", "D", new WorldLayer(), new ObjectLayer(),
-                    new ClearCondition());
+                    new ClearCondition(), new ArrayList<>());
 
             // Mock IDs
             ReflectionTestUtils.setField(lowStatLevel, "id", "1");
@@ -195,7 +196,7 @@ class LevelServiceTest {
             final WorldLayer worldLayer = new WorldLayer();
             final ObjectLayer objectLayer = new ObjectLayer();
             final ClearCondition clearCondition = new ClearCondition();
-            final Level levelToSave = new Level(TITLE, USER_ID, DESCRIPTION, worldLayer, objectLayer, clearCondition);
+            final Level levelToSave = new Level(TITLE, USER_ID, DESCRIPTION, worldLayer, objectLayer, clearCondition, new ArrayList<>());
 
             Mockito.when(levelRepository.save(ArgumentMatchers.any(Level.class))).thenReturn(levelToSave);
 
@@ -212,7 +213,7 @@ class LevelServiceTest {
             final WorldLayer worldLayer = new WorldLayer();
             final ObjectLayer objectLayer = new ObjectLayer();
             final Level levelToSave = new Level(TITLE, USER_ID, DESCRIPTION, worldLayer, objectLayer,
-                    new ClearCondition(ClearConditionType.KILL_ENEMIES, 1));
+                    new ClearCondition(ClearConditionType.KILL_ENEMIES, 1), new ArrayList<>());
             Mockito.when(levelRepository.save(ArgumentMatchers.any(Level.class))).thenReturn(levelToSave);
 
             final Level created = levelService.createLevel(USER_ID, worldLayer, objectLayer,
@@ -240,7 +241,7 @@ class LevelServiceTest {
                     new CreateLevelDto(USER_ID, TITLE, DESCRIPTION, new ClearConditionDto(KILL_ENEMIES, 1), null));
             Mockito.verify(levelRepository).save(ArgumentMatchers.any(Level.class));
             Assertions.assertEquals(new Level(TITLE, USER_ID, DESCRIPTION, new WorldLayer(), new ObjectLayer(),
-                    new ClearCondition(ClearConditionType.KILL_ENEMIES, 1)), level);
+                    new ClearCondition(ClearConditionType.KILL_ENEMIES, 1), new ArrayList<>()), level);
         }
 
         @Test
@@ -480,7 +481,7 @@ class LevelServiceTest {
         @DisplayName("it should return all levels created by the user")
         void itShouldReturnAllLevelsCreatedByUser() {
             final Level secondLevel = new Level(LEVEL_1, USER_ID, DESCRIPTION, new WorldLayer(), new ObjectLayer(),
-                    new ClearCondition());
+                    new ClearCondition(), new ArrayList<>());
 
             final List<Level> expected = List.of(sampleLevel, secondLevel);
 
@@ -504,7 +505,7 @@ class LevelServiceTest {
         @DisplayName("it should create a copy if the user is the owner")
         void itShouldCreateACopyIfUserIsOwner() {
             final Level original = new Level("Original", USER_ID, DESCRIPTION, new WorldLayer(), new ObjectLayer(),
-                    new ClearCondition());
+                    new ClearCondition(), new ArrayList<>());
 
             Mockito.when(levelRepository.save(ArgumentMatchers.any(Level.class)))
                     .thenAnswer(invocation -> invocation.getArgument(0));
@@ -544,7 +545,7 @@ class LevelServiceTest {
         @DisplayName("the copy should be a different object")
         void theCopyShouldBeADifferentObject() {
             final Level original = new Level("Original", USER_ID, DESCRIPTION, new WorldLayer(), new ObjectLayer(),
-                    new ClearCondition());
+                    new ClearCondition(), new ArrayList<>());
             Mockito.when(levelRepository.save(ArgumentMatchers.any(Level.class)))
                     .thenAnswer(invocation -> invocation.getArgument(0));
             final Level duplicate = levelService.duplicateOwnLevel(original, USER_ID);
@@ -633,7 +634,7 @@ class LevelServiceTest {
         @DisplayName("it should give the correct stats for the level")
         void itShouldGiveTheCorrectStatsForTheLevel() {
             final Level level = new Level(TITLE, USER_ID, DESCRIPTION, new WorldLayer(), new ObjectLayer(),
-                    new ClearCondition());
+                    new ClearCondition(), new ArrayList<>());
 
             ReflectionTestUtils.setField(level, "id", "1");
 

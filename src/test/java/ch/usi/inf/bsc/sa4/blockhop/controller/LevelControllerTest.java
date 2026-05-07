@@ -25,6 +25,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
 
@@ -109,7 +110,7 @@ class LevelControllerTest {
     }
 
     private Level createTestLevel(final String name) {
-        return new Level(name, USER1, "", new WorldLayer(), new ObjectLayer(), new ClearCondition());
+        return new Level(name, USER1, "", new WorldLayer(), new ObjectLayer(), new ClearCondition(), new ArrayList<>());
     }
 
     private UpdateLevelPropertiesDto createTestUpdateLevelPropertiesDto() {

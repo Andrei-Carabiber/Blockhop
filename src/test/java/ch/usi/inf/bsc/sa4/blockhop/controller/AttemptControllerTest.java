@@ -120,7 +120,7 @@ class AttemptControllerTest {
     @BeforeEach
     void setUp() {
         mockLevel = new Level("Test Level", USER_ID, "description",
-                new WorldLayer(), new ObjectLayer(), new ClearCondition());
+                new WorldLayer(), new ObjectLayer(), new ClearCondition(), new ArrayList<>());
 
         when(levelService.getLevelById(LEVEL_ID)).thenReturn(mockLevel);
 

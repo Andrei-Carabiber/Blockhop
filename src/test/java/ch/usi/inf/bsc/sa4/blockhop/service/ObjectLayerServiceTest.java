@@ -19,6 +19,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
+import java.util.ArrayList;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.stream.Stream;
@@ -168,7 +169,8 @@ class ObjectLayerServiceTest {
                                                         new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER),
                                                         new Position(2, 2),
                                                         new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD))),
-                                        new ClearCondition());
+                                        new ClearCondition(),
+                                        new ArrayList<>());
                         Mockito.when(levelService.getLevelById(LEVEL_ID)).thenReturn(level);
 
                         final ObjectLayer result = objectLayerService.getObjectLayerFromLevel(LEVEL_ID, CREATOR);
@@ -198,7 +200,8 @@ class ObjectLayerServiceTest {
                                                         new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER),
                                                         new Position(2, 2),
                                                         new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD))),
-                                        new ClearCondition());
+                                        new ClearCondition(),
+                                        java.util.List.of());
                         level.setPublished(true);
                         Mockito.when(levelService.getLevelById(LEVEL_ID)).thenReturn(level);
 
@@ -220,7 +223,8 @@ class ObjectLayerServiceTest {
                                                         new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER),
                                                         new Position(2, 2),
                                                         new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD))),
-                                        new ClearCondition());
+                                        new ClearCondition(),
+                                        java.util.List.of());
                         Mockito.when(levelService.getLevelById(LEVEL_ID)).thenReturn(level);
 
                         Assertions.assertThrows(SecurityException.class, () -> {
@@ -343,7 +347,8 @@ class ObjectLayerServiceTest {
                                         DESCRIPTION,
                                         new WorldLayer(),
                                         objectLayer,
-                                        new ClearCondition());
+                                        new ClearCondition(),
+                                        java.util.List.of());
 
                         Mockito.when(levelService.getLevelById(LEVEL_ID)).thenReturn(level);
 
@@ -374,7 +379,8 @@ class ObjectLayerServiceTest {
                                         DESCRIPTION,
                                         new WorldLayer(),
                                         new ObjectLayer(),
-                                        new ClearCondition());
+                                        new ClearCondition(),
+                                        java.util.List.of());
 
                         Mockito.when(levelService.getLevelById(LEVEL_ID)).thenReturn(level);
 
@@ -394,7 +400,8 @@ class ObjectLayerServiceTest {
                                         new ObjectLayer(Map.of(
                                                         new Position(1, 1),
                                                         new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER))),
-                                        new ClearCondition());
+                                        new ClearCondition(),
+                                        java.util.List.of());
 
                         Mockito.when(levelService.getLevelById(LEVEL_ID)).thenReturn(level);
 
@@ -481,7 +488,8 @@ class ObjectLayerServiceTest {
                                         DESCRIPTION,
                                         new WorldLayer(),
                                         new ObjectLayer(),
-                                        new ClearCondition());
+                                        new ClearCondition(),
+                                        java.util.List.of());
 
                         final ObjectLayer oldObjectLayer = level.getObjectLayer();
 
@@ -509,7 +517,8 @@ class ObjectLayerServiceTest {
                                         DESCRIPTION,
                                         new WorldLayer(),
                                         new ObjectLayer(),
-                                        new ClearCondition());
+                                        new ClearCondition(),
+                                        java.util.List.of());
 
                         level.setPublished(true);
 
@@ -532,7 +541,8 @@ class ObjectLayerServiceTest {
                                         DESCRIPTION,
                                         new WorldLayer(),
                                         new ObjectLayer(),
-                                        new ClearCondition());
+                                        new ClearCondition(),
+                                        java.util.List.of());
 
                         Mockito.when(levelService.getLevelById(LEVEL_ID)).thenReturn(level);
 
@@ -560,7 +570,8 @@ class ObjectLayerServiceTest {
                                         DESCRIPTION,
                                         new WorldLayer(),
                                         new ObjectLayer(),
-                                        new ClearCondition());
+                                        new ClearCondition(),
+                                        java.util.List.of());
 
                         Mockito.when(levelService.getLevelById(LEVEL_ID)).thenReturn(level);
 
@@ -646,7 +657,8 @@ class ObjectLayerServiceTest {
                                                         Map.of(new Position(1, 1),
                                                                         new PlacedObject(ObjectType.BOX,
                                                                                         ObjectType.NONE))),
-                                        new ClearCondition());
+                                        new ClearCondition(),
+                                        java.util.List.of());
 
                         final ObjectLayer oldObjectLayer = level.getObjectLayer();
 
@@ -673,7 +685,8 @@ class ObjectLayerServiceTest {
                                                         Map.of(new Position(1, 1),
                                                                         new PlacedObject(ObjectType.BOX,
                                                                                         ObjectType.NONE))),
-                                        new ClearCondition());
+                                        new ClearCondition(),
+                                        java.util.List.of());
 
                         level.setPublished(true);
 
@@ -699,7 +712,8 @@ class ObjectLayerServiceTest {
                                                         Map.of(new Position(1, 1),
                                                                         new PlacedObject(ObjectType.BOX,
                                                                                         ObjectType.NONE))),
-                                        new ClearCondition());
+                                        new ClearCondition(),
+                                        java.util.List.of());
 
                         Mockito.when(levelService.getLevelById(LEVEL_ID)).thenReturn(level);
 
@@ -729,7 +743,8 @@ class ObjectLayerServiceTest {
                                                         Map.of(new Position(1, 1),
                                                                         new PlacedObject(ObjectType.BOX,
                                                                                         ObjectType.NONE))),
-                                        new ClearCondition());
+                                        new ClearCondition(),
+                                        java.util.List.of());
 
                         Mockito.when(levelService.getLevelById(LEVEL_ID)).thenReturn(level);
 
@@ -760,7 +775,8 @@ class ObjectLayerServiceTest {
                                         DESCRIPTION,
                                         new WorldLayer(),
                                         objectLayer,
-                                        new ClearCondition());
+                                        new ClearCondition(),
+                                        java.util.List.of());
 
                         Mockito.when(levelService.getLevelById(LEVEL_ID)).thenReturn(level);
                         Assertions.assertThrows(NoSuchElementException.class,
@@ -889,7 +905,8 @@ class ObjectLayerServiceTest {
                                         DESCRIPTION,
                                         new WorldLayer(),
                                         objectLayer,
-                                        new ClearCondition());
+                                        new ClearCondition(),
+                                        java.util.List.of());
 
                         Mockito.when(levelService.getLevelById(LEVEL_ID)).thenReturn(level);
 
@@ -919,7 +936,8 @@ class ObjectLayerServiceTest {
                                         DESCRIPTION,
                                         new WorldLayer(),
                                         new ObjectLayer(Map.of(position, originalObject)),
-                                        new ClearCondition());
+                                        new ClearCondition(),
+                                        java.util.List.of());
 
                         Mockito.when(levelService.getLevelById(LEVEL_ID)).thenReturn(level);
 
@@ -943,7 +961,8 @@ class ObjectLayerServiceTest {
                                         DESCRIPTION,
                                         new WorldLayer(),
                                         new ObjectLayer(Map.of(position, originalObject)),
-                                        new ClearCondition());
+                                        new ClearCondition(),
+                                        java.util.List.of());
                         level.setPublished(true);
 
                         Mockito.when(levelService.getLevelById(LEVEL_ID)).thenReturn(level);
@@ -982,7 +1001,8 @@ class ObjectLayerServiceTest {
                                         DESCRIPTION,
                                         new WorldLayer(),
                                         new ObjectLayer(),
-                                        new ClearCondition());
+                                        new ClearCondition(),
+                                        java.util.List.of());
 
                         Mockito.when(levelService.getLevelById(LEVEL_ID)).thenReturn(level);
 
@@ -1008,7 +1028,8 @@ class ObjectLayerServiceTest {
                                         new ObjectLayer(Map.of(
                                                         position,
                                                         new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER))),
-                                        new ClearCondition());
+                                        new ClearCondition(),
+                                        java.util.List.of());
 
                         Mockito.when(levelService.getLevelById(LEVEL_ID)).thenReturn(level);
 
@@ -1034,7 +1055,8 @@ class ObjectLayerServiceTest {
                                         new ObjectLayer(Map.of(
                                                         validPosition,
                                                         new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER))),
-                                        new ClearCondition());
+                                        new ClearCondition(),
+                                        java.util.List.of());
 
                         Mockito.when(levelService.getLevelById(LEVEL_ID)).thenReturn(level);
 
@@ -1059,7 +1081,8 @@ class ObjectLayerServiceTest {
                                         new WorldLayer(),
                                         new ObjectLayer(Map.of(
                                                         position, new PlacedObject(ObjectType.BOX, ObjectType.NONE))),
-                                        new ClearCondition());
+                                        new ClearCondition(),
+                                        java.util.List.of());
 
                         Mockito.when(levelService.getLevelById(LEVEL_ID)).thenReturn(level);
 

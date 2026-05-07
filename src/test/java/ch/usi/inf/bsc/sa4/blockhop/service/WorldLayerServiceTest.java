@@ -22,6 +22,8 @@ import java.util.NoSuchElementException;
 import java.util.Random;
 import java.util.stream.Stream;
 
+import java.util.ArrayList;
+
 import org.junit.jupiter.api.Assertions;
 
 ///
@@ -214,7 +216,8 @@ class WorldLayerServiceTest {
                     "desc",
                     new WorldLayer(),
                     new ObjectLayer(),
-                    new ClearCondition());
+                    new ClearCondition(),
+                    new ArrayList<>());
         }
 
         @Test

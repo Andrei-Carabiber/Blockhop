@@ -5,6 +5,7 @@ import ch.usi.inf.bsc.sa4.blockhop.controller.dto.UpdateLevelPropertiesDto;
 import ch.usi.inf.bsc.sa4.blockhop.model.Level;
 import ch.usi.inf.bsc.sa4.blockhop.model.LevelSortType;
 import ch.usi.inf.bsc.sa4.blockhop.model.LevelTheme;
+import ch.usi.inf.bsc.sa4.blockhop.model.CheckpointPosition;
 import ch.usi.inf.bsc.sa4.blockhop.model.ClearCondition;
 import ch.usi.inf.bsc.sa4.blockhop.model.ObjectLayer;
 import ch.usi.inf.bsc.sa4.blockhop.model.WorldLayer;
@@ -108,9 +109,10 @@ public class LevelService {
     /// @param worldLayer     the world layer
     /// @param objectLayer    the object layer
     /// @param clearCondition the clear condition
+    /// @param checkpoints    the checkpoints
     /// @return the newly created Level
     public Level createLevel(final String title, final String creatorId, final String description, final WorldLayer worldLayer, final ObjectLayer objectLayer, final ClearCondition clearCondition) {
-        final Level level = new Level(title, creatorId, description, worldLayer, objectLayer, clearCondition);
+        final Level level = new Level(title, creatorId, description, worldLayer, objectLayer, clearCondition, new ArrayList<>());
         return levelRepository.save(level);
     }
 
@@ -128,7 +130,7 @@ public class LevelService {
     /// @throws IllegalArgumentException when clearConditionType is not valid
     public Level createLevel(final String creatorId, final WorldLayer worldLayer, final ObjectLayer objectLayer, final CreateLevelDto levelDto) {
         final ClearCondition clearCondition = clearConditionFromParams(levelDto.clearCondition().type(), levelDto.clearCondition().targetValue());
-        final Level level = new Level(levelDto.title(), creatorId, levelDto.description(), worldLayer, objectLayer, clearCondition);
+        final Level level = new Level(levelDto.title(), creatorId, levelDto.description(), worldLayer, objectLayer, clearCondition, new ArrayList<>());
         if (levelDto.theme() != null) {
             validateTheme(levelDto.theme());
             level.setTheme(levelDto.theme());
@@ -148,7 +150,15 @@ public class LevelService {
     /// @throws IllegalArgumentException when clearConditionType is not valid
     public Level createLevel(final String creatorId, final CreateLevelDto levelDto) {
         final ClearCondition clearCondition = clearConditionFromParams(levelDto.clearCondition().type(), levelDto.clearCondition().targetValue());
-        final Level level = new Level(levelDto.title(), creatorId, levelDto.description(), new WorldLayer(), new ObjectLayer(), clearCondition);
+        final Level level = new Level(
+                levelDto.title(),
+                creatorId,
+                levelDto.description(),
+                new WorldLayer(),
+                new ObjectLayer(),
+                clearCondition,
+                new ArrayList<>()
+        );
         if (levelDto.theme() != null) {
             validateTheme(levelDto.theme());
             level.setTheme(levelDto.theme());
@@ -279,7 +289,14 @@ public class LevelService {
     /// @throws NoSuchElementException if level is not found
     public Level duplicateOwnLevel(final Level originalLevel, final String userId) {
         if (originalLevel.getCreatorSwitchId().equals(userId) || originalLevel.isPublished()) {
-            return createLevel(originalLevel.getTitle() + " (Copy)", userId, originalLevel.getDescription(), originalLevel.getWorldLayer(), originalLevel.getObjectLayer(), originalLevel.getClearCondition());
+            return createLevel(
+                    originalLevel.getTitle() + " (Copy)",
+                    userId,
+                    originalLevel.getDescription(),
+                    originalLevel.getWorldLayer(),
+                    originalLevel.getObjectLayer(),
+                    originalLevel.getClearCondition()
+            );
         }
  
         throw new SecurityException(USER_NOT_OWNER_MESSAGE);
