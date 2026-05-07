@@ -2,8 +2,6 @@ package ch.usi.inf.bsc.sa4.blockhop.controller;
 
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.oauth2Login;
@@ -339,8 +337,8 @@ public class UserControllerTest {
 
             final LevelSummaryDto dto1 = mock(LevelSummaryDto.class);
             final LevelSummaryDto dto2 = mock(LevelSummaryDto.class);
-            when(levelMapper.toSummary(eq(level1), any())).thenReturn(dto1);
-            when(levelMapper.toSummary(eq(level2), any())).thenReturn(dto2);
+            when(levelMapper.toSummaryForUser(level1, SWITCH_ID_1)).thenReturn(dto1);
+            when(levelMapper.toSummaryForUser(level2, SWITCH_ID_1)).thenReturn(dto2);
 
             mockMvc.perform(get(FAVORITES)
                             .with(oauth2Login().attributes(attrs -> {
@@ -351,8 +349,8 @@ public class UserControllerTest {
                     .andExpect(jsonPath("$.length()").value(2));
 
             verify(userService).listFavorites(SWITCH_ID_1);
-            verify(levelMapper).toSummary(eq(level1), any());
-            verify(levelMapper).toSummary(eq(level2), any());
+            verify(levelMapper).toSummaryForUser(level1, SWITCH_ID_1);
+            verify(levelMapper).toSummaryForUser(level2, SWITCH_ID_1);
         }
     }
 }
