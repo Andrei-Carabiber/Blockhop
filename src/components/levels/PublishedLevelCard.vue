@@ -22,7 +22,7 @@
         <span>{{ level.creatorName }}</span>
         <div class="flex gap-1 items-center">
           <HeartIcon class="size-5"></HeartIcon>
-          <p> 1 </p>
+          <p> {{ level.favorites }} </p>
           <p> • </p>
           <ChartBarIcon class="size-5"></ChartBarIcon>
           <p>{{ level.playersPlayed === 0 ? 'N/A' : (level.clearRate * 100).toFixed(0) + '%' }}</p>
@@ -55,9 +55,9 @@ export default {
     },
     clearRateTextBackgroundClass() {
       const rate = this.level.clearRate
-      if (rate >= 0.8) return 'bg-red-300 dark:bg-red-800'
-      if (rate >= 0.5) return 'bg-yellow-300 dark:bg-yellow-800'
-      return 'bg-green-300 dark:bg-green-800'
+      if (rate >= 0.8) return 'bg-red-300 dark:bg-red-900'
+      if (rate >= 0.5) return 'bg-yellow-300 dark:bg-yellow-900'
+      return 'bg-green-300 dark:bg-green-900'
     }
   }
 }
