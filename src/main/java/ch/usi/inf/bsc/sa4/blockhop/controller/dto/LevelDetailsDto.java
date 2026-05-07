@@ -1,6 +1,7 @@
 package ch.usi.inf.bsc.sa4.blockhop.controller.dto;
 
 import ch.usi.inf.bsc.sa4.blockhop.model.ObjectLayer;
+import ch.usi.inf.bsc.sa4.blockhop.model.ReactionType;
 import ch.usi.inf.bsc.sa4.blockhop.model.WorldLayer;
 
 /// Data Transfer Object containing full details of a level.
@@ -22,17 +23,21 @@ import ch.usi.inf.bsc.sa4.blockhop.model.WorldLayer;
 /// @spec.effects provides full level detail data for API responses
 ///
 public record LevelDetailsDto(
-    String id,
-    String title,
-    String description,
-    String creatorId,
-    WorldLayer worldLayer,
-    ObjectLayer objectLayer,
-    int playersPlayed,
-    int playersCompleted,
-    double clearRate,
-    ClearConditionDto clearCondition,
-    String thumbnailURL,
-    String theme,
-    boolean isFavorited
-) {}
+        String id,
+        String title,
+        String description,
+        String creatorId,
+        WorldLayer worldLayer,
+        ObjectLayer objectLayer,
+        int playersPlayed,
+        int playersCompleted,
+        double clearRate,
+        ClearConditionDto clearCondition,
+        String thumbnailURL,
+        String theme,
+        boolean isFavorited,
+        int likes,
+        int dislikes,
+        int favorites,
+        ReactionType myReaction) {
+}
