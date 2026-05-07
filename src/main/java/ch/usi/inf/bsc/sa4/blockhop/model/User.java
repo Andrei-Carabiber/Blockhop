@@ -65,22 +65,20 @@ public class User {
         this.username = validateUsername(username);
     }
 
-    /// Returns an unmodifiable view of this user's favorite level IDs.
+    /// Returns an unmodifiable view of favorite level IDs.
     /// @spec.requires nothing
     /// @spec.modifies nothing
-    /// @spec.effects returns an unmodifiable List of level IDs that this user has marked as favorite,
-    ///     ordered from most recently added to least recently added
+    /// @spec.effects returns favorite level IDs ordered from most recent to oldest
     /// @return an unmodifiable view of the favorites list
     public List<String> getFavorites() {
         return Collections.unmodifiableList(favorites);
     }
 
-    /// Adds a level ID to this user's favorites.
+    /// Adds a level ID to the favorites list.
     /// @spec.requires levelId is not null
     /// @spec.modifies this
-    /// @spec.effects if levelId is not already present in favorites, inserts it at the front of the list
-    ///     so that it appears as the most recent favorite; otherwise the list is left unchanged
-    /// @param levelId the identifier of the level to mark as favorite
+    /// @spec.effects inserts levelId at the front if not already present
+    /// @param levelId the identifier of the favorite level
     public void addFavorite(final String levelId) {
         if (!favorites.contains(levelId)) {
             favorites.add(0, levelId);

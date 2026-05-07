@@ -96,7 +96,7 @@ public class LevelMapper {
         return currentUserId
                 .flatMap(userRepository::findById)
                 .map(user -> user.getFavorites().contains(level.getId()))
-                .orElse(false);
+                .orElse(Boolean.FALSE);
     }
 
     /// Converts a Level entity into a detailed DTO. No current user is associated,
@@ -110,10 +110,9 @@ public class LevelMapper {
 
     /// Converts a Level entity into a detailed DTO including per-user fields.
     ///
-    /// @param level         the level entity to process
+    /// @param level         the level to process
     /// @param currentUserId the SWITCH id of the current user, if any
-    /// @return a LevelDetailsDto containing all level data, statistics and
-    ///         per-user fields
+    /// @return a LevelDetailsDto with stats and per-user data
     public LevelDetailsDto toDetails(final Level level, final Optional<String> currentUserId) {
         final LevelService.LevelStats stats = levelService.getLevelStats(level);
         final ClearConditionDto clearConditionDto = toClearConditionDto(level.getClearCondition());
@@ -153,12 +152,12 @@ public class LevelMapper {
         return toSummary(level, Optional.empty());
     }
 
-    /// Converts a Level entity into a summary DTO including per-user fields.
+    /// Converts a Level entity into a summary DTO.
+    /// Includes statistics and user-specific fields.
     ///
-    /// @param level         the level entity to process
+    /// @param level the level entity to process
     /// @param currentUserId the SWITCH id of the current user, if any
-    /// @return a LevelSummaryDto containing summary data, statistics and
-    ///         per-user fields
+    /// @return a LevelSummaryDto with summary and user-specific data
     public LevelSummaryDto toSummary(final Level level, final Optional<String> currentUserId) {
         final LevelService.LevelStats stats = levelService.getLevelStats(level);
         final boolean isFavorited = isFavoritedBy(level, currentUserId);
