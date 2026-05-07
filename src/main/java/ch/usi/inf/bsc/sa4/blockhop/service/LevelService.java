@@ -20,6 +20,7 @@ import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.logging.Logger;
+import java.util.stream.Collectors;
 
 /// Service for managing and manipulating levels
 /// provides functionalities to add, retrieve, delete and update levels
@@ -175,16 +176,6 @@ public class LevelService {
         return mutableLevels;
     }
 
-    /// Get all published levels filtered by the criteria
-    ///
-    ///
-    /// @return list of published levels, sorted by number of attempts
-    public List<Level> searchLevels(final LevelSearchCriteriaDTO searchCriteria){
-        final List<Level> publishedLevels = getPublishedLevels(LevelSortType.ATTEMPTS, LevelOrderType.DESC);
-
-
-        return publishedLevels;
-    }
 
     /// Get the full details of a specific level by its ID.
     ///
@@ -331,14 +322,37 @@ public class LevelService {
 
         final Integer players = attemptRepository.countDistinctPlayersByLevelInPeriod(level.getId(), startOfTime, endOfTime);
         final Integer playersThatCompleted = attemptRepository.countDistinctPlayersCompletedByLevelInPeriod(level.getId(), startOfTime, endOfTime);
-
+        final long totalAttempts = attemptRepository.countAttemptsByLevelInPeriod(level.getId(), startOfTime, endOfTime);
         final int playersCount = players != null ? players : 0;
         final int completedCount = playersThatCompleted != null ? playersThatCompleted : 0;
 
-        return playersCount == 0 ? new LevelStats(0, 0, 0, 0) : new LevelStats(playersCount, completedCount, (double) completedCount / playersCount, players);
+        return playersCount == 0 ? new LevelStats(0, 0, 0, 0) : new LevelStats(playersCount, completedCount, (double) completedCount / playersCount, totalAttempts);
     }
 
-    public record LevelStats(int players, int playersThatCompleted, double ratio, int totalAttemtps) {
+    public record LevelStats(int players, int playersThatCompleted, double ratio, long totalAttempts) {
+    }
+
+
+    /// Get all published levels filtered by the criteria
+    /// @param  searchCriteria the DTO containing the criteria
+    ///
+    /// @spec.requires nothing
+    /// @spec.effects nothing
+    /// @return list of published levels, sorted by number of attempts
+    /// @throws
+    public List<Level> searchLevels(final LevelSearchCriteriaDTO searchCriteria){
+
+        final List<String> themes = searchCriteria.theme().stream().map(LevelTheme::name).toList();
+        //matches everything if q is empty
+        final String regexQuery = (searchCriteria.q() == null || searchCriteria.q().isBlank()) ? ".*" : searchCriteria.q();
+        return levelRepository.getLevelsBySearchCriteria(
+                searchCriteria.minClearRate(),
+                searchCriteria.maxClearRate(),
+                searchCriteria.minAttempts(),
+                searchCriteria.maxAttempts(),
+                themes,
+                regexQuery,
+                searchCriteria.maxResult());
     }
 
     /// Publishes a level if all publishability conditions are satisfied.

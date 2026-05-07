@@ -82,6 +82,62 @@ public interface LevelRepository extends MongoRepository<Level, String> {
 
 
 
+    /// Get all levels filtered by criteria
+    /// @param minClearRate   the minimum of the ratio of completions to attempts
+    /// @param maxClearRate   the maximum of the ratio of completions to attempts
+    /// @param minAttempts    the minimum attempts
+    /// @param maxAttempts    the maximum attempts
+    /// @param themes         the level themes
+    /// @param query          the free text query to match the description
+    /// @param maxResults     the maximum number of results
+    /// @return a list of all levels filtered by the criteria
+    @Aggregation(pipeline = {
+            "{ $match: { 'published': true } }",
+
+            //to compute stats
+            "{ $lookup: { from: 'attempts', localField: '_id', foreignField: 'levelId', as: 'allAttempts' } }",
+
+            //compute player count and completed count
+            "{ $addFields: { " +
+                    "'uniquePlayerIds': { '$setUnion': '$allAttempts.userId' }, " +
+                    "'completedIds': { '$setUnion': { '$map': { " +
+                    "    input: { '$filter': { input: '$allAttempts', as: 'a', cond: { '$eq': ['$$a.completed', true] } } }, " +
+                    "    as: 'a', in: '$$a.userId' } } } " +
+                    "} }",
+
+            //get clearRate
+            "{ $addFields: { " +
+                    "'playerCount': { '$size': '$uniquePlayerIds' }, " +
+                    "'completedCount': { '$size': '$completedIds' }, " +
+                    "'totalAttempts': { '$size': '$allAttempts' }, " +
+                    "'clearRate': { '$cond': [ { '$eq': [{ '$size': '$uniquePlayerIds' }, 0] }, 0.0, " +
+                    "    { '$divide': [{ '$size': '$completedIds' }, { '$size': '$uniquePlayerIds' }] } ] } " +
+                    "} }",
+
+            //match search criteria
+            "{ $match: { " +
+                    "'clearRate': { '$gte': ?0, '$lte': ?1 }, " +
+                    "'totalAttempts': { '$gte': ?2, '$lte': ?3 }, " +
+                    "'theme': { '$in': ?4 }, " +
+                    "'description': { '$regex': ?5, '$options': 'i' } " +
+                    "} }",
+
+            "{ $limit: ?6 }"
+    })
+    List<Level> getLevelsBySearchCriteria(
+            double minClearRate,
+            double maxClearRate,
+            long minAttempts,
+            long maxAttempts,
+            List<String> themes,
+            String query,
+            int maxResults
+    );
+
+
+
+
+
 }
 
 

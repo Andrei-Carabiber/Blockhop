@@ -21,8 +21,8 @@ import java.util.List;
 public record LevelSearchCriteriaDTO(
         double minClearRate,
         double maxClearRate,
-        int minAttempts,
-        int maxAttempts,
+        long minAttempts,
+        long maxAttempts,
         List<LevelTheme> theme,
         String q,
         int maxResult
@@ -44,5 +44,6 @@ public record LevelSearchCriteriaDTO(
         if (maxResult <= 0) {
             throw new IllegalArgumentException("maxResult must be positive");
         }
+        if (maxResult > 200) maxResult = 200;
     }
 }

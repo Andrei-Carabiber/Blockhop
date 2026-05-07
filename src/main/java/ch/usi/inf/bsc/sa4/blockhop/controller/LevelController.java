@@ -26,6 +26,9 @@ import org.springframework.web.multipart.MultipartFile;
 @RequestMapping("/levels")
 public class LevelController {
 
+    /// Constant for max long value
+    private static final long MAXVALUE = Long.MAX_VALUE;
+
     /// Service handling the business logic for levels
     private final LevelService levelService;
 
@@ -271,7 +274,7 @@ public class LevelController {
     /// @param minAttempts    the minimum attempts
     /// @param maxAttempts    the maximum attempts
     /// @param themesEncoded  the level themes
-    /// @param query          the free text query to match the description
+    /// @param q          the free text query to match the description
     /// @param maxResults     the maximum number of results
     /// @return ResponseEntity with:
     /// - 200 OK and a list of LevelSummaryDto containing the filtered levels
@@ -281,15 +284,15 @@ public class LevelController {
             @RequestParam(defaultValue = "0") final double minClearRate,
             @RequestParam(defaultValue = "1") final double maxClearRate,
             @RequestParam(defaultValue = "0") final int minAttempts,
-            @RequestParam(defaultValue = "2147483647") final int maxAttempts,
+            @RequestParam(defaultValue = MAXVALUE+"") final int maxAttempts,
             @RequestParam(defaultValue = "GROUND,DIRT,SNOW,STONE,CASTLE,SAND") final String themesEncoded,
-            @RequestParam(defaultValue = " ") final String query,
+            @RequestParam(defaultValue = "") final String q,
             @RequestParam(defaultValue = "200") final int maxResults
     ){
 
         final List<LevelTheme> themes = LevelTheme.fromCommaSeparated(themesEncoded);
 
-        final LevelSearchCriteriaDTO searchCriteriaDTO = new LevelSearchCriteriaDTO(minClearRate, maxClearRate, minAttempts, maxAttempts, themes, query, maxResults);
+        final LevelSearchCriteriaDTO searchCriteriaDTO = new LevelSearchCriteriaDTO(minClearRate, maxClearRate, minAttempts, maxAttempts, themes, q, maxResults);
         final List<LevelSummaryDto> filteredLevels = levelService.searchLevels(searchCriteriaDTO).stream()
                 .map(levelMapper::toSummary)
                 .collect(Collectors.toList());
