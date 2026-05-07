@@ -207,7 +207,7 @@ class WorldLayerServiceTest {
     @DisplayName("Level access operations")
     class LevelOperationsTests {
 
-        private Level createLevel(String creatorId) {
+        private Level createLevel(final String creatorId) {
             return new Level(
                     "title",
                     creatorId,

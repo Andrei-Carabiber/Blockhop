@@ -32,7 +32,7 @@ public class User {
     /// @param switchId the SWITCH identifier of the user, must not be blank
     /// @param username the username of the user, must not be blank
     /// @throws IllegalArgumentException if switchId or username are blank
-    public User(String switchId, String username) {
+    public User(final String switchId, final String username) {
         this.switchId = validateSwitchId(switchId);
         this.username = validateUsername(username);
     }
@@ -61,7 +61,7 @@ public class User {
     /// @spec.effects updates the username of this user
     /// @param username the new username, must not be blank
     /// @throws IllegalArgumentException if username is blank
-    public void setUsername(String username) {
+    public void setUsername(final String username) {
         this.username = validateUsername(username);
     }
 
@@ -117,7 +117,7 @@ public class User {
     /// @param obj the object to compare with
     /// @return true if the objects represent the same user
     @Override
-    public boolean equals(Object obj) {
+    public boolean equals(final Object obj) {
         if (this == obj) {
             return true;
         }

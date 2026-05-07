@@ -699,7 +699,7 @@ class LevelServiceTest {
                                 .thenAnswer(invocation -> invocation.getArgument(0));
                         Mockito.when(levelRepository.findById(ArgumentMatchers.any()))
                                 .thenReturn(Optional.of(sampleLevel));
-                        Level result = levelService.publishLevel(levelId, user);
+                        final Level result = levelService.publishLevel(levelId, user);
                         Assertions.assertEquals(result, sampleLevel);
                         Assertions.assertTrue(sampleLevel.isPublished());
                     });
