@@ -35,6 +35,17 @@ public class LevelMapper {
         this.userRepository = userRepository;
     }
 
+
+    /// Converts a Level entity into a summary DTO for the given user.
+    /// Convenience overload that wraps switchId in an Optional.
+    ///
+    /// @param level    the level entity to process
+    /// @param switchId the SWITCH id of the user for whom isFavorited is computed
+    /// @return a LevelSummaryDto with isFavorited reflecting the user's favorites
+    public LevelSummaryDto toSummaryForUser(final Level level, final String switchId) {
+        return toSummary(level, Optional.of(switchId));
+    }
+
     /// Resolves a human-readable display name from a creator's switchId.
     /// Returns the portion of the username before '@' if it is an email address,
     /// otherwise returns the full username.
