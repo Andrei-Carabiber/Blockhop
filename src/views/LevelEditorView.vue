@@ -9,6 +9,7 @@ import ObjectPropertyPanel from '@/components/editor/ObjectPropertyPanel.vue'
 // Import APIs.
 import WorldLayerApi from '@/services/worldLayerEditorApi.js'
 import ObjectLayerApi from '@/services/objectLayerEditorApi.js'
+import CreatorLevelsApi from '@/services/creatorLevelsApi.js'
 
 // Import the editor history factory (per-session undo/redo stacks).
 import { createHistory } from '@/components/editor/editorHistory.js'
@@ -38,6 +39,8 @@ export default {
       // Level data.
       tiles: [],
       objects: [],
+      checkpoints: [],
+      clearConditionType: "NONE",
 
       // Current selected tile.
       selectedWorldGid: 0,
@@ -70,6 +73,7 @@ export default {
     window.addEventListener("keydown", this.onKeydown);
     await this.handleWorldLayerFetch();
     await this.handleObjectLayerFetch();
+    await this.handleLevelMetadataFetch();
   },
 
   beforeUnmount() {
@@ -195,6 +199,24 @@ export default {
             const value = reverse ? op.prevContent : op.nextContent;
             await ObjectLayerApi.updateObjectProperty(this.levelId, op.x, op.y, value);
             await this.handleObjectLayerFetch();
+            break;
+          }
+
+          case "checkpoint.add": {
+            if (reverse) {
+              await this.persistCheckpoints(this.checkpoints.filter(c => !(c.x === op.x && c.y === op.y)));
+            } else {
+              await this.persistCheckpoints([...this.checkpoints, { x: op.x, y: op.y }]);
+            }
+            break;
+          }
+
+          case "checkpoint.remove": {
+            if (reverse) {
+              await this.persistCheckpoints([...this.checkpoints, { x: op.x, y: op.y }]);
+            } else {
+              await this.persistCheckpoints(this.checkpoints.filter(c => !(c.x === op.x && c.y === op.y)));
+            }
             break;
           }
 
@@ -327,6 +349,55 @@ export default {
       this.propertyError = "";
     },
 
+    async handleLevelMetadataFetch() {
+      try {
+        const level = await CreatorLevelsApi.getLevelById(this.levelId);
+        this.checkpoints = Array.isArray(level.checkpoints) ? level.checkpoints : [];
+        this.clearConditionType = level.clearCondition?.type ?? "NONE";
+      } catch (error) {
+        console.log("Error fetching level metadata:", error);
+        this.errors.push("Error fetching level metadata: " + error.message);
+      }
+    },
+
+    async persistCheckpoints(nextCheckpoints) {
+      await CreatorLevelsApi.updateLevelProperties(
+        this.levelId,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        nextCheckpoints,
+      );
+      this.checkpoints = nextCheckpoints;
+    },
+
+    async handleCheckpointAdd({ x, y }, op) {
+      try {
+        this.errors = [];
+        if (this.clearConditionType !== "NONE") return;
+        if (this.checkpoints.length >= 3) return;
+        if (this.checkpoints.some(c => c.x === x && c.y === y)) return;
+        await this.persistCheckpoints([...this.checkpoints, { x, y }]);
+        this.pushOp(op);
+      } catch (error) {
+        console.log("Error adding checkpoint:", error);
+        this.errors.push("Error adding checkpoint: " + error.message);
+      }
+    },
+
+    async handleCheckpointRemove({ x, y }, op) {
+      try {
+        this.errors = [];
+        if (!this.checkpoints.some(c => c.x === x && c.y === y)) return;
+        await this.persistCheckpoints(this.checkpoints.filter(c => !(c.x === x && c.y === y)));
+        this.pushOp(op);
+      } catch (error) {
+        console.log("Error removing checkpoint:", error);
+        this.errors.push("Error removing checkpoint: " + error.message);
+      }
+    },
+
     async handlePropertySave() {
       if (!this.editingObject) return;
 
@@ -402,12 +473,15 @@ export default {
       v-if="tiles.length > 0"
       :tiles="tiles"
       :objects="objects"
+      :checkpoints="checkpoints"
       :selectedWorldGid="selectedWorldGid"
       :selectedObject="selectedObject"
       :mode="mode"
       @add-object="handleObjectAdd"
       @delete-object="handleObjectRemove"
       @edit-object="handleObjectEdit" 
+      @add-checkpoint="handleCheckpointAdd"
+      @delete-checkpoint="handleCheckpointRemove"
       @update:tiles="handleTileUpdate"
       @remove-tile="handleTileRemove"
     />
@@ -416,6 +490,8 @@ export default {
       <WorldLayerToolbar :selectedGid="selectedWorldGid" @selected-gid="handleGidSelection"/>
       <ObjectLayerToolbar 
          :selectedType="selectedObject"
+         :clearConditionType="clearConditionType"
+         :checkpointCount="checkpoints.length"
          @update:selected-type="handleObjectSelection"
       />
       
