@@ -272,4 +272,167 @@ class UserServiceTest {
             Mockito.verify(userRepository).findById("unknown-user");
         }
     }
+    ///
+    /// Test class for the favorites methods (addFavorite, removeFavorite, listFavorites).
+    ///
+    @Nested
+    @DisplayName("favorites")
+    class FavoritesTests {
+
+        /// Sample level identifier used across favorites tests.
+        private static final String LEVEL_ID_1 = "level-abc";
+
+        /// Sample level identifier used across favorites tests.
+        private static final String LEVEL_ID_2 = "level-def";
+
+        /// Sample level identifier used across favorites tests.
+        private static final String LEVEL_ID_3 = "level-ghi";
+
+        @Test
+        @DisplayName("addFavorite throws when the level does not exist")
+        void addFavoriteThrowsWhenLevelMissing() {
+            Mockito.when(levelRepository.existsById(LEVEL_ID_1)).thenReturn(false);
+
+            Assertions.assertThrows(
+                    java.util.NoSuchElementException.class,
+                    () -> userService.addFavorite(SWITCH_ID_1, LEVEL_ID_1)
+            );
+            Mockito.verify(userRepository, Mockito.never()).save(ArgumentMatchers.any(User.class));
+        }
+
+        @Test
+        @DisplayName("addFavorite throws when the user does not exist")
+        void addFavoriteThrowsWhenUserMissing() {
+            Mockito.when(levelRepository.existsById(LEVEL_ID_1)).thenReturn(true);
+            Mockito.when(userRepository.findById(SWITCH_ID_1)).thenReturn(Optional.empty());
+
+            Assertions.assertThrows(
+                    java.util.NoSuchElementException.class,
+                    () -> userService.addFavorite(SWITCH_ID_1, LEVEL_ID_1)
+            );
+            Mockito.verify(userRepository, Mockito.never()).save(ArgumentMatchers.any(User.class));
+        }
+
+        @Test
+        @DisplayName("addFavorite saves the user with the level added to favorites")
+        void addFavoriteSavesUser() {
+            final User user = new User(SWITCH_ID_1, USERNAME);
+            Mockito.when(levelRepository.existsById(LEVEL_ID_1)).thenReturn(true);
+            Mockito.when(userRepository.findById(SWITCH_ID_1)).thenReturn(Optional.of(user));
+
+            userService.addFavorite(SWITCH_ID_1, LEVEL_ID_1);
+
+            final ArgumentCaptor<User> userCaptor = ArgumentCaptor.forClass(User.class);
+            Mockito.verify(userRepository).save(userCaptor.capture());
+            Assertions.assertTrue(userCaptor.getValue().getFavorites().contains(LEVEL_ID_1));
+        }
+
+        @Test
+        @DisplayName("addFavorite is idempotent: adding the same level twice keeps a single entry")
+        void addFavoriteIsIdempotent() {
+            final User user = new User(SWITCH_ID_1, USERNAME);
+            Mockito.when(levelRepository.existsById(LEVEL_ID_1)).thenReturn(true);
+            Mockito.when(userRepository.findById(SWITCH_ID_1)).thenReturn(Optional.of(user));
+
+            userService.addFavorite(SWITCH_ID_1, LEVEL_ID_1);
+            userService.addFavorite(SWITCH_ID_1, LEVEL_ID_1);
+
+            Assertions.assertEquals(1, user.getFavorites().size());
+        }
+
+        @Test
+        @DisplayName("removeFavorite throws when the user does not exist")
+        void removeFavoriteThrowsWhenUserMissing() {
+            Mockito.when(userRepository.findById(SWITCH_ID_1)).thenReturn(Optional.empty());
+
+            Assertions.assertThrows(
+                    java.util.NoSuchElementException.class,
+                    () -> userService.removeFavorite(SWITCH_ID_1, LEVEL_ID_1)
+            );
+            Mockito.verify(userRepository, Mockito.never()).save(ArgumentMatchers.any(User.class));
+        }
+
+        @Test
+        @DisplayName("removeFavorite saves the user with the level removed from favorites")
+        void removeFavoriteSavesUser() {
+            final User user = new User(SWITCH_ID_1, USERNAME);
+            user.addFavorite(LEVEL_ID_1);
+            Mockito.when(userRepository.findById(SWITCH_ID_1)).thenReturn(Optional.of(user));
+
+            userService.removeFavorite(SWITCH_ID_1, LEVEL_ID_1);
+
+            final ArgumentCaptor<User> userCaptor = ArgumentCaptor.forClass(User.class);
+            Mockito.verify(userRepository).save(userCaptor.capture());
+            Assertions.assertFalse(userCaptor.getValue().getFavorites().contains(LEVEL_ID_1));
+        }
+
+        @Test
+        @DisplayName("removeFavorite is idempotent: removing a non-favorite is a no-op")
+        void removeFavoriteIsIdempotent() {
+            final User user = new User(SWITCH_ID_1, USERNAME);
+            Mockito.when(userRepository.findById(SWITCH_ID_1)).thenReturn(Optional.of(user));
+
+            Assertions.assertDoesNotThrow(() -> userService.removeFavorite(SWITCH_ID_1, LEVEL_ID_1));
+            Assertions.assertTrue(user.getFavorites().isEmpty());
+        }
+
+        @Test
+        @DisplayName("listFavorites returns an empty list when the user does not exist")
+        void listFavoritesReturnsEmptyWhenUserMissing() {
+            Mockito.when(userRepository.findById(SWITCH_ID_1)).thenReturn(Optional.empty());
+
+            final List<Level> result = userService.listFavorites(SWITCH_ID_1);
+
+            Assertions.assertTrue(result.isEmpty());
+        }
+
+        @Test
+        @DisplayName("listFavorites returns the favorited levels in most-recent-first order")
+        void listFavoritesReturnsLevelsMostRecentFirst() {
+            final User user = new User(SWITCH_ID_1, USERNAME);
+            user.addFavorite(LEVEL_ID_1);
+            user.addFavorite(LEVEL_ID_2);
+            user.addFavorite(LEVEL_ID_3);
+
+            final Level level1 = new Level("L1", SWITCH_ID_1, "",
+                    new WorldLayer(), new ObjectLayer(), new ClearCondition());
+            final Level level2 = new Level("L2", SWITCH_ID_1, "",
+                    new WorldLayer(), new ObjectLayer(), new ClearCondition());
+            final Level level3 = new Level("L3", SWITCH_ID_1, "",
+                    new WorldLayer(), new ObjectLayer(), new ClearCondition());
+
+            Mockito.when(userRepository.findById(SWITCH_ID_1)).thenReturn(Optional.of(user));
+            Mockito.when(levelRepository.findById(LEVEL_ID_1)).thenReturn(Optional.of(level1));
+            Mockito.when(levelRepository.findById(LEVEL_ID_2)).thenReturn(Optional.of(level2));
+            Mockito.when(levelRepository.findById(LEVEL_ID_3)).thenReturn(Optional.of(level3));
+
+            final List<Level> result = userService.listFavorites(SWITCH_ID_1);
+
+            Assertions.assertAll(
+                    () -> Assertions.assertEquals(3, result.size()),
+                    () -> Assertions.assertEquals(level3, result.get(0)),
+                    () -> Assertions.assertEquals(level2, result.get(1)),
+                    () -> Assertions.assertEquals(level1, result.get(2))
+            );
+        }
+
+        @Test
+        @DisplayName("listFavorites silently skips deleted levels")
+        void listFavoritesSkipsDeletedLevels() {
+            final User user = new User(SWITCH_ID_1, USERNAME);
+            user.addFavorite(LEVEL_ID_1);
+            user.addFavorite(LEVEL_ID_2);
+
+            final Level level2 = new Level("L2", SWITCH_ID_1, "",
+                    new WorldLayer(), new ObjectLayer(), new ClearCondition());
+
+            Mockito.when(userRepository.findById(SWITCH_ID_1)).thenReturn(Optional.of(user));
+            Mockito.when(levelRepository.findById(LEVEL_ID_1)).thenReturn(Optional.empty());
+            Mockito.when(levelRepository.findById(LEVEL_ID_2)).thenReturn(Optional.of(level2));
+
+            final List<Level> result = userService.listFavorites(SWITCH_ID_1);
+
+            Assertions.assertEquals(List.of(level2), result);
+        }
+    }
 }
