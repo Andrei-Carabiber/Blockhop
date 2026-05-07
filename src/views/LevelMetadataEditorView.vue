@@ -12,6 +12,7 @@
         v-model:clearCondition="clearCondition"
         v-model:theme="theme"
         :themeError="themeError"
+        :checkpointCount="checkpointCount"
         @save="saveLevel"
         @cancel="goBack"
       />
@@ -38,6 +39,7 @@ export default {
       clearCondition: { type: 'NONE', targetValue: 0 },
       theme: 'GROUND',
       themeError: '',
+      checkpointCount: 0,
     }
   },
   async mounted() {
@@ -47,6 +49,7 @@ export default {
       this.description = level.description || ''
       this.clearCondition = level.clearCondition || { type: 'NONE', targetValue: 0 }
       this.theme = level.theme || 'GROUND'
+      this.checkpointCount = Array.isArray(level.checkpoints) ? level.checkpoints.length : 0
     } catch (e) {
       this.error = 'Failed to load level.'
     } finally {

@@ -26,6 +26,7 @@
       <select
         id="clearConditionType"
         :value="clearCondition.type"
+        :disabled="checkpointCount > 0"
         @change="$emit('update:clearCondition', { ...clearCondition, type: $event.target.value, targetValue: $event.target.value === 'NONE' ? 0 : clearCondition.targetValue })"
       >
         <option value="NONE">None</option>
@@ -35,6 +36,13 @@
         <option value="KILL_ENEMIES">Kill enemies</option>
         <option value="BREAK_BOXES">Break boxes</option>
       </select>
+      <p v-if="checkpointCount > 0" class="hint">
+        Disabled because the level has {{ checkpointCount }} checkpoint(s). Remove them to set a clear condition.
+      </p>
+    </div>
+    <div class="form-group">
+      <label>Checkpoints</label>
+      <p>{{ checkpointCount }} / 3</p>
     </div>
     <div v-if="clearCondition.type !== 'NONE'" class="form-group">
       <label for="clearConditionValue">Target value</label>
@@ -93,6 +101,10 @@ export default {
       type: String,
       default: null,
     },
+    checkpointCount: {
+      type: Number,
+      default: 0,
+    },
   },
   emits: ['update:title', 'update:description', 'update:clearCondition', 'update:theme', 'save', 'cancel'],
 }
@@ -139,5 +151,10 @@ export default {
   font-size: 0.85rem;
   margin-top: -0.5rem;
   margin-bottom: 0.5rem;
+}
+.hint {
+  font-size: 0.8rem;
+  color: #666;
+  margin-top: 0.25rem;
 }
 </style>
