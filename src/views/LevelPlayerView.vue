@@ -32,6 +32,7 @@ export default {
       snailsKilled: 0,
       slimesKilled: 0,
       boxesBroken: 0,
+      startedFromCheckpoint: false,
       
       width: window.innerWidth * gameScaleWidth,
       height: window.innerHeight * gameScaleHeight
@@ -81,7 +82,8 @@ export default {
             this.coins,
             this.snailsKilled,
             this.slimesKilled,
-            this.boxesBroken
+            this.boxesBroken,
+            this.startedFromCheckpoint,
         );
       }
     },
@@ -96,21 +98,23 @@ export default {
             this.coins,
             this.snailsKilled,
             this.slimesKilled,
-            this.boxesBroken
+            this.boxesBroken,
+            this.startedFromCheckpoint,
         );
       }
     },
 
-    async onStart() {
-      console.log("Level started");
+    async onStart(payload) {
+      console.log("Level started", payload);
       this.coins = 0;
       this.snailsKilled = 0;
       this.slimesKilled = 0;
       this.boxesBroken = 0;
       this.clearConditionMet = false;
+      this.startedFromCheckpoint = !!payload?.startedFromCheckpoint;
 
       try {
-        const attemptData = await  startAttempt(this.$route.params.id);
+        const attemptData = await startAttempt(this.$route.params.id, this.startedFromCheckpoint);
         this.attemptId = attemptData.id;
         console.log("Saved Attempt ID:", this.attemptId);
       } catch (err) {
