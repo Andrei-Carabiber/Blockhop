@@ -1,103 +1,115 @@
 <template>
+  <div>
+    <div class="filter-buttons">
+      <button
+        v-for="tab in tabs"
+        :key="tab.key"
+        :class="['filter-btn', { active: activeTab === tab.key }]"
+        @click="setTab(tab.key)"
+      >
+        {{ tab.label }}
+      </button>
+    </div>
 
+    <div v-if="loading">Loading levels...</div>
+    <div v-else-if="error">{{ error }}</div>
+    <div v-else-if="levels.length === 0">No levels in this list yet.</div>
+    <div v-else>
+      <div class="list gap-5">
+        <PublishedLevelCard
+          v-for="level in levels"
+          :key="level.id"
+          :level="level"
+          @select="goToDetails"
+        />
+      </div>
+    </div>
+  </div>
 </template>
-
 
 <script>
+import userApi from "@/services/userApi";
+import PublishedLevelCard from '../components/levels/PublishedLevelCard.vue';
+
+export default {
+  components: { PublishedLevelCard },
+  data() {
+    return {
+      levels: [],
+      loading: false,
+      error: null,
+      activeTab: 'favorites',
+      tabs: [
+        { key: 'favorites', label: 'Favorites' },
+        { key: 'liked',     label: 'Liked' },
+        { key: 'disliked',  label: 'Disliked' },
+      ],
+    };
+  },
+  methods: {
+    setTab(tab) {
+      if (this.activeTab === tab) return;
+      this.activeTab = tab;
+      this.fetchLevels();
+    },
+    async fetchLevels() {
+      this.loading = true;
+      this.error = null;
+      try {
+        if (this.activeTab === 'favorites') {
+          this.levels = await userApi.getFavorites();
+        } else if (this.activeTab === 'liked') {
+          this.levels = await userApi.getLiked();
+        } else if (this.activeTab === 'disliked') {
+          this.levels = await userApi.getDisliked();
+        }
+      } catch (err) {
+        console.log(err);
+        this.error = "Failed to load levels.";
+      } finally {
+        this.loading = false;
+      }
+    },
+    goToDetails(id) {
+      this.$router.push({ name: 'about', params: { id } });
+    },
+  },
+  mounted() {
+    this.fetchLevels();
+  },
+};
 </script>
-
-
-
-<!-- <script setup>
-import { ref, onMounted, computed } from 'vue'
-import PublishedLevelCard from '@/components/levels/PublishedLevelCard.vue'
-import * as userApi from '@/services/userApi'
-
-const favorites = ref([])
-const isLoading = ref(true)
-const errorMessage = ref(null)
-
-const isEmpty = computed(() => !isLoading.value && favorites.value.length === 0)
-
-async function loadFavorites() {
-  isLoading.value = true
-  errorMessage.value = null
-  try {
-    favorites.value = await userApi.getFavorites()
-  } catch (e) {
-    console.error('loadFavorites error:', e)
-    errorMessage.value = 'Failed to load your favorites.'
-  } finally {
-    isLoading.value = false
-  }
-}
-
-function handleFavoriteRemoved(levelId) {
-  favorites.value = favorites.value.filter(level => level.id !== levelId)
-}
-
-onMounted(loadFavorites)
-</script>
-
-<template>
-  <main class="favorites-view">
-    <header class="favorites-header">
-      <h1>My favorites</h1>
-    </header>
-
-    <p v-if="isLoading" class="state-message">Loading...</p>
-
-    <p v-else-if="errorMessage" class="state-message error">
-      {{ errorMessage }}
-    </p>
-
-    <p v-else-if="isEmpty" class="state-message">
-      You haven't favorited any level yet.
-    </p>
-
-    <ul v-else class="level-grid">
-      <li v-for="level in favorites" :key="level.id">
-        <PublishedLevelCard
-            :level="level"
-            @favorite-removed="handleFavoriteRemoved"
-        />
-      </li>
-    </ul>
-  </main>
-</template>
 
 <style scoped>
-.favorites-view {
-  padding: 1.5rem;
-  max-width: 1200px;
-  margin: 0 auto;
-}
-
-.favorites-header {
+.filter-buttons {
+  display: flex;
+  gap: 8px;
   margin-bottom: 1.5rem;
 }
 
-.favorites-header h1 {
-  font-size: 1.75rem;
-  margin: 0;
+.filter-btn {
+  padding: 8px 20px;
+  border: 2px solid #ccc;
+  border-radius: 20px;
+  background: transparent;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: all 0.2s ease;
+  color: inherit;
 }
 
-.state-message {
-  text-align: center;
-  padding: 2rem;
-  color: #666;
+.filter-btn:hover {
+  border-color: #888;
 }
 
-.state-message.error {
-  color: #c00;
+.filter-btn.active {
+  background: #333;
+  border-color: #333;
+  color: #fff;
 }
 
-.level-grid {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 1rem;
+.list {
+  display: flex;
+  flex-direction: column;
 }
-</style> -->
+</style>

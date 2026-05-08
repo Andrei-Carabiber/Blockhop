@@ -1,24 +1,24 @@
 const BACKEND_URL = import.meta.env.VITE_BACKEND_URL ?? "http://localhost:8080";
 
 async function parseResponse(response, defaultMessage) {
-  if (!response.ok) {
-    let backendMessage = "";
-    try {
-      backendMessage = (await response.text()).trim();
-    } catch (error) {
-      backendMessage = "";
-    }
-    const error = new Error(backendMessage || defaultMessage);
-    error.status = response.status;
-    throw error;
-  }
-  const text = await response.text();
-  return text ? JSON.parse(text) : null;
+	if (!response.ok) {
+		let backendMessage = "";
+		try {
+			backendMessage = (await response.text()).trim();
+		} catch (error) {
+			backendMessage = "";
+		}
+		const error = new Error(backendMessage || defaultMessage);
+		error.status = response.status;
+		throw error;
+	}
+	const text = await response.text();
+	return text ? JSON.parse(text) : null;
 }
 
 const fetchOpts = {
-  credentials: "include",
-  headers: { "Content-Type": "application/json" },
+	credentials: "include",
+	headers: { "Content-Type": "application/json" },
 };
 
 export default {
@@ -104,5 +104,29 @@ export default {
 			...fetchOpts,
 		});
 		return parseResponse(response, "Failed to favorite level");
+	},
+
+	async getFavorites() {
+		const response = await fetch(`${BACKEND_URL}/me/favorites`, {
+			method: "GET",
+			...fetchOpts,
+		});
+		return parseResponse(response, "Failed to load favorites level");
+	},
+
+	async getLiked() {
+		const response = await fetch(`${BACKEND_URL}/me/liked`, {
+			method: "GET",
+			...fetchOpts,
+		});
+		return parseResponse(response, "Failed to load liked level");
+	},
+
+	async getDisliked() {
+		const response = await fetch(`${BACKEND_URL}/me/disliked`, {
+			method: "GET",
+			...fetchOpts,
+		});
+		return parseResponse(response, "Failed to load disliked level");
 	},
 };
