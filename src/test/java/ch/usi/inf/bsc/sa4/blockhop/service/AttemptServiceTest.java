@@ -24,6 +24,7 @@ import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Assertions;
 import org.mockito.ArgumentMatchers;
+import org.jspecify.annotations.Nullable;
 
 ///
 /// Tests for the AttemptService class.
@@ -47,7 +48,7 @@ class AttemptServiceTest {
     private static final LocalDateTime END   = LocalDateTime.of(2024, 1, 1, 11, 0, 0);
 
     /// Sample startedFromCheckpoint value (spawn).
-    private static final Integer STARTED_FROM_CHECKPOINT = null;
+    private static final @Nullable Integer STARTED_FROM_CHECKPOINT = null;
 
     /// Sample attempt ID.
     private static final String ATTEMPT_1 = "attempt-1";

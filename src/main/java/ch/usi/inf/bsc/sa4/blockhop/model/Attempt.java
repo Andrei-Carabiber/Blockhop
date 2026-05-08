@@ -70,7 +70,7 @@ public class Attempt {
     ///     or if startedFromCheckpoint is negative and not null
     /// 
     public Attempt(final String userId, final String levelId, final boolean completed,
-                   final LocalDateTime startedAt, final Optional<LocalDateTime> endedAt, final Integer startedFromCheckpoint) {
+                   final LocalDateTime startedAt, final Optional<LocalDateTime> endedAt, final @Nullable Integer startedFromCheckpoint) {
         this.id = null;
         this.userId = validateUserId(userId);
         this.levelId = validateLevelId(levelId);
@@ -128,7 +128,7 @@ public class Attempt {
     /// @throws IllegalArgumentException if userId, levelId is blank,
     /// or startedFromCheckpoint is negative and not null
     /// 
-    public Attempt(final String userId, final String levelId, final LocalDateTime startedAt, final Integer startedFromCheckpoint) {
+    public Attempt(final String userId, final String levelId, final LocalDateTime startedAt, final @Nullable Integer startedFromCheckpoint) {
         this(userId, levelId, false, startedAt, Optional.empty(), validateStartedFromCheckpoint(startedFromCheckpoint));
     }
 
