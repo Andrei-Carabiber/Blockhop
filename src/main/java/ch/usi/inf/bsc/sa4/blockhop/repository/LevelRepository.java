@@ -87,7 +87,7 @@ public interface LevelRepository extends MongoRepository<Level, String> {
     /// @param maxClearRate   the maximum of the ratio of completions to attempts
     /// @param minAttempts    the minimum attempts
     /// @param maxAttempts    the maximum attempts
-    /// @param themes         the level themes
+    /// @param query          the free-text query for the description
     /// @param maxResults     the maximum number of results
     /// @return a list of all levels filtered by the criteria
     @Aggregation(pipeline = {
