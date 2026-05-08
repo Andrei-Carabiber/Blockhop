@@ -293,9 +293,42 @@ public class LevelController {
         final List<LevelTheme> themesEnum = LevelTheme.fromCommaSeparated(themes);
 
         final LevelSearchCriteriaDTO searchCriteriaDTO = new LevelSearchCriteriaDTO(minClearRate, maxClearRate, minAttempts, maxAttempts, themesEnum, q, maxResults);
-        final List<LevelSummaryDto> filteredLevels = levelService.searchLevels(searchCriteriaDTO).stream()
+        final List<Level> filteredLevels = levelService.searchLevels(searchCriteriaDTO);
+
+        return ResponseEntity.ok(filteredLevels.stream()
                 .map(levelMapper::toSummary)
-                .collect(Collectors.toList());
-        return ResponseEntity.ok(filteredLevels);
+                .collect(Collectors.toList()));
+    }
+
+
+    /// Returns a random level meeting the search criteria
+    ///
+    ///
+    /// @param minClearRate   the minimum of the ratio of completions to attempts
+    /// @param maxClearRate   the maximum of the ratio of completions to attempts
+    /// @param minAttempts    the minimum attempts
+    /// @param maxAttempts    the maximum attempts
+    /// @param themes         the level themes encoded as a comma separated string
+    /// @param q              the free text query to match the description
+    /// @param maxResults     the maximum number of results
+    /// @return ResponseEntity with:
+    /// - 200 OK and a LevelPlayDTO containing the playable level
+    /// - 400 Bad request if the level criteria are not valid
+    @GetMapping("/search/random")
+    public ResponseEntity<LevelPlayDto> getRandomSearchedLevel(
+            @RequestParam(defaultValue = "0", required = false) final double minClearRate,
+            @RequestParam(defaultValue = "1", required = false) final double maxClearRate,
+            @RequestParam(defaultValue = "0", required = false) final long minAttempts,
+            @RequestParam(defaultValue = MAXVALUE+"", required = false) final long maxAttempts,
+            @RequestParam(defaultValue = "GROUND,DIRT,SNOW,STONE,CASTLE,SAND",required = false) final String themes,
+            @RequestParam(defaultValue = "",required = false) final String q,
+            @RequestParam(defaultValue = "200", required = false) final int maxResults
+    ){
+
+        final List<LevelTheme> themesEnum = LevelTheme.fromCommaSeparated(themes);
+
+        final LevelSearchCriteriaDTO searchCriteriaDTO = new LevelSearchCriteriaDTO(minClearRate, maxClearRate, minAttempts, maxAttempts, themesEnum, q, maxResults);
+        final Level randomLevel = levelService.pickRandomMatch(searchCriteriaDTO);
+        return ResponseEntity.ok(levelMapper.toPlay(randomLevel));
     }
 }

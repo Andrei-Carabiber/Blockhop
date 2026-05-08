@@ -344,7 +344,6 @@ public class LevelService {
     public List<Level> searchLevels(final LevelSearchCriteriaDTO searchCriteria){
 
         final List<String> themes = searchCriteria.theme().stream().map(LevelTheme::name).toList();
-        System.out.println("filtering by themes: " + themes);
         final double minClearRate = searchCriteria.minClearRate();
         final double maxClearRate = searchCriteria.maxClearRate();
         final long minAttempts = searchCriteria.minAttempts();
@@ -361,6 +360,22 @@ public class LevelService {
                 maxAttempts,
                 regexQuery,
                 maxResult).stream().filter(level -> themes.contains(level.getTheme())).toList();
+    }
+
+
+    /// Get a random level from filtered list by criteria
+    /// @param  searchCriteria the DTO containing the criteria
+    ///
+    /// @spec.requires nothing
+    /// @spec.effects nothing
+    /// @return a random Level that is playable
+    /// @throws NoSuchElementException if no level could be found
+    public Level pickRandomMatch(final LevelSearchCriteriaDTO searchCriteria){
+        final List<Level> criteriaList = searchLevels(searchCriteria);
+
+        if (criteriaList.isEmpty()) throw new NoSuchElementException("No level could be picked with such criteria");
+
+        return criteriaList.get(new Random().nextInt(criteriaList.size()));
     }
 
     /// Publishes a level if all publishability conditions are satisfied.

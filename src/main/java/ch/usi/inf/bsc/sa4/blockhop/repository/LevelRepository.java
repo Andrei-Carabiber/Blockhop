@@ -121,7 +121,7 @@ public interface LevelRepository extends MongoRepository<Level, String> {
             "{ $match: { " +
                     "'clearRate': { '$gte': ?0, '$lte': ?1 }, " +
                     "'totalAttempts': { '$gte': ?2, '$lte': ?3 }, " +
-                    "'description': { '$regex': ?4, '$options': 'i' } " +
+                    "'description': { '$regex': ?4, '$options': 'i' }, " +
                     "} }",
             "{ $limit: ?5 }"
     })
