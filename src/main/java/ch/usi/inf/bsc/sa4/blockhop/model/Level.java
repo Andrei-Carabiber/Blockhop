@@ -290,8 +290,13 @@ public final class Level {
     /// @spec.effects updates the clear condition and sets
     ///              needsRecompletionBeforePublish to true
     /// @param clearCondition the new clear condition of the level
+    /// @throws IllegalStateException if the level already has checkpoints
     ///
     public void setClearCondition(final ClearCondition clearCondition) {
+        if (clearCondition.getType() != ClearConditionType.NONE && !this.checkpoints.isEmpty()) {
+            throw new IllegalStateException("Level cannot have a ClearCondition if it has checkpoints.");
+        }
+
         this.clearCondition = new ClearCondition(clearCondition);
         this.needsRecompletionBeforePublish = true;
     }
@@ -417,7 +422,8 @@ public final class Level {
 
     /// Returns whether the level can be published.
     /// A level is publishable if it is not already published, does not need
-    /// recompletion, and has a thumbnail.
+    /// recompletion, has a thumbnail, and the level has been completed 
+    /// by passing through all checkpoints.
     ///
     /// @spec.requires nothing
     /// @spec.modifies nothing

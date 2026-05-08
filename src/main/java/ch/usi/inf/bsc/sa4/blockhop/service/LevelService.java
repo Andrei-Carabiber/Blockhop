@@ -228,6 +228,7 @@ public class LevelService {
 
         level.setTitle(levelPropertiesDto.newTitle());
         level.setDescription(levelPropertiesDto.newDescription());
+        
         if (!newCondition.equals(level.getClearCondition())) {
             level.setClearCondition(newCondition);
         }
