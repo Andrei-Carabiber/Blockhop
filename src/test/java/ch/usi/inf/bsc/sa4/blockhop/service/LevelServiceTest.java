@@ -1304,6 +1304,42 @@ class LevelServiceTest {
                     ArgumentMatchers.eq(1));
         }
 
+        @Test
+        @DisplayName("it should throw when minClearRate is negative")
+        void itShouldThrowWhenMinClearRateIsNegative() {
+            Assertions.assertThrows(IllegalArgumentException.class, () ->
+                    levelService.searchLevels(new LevelSearchCriteriaDTO(
+                            -0.1, 1.0, 0, Long.MAX_VALUE,
+                            List.of(LevelTheme.GROUND), "", 200)));
+        }
+
+        @Test
+        @DisplayName("it should throw when maxClearRate is greater than 1")
+        void itShouldThrowWhenMaxClearRateIsGreaterThanOne() {
+            Assertions.assertThrows(IllegalArgumentException.class, () ->
+                    levelService.searchLevels(new LevelSearchCriteriaDTO(
+                            0.0, 1.1, 0, Long.MAX_VALUE,
+                            List.of(LevelTheme.GROUND), "", 200)));
+        }
+
+        @Test
+        @DisplayName("it should throw when minAttempts is negative")
+        void itShouldThrowWhenMinAttemptsIsNegative() {
+            Assertions.assertThrows(IllegalArgumentException.class, () ->
+                    levelService.searchLevels(new LevelSearchCriteriaDTO(
+                            0.0, 1.0, -1, Long.MAX_VALUE,
+                            List.of(LevelTheme.GROUND), "", 200)));
+        }
+
+        @Test
+        @DisplayName("it should throw when maxResult is less than or equal to 0")
+        void itShouldThrowWhenMaxResultIsNotPositive() {
+            Assertions.assertThrows(IllegalArgumentException.class, () ->
+                    levelService.searchLevels(new LevelSearchCriteriaDTO(
+                            0.0, 1.0, 0, Long.MAX_VALUE,
+                            List.of(LevelTheme.GROUND), "", 0)));
+        }
+
 
 
         @Test
