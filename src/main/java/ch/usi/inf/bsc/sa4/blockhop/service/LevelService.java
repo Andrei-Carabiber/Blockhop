@@ -370,12 +370,12 @@ public class LevelService {
     /// @spec.effects nothing
     /// @return a random Level that is playable
     /// @throws NoSuchElementException if no level could be found
-    public Level pickRandomMatch(final LevelSearchCriteriaDTO searchCriteria){
+    public Optional<Level> pickRandomMatch(final LevelSearchCriteriaDTO searchCriteria, final long seed){
         final List<Level> criteriaList = searchLevels(searchCriteria);
 
-        if (criteriaList.isEmpty()) throw new NoSuchElementException("No level could be picked with such criteria");
-
-        return criteriaList.get(new Random().nextInt(criteriaList.size()));
+        return criteriaList.isEmpty()
+                ? Optional.empty() :
+                Optional.of(criteriaList.get(new Random(seed).nextInt(criteriaList.size())));
     }
 
     /// Publishes a level if all publishability conditions are satisfied.

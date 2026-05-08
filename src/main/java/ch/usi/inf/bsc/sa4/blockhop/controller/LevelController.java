@@ -1,6 +1,7 @@
 package ch.usi.inf.bsc.sa4.blockhop.controller;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 
@@ -328,7 +329,10 @@ public class LevelController {
         final List<LevelTheme> themesEnum = LevelTheme.fromCommaSeparated(themes);
 
         final LevelSearchCriteriaDTO searchCriteriaDTO = new LevelSearchCriteriaDTO(minClearRate, maxClearRate, minAttempts, maxAttempts, themesEnum, q, maxResults);
-        final Level randomLevel = levelService.pickRandomMatch(searchCriteriaDTO);
-        return ResponseEntity.ok(levelMapper.toPlay(randomLevel));
+        final Optional<Level> randomLevel = levelService.pickRandomMatch(searchCriteriaDTO, System.currentTimeMillis());
+
+        return randomLevel
+                .map(level -> ResponseEntity.ok(levelMapper.toPlay(level)))
+                .orElse(ResponseEntity.notFound().build());
     }
 }
