@@ -1,9 +1,15 @@
 package ch.usi.inf.bsc.sa4.blockhop.utils;
 
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Component;
 
 import ch.usi.inf.bsc.sa4.blockhop.model.Level;
 import ch.usi.inf.bsc.sa4.blockhop.service.LevelService;
+import ch.usi.inf.bsc.sa4.blockhop.model.ClearCondition;
+import ch.usi.inf.bsc.sa4.blockhop.model.ClearConditionType;
+import ch.usi.inf.bsc.sa4.blockhop.model.MapDimensions;
+import ch.usi.inf.bsc.sa4.blockhop.model.CheckpointPosition;
+import java.util.List;
 
 /// Validator to check ownership and publishability of level, 
 /// and whether it has been published already or has a thumbnail
@@ -53,6 +59,28 @@ public class LevelValidator {
     public void validateHasThumbnail(final Level level) {
         if (level.getThumbnailUrl().isEmpty() || level.getThumbnailPublicId().isEmpty()) {
             throw new IllegalStateException("Level has no thumbnail.");
+        }
+    }
+
+    /// Validates the given list of checkpoints.
+    ///
+    /// @param checkpoints the list of checkpoints to validate.
+    /// @param clearCondition the clear condition of the level.
+    /// @param mapDimensions the dimensions of the map.
+    /// @throws IllegalArgumentException if the checkpoints are more than 3 or positions are out of bounds.
+    /// @throws IllegalStateException if there is a ClearCondition and checkpoints are not empty.
+    ///
+    public static void checkpointsAreValid(final List<CheckpointPosition> checkpoints, final ClearCondition clearCondition, final MapDimensions mapDimensions) {
+        if (checkpoints.size() > 3) {
+            throw new IllegalArgumentException("Level must have at most 3 checkpoints.");
+        }
+        if (clearCondition.getType() != ClearConditionType.NONE && !checkpoints.isEmpty()) {
+            throw new IllegalStateException("Level cannot have checkpoints if it has a ClearCondition.");
+        }
+        for (CheckpointPosition cp : checkpoints) {
+            if (cp.x() < 0 || cp.x() >= mapDimensions.width() || cp.y() < 0 || cp.y() >= mapDimensions.height()) {
+                throw new IllegalArgumentException("Checkpoint position out of bounds.");
+            }
         }
     }
 }

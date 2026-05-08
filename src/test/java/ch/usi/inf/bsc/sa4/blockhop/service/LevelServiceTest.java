@@ -107,6 +107,13 @@ class LevelServiceTest {
     /// A sample theme value used throughout the test suites.
     private static final String SAND = "SAND";
 
+    /// Sample checkpoints used throughout the test suites.
+    private static final List<CheckpointPosition> CHECKPOINTS = new ArrayList<>() {{
+        add(new CheckpointPosition(1, 1));
+        add(new CheckpointPosition(2, 2));
+        add(new CheckpointPosition(3, 3));
+    }};
+
     // Mock Database
     @BeforeEach
     void setUp() {
@@ -187,6 +194,7 @@ class LevelServiceTest {
                             TITLE,
                             DESCRIPTION,
                             new ClearConditionDto("", 1),
+                            null,
                             null)));
         }
 
@@ -201,7 +209,7 @@ class LevelServiceTest {
             Mockito.when(levelRepository.save(ArgumentMatchers.any(Level.class))).thenReturn(levelToSave);
 
             final Level created = levelService.createLevel(TITLE, USER_ID, DESCRIPTION, worldLayer, objectLayer,
-                    clearCondition);
+                    clearCondition, CHECKPOINTS);
 
             Mockito.verify(levelRepository).save(ArgumentMatchers.any(Level.class));
             Assertions.assertEquals(levelToSave, created);
@@ -213,11 +221,11 @@ class LevelServiceTest {
             final WorldLayer worldLayer = new WorldLayer();
             final ObjectLayer objectLayer = new ObjectLayer();
             final Level levelToSave = new Level(TITLE, USER_ID, DESCRIPTION, worldLayer, objectLayer,
-                    new ClearCondition(ClearConditionType.KILL_ENEMIES, 1), new ArrayList<>());
+                    new ClearCondition(ClearConditionType.NONE, 0), CHECKPOINTS);
             Mockito.when(levelRepository.save(ArgumentMatchers.any(Level.class))).thenReturn(levelToSave);
 
             final Level created = levelService.createLevel(USER_ID, worldLayer, objectLayer,
-                    new CreateLevelDto(USER_ID, TITLE, DESCRIPTION, new ClearConditionDto(KILL_ENEMIES, 1), null));
+                    new CreateLevelDto(USER_ID, TITLE, DESCRIPTION, new ClearConditionDto("NONE", 0), null, null), CHECKPOINTS);
             Mockito.verify(levelRepository).save(ArgumentMatchers.any(Level.class));
             Assertions.assertEquals(levelToSave, created);
         }
@@ -229,7 +237,7 @@ class LevelServiceTest {
             final ObjectLayer objectLayer = new ObjectLayer();
             Assertions.assertThrows(IllegalArgumentException.class, () -> levelService.createLevel(USER_ID, worldLayer,
                     objectLayer,
-                    new CreateLevelDto(USER_ID, TITLE, DESCRIPTION, new ClearConditionDto("INVALID", 1), null)));
+                    new CreateLevelDto(USER_ID, TITLE, DESCRIPTION, new ClearConditionDto("INVALID", 1), null, null), CHECKPOINTS));
         }
 
         @Test
@@ -238,7 +246,7 @@ class LevelServiceTest {
             Mockito.when(levelRepository.save(ArgumentMatchers.any(Level.class)))
                     .thenAnswer(invocation -> invocation.getArgument(0));
             final Level level = levelService.createLevel(USER_ID,
-                    new CreateLevelDto(USER_ID, TITLE, DESCRIPTION, new ClearConditionDto(KILL_ENEMIES, 1), null));
+                    new CreateLevelDto(USER_ID, TITLE, DESCRIPTION, new ClearConditionDto(KILL_ENEMIES, 1), null, null));
             Mockito.verify(levelRepository).save(ArgumentMatchers.any(Level.class));
             Assertions.assertEquals(new Level(TITLE, USER_ID, DESCRIPTION, new WorldLayer(), new ObjectLayer(),
                     new ClearCondition(ClearConditionType.KILL_ENEMIES, 1), new ArrayList<>()), level);
@@ -248,7 +256,7 @@ class LevelServiceTest {
         @DisplayName("It should throw an exception when called without worldLayer and ObjectLayer and invalid ClearCondition Types")
         void itShouldThrowExceptionWhenCalledWithoutWorldLayerAndObjectLayerAndInvalidClearConditionValues() {
             Assertions.assertThrows(IllegalArgumentException.class, () -> levelService.createLevel(USER_ID,
-                    new CreateLevelDto(USER_ID, TITLE, DESCRIPTION, new ClearConditionDto("INVALID", 1), null)));
+                    new CreateLevelDto(USER_ID, TITLE, DESCRIPTION, new ClearConditionDto("INVALID", 1), null, null)));
         }
 
         @Test
@@ -257,7 +265,7 @@ class LevelServiceTest {
             Mockito.when(levelRepository.save(ArgumentMatchers.any(Level.class)))
                     .thenAnswer(invocation -> invocation.getArgument(0));
             final Level level = levelService.createLevel(USER_ID,
-                    new CreateLevelDto(USER_ID, TITLE, DESCRIPTION, new ClearConditionDto(KILL_ENEMIES, 1), "SAND"));
+                    new CreateLevelDto(USER_ID, TITLE, DESCRIPTION, new ClearConditionDto(KILL_ENEMIES, 1), "SAND", null));
             Assertions.assertEquals("SAND", level.getTheme());
         }
 
@@ -266,7 +274,7 @@ class LevelServiceTest {
         void itShouldThrowWhenThemeIsInvalid() {
             Assertions.assertThrows(IllegalArgumentException.class,
                     () -> levelService.createLevel(USER_ID, new CreateLevelDto(USER_ID, TITLE, DESCRIPTION,
-                            new ClearConditionDto(KILL_ENEMIES, 1), "INVALID_THEME")));
+                            new ClearConditionDto(KILL_ENEMIES, 1), "INVALID_THEME", null)));
         }
 
         @Test
@@ -276,7 +284,7 @@ class LevelServiceTest {
             final ObjectLayer objectLayer = new ObjectLayer();
             Assertions.assertThrows(IllegalArgumentException.class,
                     () -> levelService.createLevel(USER_ID, worldLayer, objectLayer,
-                            new CreateLevelDto(USER_ID, TITLE, DESCRIPTION, new ClearConditionDto("", 1), null)));
+                            new CreateLevelDto(USER_ID, TITLE, DESCRIPTION, new ClearConditionDto("", 1), null, null), CHECKPOINTS));
         }
 
         @Test
@@ -285,7 +293,7 @@ class LevelServiceTest {
             Mockito.when(levelRepository.save(ArgumentMatchers.any(Level.class)))
                     .thenAnswer(invocation -> invocation.getArgument(0));
             final Level level = levelService.createLevel(USER_ID, new WorldLayer(), new ObjectLayer(),
-                    new CreateLevelDto(USER_ID, TITLE, DESCRIPTION, new ClearConditionDto(KILL_ENEMIES, 1), SAND));
+                    new CreateLevelDto(USER_ID, TITLE, DESCRIPTION, new ClearConditionDto("NONE", 0), SAND, null), CHECKPOINTS);
             Assertions.assertEquals(SAND, level.getTheme());
         }
     }

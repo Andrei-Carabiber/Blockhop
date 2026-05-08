@@ -10,6 +10,8 @@ import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.FieldType;
 import org.springframework.data.mongodb.core.mapping.MongoId;
 
+import ch.usi.inf.bsc.sa4.blockhop.utils.LevelValidator;
+
 /// Represents a player's attempt at completing a level.
 @Document("attempts")
 public class Attempt {
@@ -66,8 +68,7 @@ public class Attempt {
     /// @throws IllegalArgumentException if userId or levelId is blank,
     ///     if endedAt is present and not strictly after startedAt,
     ///     if completed is true and endedAt is empty,
-    ///     if completed is false and endedAt is present,
-    ///     or if startedFromCheckpoint is negative and not null
+    ///     if completed is false and endedAt is present
     /// 
     public Attempt(final String userId, final String levelId, final boolean completed,
                    final LocalDateTime startedAt, final Optional<LocalDateTime> endedAt, final @Nullable Integer startedFromCheckpoint) {
@@ -81,7 +82,7 @@ public class Attempt {
         this.snailsKilled = 0;
         this.slimesKilled = 0;
         this.boxesBroken = 0;
-        this.startedFromCheckpoint = validateStartedFromCheckpoint(startedFromCheckpoint);
+        this.startedFromCheckpoint = startedFromCheckpoint;
     }
 
     /// Creates a new Attempt from persisted data (used to rebuild from MongoDB).
@@ -97,7 +98,6 @@ public class Attempt {
     /// @param slimesKilled   the number of slimes killed
     /// @param boxesBroken    the number of boxes broken
     /// @param startedFromCheckpoint the checkpoint index from which the attempt started, or null if from spawn
-    /// @throws IllegalArgumentException if startedFromCheckpoint is negative and not null
     /// 
     @PersistenceCreator
     private Attempt(final String id, final String userId, final String levelId, final boolean completed,
@@ -114,7 +114,7 @@ public class Attempt {
         this.snailsKilled = snailsKilled;
         this.slimesKilled = slimesKilled;
         this.boxesBroken = boxesBroken;
-        this.startedFromCheckpoint = validateStartedFromCheckpoint(startedFromCheckpoint);
+        this.startedFromCheckpoint = startedFromCheckpoint;
     }
 
     /// Creates a new in-progress Attempt with no end time.
@@ -125,11 +125,10 @@ public class Attempt {
     /// @param userId    the id of the user making the attempt, must not be blank
     /// @param levelId   the id of the level being attempted, must not be blank
     /// @param startedAt the time the attempt started
-    /// @throws IllegalArgumentException if userId, levelId is blank,
-    /// or startedFromCheckpoint is negative and not null
+    /// @throws IllegalArgumentException if userId, levelId is blank
     /// 
     public Attempt(final String userId, final String levelId, final LocalDateTime startedAt, final @Nullable Integer startedFromCheckpoint) {
-        this(userId, levelId, false, startedAt, Optional.empty(), validateStartedFromCheckpoint(startedFromCheckpoint));
+        this(userId, levelId, false, startedAt, Optional.empty(), startedFromCheckpoint);
     }
 
 
@@ -425,12 +424,4 @@ public class Attempt {
     /// 
     /// @param startedFromCheckpoint the startedFromCheckpoint to validate.
     /// @return the validated startedFromCheckpoint.
-    /// @throws IllegalArgumentException if startedFromCheckpoint 
-    /// is negative and not null.
-    private static @Nullable Integer validateStartedFromCheckpoint(final @Nullable Integer startedFromCheckpoint) {
-        if (startedFromCheckpoint != null && startedFromCheckpoint < 0) {
-            throw new IllegalArgumentException("startedFromCheckpoint must be null or >= 0");
-        }
-        return startedFromCheckpoint;
-    }
 }

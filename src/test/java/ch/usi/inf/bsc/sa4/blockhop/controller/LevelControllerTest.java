@@ -130,6 +130,7 @@ class LevelControllerTest {
                 LEVEL1,
                 "",
                 new ClearConditionDto(NONE, 0),
+                null,
                 null
         );
 
@@ -159,6 +160,7 @@ class LevelControllerTest {
                 LEVEL1,
                 "",
                 new ClearConditionDto("BAD EXAMPLE", -99_999),
+                null,
                 null
         );
 

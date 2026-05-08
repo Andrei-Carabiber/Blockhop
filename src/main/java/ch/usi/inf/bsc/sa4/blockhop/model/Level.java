@@ -381,8 +381,8 @@ public final class Level {
     /// @spec.modifies this.
     /// @spec.effects updates the checkpoints.
     /// @param checkpoints the new checkpoints of the level.
-    /// @throws IllegalArgumentException if the checkpoints are more than 3,
-    /// or an IllegalStateException if there is a ClearCondition.
+    /// @throws IllegalArgumentException if the checkpoints are more than 3
+    /// @throws IllegalStateException if there is a ClearCondition.
     ///
     public void setCheckpoints(final List<CheckpointPosition> checkpoints) {
         if (checkpoints.size() > 3) {

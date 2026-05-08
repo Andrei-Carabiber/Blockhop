@@ -5,6 +5,8 @@ import ch.usi.inf.bsc.sa4.blockhop.controller.dto.UpdateLevelPropertiesDto;
 import ch.usi.inf.bsc.sa4.blockhop.model.Level;
 import ch.usi.inf.bsc.sa4.blockhop.model.LevelSortType;
 import ch.usi.inf.bsc.sa4.blockhop.model.LevelTheme;
+import ch.usi.inf.bsc.sa4.blockhop.model.MapDimensions;
+import ch.usi.inf.bsc.sa4.blockhop.model.CheckpointPosition;
 import ch.usi.inf.bsc.sa4.blockhop.model.ClearCondition;
 import ch.usi.inf.bsc.sa4.blockhop.model.ObjectLayer;
 import ch.usi.inf.bsc.sa4.blockhop.model.WorldLayer;
@@ -109,8 +111,8 @@ public class LevelService {
     /// @param objectLayer    the object layer
     /// @param clearCondition the clear condition
     /// @return the newly created Level
-    public Level createLevel(final String title, final String creatorId, final String description, final WorldLayer worldLayer, final ObjectLayer objectLayer, final ClearCondition clearCondition) {
-        final Level level = new Level(title, creatorId, description, worldLayer, objectLayer, clearCondition, new ArrayList<>());
+    public Level createLevel(final String title, final String creatorId, final String description, final WorldLayer worldLayer, final ObjectLayer objectLayer, final ClearCondition clearCondition, final List<CheckpointPosition> checkpoints) {
+        final Level level = new Level(title, creatorId, description, worldLayer, objectLayer, clearCondition, checkpoints);
         return levelRepository.save(level);
     }
 
@@ -126,9 +128,10 @@ public class LevelService {
     ///                                  - clearConditionDTO
     /// @return the newly created Level
     /// @throws IllegalArgumentException when clearConditionType is not valid
-    public Level createLevel(final String creatorId, final WorldLayer worldLayer, final ObjectLayer objectLayer, final CreateLevelDto levelDto) {
+    public Level createLevel(final String creatorId, final WorldLayer worldLayer, final ObjectLayer objectLayer, final CreateLevelDto levelDto, final List<CheckpointPosition> checkpoints) {
         final ClearCondition clearCondition = clearConditionFromParams(levelDto.clearCondition().type(), levelDto.clearCondition().targetValue());
-        final Level level = new Level(levelDto.title(), creatorId, levelDto.description(), worldLayer, objectLayer, clearCondition, new ArrayList<>());
+        levelValidator.checkpointsAreValid(checkpoints, clearCondition, new MapDimensions(worldLayer.getWidth(), worldLayer.getHeight()));
+        final Level level = new Level(levelDto.title(), creatorId, levelDto.description(), worldLayer, objectLayer, clearCondition, checkpoints);
         if (levelDto.theme() != null) {
             validateTheme(levelDto.theme());
             level.setTheme(levelDto.theme());
@@ -147,7 +150,9 @@ public class LevelService {
     /// @return the newly created Level
     /// @throws IllegalArgumentException when clearConditionType is not valid
     public Level createLevel(final String creatorId, final CreateLevelDto levelDto) {
+        final List<CheckpointPosition> checkpoints = levelDto.checkpoints() != null ? levelDto.checkpoints() : new ArrayList<>();
         final ClearCondition clearCondition = clearConditionFromParams(levelDto.clearCondition().type(), levelDto.clearCondition().targetValue());
+        levelValidator.checkpointsAreValid(checkpoints, clearCondition, new MapDimensions(WorldLayer.WIDTH, WorldLayer.HEIGHT));
         final Level level = new Level(
                 levelDto.title(),
                 creatorId,
@@ -155,7 +160,7 @@ public class LevelService {
                 new WorldLayer(),
                 new ObjectLayer(),
                 clearCondition,
-                new ArrayList<>()
+                checkpoints
         );
         if (levelDto.theme() != null) {
             validateTheme(levelDto.theme());
@@ -293,7 +298,8 @@ public class LevelService {
                     originalLevel.getDescription(),
                     originalLevel.getWorldLayer(),
                     originalLevel.getObjectLayer(),
-                    originalLevel.getClearCondition()
+                    originalLevel.getClearCondition(),
+                    originalLevel.getCheckpoints()
             );
         }
  
