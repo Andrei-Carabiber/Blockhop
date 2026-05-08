@@ -97,6 +97,9 @@ class AttemptControllerTest {
     /// The fixed start time used across tests.
     private static final LocalDateTime START_TIME = LocalDateTime.of(2026, 3, 21, 14, 0);
 
+    /// The index of the checkpoint to start from.
+    private static final Integer STARTED_FROM_CHECKPOINT = 0;
+
     ///
     /// Helper method to create a JSON body for completing an attempt.
     ///
@@ -124,8 +127,8 @@ class AttemptControllerTest {
 
         when(levelService.getLevelById(LEVEL_ID)).thenReturn(mockLevel);
 
-        inProgressAttempt = new Attempt(USER_ID, LEVEL_ID, START_TIME);
-        completedAttempt = new Attempt(USER_ID, LEVEL_ID, true, START_TIME, Optional.of(START_TIME.plusMinutes(5)));
+        inProgressAttempt = new Attempt(USER_ID, LEVEL_ID, START_TIME, STARTED_FROM_CHECKPOINT);
+        completedAttempt = new Attempt(USER_ID, LEVEL_ID, true, START_TIME, Optional.of(START_TIME.plusMinutes(5)), STARTED_FROM_CHECKPOINT);
     }
 
         @Test
@@ -249,7 +252,7 @@ class AttemptControllerTest {
     @Test
     @DisplayName("POST /attempts/{id}/complete - reachedEndGate=true, isSuccessful=false -> completed=false")
     void testCompleteAttemptReachedGateButNotSuccessful() throws Exception {
-        final Attempt failedAttempt = new Attempt(USER_ID, LEVEL_ID, START_TIME);
+        final Attempt failedAttempt = new Attempt(USER_ID, LEVEL_ID, START_TIME, STARTED_FROM_CHECKPOINT);
 
         when(levelService.getLevelById(LEVEL_ID)).thenReturn(mockLevel);
         when(attemptService.completeAttempt(eq(ATTEMPT_ID), any(Level.class), any(CompleteAttemptDto.class)))
@@ -269,7 +272,7 @@ class AttemptControllerTest {
     @Test
     @DisplayName("POST /attempts/{id}/complete - reachedEndGate=false -> completed=false")
     void testCompleteAttemptNotReachedGate() throws Exception {
-        final Attempt failedAttempt = new Attempt(USER_ID, LEVEL_ID, START_TIME);
+        final Attempt failedAttempt = new Attempt(USER_ID, LEVEL_ID, START_TIME, STARTED_FROM_CHECKPOINT);
 
         when(levelService.getLevelById(LEVEL_ID)).thenReturn(mockLevel);
         when(attemptService.completeAttempt(eq(ATTEMPT_ID), any(Level.class), any(CompleteAttemptDto.class)))

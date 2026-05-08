@@ -276,6 +276,7 @@ class LevelTest { /* default */
         void checkpointsWithClearCondition() {
             level.setClearCondition(new ClearCondition(ClearConditionType.KILL_ENEMIES, 1));
             final List<CheckpointPosition> checkpoints = new ArrayList<>();
+            checkpoints.add(new CheckpointPosition(1,1));
             Assertions.assertThrows(IllegalStateException.class, () -> level.setCheckpoints(checkpoints));
         }
     }

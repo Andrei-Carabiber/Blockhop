@@ -53,7 +53,7 @@ public class AttemptService {
         if (!level.isPublished() && !userId.equals(level.getCreatorSwitchId())) {
             throw new IllegalArgumentException("Cannot attempt an unpublished level");
         }
-        final Attempt attempt = new Attempt(userId, level.getId(), LocalDateTime.now(ZoneOffset.UTC));
+        final Attempt attempt = new Attempt(userId, level.getId(), LocalDateTime.now(ZoneOffset.UTC), null);
         return attemptRepository.save(attempt);
     }
 

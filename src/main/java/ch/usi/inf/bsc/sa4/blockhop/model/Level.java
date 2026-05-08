@@ -388,7 +388,7 @@ public final class Level {
         if (checkpoints.size() > 3) {
             throw new IllegalArgumentException("Level must have at most 3 checkpoints.");
         }
-        if (clearCondition.getType() != ClearConditionType.NONE) {
+        if (clearCondition.getType() != ClearConditionType.NONE && !checkpoints.isEmpty()) {
             throw new IllegalStateException("Level cannot have checkpoints if it has a ClearCondition.");
         }
 

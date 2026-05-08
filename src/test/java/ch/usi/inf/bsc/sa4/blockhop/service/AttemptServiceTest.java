@@ -46,6 +46,9 @@ class AttemptServiceTest {
     /// Sample end time.
     private static final LocalDateTime END   = LocalDateTime.of(2024, 1, 1, 11, 0, 0);
 
+    /// Sample startedFromCheckpoint value (spawn).
+    private static final Integer STARTED_FROM_CHECKPOINT = null;
+
     /// Sample attempt ID.
     private static final String ATTEMPT_1 = "attempt-1";
 
@@ -102,7 +105,7 @@ class AttemptServiceTest {
         @Test
         @DisplayName("creates and saves a new in-progress attempt on a published level")
         void testStartAttemptOnPublishedLevel() {
-            final Attempt saved = new Attempt(USER_ID, LEVEL_ID, START);
+            final Attempt saved = new Attempt(USER_ID, LEVEL_ID, START, STARTED_FROM_CHECKPOINT);
             Mockito.when(attemptRepository.save(ArgumentMatchers.any(Attempt.class))).thenReturn(saved);
 
             final Attempt result = attemptService.startAttempt(USER_ID, publishedLevel);
@@ -117,7 +120,7 @@ class AttemptServiceTest {
         @Test
         @DisplayName("allows the creator to attempt their own unpublished level")
         void testStartAttemptCreatorOnUnpublishedLevel() {
-            final Attempt saved = new Attempt(USER_ID, LEVEL_ID, START);
+            final Attempt saved = new Attempt(USER_ID, LEVEL_ID, START, STARTED_FROM_CHECKPOINT);
             Mockito.when(attemptRepository.save(ArgumentMatchers.any(Attempt.class))).thenReturn(saved);
 
             Assertions.assertDoesNotThrow(() -> attemptService.startAttempt(USER_ID, unpublishedLevelByCreator));
@@ -141,7 +144,7 @@ class AttemptServiceTest {
         @Test
         @DisplayName("marks an attempt as completed and saves it")
         void testCompleteAttemptValid() {
-            final Attempt attempt = new Attempt(USER_ID, LEVEL_ID, START);
+            final Attempt attempt = new Attempt(USER_ID, LEVEL_ID, START, STARTED_FROM_CHECKPOINT);
             Mockito.when(attemptRepository.findById(ATTEMPT_1)).thenReturn(Optional.of(attempt));
             Mockito.when(attemptRepository.save(ArgumentMatchers.any(Attempt.class))).thenAnswer(i -> i.getArgument(0));
 
@@ -168,7 +171,7 @@ class AttemptServiceTest {
         @Test
         @DisplayName("completes attempt even when gate has not been reached")
         void testCompleteAttemptNotReachedEndGate() {
-            final Attempt attempt = new Attempt(USER_ID, LEVEL_ID, START);
+            final Attempt attempt = new Attempt(USER_ID, LEVEL_ID, START, STARTED_FROM_CHECKPOINT);
             Mockito.when(attemptRepository.findById(ATTEMPT_1)).thenReturn(Optional.of(attempt));
             Mockito.when(attemptRepository.save(ArgumentMatchers.any(Attempt.class))).thenAnswer(i -> i.getArgument(0));
 
@@ -180,7 +183,7 @@ class AttemptServiceTest {
         @Test
         @DisplayName("throws when the attempt does not belong to the level")
         void testCompleteAttemptWrongLevel() {
-            final Attempt attempt = new Attempt(USER_ID, "other-level", START);
+            final Attempt attempt = new Attempt(USER_ID, "other-level", START, STARTED_FROM_CHECKPOINT);
             Mockito.when(attemptRepository.findById(ATTEMPT_1)).thenReturn(Optional.of(attempt));
 
             final CompleteAttemptDto completeAttemptDto = new CompleteAttemptDto(ATTEMPT_1, END, true, 0, 0, 0, 0);
@@ -191,7 +194,7 @@ class AttemptServiceTest {
         @Test
         @DisplayName("marks level as recompleted when creator completes successfully")
         void testCompleteAttemptCreatorSuccessfulMarksLevelAsRecompleted() {
-            final Attempt attempt = new Attempt(USER_ID, LEVEL_ID, START);
+            final Attempt attempt = new Attempt(USER_ID, LEVEL_ID, START, STARTED_FROM_CHECKPOINT);
             final ClearCondition clearCondition = new ClearCondition(ClearConditionType.KILL_SLIMES, 3);
 
             Mockito.when(unpublishedLevelByCreator.getClearCondition()).thenReturn(clearCondition);
@@ -212,7 +215,7 @@ class AttemptServiceTest {
         @Test
         @DisplayName("does not mark level as recompleted when creator does not satisfy clear condition")
         void testCompleteAttemptCreatorUnsuccessfulDoesNotMarkLevelAsRecompleted() {
-            final Attempt attempt = new Attempt(USER_ID, LEVEL_ID, START);
+            final Attempt attempt = new Attempt(USER_ID, LEVEL_ID, START, STARTED_FROM_CHECKPOINT);
             final ClearCondition clearCondition = new ClearCondition(ClearConditionType.KILL_SLIMES, 3);
 
             Mockito.when(unpublishedLevelByCreator.getClearCondition()).thenReturn(clearCondition);
@@ -240,8 +243,8 @@ class AttemptServiceTest {
         @Test
         @DisplayName("returns all attempts for a user and level")
         void testGetAttemptsForUserAndLevel() {
-            final Attempt a1 = new Attempt(USER_ID, LEVEL_ID, START);
-            final Attempt a2 = new Attempt(USER_ID, LEVEL_ID, START.plusHours(1));
+            final Attempt a1 = new Attempt(USER_ID, LEVEL_ID, START, STARTED_FROM_CHECKPOINT);
+            final Attempt a2 = new Attempt(USER_ID, LEVEL_ID, START.plusHours(1), STARTED_FROM_CHECKPOINT);
             Mockito.when(attemptRepository.findAllByUserIdAndLevelId(USER_ID, LEVEL_ID))
                     .thenReturn(List.of(a1, a2));
 
@@ -296,7 +299,7 @@ class AttemptServiceTest {
         @Test
         @DisplayName("returns true when attempt is completed and level found with NONE condition")
         void testIsSuccessfulByAttemptAlone() {
-            final Attempt attempt = new Attempt(USER_ID, LEVEL_ID, true, START, Optional.of(END));
+            final Attempt attempt = new Attempt(USER_ID, LEVEL_ID, true, START, Optional.of(END), STARTED_FROM_CHECKPOINT);
             Mockito.when(levelRepository.findById(LEVEL_ID)).thenReturn(Optional.of(publishedLevel));
             Mockito.when(publishedLevel.getClearCondition()).thenReturn(new ClearCondition(ClearConditionType.NONE, 0));
 
@@ -306,7 +309,7 @@ class AttemptServiceTest {
         @Test
         @DisplayName("returns false when attempt is in progress")
         void testIsSuccessfulByAttemptAloneInProgress() {
-            final Attempt attempt = new Attempt(USER_ID, LEVEL_ID, START);
+            final Attempt attempt = new Attempt(USER_ID, LEVEL_ID, START, STARTED_FROM_CHECKPOINT);
             Mockito.when(levelRepository.findById(LEVEL_ID)).thenReturn(Optional.of(publishedLevel));
             Mockito.when(publishedLevel.getClearCondition()).thenReturn(new ClearCondition(ClearConditionType.NONE, 0));
 
@@ -316,7 +319,7 @@ class AttemptServiceTest {
         @Test
         @DisplayName("throws when the level is not found")
         void testIsSuccessfulByAttemptAloneLevelNotFound() {
-            final Attempt attempt = new Attempt(USER_ID, LEVEL_ID, true, START, Optional.of(END));
+            final Attempt attempt = new Attempt(USER_ID, LEVEL_ID, true, START, Optional.of(END), STARTED_FROM_CHECKPOINT);
             Mockito.when(levelRepository.findById(LEVEL_ID)).thenReturn(Optional.empty());
 
             Assertions.assertThrows(NoSuchElementException.class, () -> attemptService.isSuccessful(attempt));
@@ -335,26 +338,26 @@ class AttemptServiceTest {
             final LocalDateTime start = LocalDateTime.of(2024, 1, 1, 10, 0, 0);
             final LocalDateTime end   = LocalDateTime.of(2024, 1, 1, 11, 0, 0);
 
-            final Attempt completedCoinsOk = new Attempt(USER_ID, LEVEL_ID, true, start, Optional.of(end));
+            final Attempt completedCoinsOk = new Attempt(USER_ID, LEVEL_ID, true, start, Optional.of(end), STARTED_FROM_CHECKPOINT);
             completedCoinsOk.addCollectedCoins(10);
 
-            final Attempt completedCoinsNotEnough = new Attempt(USER_ID, LEVEL_ID, true, start, Optional.of(end));
+            final Attempt completedCoinsNotEnough = new Attempt(USER_ID, LEVEL_ID, true, start, Optional.of(end), STARTED_FROM_CHECKPOINT);
             completedCoinsNotEnough.addCollectedCoins(2);
 
-            final Attempt completedSnailsOk = new Attempt(USER_ID, LEVEL_ID, true, start, Optional.of(end));
+            final Attempt completedSnailsOk = new Attempt(USER_ID, LEVEL_ID, true, start, Optional.of(end), STARTED_FROM_CHECKPOINT);
             completedSnailsOk.addKilledSnails(3);
 
-            final Attempt completedSlimesOk = new Attempt(USER_ID, LEVEL_ID, true, start, Optional.of(end));
+            final Attempt completedSlimesOk = new Attempt(USER_ID, LEVEL_ID, true, start, Optional.of(end), STARTED_FROM_CHECKPOINT);
             completedSlimesOk.addKilledSlimes(4);
 
-            final Attempt completedBoxesOk = new Attempt(USER_ID, LEVEL_ID, true, start, Optional.of(end));
+            final Attempt completedBoxesOk = new Attempt(USER_ID, LEVEL_ID, true, start, Optional.of(end), STARTED_FROM_CHECKPOINT);
             completedBoxesOk.addBrokenBoxes(2);
 
-            final Attempt completedEnemiesOk = new Attempt(USER_ID, LEVEL_ID, true, start, Optional.of(end));
+            final Attempt completedEnemiesOk = new Attempt(USER_ID, LEVEL_ID, true, start, Optional.of(end), STARTED_FROM_CHECKPOINT);
             completedEnemiesOk.addKilledSnails(2);
             completedEnemiesOk.addKilledSlimes(3);
 
-            final Attempt inProgressCoinsOk = new Attempt(USER_ID, LEVEL_ID, start);
+            final Attempt inProgressCoinsOk = new Attempt(USER_ID, LEVEL_ID, start, STARTED_FROM_CHECKPOINT);
             inProgressCoinsOk.addCollectedCoins(10);
 
             return Stream.of(
@@ -365,7 +368,7 @@ class AttemptServiceTest {
                     Arguments.of(completedBoxesOk, new ClearCondition(ClearConditionType.BREAK_BOXES, 2), Boolean.TRUE, "completed attempt with enough broken boxes"),
                     Arguments.of(completedEnemiesOk, new ClearCondition(ClearConditionType.KILL_ENEMIES, 5), Boolean.TRUE, "completed attempt with enough total enemies"),
                     Arguments.of(inProgressCoinsOk, new ClearCondition(ClearConditionType.COLLECT_COINS, 10), Boolean.FALSE, "in-progress attempt is never successful"),
-                    Arguments.of(new Attempt(USER_ID, LEVEL_ID, true, start, Optional.of(end)), new ClearCondition(ClearConditionType.NONE, 0), Boolean.TRUE, "completed attempt with NONE condition")
+                    Arguments.of(new Attempt(USER_ID, LEVEL_ID, true, start, Optional.of(end), STARTED_FROM_CHECKPOINT), new ClearCondition(ClearConditionType.NONE, 0), Boolean.TRUE, "completed attempt with NONE condition")
             );
         }
 
@@ -389,39 +392,39 @@ class AttemptServiceTest {
         private static Stream<Arguments> matchesClearConditionProvider() {
             final LocalDateTime start = LocalDateTime.of(2024, 1, 1, 10, 0, 0);
 
-            final Attempt coinsEnough = new Attempt(USER_ID, LEVEL_ID, start);
+            final Attempt coinsEnough = new Attempt(USER_ID, LEVEL_ID, start, STARTED_FROM_CHECKPOINT);
             coinsEnough.addCollectedCoins(5);
 
-            final Attempt coinsNotEnough = new Attempt(USER_ID, LEVEL_ID, start);
+            final Attempt coinsNotEnough = new Attempt(USER_ID, LEVEL_ID, start, STARTED_FROM_CHECKPOINT);
             coinsNotEnough.addCollectedCoins(2);
 
-            final Attempt snailsEnough = new Attempt(USER_ID, LEVEL_ID, start);
+            final Attempt snailsEnough = new Attempt(USER_ID, LEVEL_ID, start, STARTED_FROM_CHECKPOINT);
             snailsEnough.addKilledSnails(3);
 
-            final Attempt slimesEnough = new Attempt(USER_ID, LEVEL_ID, start);
+            final Attempt slimesEnough = new Attempt(USER_ID, LEVEL_ID, start, STARTED_FROM_CHECKPOINT);
             slimesEnough.addKilledSlimes(4);
 
-            final Attempt boxesEnough = new Attempt(USER_ID, LEVEL_ID, start);
+            final Attempt boxesEnough = new Attempt(USER_ID, LEVEL_ID, start, STARTED_FROM_CHECKPOINT);
             boxesEnough.addBrokenBoxes(2);
 
-            final Attempt enemiesEnough = new Attempt(USER_ID, LEVEL_ID, start);
+            final Attempt enemiesEnough = new Attempt(USER_ID, LEVEL_ID, start, STARTED_FROM_CHECKPOINT);
             enemiesEnough.addKilledSnails(2);
             enemiesEnough.addKilledSlimes(3);
 
-            final Attempt enemiesNotEnough = new Attempt(USER_ID, LEVEL_ID, start);
+            final Attempt enemiesNotEnough = new Attempt(USER_ID, LEVEL_ID, start, STARTED_FROM_CHECKPOINT);
             enemiesNotEnough.addKilledSnails(1);
             enemiesNotEnough.addKilledSlimes(1);
 
             return Stream.of(
-                    Arguments.of(new Attempt(USER_ID, LEVEL_ID, start), new ClearCondition(ClearConditionType.NONE, 0), Boolean.TRUE, "NONE condition always matches"),
+                    Arguments.of(new Attempt(USER_ID, LEVEL_ID, start, STARTED_FROM_CHECKPOINT), new ClearCondition(ClearConditionType.NONE, 0), Boolean.TRUE, "NONE condition always matches"),
                     Arguments.of(coinsEnough, new ClearCondition(ClearConditionType.COLLECT_COINS, 5), Boolean.TRUE, "enough coins"),
                     Arguments.of(coinsNotEnough, new ClearCondition(ClearConditionType.COLLECT_COINS, 5), Boolean.FALSE, "not enough coins"),
                     Arguments.of(snailsEnough, new ClearCondition(ClearConditionType.KILL_SNAILS, 3), Boolean.TRUE, "enough snails"),
-                    Arguments.of(new Attempt(USER_ID, LEVEL_ID, start), new ClearCondition(ClearConditionType.KILL_SNAILS, 1), Boolean.FALSE, "no snails killed"),
+                    Arguments.of(new Attempt(USER_ID, LEVEL_ID, start, STARTED_FROM_CHECKPOINT), new ClearCondition(ClearConditionType.KILL_SNAILS, 1), Boolean.FALSE, "no snails killed"),
                     Arguments.of(slimesEnough, new ClearCondition(ClearConditionType.KILL_SLIMES, 4), Boolean.TRUE, "enough slimes"),
-                    Arguments.of(new Attempt(USER_ID, LEVEL_ID, start), new ClearCondition(ClearConditionType.KILL_SLIMES, 1), Boolean.FALSE, "no slimes killed"),
+                    Arguments.of(new Attempt(USER_ID, LEVEL_ID, start, STARTED_FROM_CHECKPOINT), new ClearCondition(ClearConditionType.KILL_SLIMES, 1), Boolean.FALSE, "no slimes killed"),
                     Arguments.of(boxesEnough, new ClearCondition(ClearConditionType.BREAK_BOXES, 2), Boolean.TRUE, "enough boxes broken"),
-                    Arguments.of(new Attempt(USER_ID, LEVEL_ID, start), new ClearCondition(ClearConditionType.BREAK_BOXES, 1), Boolean.FALSE, "no boxes broken"),
+                    Arguments.of(new Attempt(USER_ID, LEVEL_ID, start, STARTED_FROM_CHECKPOINT), new ClearCondition(ClearConditionType.BREAK_BOXES, 1), Boolean.FALSE, "no boxes broken"),
                     Arguments.of(enemiesEnough, new ClearCondition(ClearConditionType.KILL_ENEMIES, 5), Boolean.TRUE, "enough total enemies"),
                     Arguments.of(enemiesNotEnough, new ClearCondition(ClearConditionType.KILL_ENEMIES, 3), Boolean.FALSE, "not enough total enemies")
             );
