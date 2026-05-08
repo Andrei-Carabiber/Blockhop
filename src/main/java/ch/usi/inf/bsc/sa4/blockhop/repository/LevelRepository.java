@@ -1,6 +1,7 @@
 package ch.usi.inf.bsc.sa4.blockhop.repository;
 
 import ch.usi.inf.bsc.sa4.blockhop.model.Level;
+import org.bson.BsonArray;
 import org.springframework.data.mongodb.repository.Aggregation;
 import org.springframework.data.mongodb.repository.MongoRepository;
 
@@ -92,7 +93,15 @@ public interface LevelRepository extends MongoRepository<Level, String> {
     @Aggregation(pipeline = {
             "{ $match: { 'published': true } }",
             //to compute stats
-            "{ $lookup: { from: 'attempts', localField: '_id', foreignField: 'levelId', as: 'allAttempts' } }",
+            "{ $lookup: { " +
+                    "from: 'attempts', " +
+                    "let: { levelId: '$_id', publishedAt: '$lastPublishedAt' }, " +
+                    "pipeline: [{ $match: { $expr: { $and: [ " +
+                    "{ $eq: ['$levelId', { $toString: '$$levelId' }] }, " +
+                    "{ $gte: ['$startedAt', '$$publishedAt'] } " +
+                    "] } } }], " +
+                    "as: 'allAttempts' " +
+                    "} }",
             //compute player count and completed count
             "{ $addFields: { " +
                     "'uniquePlayerIds': { '$setUnion': '$allAttempts.userId' }, " +
@@ -112,8 +121,7 @@ public interface LevelRepository extends MongoRepository<Level, String> {
             "{ $match: { " +
                     "'clearRate': { '$gte': ?0, '$lte': ?1 }, " +
                     "'totalAttempts': { '$gte': ?2, '$lte': ?3 }, " +
-                    "'theme': { '$in': ?4 }, " +
-                    "'description': { '$regex': ?5, '$options': 'i' } " +
+                    "'description': { '$regex': ?4, '$options': 'i' } " +
                     "} }",
             "{ $limit: ?5 }"
     })
@@ -122,8 +130,7 @@ public interface LevelRepository extends MongoRepository<Level, String> {
             double maxClearRate,
             long minAttempts,
             long maxAttempts,
-            List<String> themes,
-             String query,
+            String query,
             int maxResults
     );
 

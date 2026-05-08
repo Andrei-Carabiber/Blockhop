@@ -273,8 +273,8 @@ public class LevelController {
     /// @param maxClearRate   the maximum of the ratio of completions to attempts
     /// @param minAttempts    the minimum attempts
     /// @param maxAttempts    the maximum attempts
-    /// @param themesEncoded  the level themes
-    /// @param q          the free text query to match the description
+    /// @param themes         the level themes encoded as a comma separated string
+    /// @param q              the free text query to match the description
     /// @param maxResults     the maximum number of results
     /// @return ResponseEntity with:
     /// - 200 OK and a list of LevelSummaryDto containing the filtered levels
@@ -285,14 +285,14 @@ public class LevelController {
             @RequestParam(defaultValue = "1", required = false) final double maxClearRate,
             @RequestParam(defaultValue = "0", required = false) final long minAttempts,
             @RequestParam(defaultValue = MAXVALUE+"", required = false) final long maxAttempts,
-            @RequestParam(defaultValue = "GROUND,DIRT,SNOW,STONE,CASTLE,SAND",required = false) final String themesEncoded,
+            @RequestParam(defaultValue = "GROUND,DIRT,SNOW,STONE,CASTLE,SAND",required = false) final String themes,
             @RequestParam(defaultValue = "",required = false) final String q,
             @RequestParam(defaultValue = "200", required = false) final int maxResults
     ){
 
-        final List<LevelTheme> themes = LevelTheme.fromCommaSeparated(themesEncoded);
+        final List<LevelTheme> themesEnum = LevelTheme.fromCommaSeparated(themes);
 
-        final LevelSearchCriteriaDTO searchCriteriaDTO = new LevelSearchCriteriaDTO(minClearRate, maxClearRate, minAttempts, maxAttempts, themes, q, maxResults);
+        final LevelSearchCriteriaDTO searchCriteriaDTO = new LevelSearchCriteriaDTO(minClearRate, maxClearRate, minAttempts, maxAttempts, themesEnum, q, maxResults);
         final List<LevelSummaryDto> filteredLevels = levelService.searchLevels(searchCriteriaDTO).stream()
                 .map(levelMapper::toSummary)
                 .collect(Collectors.toList());

@@ -11,6 +11,8 @@ import ch.usi.inf.bsc.sa4.blockhop.utils.LevelValidator;
 
 import com.cloudinary.Cloudinary;
 import com.cloudinary.utils.ObjectUtils;
+import org.bson.BsonArray;
+import org.bson.BsonString;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -342,6 +344,7 @@ public class LevelService {
     public List<Level> searchLevels(final LevelSearchCriteriaDTO searchCriteria){
 
         final List<String> themes = searchCriteria.theme().stream().map(LevelTheme::name).toList();
+        System.out.println("filtering by themes: " + themes);
         final double minClearRate = searchCriteria.minClearRate();
         final double maxClearRate = searchCriteria.maxClearRate();
         final long minAttempts = searchCriteria.minAttempts();
@@ -356,9 +359,8 @@ public class LevelService {
                 maxClearRate,
                 minAttempts,
                 maxAttempts,
-                themes,
                 regexQuery,
-                maxResult);
+                maxResult).stream().filter(level -> themes.contains(level.getTheme())).toList();
     }
 
     /// Publishes a level if all publishability conditions are satisfied.
