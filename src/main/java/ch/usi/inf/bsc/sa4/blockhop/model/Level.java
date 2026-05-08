@@ -10,6 +10,7 @@ import org.springframework.data.mongodb.core.mapping.FieldType;
 import org.springframework.data.mongodb.core.mapping.MongoId;
 import java.util.List;
 import java.util.ArrayList;
+import java.util.Collections;
 
 ///
 /// @author Carabiber
@@ -46,7 +47,7 @@ public final class Level {
     /// The visual theme of the level, stored as a string for forward compatibility.
     private String theme;
     /// The checkpoints of the level, stored as a list of checkpoint positions.
-    private List<CheckpointPosition> checkpoints;
+    private List<CheckpointPosition> checkpoints = new ArrayList<>();
 
 
     /// The timestamp when the level was last published, or null if never published.
@@ -95,7 +96,7 @@ public final class Level {
         this.published = false;
         this.needsRecompletionBeforePublish = true;
         this.theme = LevelTheme.GROUND.name();
-        this.checkpoints = new ArrayList<>(checkpoints);
+        setCheckpoints(checkpoints);
     }
 
     /// Returns the title of the level.
@@ -231,7 +232,7 @@ public final class Level {
     /// @return the checkpoints.
     ///
     public List<CheckpointPosition> getCheckpoints() {
-        return checkpoints;
+        return Collections.unmodifiableList(checkpoints);
     }
 
     /// Sets the title of the level.
@@ -393,9 +394,11 @@ public final class Level {
 
         this.needsRecompletionBeforePublish = true;
 
-        // Defensive copy - We don't need to deep copy because
-        // ints are immutable.
-        this.checkpoints = new ArrayList<>(checkpoints);
+        final List<CheckpointPosition> checkpointsCopy = new ArrayList<>();
+        for (CheckpointPosition checkpoint : checkpoints) {
+            checkpointsCopy.add(new CheckpointPosition(checkpoint));
+        }
+        this.checkpoints = checkpointsCopy;
     }
 
 

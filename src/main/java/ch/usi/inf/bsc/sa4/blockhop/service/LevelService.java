@@ -5,7 +5,6 @@ import ch.usi.inf.bsc.sa4.blockhop.controller.dto.UpdateLevelPropertiesDto;
 import ch.usi.inf.bsc.sa4.blockhop.model.Level;
 import ch.usi.inf.bsc.sa4.blockhop.model.LevelSortType;
 import ch.usi.inf.bsc.sa4.blockhop.model.LevelTheme;
-import ch.usi.inf.bsc.sa4.blockhop.model.CheckpointPosition;
 import ch.usi.inf.bsc.sa4.blockhop.model.ClearCondition;
 import ch.usi.inf.bsc.sa4.blockhop.model.ObjectLayer;
 import ch.usi.inf.bsc.sa4.blockhop.model.WorldLayer;
@@ -109,7 +108,6 @@ public class LevelService {
     /// @param worldLayer     the world layer
     /// @param objectLayer    the object layer
     /// @param clearCondition the clear condition
-    /// @param checkpoints    the checkpoints
     /// @return the newly created Level
     public Level createLevel(final String title, final String creatorId, final String description, final WorldLayer worldLayer, final ObjectLayer objectLayer, final ClearCondition clearCondition) {
         final Level level = new Level(title, creatorId, description, worldLayer, objectLayer, clearCondition, new ArrayList<>());

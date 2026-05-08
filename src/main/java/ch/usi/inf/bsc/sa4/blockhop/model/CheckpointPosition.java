@@ -17,13 +17,13 @@ public record CheckpointPosition(int x, int y) {
         }
     }
 
-    /// Constructs a new checkpoint position by 
-    ///copying the coordinates of another checkpoint position.
+    /// Constructs a new checkpoint position by
+    /// copying the coordinates of another checkpoint position.
     /// 
     /// @spec.requires nothing.
     /// @spec.modifies this.
-    /// @spec.effects modifies this checkpoint position 
-    /// with the same coordinates as other.
+    /// @spec.effects this checkpoint position has
+    /// the same coordinates as other.
     /// @param other the checkpoint position to copy.
     /// @throws IllegalArgumentException if x or y are negative.
     /// 
