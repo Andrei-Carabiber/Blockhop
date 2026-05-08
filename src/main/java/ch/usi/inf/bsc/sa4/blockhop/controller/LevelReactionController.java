@@ -39,11 +39,14 @@ public class LevelReactionController {
     /// @return the corresponding Data Transfer Object (DTO)
     ///
     private ReactionsDto toDto(final String levelId, final Optional<LevelReaction> reaction) {
-        int likes = levelReactionService.countReactionsByLevelAndType(levelId, ReactionType.LIKE);
-        int dislikes = levelReactionService.countReactionsByLevelAndType(levelId, ReactionType.DISLIKE);
-        int favorites = levelReactionService.countReactionsByLevelAndType(levelId, ReactionType.FAVORITE);
+        
+        final int likes = levelReactionService.countReactionsByLevelAndType(levelId, ReactionType.LIKE);
+        final int dislikes = levelReactionService.countReactionsByLevelAndType(levelId, ReactionType.DISLIKE);
+        final int favorites = levelReactionService.countReactionsByLevelAndType(levelId, ReactionType.FAVORITE);
 
-        return ReactionsDto.from(likes, dislikes, favorites, reaction);
+        final boolean isFavorited = reaction.isPresent() ? levelReactionService.isLevelFavoritedByUser(reaction.get().getUserId(), levelId) : false;
+
+        return ReactionsDto.from(likes, dislikes, favorites, reaction, isFavorited);
     }
 
     /// Likes a level.
@@ -109,12 +112,12 @@ public class LevelReactionController {
     /// @param userId  the id of the authenticated user
     /// @return 200 OK on success
     @PostMapping("/{levelId}/favorite")
-    public ResponseEntity<Void> addFavorite(
+    public ResponseEntity<ReactionsDto> addFavorite(
             @PathVariable final String levelId,
             final OAuth2AuthenticationToken authentication) {
         final String userId = authentication.getPrincipal().getName();
-        levelReactionService.addReaction(userId, levelId, ReactionType.FAVORITE);
-        return ResponseEntity.ok().build();
+        final LevelReaction reaction = levelReactionService.addReaction(userId, levelId, ReactionType.FAVORITE);
+        return ResponseEntity.ok(toDto(levelId, Optional.of(reaction)));
     }
 
     /// Removes a favorite from a level.
@@ -123,11 +126,11 @@ public class LevelReactionController {
     /// @param userId  the id of the authenticated user
     /// @return 200 OK on success
     @DeleteMapping("/{levelId}/favorite")
-    public ResponseEntity<Void> removeFavorite(
+    public ResponseEntity<ReactionsDto> removeFavorite(
             @PathVariable final String levelId,
             final OAuth2AuthenticationToken authentication) {
         final String userId = authentication.getPrincipal().getName();
         levelReactionService.removeReaction(userId, levelId, ReactionType.FAVORITE);
-        return ResponseEntity.ok().build();
+        return ResponseEntity.ok(toDto(levelId, Optional.empty()));
     }
 }

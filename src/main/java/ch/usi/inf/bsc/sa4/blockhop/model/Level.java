@@ -45,12 +45,6 @@ public final class Level {
     private boolean needsRecompletionBeforePublish;
     /// The visual theme of the level, stored as a string for forward compatibility.
     private String theme;
-    /// The likes of the level, stored as an array of user IDs.
-    private ArrayList<String> likes;
-    /// The dislikes of the level, stored as an array of user IDs.
-    private ArrayList<String> dislikes;
-    /// The favorites of the level, stored as an array of user IDs.
-    private ArrayList<String> favorites;
 
     /// The timestamp when the level was last published, or null if never published.
     @Nullable
@@ -111,9 +105,6 @@ public final class Level {
         this.published = false;
         this.needsRecompletionBeforePublish = true;
         this.theme = LevelTheme.GROUND.name();
-        this.likes = new ArrayList<>();
-        this.dislikes = new ArrayList<>();
-        this.favorites = new ArrayList<>();
     }
 
     /// Returns the title of the level.
@@ -382,68 +373,6 @@ public final class Level {
         this.needsRecompletionBeforePublish = true;
     }
 
-    /// Returns the list of user IDs who liked the level.
-    /// @spec.requires nothing
-    /// @spec.modifies nothing
-    /// @spec.effects returns the likes list
-    /// @return the likes list
-    /// 
-    public List<String> getLikes() {
-        return likes;
-    }
-
-    /// Add the user ID who liked the level to the likes list.
-    ///
-    /// @spec.requires nothing
-    /// @spec.modifies this
-    /// @spec.effects updates the likes list
-    /// @param userId the user ID who liked the level
-    ///
-    public void addLike(final String userId) {
-        likes.add(userId);
-    }
-    
-    /// Returns the list of user IDs who disliked the level.
-    /// @spec.requires nothing
-    /// @spec.modifies nothing
-    /// @spec.effects returns the dislikes list
-    /// @return the dislikes list
-    /// 
-    public List<String> getDislikes() {
-        return dislikes;
-    }
-
-    /// Add the user ID who disliked the level to the dislikes list.
-    ///
-    /// @spec.requires nothing
-    /// @spec.modifies this
-    /// @spec.effects updates the dislikes list
-    /// @param userId the user ID who disliked the level
-    ///
-    public void addDislike(final String userId) {
-        dislikes.add(userId);
-    }
-
-    /// Returns the list of user IDs who favored the level.
-    /// @spec.requires nothing
-    /// @spec.modifies nothing
-    /// @spec.effects returns the favorites list
-    /// @return the favorites list
-    /// 
-    public List<String> getFavorites() {
-        return favorites;
-    }
-
-    /// Add the user ID who favorited the level to the favorites list.
-    ///
-    /// @spec.requires nothing
-    /// @spec.modifies this
-    /// @spec.effects updates the favorites list
-    /// @param userId the user ID who liked the level
-    ///
-    public void addFavorite(final String userId) {
-        favorites.add(userId);
-    }
 
     /// Returns whether the level can be published.
     /// A level is publishable if it is not already published, does not need
@@ -477,10 +406,7 @@ public final class Level {
                 ", clearCondition=" + clearCondition +
                 ", published=" + published +
                 ", needsRecompletionBeforePublish=" + needsRecompletionBeforePublish +
-                ", theme=" + theme +
-                ", likes=" + likes +
-                ", dislikes=" + dislikes +
-                ", favorites=" + favorites +'}';
+                ", theme=" + theme +'}';
 
     }
 
@@ -505,10 +431,7 @@ public final class Level {
                 && Objects.equals(creatorSwitchId, other.creatorSwitchId)
                 && needsRecompletionBeforePublish == other.needsRecompletionBeforePublish
                 && Objects.equals(lastPublishedAt, other.lastPublishedAt)
-                && Objects.equals(theme, other.theme)
-                && Objects.equals(likes, other.likes)
-                && Objects.equals(dislikes, other.dislikes)
-                && Objects.equals(favorites, other.favorites));
+                && Objects.equals(theme, other.theme));
     }
 
     /// Computes the hash code of this Level object.
@@ -522,6 +445,6 @@ public final class Level {
     public int hashCode() {
         return Objects.hash(id, title, creatorSwitchId, description, worldLayer,
                 objectLayer, clearCondition, published, needsRecompletionBeforePublish,
-                lastPublishedAt,theme, likes, dislikes, favorites);
+                lastPublishedAt,theme);
     }
 }

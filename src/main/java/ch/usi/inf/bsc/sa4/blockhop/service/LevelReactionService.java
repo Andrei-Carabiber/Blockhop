@@ -130,6 +130,24 @@ public class LevelReactionService {
         return reaction;
     }
 
+    /// Retrieves whether a level has been favorited by a user
+    ///
+    /// @spec.requires nothing
+    /// @spec.modifies nothing
+    /// @spec.effects returns whether a level matching the given levelId 
+    //                has been favorited by user with userId and 
+    /// @param userId  the id of the user
+    /// @param levelId the type of the level
+    /// @return whether the level has been favorited
+    public boolean isLevelFavoritedByUser(final String userId, final String levelId) {
+
+        Optional<LevelReaction> reaction = levelReactionRepository.findByUserIdAndLevelIdAndType(userId, levelId,
+                ReactionType.FAVORITE);
+        if (reaction.isEmpty()) return false;
+
+        return true;
+    }
+
     /// Counts the number of reactions of a specific type on a level.
     ///
     /// @spec.requires nothing

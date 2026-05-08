@@ -17,11 +17,9 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-///
-/// REST controller for managing user-related endpoints.
-/// Handles OAuth2 authenticated user requests and provides
-/// endpoints for retrieving authenticated user information,
-/// user profile data and managing favorites.
+/// REST controller for managing user-related endpoints. Handles OAuth2
+/// authenticated user requests and provides endpoints for retrieving
+/// authenticated user information, user profile data and managing favorites.
 ///
 @RestController
 public class UserController {
@@ -32,20 +30,18 @@ public class UserController {
     /// The mapper used to convert Level entities to DTOs.
     private final LevelMapper levelMapper;
 
-    ///
     /// Constructs a new UserController with the required dependencies.
     ///
-    /// @param userService  the service layer for user operations
-    /// @param levelMapper  the mapper used for level DTO conversion
+    /// @param userService the service layer for user operations
+    /// @param levelMapper the mapper used for level DTO conversion
     ///
     public UserController(final UserService userService, final LevelMapper levelMapper) {
         this.userService = userService;
         this.levelMapper = levelMapper;
     }
 
-    ///
-    /// Retrieves the authenticated user's information.
-    /// Called after OAuth2 login to get or create the user.
+    /// Retrieves the authenticated user's information. Called after OAuth2 login to
+    /// get or create the user.
     ///
     /// @param authentication the OAuth2 authentication token
     /// @return ResponseEntity containing the AuthenticatedUserDto
@@ -67,7 +63,6 @@ public class UserController {
         return ResponseEntity.of(dto);
     }
 
-    ///
     /// Retrieves the profile information of the authenticated user.
     ///
     /// @param authentication the OAuth2 authentication token
@@ -83,40 +78,8 @@ public class UserController {
         return ResponseEntity.of(profile);
     }
 
-    /// Adds a level to the authenticated user's favorites.
-    ///
-    /// @spec.requires switchId must not be null, levelId must not be blank
-    /// @spec.modifies the user's favorites list in the database
-    /// @spec.effects adds the level to favorites if not already present (idempotent)
-    /// @param switchId the SWITCH id of the authenticated user
-    /// @param levelId  the ID of the level to favorite
-    /// @return 200 OK if successful, 404 if the level does not exist
-    @PostMapping("/lists/favorites/{levelId}")
-    public ResponseEntity<Void> addFavorite(
-            @AuthenticationPrincipal(expression = "name") final String switchId,
-            @PathVariable final String levelId) {
-        userService.addFavorite(switchId, levelId);
-        return ResponseEntity.ok().build();
-    }
-
-    /// Removes a level from the authenticated user's favorites.
-    ///
-    /// @spec.requires switchId must not be null, levelId must not be blank
-    /// @spec.modifies the user's favorites list in the database
-    /// @spec.effects removes the level from favorites if present (idempotent)
-    /// @param switchId the SWITCH id of the authenticated user
-    /// @param levelId  the ID of the level to unfavorite
-    /// @return 200 OK if successful
-    @DeleteMapping("/lists/favorites/{levelId}")
-    public ResponseEntity<Void> removeFavorite(
-            @AuthenticationPrincipal(expression = "name") final String switchId,
-            @PathVariable final String levelId) {
-        userService.removeFavorite(switchId, levelId);
-        return ResponseEntity.ok().build();
-    }
-
-    /// Returns the authenticated user's favorites as level summaries,
-    /// ordered most-recent first.
+    /// Returns the authenticated user's favorites as level summaries, ordered
+    /// most-recent first.
     ///
     /// @spec.requires switchId must not be null
     /// @spec.modifies nothing
@@ -124,11 +87,38 @@ public class UserController {
     ///               isFavorited set to true, most-recent first
     /// @param switchId the SWITCH id of the authenticated user
     /// @return 200 OK with the list of LevelSummaryDto
-    @GetMapping("/lists/favorites")
-    public ResponseEntity<List<LevelSummaryDto>> listFavorites(
-            @AuthenticationPrincipal(expression = "name") final String switchId) {
-
+    @GetMapping("/me/favorites")
+    public ResponseEntity<List<LevelSummaryDto>> listFavorites(final OAuth2AuthenticationToken authentication) {
+        final String switchId = authentication.getPrincipal().getName();
         final List<LevelSummaryDto> favorites = userService.listFavorites(switchId).stream()
+                .map(level -> levelMapper.toSummaryForUser(level, switchId))
+                .toList();
+
+        return ResponseEntity.ok(favorites);
+    }
+
+    /// Returns the authenticated user's liked levels as level summaries.
+    ///
+    /// @param authentication the OAuth2 authentication token
+    /// @return 200 OK with the list of LevelSummaryDto for liked levels
+    @GetMapping("/me/liked")
+    public ResponseEntity<List<LevelSummaryDto>> listLiked(final OAuth2AuthenticationToken authentication) {
+        final String switchId = authentication.getPrincipal().getName();
+        final List<LevelSummaryDto> favorites = userService.listLiked(switchId).stream()
+                .map(level -> levelMapper.toSummaryForUser(level, switchId))
+                .toList();
+
+        return ResponseEntity.ok(favorites);
+    }
+
+    /// Returns the authenticated user's disliked levels as level summaries.
+    ///
+    /// @param authentication the OAuth2 authentication token
+    /// @return 200 OK with the list of LevelSummaryDto for disliked levels
+    @GetMapping("/me/disliked")
+    public ResponseEntity<List<LevelSummaryDto>> listDisliked(final OAuth2AuthenticationToken authentication) {
+        final String switchId = authentication.getPrincipal().getName();
+        final List<LevelSummaryDto> favorites = userService.listDisliked(switchId).stream()
                 .map(level -> levelMapper.toSummaryForUser(level, switchId))
                 .toList();
 
