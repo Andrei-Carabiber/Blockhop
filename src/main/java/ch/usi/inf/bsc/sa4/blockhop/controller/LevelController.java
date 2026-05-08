@@ -281,13 +281,13 @@ public class LevelController {
     /// - 400 Bad request if the level criteria are not valid
     @GetMapping("/search")
     public ResponseEntity<List<LevelSummaryDto>> getSearchedLevels(
-            @RequestParam(defaultValue = "0") final double minClearRate,
-            @RequestParam(defaultValue = "1") final double maxClearRate,
-            @RequestParam(defaultValue = "0") final int minAttempts,
-            @RequestParam(defaultValue = MAXVALUE+"") final int maxAttempts,
-            @RequestParam(defaultValue = "GROUND,DIRT,SNOW,STONE,CASTLE,SAND") final String themesEncoded,
-            @RequestParam(defaultValue = "") final String q,
-            @RequestParam(defaultValue = "200") final int maxResults
+            @RequestParam(defaultValue = "0", required = false) final double minClearRate,
+            @RequestParam(defaultValue = "1", required = false) final double maxClearRate,
+            @RequestParam(defaultValue = "0", required = false) final long minAttempts,
+            @RequestParam(defaultValue = MAXVALUE+"", required = false) final long maxAttempts,
+            @RequestParam(defaultValue = "GROUND,DIRT,SNOW,STONE,CASTLE,SAND",required = false) final String themesEncoded,
+            @RequestParam(defaultValue = "",required = false) final String q,
+            @RequestParam(defaultValue = "200", required = false) final int maxResults
     ){
 
         final List<LevelTheme> themes = LevelTheme.fromCommaSeparated(themesEncoded);

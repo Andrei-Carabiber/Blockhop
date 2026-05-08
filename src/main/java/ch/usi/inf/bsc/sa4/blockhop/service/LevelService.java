@@ -339,20 +339,26 @@ public class LevelService {
     /// @spec.requires nothing
     /// @spec.effects nothing
     /// @return list of published levels, sorted by number of attempts
-    /// @throws
     public List<Level> searchLevels(final LevelSearchCriteriaDTO searchCriteria){
 
         final List<String> themes = searchCriteria.theme().stream().map(LevelTheme::name).toList();
+        final double minClearRate = searchCriteria.minClearRate();
+        final double maxClearRate = searchCriteria.maxClearRate();
+        final long minAttempts = searchCriteria.minAttempts();
+        final long maxAttempts = searchCriteria.maxAttempts();
+        final int maxResult = searchCriteria.maxResult();
+        final String q = searchCriteria.q();
+
         //matches everything if q is empty
-        final String regexQuery = (searchCriteria.q() == null || searchCriteria.q().isBlank()) ? ".*" : searchCriteria.q();
+        final String regexQuery = (q == null || q.isBlank()) ? ".*" : q;
         return levelRepository.getLevelsBySearchCriteria(
-                searchCriteria.minClearRate(),
-                searchCriteria.maxClearRate(),
-                searchCriteria.minAttempts(),
-                searchCriteria.maxAttempts(),
+                minClearRate,
+                maxClearRate,
+                minAttempts,
+                maxAttempts,
                 themes,
                 regexQuery,
-                searchCriteria.maxResult());
+                maxResult);
     }
 
     /// Publishes a level if all publishability conditions are satisfied.
