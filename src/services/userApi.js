@@ -1,55 +1,108 @@
-const API_URL = import.meta.env.VITE_BACKEND_URL ?? "http://localhost:8080";
+const BACKEND_URL = import.meta.env.VITE_BACKEND_URL ?? "http://localhost:8080";
 
-async function getFetch(url, options = {}) {
-    const res = await fetch(url, {
-        credentials: 'include',
-        headers: {
-            'Content-Type': 'application/json',
-            ...(options.headers || {})
-        },
-        ...options
-    });
-
-    if (res.status === 401) {
-        return res;
+async function parseResponse(response, defaultMessage) {
+  if (!response.ok) {
+    let backendMessage = "";
+    try {
+      backendMessage = (await response.text()).trim();
+    } catch (error) {
+      backendMessage = "";
     }
-
-    if (!res.ok) {
-        throw new Error(`error in request ${res.status}`);
-    }
-
-    return res;
+    const error = new Error(backendMessage || defaultMessage);
+    error.status = response.status;
+    throw error;
+  }
+  const text = await response.text();
+  return text ? JSON.parse(text) : null;
 }
 
+const fetchOpts = {
+  credentials: "include",
+  headers: { "Content-Type": "application/json" },
+};
 
-export async function getFavorites() {
-    const res = await getFetch(`${API_URL}/me/favorites`);
+export default {
+	/**
+	 * Likes an existing level.
+	 *
+	 * @param {string} levelId - the ID of the level to like
+	 * @returns {Promise<Object>} the updated reactions
+	 */
+	async addLike(levelId) {
+		const response = await fetch(`${BACKEND_URL}/levels/${levelId}/like`, {
+			method: "POST",
+			...fetchOpts,
+		});
+		return parseResponse(response, "Failed to like level");
+	},
 
-    if (res.status === 401) {
-        return null;
-    }
+	/**
+	 * Removes like from existing level.
+	 *
+	 * @param {string} levelId - the ID of the level to like
+	 * @returns {Promise<Object>} the updated reactions
+	 */
+	async removeLike(levelId) {
+		const response = await fetch(`${BACKEND_URL}/levels/${levelId}/like`, {
+			method: "DELETE",
+			...fetchOpts,
+		});
+		return parseResponse(response, "Failed to like level");
+	},
 
-    return await res.json();
-}
+	/**
+	 * Dislikes an existing level.
+	 *
+	 * @param {string} levelId - the ID of the level to dislike
+	 * @returns {Promise<Object>} the updated reactions
+	 */
+	async addDislike(levelId) {
+		const response = await fetch(`${BACKEND_URL}/levels/${levelId}/dislike`, {
+			method: "POST",
+			...fetchOpts,
+		});
+		return parseResponse(response, "Failed to dislike level");
+	},
 
+	/**
+	 * Removes dislike from existing level.
+	 *
+	 * @param {string} levelId - the ID of the level to dislike
+	 * @returns {Promise<Object>} the updated reactions
+	 */
+	async removeDislike(levelId) {
+		const response = await fetch(`${BACKEND_URL}/levels/${levelId}/dislike`, {
+			method: "DELETE",
+			...fetchOpts,
+		});
+		return parseResponse(response, "Failed to dislike level");
+	},
 
-export async function addFavorite(levelId) {
-    const res = await getFetch(`${API_URL}/me/favorites/${levelId}`, {
-        method: 'POST'
-    });
+	/**
+	 * Favorites an existing level.
+	 *
+	 * @param {string} levelId - the ID of the level to favorite
+	 * @returns {Promise<Object>} the updated reactions
+	 */
+	async addFavorite(levelId) {
+		const response = await fetch(`${BACKEND_URL}/levels/${levelId}/favorite`, {
+			method: "POST",
+			...fetchOpts,
+		});
+		return parseResponse(response, "Failed to favorite level");
+	},
 
-    if (res.status === 401) {
-        return null;
-    }
-}
-
-
-export async function removeFavorite(levelId) {
-    const res = await getFetch(`${API_URL}/me/favorites/${levelId}`, {
-        method: 'DELETE'
-    });
-
-    if (res.status === 401) {
-        return null;
-    }
-}
+	/**
+	 * Removes favorite of existing level.
+	 *
+	 * @param {string} levelId - the ID of the level to favorite
+	 * @returns {Promise<Object>} the updated reactions
+	 */
+	async removeFavorite(levelId) {
+		const response = await fetch(`${BACKEND_URL}/levels/${levelId}/favorite`, {
+			method: "DELETE",
+			...fetchOpts,
+		});
+		return parseResponse(response, "Failed to favorite level");
+	},
+};

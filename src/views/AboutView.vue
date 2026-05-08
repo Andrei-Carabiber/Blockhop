@@ -12,7 +12,7 @@
     </div>
 
     <div v-else-if="level" class="w-full max-w-4/5">
-      <LevelDetailsPanel :level="level"/>
+      <LevelDetailsPanel :level="level" @reaction-updated="onReactionUpdated"/>
     </div>
 
     <div v-else>
@@ -64,6 +64,9 @@ export default {
         this.loading = false;
       }
     },
+    onReactionUpdated(updated) {
+      this.level = { ...this.level, ...updated };
+    }
   },
   mounted() {
     this.fetchLevelData();

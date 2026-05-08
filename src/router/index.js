@@ -18,9 +18,9 @@ const router = createRouter({
       component: HomeView,
     },
     {
-      path: '/me/favorites',
-      name: 'favorites',
-      component: () => import('@/views/FavoritesView.vue')
+      path: '/lists',
+      name: 'lists',
+      component: () => import('../views/ListsView.vue')
     },
     {
       // Repurposed as level details page

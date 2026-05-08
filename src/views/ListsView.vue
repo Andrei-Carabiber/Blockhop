@@ -1,4 +1,14 @@
-<script setup>
+<template>
+
+</template>
+
+
+<script>
+</script>
+
+
+
+<!-- <script setup>
 import { ref, onMounted, computed } from 'vue'
 import PublishedLevelCard from '@/components/levels/PublishedLevelCard.vue'
 import * as userApi from '@/services/userApi'
@@ -90,4 +100,4 @@ onMounted(loadFavorites)
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   gap: 1rem;
 }
-</style>
+</style> -->

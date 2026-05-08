@@ -23,10 +23,12 @@
       </button>
       <button @click="handleDislike" class="cursor-pointer flex gap-1 items-center  glass-div-lite p-2 rounded-lg">
         <HandThumbDownIcon class="size-5"></HandThumbDownIcon>
-        {{ level.dislikes}}</button>
+        {{ level.dislikes }}
+      </button>
       <button @click="handleFavorite" class="cursor-pointer flex gap-1 items-center glass-div-lite p-2 rounded-lg">
         <HeartIcon class="size-5"></HeartIcon>
-        {{ level.favorites }}</button>
+        {{ level.favorites }}
+      </button>
     </div>
 
     <div class="flex-col gap-y-4">
@@ -42,6 +44,7 @@
 <script>
 import { DocumentDuplicateIcon, HandThumbUpIcon, HandThumbDownIcon, HeartIcon, PlayIcon } from '@heroicons/vue/24/solid'
 import creatorLevelsApi from '@/services/creatorLevelsApi';
+import userApi from "@/services/userApi";
 
 export default {
   name: 'LevelDetailsPanel',
@@ -68,7 +71,11 @@ export default {
     async handleLike() {
       this.actionError = '';
       try {
-        await creatorLevelsApi.likeLevel(this.level.id);
+        const updated = this.level.myReaction === "LIKE"
+          ? await userApi.removeLike(this.level.id)
+          : await userApi.addLike(this.level.id);
+
+        this.$emit('reaction-updated', updated);
       } catch {
         this.actionError = 'Failed to like level.'
       }
@@ -77,7 +84,11 @@ export default {
     async handleDislike() {
       this.actionError = '';
       try {
-        await creatorLevelsApi.dislikeLevel(this.level.id);
+        const updated = this.level.myReaction === "DISLIKE"
+          ? await userApi.removeDislike(this.level.id)
+          : await userApi.addDislike(this.level.id);
+
+        this.$emit('reaction-updated', updated);
       } catch {
         this.actionError = 'Failed to dislike level.'
       }
@@ -86,7 +97,11 @@ export default {
     async handleFavorite() {
       this.actionError = '';
       try {
-        await creatorLevelsApi.favoriteLevel(this.level.id);
+        const updated = this.level.isFavorited
+          ? await userApi.removeFavorite(this.level.id)
+          : await userApi.addFavorite(this.level.id);
+
+        this.$emit('reaction-updated', updated);
       } catch {
         this.actionError = 'Failed to favorite level.'
       }
