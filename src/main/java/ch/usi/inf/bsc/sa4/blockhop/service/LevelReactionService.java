@@ -10,8 +10,8 @@ import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Optional;
 
-/// Service for managing and manipulating level reactions.
-/// Provides functionalities to add, remove, and retrieve reactions.
+/// Service for managing and manipulating level reactions. Provides
+/// functionalities to add, remove, and retrieve reactions.
 @Service
 public class LevelReactionService {
 
@@ -25,33 +25,68 @@ public class LevelReactionService {
         this.levelReactionRepository = levelReactionRepository;
     }
 
-    /// Adds a reaction of the given type for a user on a level.
-    /// If the user already has a LIKE/DISLIKE reaction of that type on the level, we update it.
+    public LevelReaction addLikeDislikeReaction(final String userId, final String levelId, final ReactionType type) {
+
+        Optional<LevelReaction> currentLike = levelReactionRepository.findByUserIdAndLevelIdAndType(userId, levelId,
+                ReactionType.LIKE);
+        Optional<LevelReaction> currentDislike = levelReactionRepository.findByUserIdAndLevelIdAndType(userId, levelId,
+                ReactionType.DISLIKE);
+        final LevelReaction newReaction;
+
+        if (type.equals(ReactionType.LIKE)) {
+
+            if (currentDislike.isPresent())
+                levelReactionRepository.delete(currentDislike.get());
+
+            if (currentLike.isPresent())
+                return (currentLike.get());
+
+        } else if (type.equals(ReactionType.DISLIKE)) {
+
+            if (currentLike.isPresent())
+                levelReactionRepository.delete(currentLike.get());
+
+            if (currentDislike.isPresent())
+                return (currentDislike.get());
+        }
+
+        newReaction = new LevelReaction(userId, levelId, type, LocalDateTime.now(ZoneOffset.UTC));
+        return levelReactionRepository.save(newReaction);
+    }
+
+    /// Adds a reaction of the given type for a user on a level. If the user already
+    /// has a LIKE/DISLIKE reaction of that type on the level, we update it.
     ///
     /// @spec.requires nothing
     /// @spec.modifies this
-    /// @spec.effects creates and persists a new reaction if one does not already exist, otherwise updates it.
+    /// @spec.effects creates and persists a new reaction if one does not already
+    ///               exist, otherwise updates it.
     /// @param userId  the id of the user reacting
     /// @param levelId the id of the level being reacted to
     /// @param type    the type of reaction
-    /// @return the newly created reaction, or the existing one if level already favorited.
+    /// @return the newly created reaction, or the existing one if level
+    ///         already favorited.
     public LevelReaction addReaction(final String userId, final String levelId, final ReactionType type) {
-        final Optional<LevelReaction> existing =
-                levelReactionRepository.findByUserIdAndLevelIdAndType(userId, levelId, type);
-        
-                if (existing.isPresent() && existing.get().getType() == ReactionType.FAVORITE) {
-            return existing.get();
-        }
-        if (existing.isPresent() && (existing.get().getType() == ReactionType.LIKE || existing.get().getType() == ReactionType.DISLIKE)) {
-            levelReactionRepository.delete(existing.get());
+
+        Optional<LevelReaction> currentReaction;
+        final LevelReaction newReaction;
+
+        if (type.equals(ReactionType.FAVORITE)) {
+            currentReaction = levelReactionRepository.findByUserIdAndLevelIdAndType(userId, levelId, type);
+
+            if (currentReaction.isEmpty())
+                newReaction = new LevelReaction(userId, levelId, type, LocalDateTime.now(ZoneOffset.UTC));
+            else
+                newReaction = currentReaction.get();
+            return levelReactionRepository.save(newReaction);
         }
 
-        final LevelReaction reaction = new LevelReaction(userId, levelId, type, LocalDateTime.now(ZoneOffset.UTC));
-        return levelReactionRepository.save(reaction);
+        return addLikeDislikeReaction(userId, levelId, type);
+
     }
 
-    /// Removes a reaction of the given type for a user on a level.
-    /// If no such reaction exists, does nothing.
+    /// Removes a reaction of the given type for a user on a level. If no such
+    /// reaction exists, does nothing.
     ///
     /// @spec.requires nothing
     /// @spec.modifies this
@@ -76,18 +111,21 @@ public class LevelReactionService {
         return levelReactionRepository.findAllByUserIdAndType(userId, type);
     }
 
-    /// Retrieves the like/dislike reaction of a specific type made by a specific user.
+    /// Retrieves the like/dislike reaction of a specific type made by a specific
+    /// user.
     ///
     /// @spec.requires nothing
     /// @spec.modifies nothing
     /// @spec.effects returns the reaction matching the given userId and levelId
-    /// @param userId the id of the user
+    /// @param userId  the id of the user
     /// @param levelId the type of the level
     /// @return the reaction of the user if present
     public Optional<LevelReaction> getLikeOrDislikeByUserForLevel(final String userId, final String levelId) {
-        
-        Optional<LevelReaction> reaction = levelReactionRepository.findByUserIdAndLevelIdAndType(userId, levelId, ReactionType.LIKE);
-        if (reaction.isEmpty()) reaction = levelReactionRepository.findByUserIdAndLevelIdAndType(userId, levelId, ReactionType.DISLIKE);
+
+        Optional<LevelReaction> reaction = levelReactionRepository.findByUserIdAndLevelIdAndType(userId, levelId,
+                ReactionType.LIKE);
+        if (reaction.isEmpty())
+            reaction = levelReactionRepository.findByUserIdAndLevelIdAndType(userId, levelId, ReactionType.DISLIKE);
 
         return reaction;
     }

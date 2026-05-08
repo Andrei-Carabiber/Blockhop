@@ -91,7 +91,7 @@ public class UserController {
     /// @param switchId the SWITCH id of the authenticated user
     /// @param levelId  the ID of the level to favorite
     /// @return 200 OK if successful, 404 if the level does not exist
-    @PostMapping("/me/favorites/{levelId}")
+    @PostMapping("/lists/favorites/{levelId}")
     public ResponseEntity<Void> addFavorite(
             @AuthenticationPrincipal(expression = "name") final String switchId,
             @PathVariable final String levelId) {
@@ -107,7 +107,7 @@ public class UserController {
     /// @param switchId the SWITCH id of the authenticated user
     /// @param levelId  the ID of the level to unfavorite
     /// @return 200 OK if successful
-    @DeleteMapping("/me/favorites/{levelId}")
+    @DeleteMapping("/lists/favorites/{levelId}")
     public ResponseEntity<Void> removeFavorite(
             @AuthenticationPrincipal(expression = "name") final String switchId,
             @PathVariable final String levelId) {
@@ -124,7 +124,7 @@ public class UserController {
     ///               isFavorited set to true, most-recent first
     /// @param switchId the SWITCH id of the authenticated user
     /// @return 200 OK with the list of LevelSummaryDto
-    @GetMapping("/me/favorites")
+    @GetMapping("/lists/favorites")
     public ResponseEntity<List<LevelSummaryDto>> listFavorites(
             @AuthenticationPrincipal(expression = "name") final String switchId) {
 

@@ -1,6 +1,7 @@
 package ch.usi.inf.bsc.sa4.blockhop.controller;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 
@@ -120,9 +121,10 @@ public class LevelController {
     /// - 200 OK and the Level if found
     /// - 404 Not Found if not
     @GetMapping("/{id}")
-    public ResponseEntity<LevelDetailsDto> getLevel(@PathVariable("id") final String levelId) {
+    public ResponseEntity<LevelDetailsDto> getLevel(@PathVariable("id") final String levelId, final OAuth2AuthenticationToken authentication) {
         final Level level = levelService.getLevelById(levelId);
-        return ResponseEntity.ok(levelMapper.toDetails(level));
+        final String userId = authentication.getPrincipal().getName();
+        return ResponseEntity.ok(levelMapper.toDetails(level, Optional.of(userId)));
     }
 
     /// Updates the properties of an existing unpublished level.

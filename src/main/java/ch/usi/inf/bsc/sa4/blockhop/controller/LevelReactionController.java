@@ -1,12 +1,19 @@
 package ch.usi.inf.bsc.sa4.blockhop.controller;
 
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.AttemptDto;
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.ReactionsDto;
+import ch.usi.inf.bsc.sa4.blockhop.model.Attempt;
+import ch.usi.inf.bsc.sa4.blockhop.model.LevelReaction;
 import ch.usi.inf.bsc.sa4.blockhop.model.ReactionType;
 import ch.usi.inf.bsc.sa4.blockhop.service.LevelReactionService;
+
+import java.util.Optional;
+
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -25,67 +32,87 @@ public class LevelReactionController {
         this.levelReactionService = levelReactionService;
     }
 
+    /// Helper method to map an LevelReaction domain model to an ReactionsDto.
+    ///
+    /// @param levelId the id of the level
+    /// @param reaction the reaction we want to map
+    /// @return the corresponding Data Transfer Object (DTO)
+    ///
+    private ReactionsDto toDto(final String levelId, final Optional<LevelReaction> reaction) {
+        int likes = levelReactionService.countReactionsByLevelAndType(levelId, ReactionType.LIKE);
+        int dislikes = levelReactionService.countReactionsByLevelAndType(levelId, ReactionType.DISLIKE);
+        int favorites = levelReactionService.countReactionsByLevelAndType(levelId, ReactionType.FAVORITE);
+
+        return ReactionsDto.from(likes, dislikes, favorites, reaction);
+    }
+
     /// Likes a level.
     ///
     /// @param levelId the id of the level to like
-    /// @param userId  the id of the authenticated user (injected from request)
+    /// @param userId  the id of the authenticated user
     /// @return 200 OK on success
     @PostMapping("/{levelId}/like")
-    public ResponseEntity<Void> addLike(
+    public ResponseEntity<ReactionsDto> addLike(
             @PathVariable final String levelId,
-            @RequestAttribute("userId") final String userId) {
-        levelReactionService.addReaction(userId, levelId, ReactionType.LIKE);
-        return ResponseEntity.ok().build();
+            final OAuth2AuthenticationToken authentication) {
+        final String userId = authentication.getPrincipal().getName();
+        final LevelReaction reaction = levelReactionService.addReaction(userId, levelId, ReactionType.LIKE);
+        
+        return ResponseEntity.ok(toDto(levelId, Optional.of(reaction)));
     }
 
     /// Removes a like from a level.
     ///
     /// @param levelId the id of the level to unlike
-    /// @param userId  the id of the authenticated user (injected from request)
+    /// @param userId  the id of the authenticated user
     /// @return 200 OK on success
     @DeleteMapping("/{levelId}/like")
-    public ResponseEntity<Void> removeLike(
+    public ResponseEntity<ReactionsDto> removeLike(
             @PathVariable final String levelId,
-            @RequestAttribute("userId") final String userId) {
+            final OAuth2AuthenticationToken authentication) {
+        final String userId = authentication.getPrincipal().getName();
         levelReactionService.removeReaction(userId, levelId, ReactionType.LIKE);
-        return ResponseEntity.ok().build();
+        return ResponseEntity.ok(toDto(levelId, Optional.empty()));
     }
 
     /// Dislikes a level.
     ///
     /// @param levelId the id of the level to dislike
-    /// @param userId  the id of the authenticated user (injected from request)
+    /// @param userId  the id of the authenticated user
     /// @return 200 OK on success
     @PostMapping("/{levelId}/dislike")
-    public ResponseEntity<Void> addDislike(
+    public ResponseEntity<ReactionsDto> addDislike(
             @PathVariable final String levelId,
-            @RequestAttribute("userId") final String userId) {
-        levelReactionService.addReaction(userId, levelId, ReactionType.DISLIKE);
-        return ResponseEntity.ok().build();
+            final OAuth2AuthenticationToken authentication) {
+        final String userId = authentication.getPrincipal().getName();
+        final LevelReaction reaction = levelReactionService.addReaction(userId, levelId, ReactionType.DISLIKE);
+        return ResponseEntity.ok(toDto(levelId, Optional.of(reaction)));
     }
 
     /// Removes a dislike from a level.
     ///
     /// @param levelId the id of the level to un-dislike
-    /// @param userId  the id of the authenticated user (injected from request)
+    /// @param userId  the id of the authenticated user
     /// @return 200 OK on success
     @DeleteMapping("/{levelId}/dislike")
-    public ResponseEntity<Void> removeDislike(
+    public ResponseEntity<ReactionsDto> removeDislike(
             @PathVariable final String levelId,
-            @RequestAttribute("userId") final String userId) {
+            final OAuth2AuthenticationToken authentication) {
+        final String userId = authentication.getPrincipal().getName();
         levelReactionService.removeReaction(userId, levelId, ReactionType.DISLIKE);
-        return ResponseEntity.ok().build();
+        return ResponseEntity.ok(toDto(levelId, Optional.empty()));
     }
 
     /// Favorites a level.
     ///
     /// @param levelId the id of the level to favorite
-    /// @param userId  the id of the authenticated user (injected from request)
+    /// @param userId  the id of the authenticated user
     /// @return 200 OK on success
     @PostMapping("/{levelId}/favorite")
     public ResponseEntity<Void> addFavorite(
             @PathVariable final String levelId,
-            @RequestAttribute("userId") final String userId) {
+            final OAuth2AuthenticationToken authentication) {
+        final String userId = authentication.getPrincipal().getName();
         levelReactionService.addReaction(userId, levelId, ReactionType.FAVORITE);
         return ResponseEntity.ok().build();
     }
@@ -93,12 +120,13 @@ public class LevelReactionController {
     /// Removes a favorite from a level.
     ///
     /// @param levelId the id of the level to un-favorite
-    /// @param userId  the id of the authenticated user (injected from request)
+    /// @param userId  the id of the authenticated user
     /// @return 200 OK on success
     @DeleteMapping("/{levelId}/favorite")
     public ResponseEntity<Void> removeFavorite(
             @PathVariable final String levelId,
-            @RequestAttribute("userId") final String userId) {
+            final OAuth2AuthenticationToken authentication) {
+        final String userId = authentication.getPrincipal().getName();
         levelReactionService.removeReaction(userId, levelId, ReactionType.FAVORITE);
         return ResponseEntity.ok().build();
     }
