@@ -373,9 +373,11 @@ public class LevelService {
     public Optional<Level> pickRandomMatch(final LevelSearchCriteriaDTO searchCriteria, final long seed){
         final List<Level> criteriaList = searchLevels(searchCriteria);
 
+        final Random random = new Random(seed);
+
         return criteriaList.isEmpty()
                 ? Optional.empty() :
-                Optional.of(criteriaList.get(new Random(seed).nextInt(criteriaList.size())));
+                Optional.of(criteriaList.get(random.nextInt(criteriaList.size())));
     }
 
     /// Publishes a level if all publishability conditions are satisfied.

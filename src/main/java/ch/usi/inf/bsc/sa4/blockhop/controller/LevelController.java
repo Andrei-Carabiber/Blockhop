@@ -333,6 +333,6 @@ public class LevelController {
 
         return randomLevel
                 .map(level -> ResponseEntity.ok(levelMapper.toPlay(level)))
-                .orElse(ResponseEntity.notFound().build());
+                .orElseGet(() -> ResponseEntity.notFound().build());
     }
 }

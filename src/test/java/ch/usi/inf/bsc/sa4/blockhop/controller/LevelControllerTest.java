@@ -560,9 +560,20 @@ class LevelControllerTest {
         }
     }
 
+
+    /// Tests for searching levels.
     @Nested
     @DisplayName("When searching levels")
     class WhenSearchingLevels {
+
+        public static final String SEARCH_PATH = "/levels/search";
+        public static final String MIN_CLEAR_RATE = "minClearRate";
+        public static final String MAX_CLEAR_RATE = "maxClearRate";
+        public static final String MIN_ATTEMPTS = "minAttempts";
+        public static final String MAX_ATTEMPTS = "maxAttempts";
+        public static final String THEMES = "themes";
+        public static final String Q = "q";
+        public static final String MAX_RESULTS = "maxResults";
 
         @Test
         @DisplayName("GET /levels/search should return 200 OK with default parameters")
@@ -570,7 +581,7 @@ class LevelControllerTest {
             when(levelService.searchLevels(any()))
                     .thenReturn(List.of(createTestLevel(LEVEL1), createTestLevel(LEVEL2)));
 
-            mockMvc.perform(get("/levels/search")
+            mockMvc.perform(get(SEARCH_PATH)
                             .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER1))))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$").isArray())
@@ -584,14 +595,14 @@ class LevelControllerTest {
             when(levelService.searchLevels(any()))
                     .thenReturn(List.of(createTestLevel(LEVEL1)));
 
-            mockMvc.perform(get("/levels/search")
-                            .param("minClearRate", "0.2")
-                            .param("maxClearRate", "0.8")
-                            .param("minAttempts", "5")
-                            .param("maxAttempts", "100")
-                            .param("themes", "GROUND,SNOW")
-                            .param("q", "jungle")
-                            .param("maxResults", "10")
+            mockMvc.perform(get(SEARCH_PATH)
+                            .param(MIN_CLEAR_RATE, "0.2")
+                            .param(MAX_CLEAR_RATE, "0.8")
+                            .param(MIN_ATTEMPTS, "5")
+                            .param(MAX_ATTEMPTS, "100")
+                            .param(THEMES, "GROUND,SNOW")
+                            .param(Q, "jungle")
+                            .param(MAX_RESULTS, "10")
                             .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER1))))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$[0].title").value(LEVEL1));
@@ -603,7 +614,7 @@ class LevelControllerTest {
             when(levelService.searchLevels(any()))
                     .thenReturn(List.of());
 
-            mockMvc.perform(get("/levels/search")
+            mockMvc.perform(get(SEARCH_PATH)
                             .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER1))))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$").isArray())
@@ -616,9 +627,9 @@ class LevelControllerTest {
             when(levelService.searchLevels(any()))
                     .thenThrow(new IllegalArgumentException("Invalid criteria"));
 
-            mockMvc.perform(get("/levels/search")
-                            .param("minClearRate", "0.9")
-                            .param("maxClearRate", "0.1") // min > max — invalid
+            mockMvc.perform(get(SEARCH_PATH)
+                            .param(MIN_CLEAR_RATE, "0.9")
+                            .param(MAX_CLEAR_RATE, "0.1") // min > max — invalid
                             .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER1))))
                     .andExpect(status().isBadRequest());
         }
@@ -629,14 +640,14 @@ class LevelControllerTest {
             when(levelService.searchLevels(any()))
                     .thenReturn(List.of());
 
-            mockMvc.perform(get("/levels/search")
-                            .param("minClearRate", "0.5")
-                            .param("maxClearRate", "1.0")
-                            .param("minAttempts", "10")
-                            .param("maxAttempts", "50")
-                            .param("themes", "GROUND")
-                            .param("q", "test")
-                            .param("maxResults", "5")
+            mockMvc.perform(get(SEARCH_PATH)
+                            .param(MIN_CLEAR_RATE, "0.5")
+                            .param(MAX_CLEAR_RATE, "1.0")
+                            .param(MIN_ATTEMPTS, "10")
+                            .param(MAX_ATTEMPTS, "50")
+                            .param(THEMES, "GROUND")
+                            .param(Q, "test")
+                            .param(MAX_RESULTS, "5")
                             .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER1))))
                     .andExpect(status().isOk());
 
@@ -651,6 +662,7 @@ class LevelControllerTest {
         }
     }
 
+    /// Tests for getting a random level.
     @Nested
     @DisplayName("When getting a random searched level")
     class WhenGettingRandomSearchedLevel {
@@ -735,7 +747,7 @@ class LevelControllerTest {
                             dto.maxClearRate() == 0.7 &&
                             dto.minAttempts() == 2L &&
                             dto.maxAttempts() == 20L &&
-                            dto.q().equals("snow") &&
+                            "snow".equals(dto.q()) &&
                             dto.maxResult() == 3
             ), anyLong());
         }

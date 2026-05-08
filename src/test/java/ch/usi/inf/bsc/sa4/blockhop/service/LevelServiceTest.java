@@ -1106,14 +1106,18 @@ class LevelServiceTest {
 
 
     ///
-    /// Test class for searchLevels(LevelSearchCriteriaDTO) and pickRandomMatch(LevelSearchCriteriaDTO, long)
+    /// Test class for searchLevels(LevelSearchCriteriaDTO)
+    /// and pickRandomMatch(LevelSearchCriteriaDTO, long)
     ///
     @Nested
     @DisplayName("When searching levels")
     class WhenSearchingLevels {
 
+        /// level with theme ground
         private Level groundLevel;
+        /// level with theme snow
         private Level snowLevel;
+        /// level with theme dirt
         private Level dirtLevel;
 
         @BeforeEach
