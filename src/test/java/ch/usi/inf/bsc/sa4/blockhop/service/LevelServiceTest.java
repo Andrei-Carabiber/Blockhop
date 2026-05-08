@@ -2,14 +2,9 @@ package ch.usi.inf.bsc.sa4.blockhop.service;
 
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.ClearConditionDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.CreateLevelDto;
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelSearchCriteriaDTO;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.UpdateLevelPropertiesDto;
-import ch.usi.inf.bsc.sa4.blockhop.model.Level;
-import ch.usi.inf.bsc.sa4.blockhop.model.LevelOrderType;
-import ch.usi.inf.bsc.sa4.blockhop.model.LevelSortType;
-import ch.usi.inf.bsc.sa4.blockhop.model.WorldLayer;
-import ch.usi.inf.bsc.sa4.blockhop.model.ObjectLayer;
-import ch.usi.inf.bsc.sa4.blockhop.model.ClearCondition;
-import ch.usi.inf.bsc.sa4.blockhop.model.ClearConditionType;
+import ch.usi.inf.bsc.sa4.blockhop.model.*;
 import ch.usi.inf.bsc.sa4.blockhop.repository.AttemptRepository;
 import ch.usi.inf.bsc.sa4.blockhop.repository.LevelRepository;
 import com.cloudinary.Cloudinary;
@@ -1108,4 +1103,329 @@ class LevelServiceTest {
                     sampleLevel.getCreatorSwitchId()));
         }
     }
+
+
+    ///
+    /// Test class for searchLevels(LevelSearchCriteriaDTO) and pickRandomMatch(LevelSearchCriteriaDTO, long)
+    ///
+    @Nested
+    @DisplayName("When searching levels")
+    class WhenSearchingLevels {
+
+        private Level groundLevel;
+        private Level snowLevel;
+        private Level dirtLevel;
+
+        @BeforeEach
+        void setUpSearchLevels() {
+            groundLevel = new Level("Ground Level", USER_ID, "A ground level", new WorldLayer(), new ObjectLayer(), new ClearCondition());
+            snowLevel   = new Level("Snow Level",   USER_ID, "A snow level",   new WorldLayer(), new ObjectLayer(), new ClearCondition());
+            dirtLevel   = new Level("Dirt Level",   USER_ID, "A dirt level",   new WorldLayer(), new ObjectLayer(), new ClearCondition());
+
+            groundLevel.setTheme("GROUND");
+            snowLevel.setTheme("SNOW");
+            dirtLevel.setTheme("DIRT");
+        }
+
+
+        @Test
+        @DisplayName("it should return all levels when no filter is active")
+        void itShouldReturnAllLevelsWithDefaultCriteria() {
+            Mockito.when(levelRepository.getLevelsBySearchCriteria(
+                            ArgumentMatchers.anyDouble(),
+                            ArgumentMatchers.anyDouble(),
+                            ArgumentMatchers.anyLong(),
+                            ArgumentMatchers.anyLong(),
+                            ArgumentMatchers.anyString(),
+                            ArgumentMatchers.anyInt()))
+                    .thenReturn(List.of(groundLevel, snowLevel, dirtLevel));
+
+            final LevelSearchCriteriaDTO criteria = new LevelSearchCriteriaDTO(
+                    0.0, 1.0, 0, Long.MAX_VALUE,
+                    List.of(LevelTheme.GROUND, LevelTheme.SNOW, LevelTheme.DIRT),
+                    "", 200);
+
+            final List<Level> result = levelService.searchLevels(criteria);
+
+            Assertions.assertEquals(3, result.size());
+        }
+
+        @Test
+        @DisplayName("it should filter levels by theme")
+        void itShouldFilterByTheme() {
+            Mockito.when(levelRepository.getLevelsBySearchCriteria(
+                            ArgumentMatchers.anyDouble(),
+                            ArgumentMatchers.anyDouble(),
+                            ArgumentMatchers.anyLong(),
+                            ArgumentMatchers.anyLong(),
+                            ArgumentMatchers.anyString(),
+                            ArgumentMatchers.anyInt()))
+                    .thenReturn(List.of(groundLevel, snowLevel, dirtLevel));
+
+            final LevelSearchCriteriaDTO criteria = new LevelSearchCriteriaDTO(
+                    0.0, 1.0, 0, Long.MAX_VALUE,
+                    List.of(LevelTheme.GROUND),
+                    "", 200);
+
+            final List<Level> result = levelService.searchLevels(criteria);
+
+            Assertions.assertAll(
+                    () -> Assertions.assertEquals(1, result.size()),
+                    () -> Assertions.assertEquals("GROUND", result.getFirst().getTheme()));
+        }
+
+        @Test
+        @DisplayName("it should return empty list when no levels match the theme")
+        void itShouldReturnEmptyWhenNoThemeMatches() {
+            Mockito.when(levelRepository.getLevelsBySearchCriteria(
+                            ArgumentMatchers.anyDouble(),
+                            ArgumentMatchers.anyDouble(),
+                            ArgumentMatchers.anyLong(),
+                            ArgumentMatchers.anyLong(),
+                            ArgumentMatchers.anyString(),
+                            ArgumentMatchers.anyInt()))
+                    .thenReturn(List.of(groundLevel, snowLevel));
+
+            final LevelSearchCriteriaDTO criteria = new LevelSearchCriteriaDTO(
+                    0.0, 1.0, 0, Long.MAX_VALUE,
+                    List.of(LevelTheme.DIRT),
+                    "", 200);
+
+            final List<Level> result = levelService.searchLevels(criteria);
+
+            Assertions.assertTrue(result.isEmpty());
+        }
+
+        @Test
+        @DisplayName("it should use '.*' regex when query is blank")
+        void itShouldUseMatchAllRegexWhenQueryIsBlank() {
+            Mockito.when(levelRepository.getLevelsBySearchCriteria(
+                            ArgumentMatchers.anyDouble(),
+                            ArgumentMatchers.anyDouble(),
+                            ArgumentMatchers.anyLong(),
+                            ArgumentMatchers.anyLong(),
+                            ArgumentMatchers.eq(".*"),
+                            ArgumentMatchers.anyInt()))
+                    .thenReturn(List.of(groundLevel));
+
+            final LevelSearchCriteriaDTO criteria = new LevelSearchCriteriaDTO(
+                    0.0, 1.0, 0, Long.MAX_VALUE,
+                    List.of(LevelTheme.GROUND),
+                    "  ", 200);
+
+            final List<Level> result = levelService.searchLevels(criteria);
+
+            Assertions.assertEquals(1, result.size());
+            Mockito.verify(levelRepository).getLevelsBySearchCriteria(
+                    ArgumentMatchers.anyDouble(),
+                    ArgumentMatchers.anyDouble(),
+                    ArgumentMatchers.anyLong(),
+                    ArgumentMatchers.anyLong(),
+                    ArgumentMatchers.eq(".*"),
+                    ArgumentMatchers.anyInt());
+        }
+
+        @Test
+        @DisplayName("it should pass query string to repository when not blank")
+        void itShouldPassQueryToRepositoryWhenNotBlank() {
+            Mockito.when(levelRepository.getLevelsBySearchCriteria(
+                            ArgumentMatchers.anyDouble(),
+                            ArgumentMatchers.anyDouble(),
+                            ArgumentMatchers.anyLong(),
+                            ArgumentMatchers.anyLong(),
+                            ArgumentMatchers.eq("ground"),
+                            ArgumentMatchers.anyInt()))
+                    .thenReturn(List.of(groundLevel));
+
+            final LevelSearchCriteriaDTO criteria = new LevelSearchCriteriaDTO(
+                    0.0, 1.0, 0, Long.MAX_VALUE,
+                    List.of(LevelTheme.GROUND),
+                    "ground", 200);
+
+            final List<Level> result = levelService.searchLevels(criteria);
+
+            Assertions.assertEquals(1, result.size());
+            Mockito.verify(levelRepository).getLevelsBySearchCriteria(
+                    ArgumentMatchers.anyDouble(),
+                    ArgumentMatchers.anyDouble(),
+                    ArgumentMatchers.anyLong(),
+                    ArgumentMatchers.anyLong(),
+                    ArgumentMatchers.eq("ground"),
+                    ArgumentMatchers.anyInt());
+        }
+
+        @Test
+        @DisplayName("it should return empty list when repository returns empty")
+        void itShouldReturnEmptyWhenRepositoryReturnsEmpty() {
+            Mockito.when(levelRepository.getLevelsBySearchCriteria(
+                            ArgumentMatchers.anyDouble(),
+                            ArgumentMatchers.anyDouble(),
+                            ArgumentMatchers.anyLong(),
+                            ArgumentMatchers.anyLong(),
+                            ArgumentMatchers.anyString(),
+                            ArgumentMatchers.anyInt()))
+                    .thenReturn(List.of());
+
+            final LevelSearchCriteriaDTO criteria = new LevelSearchCriteriaDTO(
+                    0.0, 1.0, 0, Long.MAX_VALUE,
+                    List.of(LevelTheme.GROUND),
+                    "", 200);
+
+            final List<Level> result = levelService.searchLevels(criteria);
+
+            Assertions.assertTrue(result.isEmpty());
+        }
+
+        @Test
+        @DisplayName("it should respect maxResult parameter")
+        void itShouldRespectMaxResult() {
+            Mockito.when(levelRepository.getLevelsBySearchCriteria(
+                            ArgumentMatchers.anyDouble(),
+                            ArgumentMatchers.anyDouble(),
+                            ArgumentMatchers.anyLong(),
+                            ArgumentMatchers.anyLong(),
+                            ArgumentMatchers.anyString(),
+                            ArgumentMatchers.eq(1)))
+                    .thenReturn(List.of(groundLevel));
+
+            final LevelSearchCriteriaDTO criteria = new LevelSearchCriteriaDTO(
+                    0.0, 1.0, 0, Long.MAX_VALUE,
+                    List.of(LevelTheme.GROUND),
+                    "", 1);
+
+            levelService.searchLevels(criteria);
+
+            Mockito.verify(levelRepository).getLevelsBySearchCriteria(
+                    ArgumentMatchers.anyDouble(),
+                    ArgumentMatchers.anyDouble(),
+                    ArgumentMatchers.anyLong(),
+                    ArgumentMatchers.anyLong(),
+                    ArgumentMatchers.anyString(),
+                    ArgumentMatchers.eq(1));
+        }
+
+
+
+        @Test
+        @DisplayName("it should return empty when no levels match")
+        void itShouldReturnEmptyOptionalWhenNoMatch() {
+            Mockito.when(levelRepository.getLevelsBySearchCriteria(
+                            ArgumentMatchers.anyDouble(),
+                            ArgumentMatchers.anyDouble(),
+                            ArgumentMatchers.anyLong(),
+                            ArgumentMatchers.anyLong(),
+                            ArgumentMatchers.anyString(),
+                            ArgumentMatchers.anyInt()))
+                    .thenReturn(List.of());
+
+            final LevelSearchCriteriaDTO criteria = new LevelSearchCriteriaDTO(
+                    0.0, 1.0, 0, Long.MAX_VALUE,
+                    List.of(LevelTheme.GROUND),
+                    "", 200);
+
+            final Optional<Level> result = levelService.pickRandomMatch(criteria, 42L);
+
+            Assertions.assertTrue(result.isEmpty());
+        }
+
+        @Test
+        @DisplayName("it should return a level when matches exist")
+        void itShouldReturnLevelWhenMatchesExist() {
+            Mockito.when(levelRepository.getLevelsBySearchCriteria(
+                            ArgumentMatchers.anyDouble(),
+                            ArgumentMatchers.anyDouble(),
+                            ArgumentMatchers.anyLong(),
+                            ArgumentMatchers.anyLong(),
+                            ArgumentMatchers.anyString(),
+                            ArgumentMatchers.anyInt()))
+                    .thenReturn(List.of(groundLevel));
+
+            final LevelSearchCriteriaDTO criteria = new LevelSearchCriteriaDTO(
+                    0.0, 1.0, 0, Long.MAX_VALUE,
+                    List.of(LevelTheme.GROUND),
+                    "", 200);
+
+            final Optional<Level> result = levelService.pickRandomMatch(criteria, 42L);
+
+            Assertions.assertTrue(result.isPresent());
+        }
+
+        @Test
+        @DisplayName("it should return the same level for the same seed")
+        void itShouldReturnSameLevelForSameSeed() {
+            Mockito.when(levelRepository.getLevelsBySearchCriteria(
+                            ArgumentMatchers.anyDouble(),
+                            ArgumentMatchers.anyDouble(),
+                            ArgumentMatchers.anyLong(),
+                            ArgumentMatchers.anyLong(),
+                            ArgumentMatchers.anyString(),
+                            ArgumentMatchers.anyInt()))
+                    .thenReturn(List.of(groundLevel, snowLevel, dirtLevel));
+
+            final LevelSearchCriteriaDTO criteria = new LevelSearchCriteriaDTO(
+                    0.0, 1.0, 0, Long.MAX_VALUE,
+                    List.of(LevelTheme.GROUND, LevelTheme.SNOW, LevelTheme.DIRT),
+                    "", 200);
+
+            final Optional<Level> first  = levelService.pickRandomMatch(criteria, 99L);
+            final Optional<Level> second = levelService.pickRandomMatch(criteria, 99L);
+
+            Assertions.assertAll(
+                    () -> Assertions.assertTrue(first.isPresent()),
+                    () -> Assertions.assertTrue(second.isPresent()),
+                    () -> Assertions.assertEquals(first.get().getTitle(), second.get().getTitle()));
+        }
+
+        @Test
+        @DisplayName("it should return a level that belongs to the result list")
+        void itShouldReturnLevelFromResultList() {
+            Mockito.when(levelRepository.getLevelsBySearchCriteria(
+                            ArgumentMatchers.anyDouble(),
+                            ArgumentMatchers.anyDouble(),
+                            ArgumentMatchers.anyLong(),
+                            ArgumentMatchers.anyLong(),
+                            ArgumentMatchers.anyString(),
+                            ArgumentMatchers.anyInt()))
+                    .thenReturn(List.of(groundLevel, snowLevel, dirtLevel));
+
+            final LevelSearchCriteriaDTO criteria = new LevelSearchCriteriaDTO(
+                    0.0, 1.0, 0, Long.MAX_VALUE,
+                    List.of(LevelTheme.GROUND, LevelTheme.SNOW, LevelTheme.DIRT),
+                    "", 200);
+
+            final Optional<Level> result = levelService.pickRandomMatch(criteria, 7L);
+
+            Assertions.assertTrue(
+                    List.of("Ground Level", "Snow Level", "Dirt Level")
+                            .contains(result.get().getTitle()));
+        }
+
+        @Test
+        @DisplayName("it should return the only level when list has one element")
+        void itShouldReturnOnlyLevelWhenListHasOneElement() {
+            Mockito.when(levelRepository.getLevelsBySearchCriteria(
+                            ArgumentMatchers.anyDouble(),
+                            ArgumentMatchers.anyDouble(),
+                            ArgumentMatchers.anyLong(),
+                            ArgumentMatchers.anyLong(),
+                            ArgumentMatchers.anyString(),
+                            ArgumentMatchers.anyInt()))
+                    .thenReturn(List.of(groundLevel));
+
+            final LevelSearchCriteriaDTO criteria = new LevelSearchCriteriaDTO(
+                    0.0, 1.0, 0, Long.MAX_VALUE,
+                    List.of(LevelTheme.GROUND),
+                    "", 200);
+
+            final Optional<Level> result = levelService.pickRandomMatch(criteria, 0L);
+
+            Assertions.assertAll(
+                    () -> Assertions.assertTrue(result.isPresent()),
+                    () -> Assertions.assertEquals("Ground Level", result.get().getTitle()));
+        }
+    }
+
+
+
+
 }

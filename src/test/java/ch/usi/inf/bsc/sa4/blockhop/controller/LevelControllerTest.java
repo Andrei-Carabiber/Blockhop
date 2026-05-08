@@ -105,7 +105,7 @@ class LevelControllerTest {
     @BeforeEach
     void setUp() {
         when(levelService.getLevelStats(any(Level.class)))
-                .thenReturn(new LevelService.LevelStats(10, 5, 0.5));
+                .thenReturn(new LevelService.LevelStats(10, 5, 0.5, 20));
     }
 
     private Level createTestLevel(final String name) {
