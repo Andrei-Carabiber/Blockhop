@@ -7,13 +7,21 @@ import ch.usi.inf.bsc.sa4.blockhop.model.MapDimensions;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
 
 import java.util.List;
 
+///
+/// Tests for the LevelValidator class.
+///
+@SpringBootTest
 @DisplayName("In the LevelValidator class")
 class LevelValidatorTest {
 
-    private final LevelValidator validator = new LevelValidator();
+    /// The validator to test.
+    @Autowired
+    private LevelValidator validator;
 
     @Test
     @DisplayName("accepts up to three checkpoints within bounds")

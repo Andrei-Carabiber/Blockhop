@@ -15,6 +15,9 @@ public record CreateLevelDto(
     @Nullable List<CheckpointPosition> checkpoints
 ) {
     public CreateLevelDto {
+        if (checkpoints != null) {
+            checkpoints = List.copyOf(checkpoints);
+        }
         if (checkpoints != null && !checkpoints.isEmpty()
                 && clearCondition != null
                 && clearCondition.type() != null

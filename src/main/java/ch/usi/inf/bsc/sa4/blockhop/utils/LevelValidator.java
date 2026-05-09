@@ -8,13 +8,15 @@ import ch.usi.inf.bsc.sa4.blockhop.model.ClearCondition;
 import ch.usi.inf.bsc.sa4.blockhop.model.ClearConditionType;
 import ch.usi.inf.bsc.sa4.blockhop.model.MapDimensions;
 import ch.usi.inf.bsc.sa4.blockhop.model.CheckpointPosition;
-import java.util.List;
+import java.util.Collection;
 
 /// Validator to check ownership and publishability of level, 
 /// and whether it has been published already or has a thumbnail
 @SuppressWarnings("PMD.AtLeastOneConstructor")
 @Component
 public class LevelValidator {
+
+    private static final int MAX_CHECKPOINTS = 3;
 
     /// Checks ownership of the level
     ///
@@ -71,9 +73,7 @@ public class LevelValidator {
     /// @throws IllegalStateException if there is a 
     /// ClearCondition and checkpoints are not empty.
     ///
-    public void checkpointsAreValid(final List<CheckpointPosition> checkpoints, final ClearCondition clearCondition, final MapDimensions mapDimensions) {
-        final int MAX_CHECKPOINTS = 3;
-
+    public void checkpointsAreValid(final Collection<CheckpointPosition> checkpoints, final ClearCondition clearCondition, final MapDimensions mapDimensions) {
         if (checkpoints.size() > MAX_CHECKPOINTS) {
             throw new IllegalArgumentException("Level must have at most 3 checkpoints.");
         }

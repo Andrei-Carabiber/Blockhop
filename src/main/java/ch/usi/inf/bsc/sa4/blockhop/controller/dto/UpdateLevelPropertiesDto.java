@@ -11,10 +11,12 @@ public record UpdateLevelPropertiesDto(
         @Nullable String theme,
         @Nullable List<CheckpointPosition> checkpoints
 ) {
-    static final int MAX_CHECKPOINTS = 3;
+    /// The maximum number of checkpoints allowed in a level.
+    /* default */static final int MAX_CHECKPOINTS = 3;
 
     public UpdateLevelPropertiesDto {
         if (checkpoints != null) {
+            checkpoints = List.copyOf(checkpoints);
             if (checkpoints.size() > MAX_CHECKPOINTS) {
                 throw new IllegalArgumentException("Level cannot have more than 3 checkpoints.");
             }

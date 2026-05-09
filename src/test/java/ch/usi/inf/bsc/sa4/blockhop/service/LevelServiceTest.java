@@ -323,6 +323,9 @@ class LevelServiceTest {
         }
     }
 
+    /// 
+    /// Test class for level publishability
+    ///
     @DisplayName("When checking level publishability")
     @Nested
     class WhenCheckingLevelPublishability {

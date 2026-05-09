@@ -10,6 +10,7 @@ import org.springframework.data.mongodb.core.mapping.FieldType;
 import org.springframework.data.mongodb.core.mapping.MongoId;
 
 import java.util.List;
+import java.util.Collection;
 import java.util.ArrayList;
 import java.util.Collections;
 
@@ -391,8 +392,8 @@ public final class Level {
     /// @throws IllegalStateException if there is a ClearCondition.
     ///
     public void setCheckpoints(final List<CheckpointPosition> checkpoints) {
-        final int MAX_CHECKPOINTS = 3;
-        if (checkpoints.size() > MAX_CHECKPOINTS) {
+        final int max_checkpoints = 3;
+        if (checkpoints.size() > max_checkpoints) {
             throw new IllegalArgumentException("Level must have at most 3 checkpoints.");
         }
         if (clearCondition.getType() != ClearConditionType.NONE && !checkpoints.isEmpty()) {
@@ -401,7 +402,7 @@ public final class Level {
 
         this.needsRecompletionBeforePublish = true;
 
-        final List<CheckpointPosition> checkpointsCopy = new ArrayList<>();
+        final List<CheckpointPosition> checkpointsCopy = new ArrayList<>(checkpoints.size());
         for (final CheckpointPosition checkpoint : checkpoints) {
             checkpointsCopy.add(new CheckpointPosition(checkpoint));
         }
@@ -444,7 +445,7 @@ public final class Level {
     /// @spec.effects nothing.
     /// @return true if the level is publishable, false otherwise.
     ///
-    public boolean canPublish(final List<Attempt> attempts) {
+    public boolean canPublish(final Collection<Attempt> attempts) {
         final boolean spawnComplete = attempts.stream()
                 .filter(Attempt::isCompleted)
                 .anyMatch(a -> a.getStartedFromCheckpoint() == null);

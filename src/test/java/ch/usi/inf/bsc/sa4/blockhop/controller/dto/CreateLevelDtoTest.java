@@ -12,12 +12,16 @@ import ch.usi.inf.bsc.sa4.blockhop.model.CheckpointPosition;
 @DisplayName("In the CreateLevelDto class")
 class CreateLevelDtoTest {
 
+    private CreateLevelDto createLevelDto(final ClearConditionDto clearCondition, final List<CheckpointPosition> checkpoints) {
+        return new CreateLevelDto(null, "Title", "Description", clearCondition, "Theme", checkpoints);
+    }
+
     @Test
     @DisplayName("should throw an IllegalArgumentException when the level has checkpoints and a clear condition")
     void checkpointsAndClearCondition() {
-        final List<CheckpointPosition> checkpoints = new ArrayList<>();
+        final List<CheckpointPosition> checkpoints = new ArrayList<>(1);
         checkpoints.add(new CheckpointPosition(0, 0));
         final ClearConditionDto clearCondition = new ClearConditionDto("COINS", 10);
-        Assertions.assertThrows(IllegalArgumentException.class, () -> new CreateLevelDto(null, "Title", "Description", clearCondition, "Theme", checkpoints));
+        Assertions.assertThrows(IllegalArgumentException.class, () -> createLevelDto(clearCondition, checkpoints));
     }
 }

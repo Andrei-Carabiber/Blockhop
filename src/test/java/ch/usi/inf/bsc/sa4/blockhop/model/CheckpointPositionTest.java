@@ -29,7 +29,11 @@ class CheckpointPositionTest {
     @ParameterizedTest(name = "the constructor should throw an IllegalArgumentException with the negative coordinates x={0}, y={1}")
     @MethodSource("constructorTestProvider")
     void testConstructor(final int x, final int y) {
-        Assertions.assertThrows(IllegalArgumentException.class, () -> new CheckpointPosition(x, y));
+        Assertions.assertThrows(IllegalArgumentException.class, () -> createCheckpointPosition(x, y));
+    }
+
+    private CheckpointPosition createCheckpointPosition(final int x, final int y) {
+        return new CheckpointPosition(x, y);
     }
 
     @Test

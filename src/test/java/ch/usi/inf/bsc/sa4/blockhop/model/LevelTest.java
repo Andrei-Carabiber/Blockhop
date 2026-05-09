@@ -32,6 +32,12 @@ class LevelTest { /* default */
     /// A sample description used throughout the test suites.
     private static final String DESCRIPTION = "description";
 
+    /// A sample title used throughout the test suites.
+    private static final String TITLE = "Title";
+
+    /// A sample creator used throughout the test suites.
+    private static final String CREATOR = "Creator";
+
     @Test
     @DisplayName("Mock test to prevent 0 tests warning when class only has nested tests")
     void mockTest() {
@@ -65,7 +71,7 @@ class LevelTest { /* default */
         ClearCondition clearCondition;
 
         /// The checkpoints of the level under test.
-        List<CheckpointPosition> checkpoints;
+        /* default */ List<CheckpointPosition> checkpoints;
 
         @BeforeEach
         void setUp() {
@@ -109,7 +115,11 @@ class LevelTest { /* default */
         void constructorThrowsInvalidInputOnEmptyName() {
             title = "";
             Assertions.assertThrows(IllegalArgumentException.class,
-                    () -> new Level(title, creatorSwitchId, description, worldLayer, objectLayer, clearCondition, checkpoints));
+                    this::createLevelWithTitle);
+        }
+
+        private Level createLevelWithTitle() {
+            return new Level(title, creatorSwitchId, description, worldLayer, objectLayer, clearCondition, checkpoints);
         }
 
         @Test
@@ -132,7 +142,7 @@ class LevelTest { /* default */
         @DisplayName("getWorldLayer returns a copy")
         void testGetObjectAtetWorldLayerReturnsCopy() {
             final WorldLayer worldLayer = new WorldLayer();
-            final Level level = new Level("Title", "Creator", "Desc", worldLayer, new ObjectLayer(), new ClearCondition(), new ArrayList<>());
+            final Level level = new Level(TITLE, CREATOR, DESCRIPTION, worldLayer, new ObjectLayer(), new ClearCondition(), new ArrayList<>());
             Assertions.assertNotSame(worldLayer, level.getWorldLayer());
         }
 
@@ -140,7 +150,7 @@ class LevelTest { /* default */
         @DisplayName("getObjectLayer returns a copy")
         void testGetObjectLayerReturnsCopy() {
             final ObjectLayer objectLayer = new ObjectLayer();
-            final Level level = new Level("Title", "Creator", "Desc", new WorldLayer(), objectLayer, new ClearCondition(), new ArrayList<>());
+            final Level level = new Level(TITLE, CREATOR, DESCRIPTION, new WorldLayer(), objectLayer, new ClearCondition(), new ArrayList<>());
             Assertions.assertNotSame(objectLayer, level.getObjectLayer());
         }
 
@@ -148,7 +158,7 @@ class LevelTest { /* default */
         @DisplayName("getClearCondition returns a copy")
         void testGetClearConditionReturnsCopy() {
             final ClearCondition clearCondition = new ClearCondition();
-            final Level level = new Level("Title", "Creator", "Desc", new WorldLayer(), new ObjectLayer(), clearCondition, new ArrayList<>());
+            final Level level = new Level(TITLE, CREATOR, DESCRIPTION, new WorldLayer(), new ObjectLayer(), clearCondition, new ArrayList<>());
             Assertions.assertNotSame(clearCondition, level.getClearCondition());
         }
 
@@ -156,7 +166,7 @@ class LevelTest { /* default */
         @DisplayName("getCheckpoints returns a copy")
         void testGetCheckpointsReturnsCopy() {
             final List<CheckpointPosition> checkpoints = new ArrayList<>();
-            final Level level = new Level("Title", "Creator", "Desc", new WorldLayer(), new ObjectLayer(), new ClearCondition(), checkpoints);
+            final Level level = new Level(TITLE, CREATOR, DESCRIPTION, new WorldLayer(), new ObjectLayer(), new ClearCondition(), checkpoints);
             Assertions.assertNotSame(checkpoints, level.getCheckpoints());
         }
 
@@ -164,15 +174,15 @@ class LevelTest { /* default */
         @DisplayName("getCheckpoints returns an unmodifiable list")
         void testGetCheckpointsReturnsUnmodifiableList() {
             final List<CheckpointPosition> checkpoints = new ArrayList<>();
-            final Level level = new Level("Title", "Creator", "Desc", new WorldLayer(), new ObjectLayer(), new ClearCondition(), checkpoints);
+            final Level level = new Level(TITLE, CREATOR, DESCRIPTION, new WorldLayer(), new ObjectLayer(), new ClearCondition(), checkpoints);
             Assertions.assertThrows(UnsupportedOperationException.class, () -> level.getCheckpoints().add(new CheckpointPosition(0, 0)));
         }
 
         @Test
         @DisplayName("getId returns the id of the level")
         void testGetId() {
-            final Level level = new Level("Title", "Creator", "Desc", new WorldLayer(), new ObjectLayer(), new ClearCondition(), new ArrayList<>());
-            ReflectionTestUtils.setField(level, "id", ("1234"));
+            final Level level = new Level(TITLE, CREATOR, DESCRIPTION, new WorldLayer(), new ObjectLayer(), new ClearCondition(), new ArrayList<>());
+            ReflectionTestUtils.setField(level, "id", "1234");
             Assertions.assertEquals("1234", level.getId());
         }
     }
@@ -291,7 +301,7 @@ class LevelTest { /* default */
         @Test
         @DisplayName("for checkpoints should throw an IllegalArgumentException if there are more than 3 checkpoints")
         void tooManyCheckpoints() {
-            final List<CheckpointPosition> checkpoints = new ArrayList<>();
+            final List<CheckpointPosition> checkpoints = new ArrayList<>(4);
             for (int i = 0; i < 4; i++) {
                 checkpoints.add(new CheckpointPosition(0, 0));
             }
