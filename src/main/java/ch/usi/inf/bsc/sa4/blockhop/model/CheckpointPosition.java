@@ -3,15 +3,7 @@ package ch.usi.inf.bsc.sa4.blockhop.model;
 /// A record representing the coordinates of a checkpoint. 
 public record CheckpointPosition(int x, int y) {
 
-    /// Constructs a new checkpoint position.
-    /// 
-    /// @spec.requires nothing.
-    /// @spec.modifies nothing.
-    /// @spec.effects nothing.
-    /// @param x the x coordinate.
-    /// @param y the y coordinate.
-    /// @throws IllegalArgumentException if x or y are negative.
-    ///
+    
     public CheckpointPosition {
         if (x < 0 || y < 0) {
             throw new IllegalArgumentException("Checkpoint position coordinates cannot be negative.");

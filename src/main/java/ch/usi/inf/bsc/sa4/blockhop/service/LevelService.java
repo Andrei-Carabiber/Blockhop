@@ -21,6 +21,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import org.jspecify.annotations.Nullable;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.logging.Logger;
@@ -60,10 +61,20 @@ public class LevelService {
     ///
     /// @param levelRepository the repository for level data
     /// @param attemptRepository the repository for attempt data
-    @Autowired
     public LevelService(final LevelRepository levelRepository, final AttemptRepository attemptRepository) {
         this.levelRepository = levelRepository;
         this.attemptRepository = attemptRepository;
+    }
+
+    /// Sets the theme for a level if the theme is not null.
+    ///
+    /// @param level the level to set the theme for
+    /// @param theme the theme string
+    private void setThemeIfNotNull(final Level level, @Nullable final String theme) {
+        if (theme != null) {
+            LevelValidationUtils.validateTheme(theme);
+            level.setTheme(theme);
+        }
     }
 
     /// Create a new level.
@@ -98,10 +109,7 @@ public class LevelService {
         final ClearCondition clearCondition = LevelValidationUtils.createClearCondition(levelDto.clearCondition().type(), levelDto.clearCondition().targetValue());
         levelValidator.checkpointsAreValid(checkpoints, clearCondition, new MapDimensions(worldLayer.getWidth(), worldLayer.getHeight()));
         final Level level = new Level(levelDto.title(), creatorId, levelDto.description(), worldLayer, objectLayer, clearCondition, checkpoints);
-        if (levelDto.theme() != null) {
-            LevelValidationUtils.validateTheme(levelDto.theme());
-            level.setTheme(levelDto.theme());
-        }
+        setThemeIfNotNull(level, levelDto.theme());
         return levelRepository.save(level);
     }
 
@@ -128,10 +136,7 @@ public class LevelService {
                 clearCondition,
                 checkpoints
         );
-        if (levelDto.theme() != null) {
-            LevelValidationUtils.validateTheme(levelDto.theme());
-            level.setTheme(levelDto.theme());
-        }
+        setThemeIfNotNull(level, levelDto.theme());
         return levelRepository.save(level);
     }
 
@@ -204,10 +209,7 @@ public class LevelService {
         if (levelPropertiesDto.checkpoints() != null) {
             level.setCheckpoints(levelPropertiesDto.checkpoints());
         }
-        if (levelPropertiesDto.theme() != null) {
-            LevelValidationUtils.validateTheme(levelPropertiesDto.theme());
-            level.setTheme(levelPropertiesDto.theme());
-        }
+        setThemeIfNotNull(level, levelPropertiesDto.theme());
         levelRepository.save(level);
         return level;
     }
@@ -247,10 +249,7 @@ public class LevelService {
         if (levelPropertiesDto.checkpoints() != null) {
             level.setCheckpoints(levelPropertiesDto.checkpoints());
         }
-        if (levelPropertiesDto.theme() != null) {
-            LevelValidationUtils.validateTheme(levelPropertiesDto.theme());
-            level.setTheme(levelPropertiesDto.theme());
-        }
+        setThemeIfNotNull(level, levelPropertiesDto.theme());
         levelRepository.save(level);
         return level;
     }

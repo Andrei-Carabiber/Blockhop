@@ -9,6 +9,11 @@ import java.util.Locale;
 /// Utility class for level validation and creation helpers
 public class LevelValidationUtils {
 
+    /// Private constructor to prevent instantiation
+    private LevelValidationUtils() {
+        // Utility class
+    }
+
     /// Create a clearCondition from type and value
     ///
     /// @param type  the type of the clearCondition
