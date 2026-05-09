@@ -7,6 +7,10 @@ import org.springframework.data.mongodb.repository.MongoRepository;
 import java.util.List;
 import java.util.Optional;
 
+/// 
+/// Repository to perform operations 
+/// on the 'reactions' document
+/// 
 public interface LevelReactionRepository extends MongoRepository<LevelReaction, String> {
 
     /// Counts the number of users who liked a specific level.
@@ -34,7 +38,8 @@ public interface LevelReactionRepository extends MongoRepository<LevelReaction, 
     ///
     /// @spec.requires nothing
     /// @spec.modifies nothing
-    /// @spec.effects returns the reaction for a given levelId matching the given userId and type
+    /// @spec.effects returns the reaction for a given levelId 
+    ///               matching the given userId and type
     /// @param userId the id of the user
     /// @param levelId the id of the user
     /// @param type   the type of reaction

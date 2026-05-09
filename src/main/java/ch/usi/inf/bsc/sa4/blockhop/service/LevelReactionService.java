@@ -18,7 +18,7 @@ import java.util.Optional;
 public class LevelReactionService {
 
     /// Constant for message when user is not owner and level is not published
-    public static final String USER_NOT_OWNER_AND_LEVEL_UNPUBLISHED_MESSAGE = "user is not the owner and the level is not published";
+    public static final String UNAUTHORIZED_MESSAGE = "user is not the owner and the level is not published";
 
     /// Repository for operations on level reactions.
     private final LevelReactionRepository levelReactionRepository;
@@ -47,31 +47,39 @@ public class LevelReactionService {
     /// @return the newly created reaction
     public LevelReaction addLikeDislikeReaction(final String userId, final String levelId, final ReactionType type) {
 
-        Optional<LevelReaction> currentLike = levelReactionRepository.findByUserIdAndLevelIdAndType(userId, levelId,
+        final Optional<LevelReaction> currentLike = levelReactionRepository.findByUserIdAndLevelIdAndType(userId, levelId,
                 ReactionType.LIKE);
-        Optional<LevelReaction> currentDislike = levelReactionRepository.findByUserIdAndLevelIdAndType(userId, levelId,
+        final Optional<LevelReaction> currentDislike = levelReactionRepository.findByUserIdAndLevelIdAndType(userId, levelId,
                 ReactionType.DISLIKE);
-        final LevelReaction newReaction;
+
+        Optional<LevelReaction> newReaction = Optional.empty();
 
         if (type.equals(ReactionType.LIKE)) {
 
-            if (currentDislike.isPresent())
+            if (currentDislike.isPresent()) {
                 levelReactionRepository.delete(currentDislike.get());
+            }
 
-            if (currentLike.isPresent())
-                return (currentLike.get());
+            if (currentLike.isPresent()) {
+                newReaction = Optional.of(currentLike.get());
+            }
 
         } else if (type.equals(ReactionType.DISLIKE)) {
 
-            if (currentLike.isPresent())
+            if (currentLike.isPresent()) {
                 levelReactionRepository.delete(currentLike.get());
+            }
 
-            if (currentDislike.isPresent())
-                return (currentDislike.get());
+            if (currentDislike.isPresent()) {
+                newReaction = Optional.of(currentDislike.get());
+            }
         }
 
-        newReaction = new LevelReaction(userId, levelId, type, LocalDateTime.now(ZoneOffset.UTC));
-        return levelReactionRepository.save(newReaction);
+        if (newReaction.isEmpty()) {
+            newReaction = Optional.of(new LevelReaction(userId, levelId, type, LocalDateTime.now(ZoneOffset.UTC)));
+        }
+
+        return levelReactionRepository.save(newReaction.get());
     }
 
     /// Adds a reaction of the given type for a user on a level. If the user already
@@ -92,10 +100,10 @@ public class LevelReactionService {
 
         final Level level = levelService.getLevelById(levelId);
         if (!level.getCreatorSwitchId().equals(userId) && !level.isPublished()) {
-            throw new SecurityException(USER_NOT_OWNER_AND_LEVEL_UNPUBLISHED_MESSAGE);
+            throw new SecurityException(UNAUTHORIZED_MESSAGE);
         }
 
-        Optional<LevelReaction> currentReaction;
+        final Optional<LevelReaction> currentReaction;
         final LevelReaction newReaction;
 
         if (type.equals(ReactionType.FAVORITE)) {
@@ -126,7 +134,7 @@ public class LevelReactionService {
     public void removeReaction(final String userId, final String levelId, final ReactionType type) {
         final Level level = levelService.getLevelById(levelId);
         if (!level.getCreatorSwitchId().equals(userId) && !level.isPublished()) {
-            throw new SecurityException(USER_NOT_OWNER_AND_LEVEL_UNPUBLISHED_MESSAGE);
+            throw new SecurityException(UNAUTHORIZED_MESSAGE);
         }
 
         levelReactionRepository.findByUserIdAndLevelIdAndType(userId, levelId, type)
@@ -160,13 +168,14 @@ public class LevelReactionService {
 
         final Level level = levelService.getLevelById(levelId);
         if (!level.getCreatorSwitchId().equals(userId) && !level.isPublished()) {
-            throw new SecurityException(USER_NOT_OWNER_AND_LEVEL_UNPUBLISHED_MESSAGE);
+            throw new SecurityException(UNAUTHORIZED_MESSAGE);
         }
 
         Optional<LevelReaction> reaction = levelReactionRepository.findByUserIdAndLevelIdAndType(userId, levelId,
                 ReactionType.LIKE);
-        if (reaction.isEmpty())
-            reaction = levelReactionRepository.findByUserIdAndLevelIdAndType(userId, levelId, ReactionType.DISLIKE);
+        if (reaction.isEmpty()) {
+            reaction = levelReactionRepository.findByUserIdAndLevelIdAndType(userId, levelId, ReactionType.DISLIKE);            
+        }
 
         return reaction;
     }
@@ -183,11 +192,11 @@ public class LevelReactionService {
     /// @throws NoSuchElementException if level is not found
     public boolean isLevelFavoritedByUser(final String userId, final String levelId) {
         
-        Optional<LevelReaction> reaction = levelReactionRepository.findByUserIdAndLevelIdAndType(userId, levelId,
+        final Optional<LevelReaction> reaction = levelReactionRepository.findByUserIdAndLevelIdAndType(userId, levelId,
                 ReactionType.FAVORITE);
-        if (reaction.isEmpty()) return false;
-
-        return true;
+        final boolean isFavorited;
+        isFavorited = reaction.isEmpty() ? true : false;
+        return isFavorited;
     }
 
     /// Counts the number of reactions of a specific type on a level.

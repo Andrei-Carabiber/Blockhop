@@ -13,10 +13,10 @@ public record ReactionsDto(
         int dislikes,
         int favorites,
         ReactionType myReaction,
-        boolean isFavorited
-) {
-    /// Creates a ReactionsDto from raw counts and an optional user reaction.
-    /// If no reaction is present, myReaction is set to ReactionType.NONE.
+        boolean isFavorited) {
+            
+    /// Creates a ReactionsDto from raw counts and an optional user reaction. If no
+    /// reaction is present, myReaction is set to ReactionType.NONE.
     ///
     /// @param likes       the total number of likes for the level
     /// @param dislikes    the total number of dislikes for the level
@@ -24,8 +24,9 @@ public record ReactionsDto(
     /// @param reaction    the authenticated user's reaction, if any
     /// @param isFavorited whether the authenticated user has favorited the level
     /// @return a ReactionsDto populated with the given values
-    public static ReactionsDto from(int likes, int dislikes, int favorites, final Optional<LevelReaction> reaction, boolean isFavorited) {
-        if (reaction.isEmpty()) return new ReactionsDto(likes, dislikes, favorites, ReactionType.NONE, isFavorited);
-        return new ReactionsDto(likes, dislikes, favorites, reaction.get().getType(), isFavorited);
+    public static ReactionsDto from(final int likes, final int dislikes, final int favorites,
+            final Optional<LevelReaction> reaction, final boolean isFavorited) {
+        final ReactionType myReaction = reaction.isEmpty() ? ReactionType.NONE : reaction.get().getType();
+        return new ReactionsDto(likes, dislikes, favorites, myReaction, isFavorited);
     }
 }

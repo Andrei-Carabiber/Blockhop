@@ -28,7 +28,7 @@ public class LevelReaction {
     private final ReactionType type;
 
     /// The time the reaction occurred.
-    private LocalDateTime reactionTime;
+    private final LocalDateTime reactionTime;
 
 
     /* CONSTRUCTORS */
@@ -166,17 +166,23 @@ public class LevelReaction {
     /* VALIDATORS */
 
     private static String validateUserId(final String userId) {
-        if (userId.isBlank()) throw new IllegalArgumentException("userId must not be blank");
+        if (userId.isBlank()) {
+            throw new IllegalArgumentException("userId must not be blank");
+        }
         return userId;
     }
 
     private static String validateLevelId(final String levelId) {
-        if (levelId.isBlank()) throw new IllegalArgumentException("levelId must not be blank");
+        if (levelId.isBlank()) {
+            throw new IllegalArgumentException("levelId must not be blank");
+        }
         return levelId;
     }
 
     private static ReactionType validateType(final ReactionType type) {
-        if (type == null) throw new IllegalArgumentException("type must not be null");
+        if (type == null) {
+            throw new IllegalArgumentException("type must not be null");
+        }
         return type;
     }
 }
