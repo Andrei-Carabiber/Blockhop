@@ -86,6 +86,8 @@ class LevelControllerTest {
 
     /// string for search path
     public static final String SEARCH_PATH = "/levels/search";
+    /// string for search/random path
+    public static final String LEVELS_SEARCH_RANDOM = "/levels/search/random";
     /// string for min clear rate
     public static final String MIN_CLEAR_RATE = "minClearRate";
     /// string for max clear rate
@@ -100,7 +102,7 @@ class LevelControllerTest {
     public static final String Q = "q";
     /// string for max results
     public static final String MAX_RESULTS = "maxResults";
-    public static final String LEVELS_SEARCH_RANDOM = "/levels/search/random";
+
 
 
     /// The MockMvc instance used to perform HTTP requests.
