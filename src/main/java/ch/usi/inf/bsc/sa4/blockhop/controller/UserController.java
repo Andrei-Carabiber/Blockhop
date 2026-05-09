@@ -81,7 +81,7 @@ public class UserController {
     /// @spec.modifies nothing
     /// @spec.effects returns the list of favorited levels as summaries with
     ///               isFavorited set to true, most-recent first
-    /// @param switchId the SWITCH id of the authenticated user
+    /// @param authentication the OAuth2 authentication token
     /// @return 200 OK with the list of LevelSummaryDto
     @GetMapping("/me/favorites")
     public ResponseEntity<List<LevelSummaryDto>> listFavorites(final OAuth2AuthenticationToken authentication) {

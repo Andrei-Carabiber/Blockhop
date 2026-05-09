@@ -49,7 +49,7 @@ public class LevelReactionController {
     /// Likes a level.
     ///
     /// @param levelId the id of the level to like
-    /// @param userId  the id of the authenticated user
+    /// @param authentication the OAuth2 authentication token
     /// @return ResponseEntity with:
     /// - 200 OK and ReactionDTO on success
     /// - 403 Forbidden if the user is not the owner of an unpublished level
@@ -67,7 +67,7 @@ public class LevelReactionController {
     /// Removes a like from a level.
     ///
     /// @param levelId the id of the level to unlike
-    /// @param userId  the id of the authenticated user
+    /// @param authentication the OAuth2 authentication token
     /// @return ResponseEntity with:
     /// - 200 OK and ReactionDTO on success
     /// - 403 Forbidden if the user is not the owner of an unpublished level
@@ -84,7 +84,7 @@ public class LevelReactionController {
     /// Dislikes a level.
     ///
     /// @param levelId the id of the level to dislike
-    /// @param userId  the id of the authenticated user
+    /// @param authentication the OAuth2 authentication token
     /// @return ResponseEntity with:
     /// - 200 OK and ReactionDTO on success
     /// - 403 Forbidden if the user is not the owner of an unpublished level
@@ -101,7 +101,7 @@ public class LevelReactionController {
     /// Removes a dislike from a level.
     ///
     /// @param levelId the id of the level to un-dislike
-    /// @param userId  the id of the authenticated user
+    /// @param authentication the OAuth2 authentication token
     /// @return ResponseEntity with:
     /// - 200 OK and ReactionDTO on success
     /// - 403 Forbidden if the user is not the owner of an unpublished level
@@ -118,7 +118,7 @@ public class LevelReactionController {
     /// Favorites a level.
     ///
     /// @param levelId the id of the level to favorite
-    /// @param userId  the id of the authenticated user
+    /// @param authentication the OAuth2 authentication token
     /// @return ResponseEntity with:
     /// - 200 OK and ReactionDTO on success
     /// - 403 Forbidden if the user is not the owner of an unpublished level
@@ -135,7 +135,7 @@ public class LevelReactionController {
     /// Removes a favorite from a level.
     ///
     /// @param levelId the id of the level to un-favorite
-    /// @param userId  the id of the authenticated user
+    /// @param authentication the OAuth2 authentication token
     /// @return ResponseEntity with:
     /// - 200 OK and ReactionDTO on success
     /// - 403 Forbidden if the user is not the owner of an unpublished level
