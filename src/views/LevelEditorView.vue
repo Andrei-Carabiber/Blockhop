@@ -115,7 +115,7 @@ export default {
       this.hasUnsavedChanges = true;
     },
 
-    onKeydown(event) {
+    async onKeydown(event) {
       // Do not hijack keystrokes when the user is typing in a form field
       // (e.g. the object property panel input).
       const target = event.target;
