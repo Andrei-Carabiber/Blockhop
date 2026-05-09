@@ -12,6 +12,7 @@ import ch.usi.inf.bsc.sa4.blockhop.model.ObjectLayer;
 import ch.usi.inf.bsc.sa4.blockhop.model.WorldLayer;
 import ch.usi.inf.bsc.sa4.blockhop.model.ClearConditionType;
 import ch.usi.inf.bsc.sa4.blockhop.model.LevelOrderType;
+import ch.usi.inf.bsc.sa4.blockhop.model.Attempt;
 
 import ch.usi.inf.bsc.sa4.blockhop.repository.AttemptRepository;
 import ch.usi.inf.bsc.sa4.blockhop.repository.LevelRepository;
@@ -111,6 +112,7 @@ public class LevelService {
     /// @param objectLayer    the object layer
     /// @param clearCondition the clear condition
     /// @return the newly created Level
+    /// 
     public Level createLevel(final String title, final String creatorId, final String description, final WorldLayer worldLayer, final ObjectLayer objectLayer, final ClearCondition clearCondition, final List<CheckpointPosition> checkpoints) {
         levelValidator.checkpointsAreValid(checkpoints, clearCondition, new MapDimensions(worldLayer.getWidth(), worldLayer.getHeight()));
         final Level level = new Level(title, creatorId, description, worldLayer, objectLayer, clearCondition, checkpoints);
@@ -368,6 +370,9 @@ public class LevelService {
     /// @throws IllegalStateException  if level is not publishable
     ///                                or if it is already published
     ///                                or if it has no thumbnail
+    ///                                or if the level has been completed
+    ///                                without passing through all checkpoints.
+    /// 
     public Level publishLevel(final String levelId, final String userId) {
         final Level level = levelRepository.findById(levelId).orElseThrow(() -> new NoSuchElementException(LEVEL_WITH_ID + levelId + DOES_NOT_EXIST));
 
@@ -375,6 +380,10 @@ public class LevelService {
         levelValidator.validatePublishable(level);
         levelValidator.validateNotPublished(level);
         levelValidator.validateHasThumbnail(level);
+
+        if (!isLevelPublishable(levelId)) {
+            throw new IllegalStateException("Level is not publishable.");
+        }
 
         level.setPublished(true);
         level.setLastPublishedAt(LocalDateTime.now(java.time.ZoneOffset.UTC));
@@ -422,8 +431,11 @@ public class LevelService {
     /// @param levelId the ID of the level
     /// @return true if the level meets all conditions to be published, false otherwise
     public boolean isLevelPublishable(final String levelId) {
+        final Level level = getLevelById(levelId);
 
-        return getLevelById(levelId).isPublishable();
+        List<Attempt> attempts = attemptRepository.findAllByUserIdAndLevelId(level.getCreatorSwitchId(), levelId);
+
+        return level.canPublish(attempts);
     }
 
     /// Uploads a thumbnail for a given level.

@@ -65,6 +65,7 @@ public class Attempt {
     /// @param completed whether the attempt has been completed
     /// @param startedAt the time the attempt started
     /// @param endedAt   an Optional containing the end time, or empty
+    /// @param startedFromCheckpoint the checkpoint index from which the attempt started
     /// @throws IllegalArgumentException if userId or levelId is blank,
     ///     if endedAt is present and not strictly after startedAt,
     ///     if completed is true and endedAt is empty,

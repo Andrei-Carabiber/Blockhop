@@ -8,6 +8,7 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.FieldType;
 import org.springframework.data.mongodb.core.mapping.MongoId;
+
 import java.util.List;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -433,6 +434,35 @@ public final class Level {
     public boolean isPublishable() {
         return !published && !needsRecompletionBeforePublish
                 && !thumbnailUrl.isEmpty() && !thumbnailPublicId.isEmpty();
+    }
+
+    /// Checks wheter the level can be published.
+    /// 
+    /// @spec.requires nothing.
+    /// @spec.modifies nothing.
+    /// @spec.effects nothing.
+    /// @return true if the level is publishable, false otherwise.
+    ///
+    public boolean canPublish(final List<Attempt> attempts) {
+        boolean hasCompletionFromSpawn = attempts.stream()
+                .filter(Attempt::isCompleted)
+                .anyMatch(a -> a.getStartedFromCheckpoint() == null);
+
+        boolean hasCompletionFromCheckpoints = true;
+
+        for (int i = 0; i < checkpoints.size(); i++) {
+            final int checkpointIndex = i;
+            boolean hasCompletionFromCheckpoint = attempts.stream()
+                    .filter(Attempt::isCompleted)
+                    .anyMatch(a -> a.getStartedFromCheckpoint() != null && a.getStartedFromCheckpoint().equals(checkpointIndex));
+
+            if (!hasCompletionFromCheckpoint) {
+                hasCompletionFromCheckpoints = false;
+                break;
+            }
+        }
+
+        return hasCompletionFromSpawn && hasCompletionFromCheckpoints && isPublishable();
     }
 
     /// Returns a string representation of the level.

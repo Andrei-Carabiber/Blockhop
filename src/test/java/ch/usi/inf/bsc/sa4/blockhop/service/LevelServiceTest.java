@@ -24,6 +24,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.util.ReflectionTestUtils;
+import ch.usi.inf.bsc.sa4.blockhop.model.Attempt;
 
 import java.time.LocalDateTime;
 import java.util.*;
@@ -692,8 +693,26 @@ class LevelServiceTest {
         @Test
         @DisplayName("it should work correctly if the user is the creator, the level is completed, and there's a thumbnail")
         void itShouldPublishTheLevelWithCorrectUserAndCompletionAndThumbnail() {
+            ReflectionTestUtils.setField(sampleLevel, "id", "level-123");
             sampleLevel.setThumbnailUrl("https://example.com/img.jpg");
             sampleLevel.setThumbnailPublicId(ABC_123);
+
+            LocalDateTime startTime = LocalDateTime.now().minusMinutes(5);
+            LocalDateTime endTime = LocalDateTime.now();
+
+            Attempt attempt = new Attempt(
+                sampleLevel.getCreatorSwitchId(),
+                sampleLevel.getId(),
+                startTime,
+                null
+            );
+
+            attempt.complete(endTime, true);
+
+            Mockito.when(attemptRepository.findAllByUserIdAndLevelId(
+                ArgumentMatchers.any(), 
+                ArgumentMatchers.any()
+            )).thenReturn(List.of(attempt));
 
             Assertions.assertAll(
                     () -> Assertions.assertFalse(sampleLevel.isPublished()),
@@ -822,11 +841,32 @@ class LevelServiceTest {
         @Test
         @DisplayName("Returns true if a level is publishable")
         void itReturnsTrueIfLevelIsPublishable() {
+            ReflectionTestUtils.setField(sampleLevel, "id", "level-123");
+
             sampleLevel.setThumbnailUrl("https://example.com");
             sampleLevel.setThumbnailPublicId(ABC_123);
             sampleLevel.setNeedsRecompletionBeforePublish(false);
             sampleLevel.setPublished(false);
+
             Mockito.when(levelRepository.findById(ArgumentMatchers.any())).thenReturn(Optional.of(sampleLevel));
+        
+            LocalDateTime startTime = LocalDateTime.now().minusMinutes(5);
+            LocalDateTime endTime = LocalDateTime.now();
+
+            Attempt attempt = new Attempt(
+                sampleLevel.getCreatorSwitchId(),
+                sampleLevel.getId(),
+                startTime,
+                null
+            );
+
+            attempt.complete(endTime, true);
+
+            Mockito.when(attemptRepository.findAllByUserIdAndLevelId(
+                ArgumentMatchers.any(), 
+                ArgumentMatchers.any()
+            )).thenReturn(List.of(attempt));
+
             Assertions.assertTrue(levelService.isLevelPublishable(sampleLevel.getId()));
         }
 
