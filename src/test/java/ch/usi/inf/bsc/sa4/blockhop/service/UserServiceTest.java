@@ -65,6 +65,19 @@ class UserServiceTest {
     /// A sample switch ID: "switch-999".
     ///
     private static final String SWITCH_ID_4 = "switch-999";
+    
+    /// A sample level ID
+    private static final String LEVEL_ID_1 = "level-1";
+
+    /// A sample level ID
+    private static final String LEVEL_ID_3 = "level-3";
+    
+    /// A sample level ID
+    private static final String LEVEL_ID_4 = "level-4";
+    
+    /// A sample level ID deleted
+    private static final String LEVEL_ID_DELETED = "deleted-level";
+
     /// A sample username: "jk67".
     ///
     private static final String USERNAME = "jk67";
@@ -269,19 +282,19 @@ class UserServiceTest {
         @Test
         @DisplayName("returns favorite levels for a user who has favorites")
         void returnsFavoriteLevelsWhenUserHasFavorites() {
-            final Level level1 = new Level("level-1", SWITCH_ID_1, "", new WorldLayer(), new ObjectLayer(),
+            final Level level1 = new Level(LEVEL_ID_1, SWITCH_ID_1, "", new WorldLayer(), new ObjectLayer(),
                     new ClearCondition());
             final Level level2 = new Level("level-2", SWITCH_ID_1, "", new WorldLayer(), new ObjectLayer(),
                     new ClearCondition());
 
-            final LevelReaction reaction1 = new LevelReaction(SWITCH_ID_1, "level-1", ReactionType.FAVORITE,
+            final LevelReaction reaction1 = new LevelReaction(SWITCH_ID_1, LEVEL_ID_1, ReactionType.FAVORITE,
                     LocalDateTime.now(ZoneOffset.UTC));
             final LevelReaction reaction2 = new LevelReaction(SWITCH_ID_1, "level-2", ReactionType.FAVORITE,
                     LocalDateTime.now(ZoneOffset.UTC));
 
             Mockito.when(levelReactionRepository.findAllByUserIdAndType(SWITCH_ID_1, ReactionType.FAVORITE))
                     .thenReturn(List.of(reaction1, reaction2));
-            Mockito.when(levelRepository.findById("level-1")).thenReturn(Optional.of(level1));
+            Mockito.when(levelRepository.findById(LEVEL_ID_1)).thenReturn(Optional.of(level1));
             Mockito.when(levelRepository.findById("level-2")).thenReturn(Optional.of(level2));
 
             final List<Level> result = userService.listFavorites(SWITCH_ID_1);
@@ -308,18 +321,18 @@ class UserServiceTest {
         @Test
         @DisplayName("silently skips deleted levels")
         void silentlySkipsDeletedLevels() {
-            final Level existingLevel = new Level("level-1", SWITCH_ID_1, "", new WorldLayer(), new ObjectLayer(),
+            final Level existingLevel = new Level(LEVEL_ID_1, SWITCH_ID_1, "", new WorldLayer(), new ObjectLayer(),
                     new ClearCondition());
 
-            final LevelReaction reaction1 = new LevelReaction(SWITCH_ID_1, "level-1", ReactionType.FAVORITE,
+            final LevelReaction reaction1 = new LevelReaction(SWITCH_ID_1, LEVEL_ID_1, ReactionType.FAVORITE,
                     LocalDateTime.now(ZoneOffset.UTC));
-            final LevelReaction reaction2 = new LevelReaction(SWITCH_ID_1, "deleted-level", ReactionType.FAVORITE,
+            final LevelReaction reaction2 = new LevelReaction(SWITCH_ID_1, LEVEL_ID_DELETED, ReactionType.FAVORITE,
                     LocalDateTime.now(ZoneOffset.UTC));
 
             Mockito.when(levelReactionRepository.findAllByUserIdAndType(SWITCH_ID_1, ReactionType.FAVORITE))
                     .thenReturn(List.of(reaction1, reaction2));
-            Mockito.when(levelRepository.findById("level-1")).thenReturn(Optional.of(existingLevel));
-            Mockito.when(levelRepository.findById("deleted-level")).thenReturn(Optional.empty());
+            Mockito.when(levelRepository.findById(LEVEL_ID_1)).thenReturn(Optional.of(existingLevel));
+            Mockito.when(levelRepository.findById(LEVEL_ID_DELETED)).thenReturn(Optional.empty());
 
             final List<Level> result = userService.listFavorites(SWITCH_ID_1);
 
@@ -338,15 +351,15 @@ class UserServiceTest {
         @Test
         @DisplayName("returns liked levels for a user who has liked levels")
         void returnsLikedLevelsWhenUserHasLikedLevels() {
-            final Level level1 = new Level("level-3", SWITCH_ID_2, "", new WorldLayer(), new ObjectLayer(),
+            final Level level1 = new Level(LEVEL_ID_3, SWITCH_ID_2, "", new WorldLayer(), new ObjectLayer(),
                     new ClearCondition());
 
-            final LevelReaction reaction = new LevelReaction(SWITCH_ID_2, "level-3", ReactionType.LIKE,
+            final LevelReaction reaction = new LevelReaction(SWITCH_ID_2, LEVEL_ID_3, ReactionType.LIKE,
                     LocalDateTime.now(ZoneOffset.UTC));
 
             Mockito.when(levelReactionRepository.findAllByUserIdAndType(SWITCH_ID_2, ReactionType.LIKE))
                     .thenReturn(List.of(reaction));
-            Mockito.when(levelRepository.findById("level-3")).thenReturn(Optional.of(level1));
+            Mockito.when(levelRepository.findById(LEVEL_ID_3)).thenReturn(Optional.of(level1));
 
             final List<Level> result = userService.listLiked(SWITCH_ID_2);
 
@@ -371,17 +384,17 @@ class UserServiceTest {
         @Test
         @DisplayName("silently skips deleted levels")
         void silentlySkipsDeletedLevels() {
-            final LevelReaction reaction1 = new LevelReaction(SWITCH_ID_2, "level-3", ReactionType.LIKE,
+            final LevelReaction reaction1 = new LevelReaction(SWITCH_ID_2, LEVEL_ID_3, ReactionType.LIKE,
                     LocalDateTime.now(ZoneOffset.UTC));
-            final LevelReaction reaction2 = new LevelReaction(SWITCH_ID_2, "deleted-level", ReactionType.LIKE,
+            final LevelReaction reaction2 = new LevelReaction(SWITCH_ID_2, LEVEL_ID_DELETED, ReactionType.LIKE,
                     LocalDateTime.now(ZoneOffset.UTC));
 
             Mockito.when(levelReactionRepository.findAllByUserIdAndType(SWITCH_ID_2, ReactionType.LIKE))
                     .thenReturn(List.of(reaction1, reaction2));
-            Mockito.when(levelRepository.findById("level-3"))
-                    .thenReturn(Optional.of(new Level("level-3", SWITCH_ID_2, "", new WorldLayer(), new ObjectLayer(),
+            Mockito.when(levelRepository.findById(LEVEL_ID_3))
+                    .thenReturn(Optional.of(new Level(LEVEL_ID_3, SWITCH_ID_2, "", new WorldLayer(), new ObjectLayer(),
                             new ClearCondition())));
-            Mockito.when(levelRepository.findById("deleted-level")).thenReturn(Optional.empty());
+            Mockito.when(levelRepository.findById(LEVEL_ID_DELETED)).thenReturn(Optional.empty());
 
             final List<Level> result = userService.listLiked(SWITCH_ID_2);
 
@@ -398,15 +411,15 @@ class UserServiceTest {
         @Test
         @DisplayName("returns disliked levels for a user who has disliked levels")
         void returnsDislikedLevelsWhenUserHasDislikedLevels() {
-            final Level level1 = new Level("level-4", SWITCH_ID_1, "", new WorldLayer(), new ObjectLayer(),
+            final Level level1 = new Level(LEVEL_ID_4, SWITCH_ID_1, "", new WorldLayer(), new ObjectLayer(),
                     new ClearCondition());
 
-            final LevelReaction reaction = new LevelReaction(SWITCH_ID_1, "level-4", ReactionType.DISLIKE,
+            final LevelReaction reaction = new LevelReaction(SWITCH_ID_1, LEVEL_ID_4, ReactionType.DISLIKE,
                     LocalDateTime.now(ZoneOffset.UTC));
 
             Mockito.when(levelReactionRepository.findAllByUserIdAndType(SWITCH_ID_1, ReactionType.DISLIKE))
                     .thenReturn(List.of(reaction));
-            Mockito.when(levelRepository.findById("level-4")).thenReturn(Optional.of(level1));
+            Mockito.when(levelRepository.findById(LEVEL_ID_4)).thenReturn(Optional.of(level1));
 
             final List<Level> result = userService.listDisliked(SWITCH_ID_1);
 
@@ -431,17 +444,17 @@ class UserServiceTest {
         @Test
         @DisplayName("silently skips deleted levels")
         void silentlySkipsDeletedLevels() {
-            final LevelReaction reaction1 = new LevelReaction(SWITCH_ID_1, "level-4", ReactionType.DISLIKE,
+            final LevelReaction reaction1 = new LevelReaction(SWITCH_ID_1, LEVEL_ID_4, ReactionType.DISLIKE,
                     LocalDateTime.now(ZoneOffset.UTC));
-            final LevelReaction reaction2 = new LevelReaction(SWITCH_ID_1, "deleted-level", ReactionType.DISLIKE,
+            final LevelReaction reaction2 = new LevelReaction(SWITCH_ID_1, LEVEL_ID_DELETED, ReactionType.DISLIKE,
                     LocalDateTime.now(ZoneOffset.UTC));
 
             Mockito.when(levelReactionRepository.findAllByUserIdAndType(SWITCH_ID_1, ReactionType.DISLIKE))
                     .thenReturn(List.of(reaction1, reaction2));
-            Mockito.when(levelRepository.findById("level-4"))
-                    .thenReturn(Optional.of(new Level("level-4", SWITCH_ID_1, "", new WorldLayer(), new ObjectLayer(),
+            Mockito.when(levelRepository.findById(LEVEL_ID_4))
+                    .thenReturn(Optional.of(new Level(LEVEL_ID_4, SWITCH_ID_1, "", new WorldLayer(), new ObjectLayer(),
                             new ClearCondition())));
-            Mockito.when(levelRepository.findById("deleted-level")).thenReturn(Optional.empty());
+            Mockito.when(levelRepository.findById(LEVEL_ID_DELETED)).thenReturn(Optional.empty());
 
             final List<Level> result = userService.listDisliked(SWITCH_ID_1);
 

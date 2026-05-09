@@ -29,7 +29,8 @@ public class LevelReactionService {
     /// Constructs a LevelReactionService with the required dependencies.
     ///
     /// @param levelReactionRepository the repository for level reaction data
-    public LevelReactionService(final LevelReactionRepository levelReactionRepository, final LevelService levelService) {
+    public LevelReactionService(final LevelReactionRepository levelReactionRepository,
+            final LevelService levelService) {
         this.levelReactionRepository = levelReactionRepository;
         this.levelService = levelService;
     }
@@ -47,12 +48,14 @@ public class LevelReactionService {
     /// @return the newly created reaction
     public LevelReaction addLikeDislikeReaction(final String userId, final String levelId, final ReactionType type) {
 
-        final Optional<LevelReaction> currentLike = levelReactionRepository.findByUserIdAndLevelIdAndType(userId, levelId,
+        final Optional<LevelReaction> currentLike = levelReactionRepository.findByUserIdAndLevelIdAndType(userId,
+                levelId,
                 ReactionType.LIKE);
-        final Optional<LevelReaction> currentDislike = levelReactionRepository.findByUserIdAndLevelIdAndType(userId, levelId,
+        final Optional<LevelReaction> currentDislike = levelReactionRepository.findByUserIdAndLevelIdAndType(userId,
+                levelId,
                 ReactionType.DISLIKE);
 
-        Optional<LevelReaction> newReaction = Optional.empty();
+        Optional<LevelReaction> currentReaction = Optional.empty();
 
         if (type.equals(ReactionType.LIKE)) {
 
@@ -61,7 +64,7 @@ public class LevelReactionService {
             }
 
             if (currentLike.isPresent()) {
-                newReaction = Optional.of(currentLike.get());
+                currentReaction = Optional.of(currentLike.get());
             }
 
         } else if (type.equals(ReactionType.DISLIKE)) {
@@ -71,15 +74,14 @@ public class LevelReactionService {
             }
 
             if (currentDislike.isPresent()) {
-                newReaction = Optional.of(currentDislike.get());
+                currentReaction = Optional.of(currentDislike.get());
             }
         }
 
-        if (newReaction.isEmpty()) {
-            newReaction = Optional.of(new LevelReaction(userId, levelId, type, LocalDateTime.now(ZoneOffset.UTC)));
-        }
-
-        return levelReactionRepository.save(newReaction.get());
+        final Optional<LevelReaction> newReaction = currentReaction.isEmpty()
+                ? Optional.of(new LevelReaction(userId, levelId, type, LocalDateTime.now(ZoneOffset.UTC)))
+                : Optional.empty();
+        return currentReaction.isEmpty() ? levelReactionRepository.save(newReaction.get()) : currentReaction.get();
     }
 
     /// Adds a reaction of the given type for a user on a level. If the user already
@@ -92,10 +94,11 @@ public class LevelReactionService {
     /// @param userId  the id of the user reacting
     /// @param levelId the id of the level being reacted to
     /// @param type    the type of reaction
-    /// @return the newly created reaction, or the existing one if level
-    ///         already favorited.
+    /// @return the newly created reaction, or the existing one if level already
+    ///         favorited.
     /// @throws NoSuchElementException if level is not found
-    /// @throws SecurityException      if user is not the owner and the level is unpublished
+    /// @throws SecurityException      if user is not the owner and the level
+    ///                                is unpublished
     public LevelReaction addReaction(final String userId, final String levelId, final ReactionType type) {
 
         final Level level = levelService.getLevelById(levelId);
@@ -130,7 +133,8 @@ public class LevelReactionService {
     /// @param levelId the id of the level
     /// @param type    the type of reaction to remove
     /// @throws NoSuchElementException if level is not found
-    /// @throws SecurityException      if user is not the owner and the level is unpublished
+    /// @throws SecurityException      if user is not the owner and the level
+    ///                                is unpublished
     public void removeReaction(final String userId, final String levelId, final ReactionType type) {
         final Level level = levelService.getLevelById(levelId);
         if (!level.getCreatorSwitchId().equals(userId) && !level.isPublished()) {
@@ -163,7 +167,8 @@ public class LevelReactionService {
     /// @param levelId the type of the level
     /// @return the reaction of the user if present
     /// @throws NoSuchElementException if level is not found
-    /// @throws SecurityException      if user is not the owner and the level is unpublished
+    /// @throws SecurityException      if user is not the owner and the level
+    ///                                is unpublished
     public Optional<LevelReaction> getLikeOrDislikeByUserForLevel(final String userId, final String levelId) {
 
         final Level level = levelService.getLevelById(levelId);
@@ -174,7 +179,7 @@ public class LevelReactionService {
         Optional<LevelReaction> reaction = levelReactionRepository.findByUserIdAndLevelIdAndType(userId, levelId,
                 ReactionType.LIKE);
         if (reaction.isEmpty()) {
-            reaction = levelReactionRepository.findByUserIdAndLevelIdAndType(userId, levelId, ReactionType.DISLIKE);            
+            reaction = levelReactionRepository.findByUserIdAndLevelIdAndType(userId, levelId, ReactionType.DISLIKE);
         }
 
         return reaction;
@@ -184,18 +189,18 @@ public class LevelReactionService {
     ///
     /// @spec.requires nothing
     /// @spec.modifies nothing
-    /// @spec.effects returns whether a level matching the given levelId 
-    //                has been favorited by user with userId and 
-    /// @param userId  the id of the user
+    /// @spec.effects returns whether a level matching the given levelId
+    // has been favorited by user with userId and
+    /// @param userId the id of the user
     /// @param levelId the type of the level
     /// @return whether the level has been favorited
     /// @throws NoSuchElementException if level is not found
     public boolean isLevelFavoritedByUser(final String userId, final String levelId) {
-        
+
         final Optional<LevelReaction> reaction = levelReactionRepository.findByUserIdAndLevelIdAndType(userId, levelId,
                 ReactionType.FAVORITE);
         final boolean isFavorited;
-        isFavorited = reaction.isEmpty() ? true : false;
+        isFavorited = reaction.isEmpty() ? false : true;
         return isFavorited;
     }
 
