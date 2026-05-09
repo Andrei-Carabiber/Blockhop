@@ -5,10 +5,13 @@ import ch.usi.inf.bsc.sa4.blockhop.controller.dto.UserProfileDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.UserStatsDto;
 import ch.usi.inf.bsc.sa4.blockhop.model.User;
 import ch.usi.inf.bsc.sa4.blockhop.model.Level;
+import ch.usi.inf.bsc.sa4.blockhop.model.LevelReaction;
 import ch.usi.inf.bsc.sa4.blockhop.model.WorldLayer;
 import ch.usi.inf.bsc.sa4.blockhop.model.ObjectLayer;
+import ch.usi.inf.bsc.sa4.blockhop.model.ReactionType;
 import ch.usi.inf.bsc.sa4.blockhop.model.ClearCondition;
 import ch.usi.inf.bsc.sa4.blockhop.repository.AttemptRepository;
+import ch.usi.inf.bsc.sa4.blockhop.repository.LevelReactionRepository;
 import ch.usi.inf.bsc.sa4.blockhop.repository.LevelRepository;
 import ch.usi.inf.bsc.sa4.blockhop.repository.UserRepository;
 import org.junit.jupiter.api.DisplayName;
@@ -16,6 +19,8 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Optional;
 
@@ -24,64 +29,57 @@ import org.junit.jupiter.api.BeforeEach;
 import org.mockito.ArgumentMatchers;
 import org.mockito.Mockito;
 
-///
-///Tests for the UserService class.
+/// Tests for the UserService class.
 ///
 @DisplayName("In the UserService class")
 class UserServiceTest {
 
-    ///
     /// The UserService to test.
     ///
     private UserRepository userRepository;
 
-    ///
     /// The UserService to test.
     ///
     private UserService userService;
 
-    ///
     /// The Attempt repo
     ///
     private AttemptRepository attemptRepository;
-    ///
-    ///The Level repo
+    /// The Level repo
     ///
     private LevelRepository levelRepository;
+    /// The Level reaction repo
+    ///
+    private LevelReactionRepository levelReactionRepository;
 
     // Constants
-    ///
     /// A sample switch ID: "switch-123".
     ///
     private static final String SWITCH_ID_1 = "switch-123";
-    ///
     /// A sample switch ID: "switch-456".
     ///
     private static final String SWITCH_ID_2 = "switch-456";
-    ///
     /// A sample switch ID: "switch-789.
     ///
     private static final String SWITCH_ID_3 = "switch-789";
-    ///
     /// A sample switch ID: "switch-999".
     ///
     private static final String SWITCH_ID_4 = "switch-999";
-    ///
     /// A sample username: "jk67".
     ///
     private static final String USERNAME = "jk67";
 
-
     @BeforeEach
     void setUp() {
-    
+
         userRepository = Mockito.mock(UserRepository.class);
         attemptRepository = Mockito.mock(AttemptRepository.class);
         levelRepository = Mockito.mock(LevelRepository.class);
-        this.userService = new UserService(userRepository, attemptRepository, levelRepository);
+        levelReactionRepository = Mockito.mock(LevelReactionRepository.class);
+
+        this.userService = new UserService(userRepository, attemptRepository, levelRepository, levelReactionRepository);
     }
 
-    ///
     /// Test class for getOrCreateUserAfterLogin(String switchId, String username).
     ///
     @Nested
@@ -112,29 +110,26 @@ class UserServiceTest {
             final User result = userService.getOrCreateUserAfterLogin(SWITCH_ID_2, USERNAME);
 
             Assertions.assertAll(
-                () -> Assertions.assertEquals(SWITCH_ID_2, result.getSwitchId()),
-                () -> Assertions.assertEquals(USERNAME, result.getUsername()),
-                
-                () -> {
-                    final ArgumentCaptor<User> userCaptor = ArgumentCaptor.forClass(User.class);
-                    Mockito.verify(userRepository).save(userCaptor.capture());
-        
-                    final User capturedUser = userCaptor.getValue();
-                    Assertions.assertEquals(SWITCH_ID_2, capturedUser.getSwitchId());
-                    Assertions.assertEquals(USERNAME, capturedUser.getUsername());
-                }
-            );
+                    () -> Assertions.assertEquals(SWITCH_ID_2, result.getSwitchId()),
+                    () -> Assertions.assertEquals(USERNAME, result.getUsername()),
+
+                    () -> {
+                        final ArgumentCaptor<User> userCaptor = ArgumentCaptor.forClass(User.class);
+                        Mockito.verify(userRepository).save(userCaptor.capture());
+
+                        final User capturedUser = userCaptor.getValue();
+                        Assertions.assertEquals(SWITCH_ID_2, capturedUser.getSwitchId());
+                        Assertions.assertEquals(USERNAME, capturedUser.getUsername());
+                    });
 
         }
     }
 
-    ///
     /// Test class for getUserProfile(String switchId).
     ///
     @Nested
     @DisplayName("getUserProfile")
     class GetUserProfileTests {
-
 
         @Test
         @DisplayName("returns the user profile when the user exists")
@@ -145,9 +140,8 @@ class UserServiceTest {
             final UserProfileDto result = userService.getUserProfile(SWITCH_ID_3).get();
 
             Assertions.assertAll(
-                () -> Assertions.assertEquals(SWITCH_ID_3, result.getSwitchId()),
-                () -> Assertions.assertEquals("lmaooo", result.getUsername())
-            );
+                    () -> Assertions.assertEquals(SWITCH_ID_3, result.getSwitchId()),
+                    () -> Assertions.assertEquals("lmaooo", result.getUsername()));
             Mockito.verify(userRepository).findById(SWITCH_ID_3);
         }
 
@@ -161,7 +155,6 @@ class UserServiceTest {
         }
     }
 
-    ///
     /// Test class for getUserStats(String switchId).
     ///
     @Nested
@@ -177,8 +170,7 @@ class UserServiceTest {
                     "",
                     new WorldLayer(),
                     new ObjectLayer(),
-                    new ClearCondition()
-            );
+                    new ClearCondition());
 
             final Level level2 = new Level(
                     "Level2",
@@ -186,22 +178,21 @@ class UserServiceTest {
                     "",
                     new WorldLayer(),
                     new ObjectLayer(),
-                    new ClearCondition()
-            );
+                    new ClearCondition());
 
             Mockito.when(levelRepository.findAllByPublishedTrue())
                     .thenReturn(List.of(level1, level2));
 
             Mockito.when(attemptRepository
-                            .countDistinctLevelsByUserIdAndLevelIdIn(
-                                    Mockito.eq(SWITCH_ID_1),
-                                    ArgumentMatchers.anyList()))
+                    .countDistinctLevelsByUserIdAndLevelIdIn(
+                            Mockito.eq(SWITCH_ID_1),
+                            ArgumentMatchers.anyList()))
                     .thenReturn(Optional.of(5));
 
             Mockito.when(attemptRepository
-                            .countDistinctLevelsByUserIdAndCompletedTrueAndLevelIdIn(
-                                    Mockito.eq(SWITCH_ID_1),
-                                    ArgumentMatchers.anyList()))
+                    .countDistinctLevelsByUserIdAndCompletedTrueAndLevelIdIn(
+                            Mockito.eq(SWITCH_ID_1),
+                            ArgumentMatchers.anyList()))
                     .thenReturn(Optional.of(3));
 
             final UserStatsDto result = userService.getUserStats(SWITCH_ID_1);
@@ -209,8 +200,7 @@ class UserServiceTest {
             Assertions.assertAll(
                     () -> Assertions.assertEquals(SWITCH_ID_1, result.userId()),
                     () -> Assertions.assertEquals(5, result.levelsPlayed()),
-                    () -> Assertions.assertEquals(3, result.levelsCompleted())
-            );
+                    () -> Assertions.assertEquals(3, result.levelsCompleted()));
         }
 
         @Test
@@ -220,29 +210,27 @@ class UserServiceTest {
                     .thenReturn(List.of());
 
             Mockito.when(attemptRepository
-                            .countDistinctLevelsByUserIdAndLevelIdIn(
-                                    Mockito.eq(SWITCH_ID_1),
-                                    ArgumentMatchers.anyList()))
+                    .countDistinctLevelsByUserIdAndLevelIdIn(
+                            Mockito.eq(SWITCH_ID_1),
+                            ArgumentMatchers.anyList()))
                     .thenReturn(Optional.empty());
 
             Mockito.when(attemptRepository
-                            .countDistinctLevelsByUserIdAndCompletedTrueAndLevelIdIn(
-                                    Mockito.eq(SWITCH_ID_1),
-                                    ArgumentMatchers.anyList()))
+                    .countDistinctLevelsByUserIdAndCompletedTrueAndLevelIdIn(
+                            Mockito.eq(SWITCH_ID_1),
+                            ArgumentMatchers.anyList()))
                     .thenReturn(Optional.empty());
 
             final UserStatsDto result = userService.getUserStats(SWITCH_ID_1);
 
             Assertions.assertAll(
-                () -> Assertions.assertEquals(0, result.levelsPlayed()),
-                () -> Assertions.assertEquals(0, result.levelsCompleted())
-            );
+                    () -> Assertions.assertEquals(0, result.levelsPlayed()),
+                    () -> Assertions.assertEquals(0, result.levelsCompleted()));
 
         }
     }
 
-    ///
-    ///Test class for getAuthenticatedUser(String switchId).
+    /// Test class for getAuthenticatedUser(String switchId).
     ///
     @Nested
     @DisplayName("getAuthenticatedUser")
@@ -257,9 +245,8 @@ class UserServiceTest {
             final AuthenticatedUserDto result = userService.getAuthenticatedUser(SWITCH_ID_4).get();
 
             Assertions.assertAll(
-                () -> Assertions.assertEquals(SWITCH_ID_4, result.getSwitchId()),
-                () -> Assertions.assertEquals("alboda", result.getUsername())
-            );
+                    () -> Assertions.assertEquals(SWITCH_ID_4, result.getSwitchId()),
+                    () -> Assertions.assertEquals("alboda", result.getUsername()));
             Mockito.verify(userRepository).findById(SWITCH_ID_4);
         }
 
@@ -272,167 +259,193 @@ class UserServiceTest {
             Mockito.verify(userRepository).findById("unknown-user");
         }
     }
-    ///
-    /// Test class for the favorites methods (addFavorite, removeFavorite, listFavorites).
+
+    /// Test class for listFavorites(String switchId).
     ///
     @Nested
-    @DisplayName("favorites")
-    class FavoritesTests {
-
-        /// Sample level identifier used across favorites tests.
-        private static final String LEVEL_ID_1 = "level-abc";
-
-        /// Sample level identifier used across favorites tests.
-        private static final String LEVEL_ID_2 = "level-def";
-
-        /// Sample level identifier used across favorites tests.
-        private static final String LEVEL_ID_3 = "level-ghi";
+    @DisplayName("listFavorites")
+    class ListFavoritesTests {
 
         @Test
-        @DisplayName("addFavorite throws when the level does not exist")
-        void addFavoriteThrowsWhenLevelMissing() {
-            Mockito.when(levelRepository.existsById(LEVEL_ID_1)).thenReturn(false);
+        @DisplayName("returns favorite levels for a user who has favorites")
+        void returnsFavoriteLevelsWhenUserHasFavorites() {
+            final Level level1 = new Level("level-1", SWITCH_ID_1, "", new WorldLayer(), new ObjectLayer(),
+                    new ClearCondition());
+            final Level level2 = new Level("level-2", SWITCH_ID_1, "", new WorldLayer(), new ObjectLayer(),
+                    new ClearCondition());
 
-            Assertions.assertThrows(
-                    java.util.NoSuchElementException.class,
-                    () -> userService.addFavorite(SWITCH_ID_1, LEVEL_ID_1)
-            );
-            Mockito.verify(userRepository, Mockito.never()).save(ArgumentMatchers.any(User.class));
-        }
+            final LevelReaction reaction1 = new LevelReaction(SWITCH_ID_1, "level-1", ReactionType.FAVORITE,
+                    LocalDateTime.now(ZoneOffset.UTC));
+            final LevelReaction reaction2 = new LevelReaction(SWITCH_ID_1, "level-2", ReactionType.FAVORITE,
+                    LocalDateTime.now(ZoneOffset.UTC));
 
-        @Test
-        @DisplayName("addFavorite throws when the user does not exist")
-        void addFavoriteThrowsWhenUserMissing() {
-            Mockito.when(levelRepository.existsById(LEVEL_ID_1)).thenReturn(true);
-            Mockito.when(userRepository.findById(SWITCH_ID_1)).thenReturn(Optional.empty());
-
-            Assertions.assertThrows(
-                    java.util.NoSuchElementException.class,
-                    () -> userService.addFavorite(SWITCH_ID_1, LEVEL_ID_1)
-            );
-            Mockito.verify(userRepository, Mockito.never()).save(ArgumentMatchers.any(User.class));
-        }
-
-        @Test
-        @DisplayName("addFavorite saves the user with the level added to favorites")
-        void addFavoriteSavesUser() {
-            final User user = new User(SWITCH_ID_1, USERNAME);
-            Mockito.when(levelRepository.existsById(LEVEL_ID_1)).thenReturn(true);
-            Mockito.when(userRepository.findById(SWITCH_ID_1)).thenReturn(Optional.of(user));
-
-            userService.addFavorite(SWITCH_ID_1, LEVEL_ID_1);
-
-            final ArgumentCaptor<User> userCaptor = ArgumentCaptor.forClass(User.class);
-            Mockito.verify(userRepository).save(userCaptor.capture());
-            Assertions.assertTrue(userCaptor.getValue().getFavorites().contains(LEVEL_ID_1));
-        }
-
-        @Test
-        @DisplayName("addFavorite is idempotent: adding the same level twice keeps a single entry")
-        void addFavoriteIsIdempotent() {
-            final User user = new User(SWITCH_ID_1, USERNAME);
-            Mockito.when(levelRepository.existsById(LEVEL_ID_1)).thenReturn(true);
-            Mockito.when(userRepository.findById(SWITCH_ID_1)).thenReturn(Optional.of(user));
-
-            userService.addFavorite(SWITCH_ID_1, LEVEL_ID_1);
-            userService.addFavorite(SWITCH_ID_1, LEVEL_ID_1);
-
-            Assertions.assertEquals(1, user.getFavorites().size());
-        }
-
-        @Test
-        @DisplayName("removeFavorite throws when the user does not exist")
-        void removeFavoriteThrowsWhenUserMissing() {
-            Mockito.when(userRepository.findById(SWITCH_ID_1)).thenReturn(Optional.empty());
-
-            Assertions.assertThrows(
-                    java.util.NoSuchElementException.class,
-                    () -> userService.removeFavorite(SWITCH_ID_1, LEVEL_ID_1)
-            );
-            Mockito.verify(userRepository, Mockito.never()).save(ArgumentMatchers.any(User.class));
-        }
-
-        @Test
-        @DisplayName("removeFavorite saves the user with the level removed from favorites")
-        void removeFavoriteSavesUser() {
-            final User user = new User(SWITCH_ID_1, USERNAME);
-            user.addFavorite(LEVEL_ID_1);
-            Mockito.when(userRepository.findById(SWITCH_ID_1)).thenReturn(Optional.of(user));
-
-            userService.removeFavorite(SWITCH_ID_1, LEVEL_ID_1);
-
-            final ArgumentCaptor<User> userCaptor = ArgumentCaptor.forClass(User.class);
-            Mockito.verify(userRepository).save(userCaptor.capture());
-            Assertions.assertFalse(userCaptor.getValue().getFavorites().contains(LEVEL_ID_1));
-        }
-
-        @Test
-        @DisplayName("removeFavorite is idempotent: removing a non-favorite is a no-op")
-        void removeFavoriteIsIdempotent() {
-            final User user = new User(SWITCH_ID_1, USERNAME);
-            Mockito.when(userRepository.findById(SWITCH_ID_1)).thenReturn(Optional.of(user));
-
-            Assertions.assertDoesNotThrow(() -> userService.removeFavorite(SWITCH_ID_1, LEVEL_ID_1));
-            Assertions.assertTrue(user.getFavorites().isEmpty());
-        }
-
-        @Test
-        @DisplayName("listFavorites returns an empty list when the user does not exist")
-        void listFavoritesReturnsEmptyWhenUserMissing() {
-            Mockito.when(userRepository.findById(SWITCH_ID_1)).thenReturn(Optional.empty());
-
-            final List<Level> result = userService.listFavorites(SWITCH_ID_1);
-
-            Assertions.assertTrue(result.isEmpty());
-        }
-
-        @Test
-        @DisplayName("listFavorites returns the favorited levels in most-recent-first order")
-        void listFavoritesReturnsLevelsMostRecentFirst() {
-            final User user = new User(SWITCH_ID_1, USERNAME);
-            user.addFavorite(LEVEL_ID_1);
-            user.addFavorite(LEVEL_ID_2);
-            user.addFavorite(LEVEL_ID_3);
-
-            final Level level1 = new Level("L1", SWITCH_ID_1, "",
-                    new WorldLayer(), new ObjectLayer(), new ClearCondition());
-            final Level level2 = new Level("L2", SWITCH_ID_1, "",
-                    new WorldLayer(), new ObjectLayer(), new ClearCondition());
-            final Level level3 = new Level("L3", SWITCH_ID_1, "",
-                    new WorldLayer(), new ObjectLayer(), new ClearCondition());
-
-            Mockito.when(userRepository.findById(SWITCH_ID_1)).thenReturn(Optional.of(user));
-            Mockito.when(levelRepository.findById(LEVEL_ID_1)).thenReturn(Optional.of(level1));
-            Mockito.when(levelRepository.findById(LEVEL_ID_2)).thenReturn(Optional.of(level2));
-            Mockito.when(levelRepository.findById(LEVEL_ID_3)).thenReturn(Optional.of(level3));
+            Mockito.when(levelReactionRepository.findAllByUserIdAndType(SWITCH_ID_1, ReactionType.FAVORITE))
+                    .thenReturn(List.of(reaction1, reaction2));
+            Mockito.when(levelRepository.findById("level-1")).thenReturn(Optional.of(level1));
+            Mockito.when(levelRepository.findById("level-2")).thenReturn(Optional.of(level2));
 
             final List<Level> result = userService.listFavorites(SWITCH_ID_1);
 
             Assertions.assertAll(
-                    () -> Assertions.assertEquals(3, result.size()),
-                    () -> Assertions.assertEquals(level3, result.get(0)),
-                    () -> Assertions.assertEquals(level2, result.get(1)),
-                    () -> Assertions.assertEquals(level1, result.get(2))
-            );
+                    () -> Assertions.assertEquals(2, result.size()),
+                    () -> Assertions.assertTrue(result.contains(level1)),
+                    () -> Assertions.assertTrue(result.contains(level2)));
+            Mockito.verify(levelReactionRepository).findAllByUserIdAndType(SWITCH_ID_1, ReactionType.FAVORITE);
         }
 
         @Test
-        @DisplayName("listFavorites silently skips deleted levels")
-        void listFavoritesSkipsDeletedLevels() {
-            final User user = new User(SWITCH_ID_1, USERNAME);
-            user.addFavorite(LEVEL_ID_1);
-            user.addFavorite(LEVEL_ID_2);
+        @DisplayName("returns empty list when user has no favorites")
+        void returnsEmptyListWhenUserHasNoFavorites() {
+            Mockito.when(levelReactionRepository.findAllByUserIdAndType(SWITCH_ID_2, ReactionType.FAVORITE))
+                    .thenReturn(List.of());
 
-            final Level level2 = new Level("L2", SWITCH_ID_1, "",
-                    new WorldLayer(), new ObjectLayer(), new ClearCondition());
+            final List<Level> result = userService.listFavorites(SWITCH_ID_2);
 
-            Mockito.when(userRepository.findById(SWITCH_ID_1)).thenReturn(Optional.of(user));
-            Mockito.when(levelRepository.findById(LEVEL_ID_1)).thenReturn(Optional.empty());
-            Mockito.when(levelRepository.findById(LEVEL_ID_2)).thenReturn(Optional.of(level2));
+            Assertions.assertTrue(result.isEmpty());
+            Mockito.verify(levelReactionRepository).findAllByUserIdAndType(SWITCH_ID_2, ReactionType.FAVORITE);
+        }
+
+        @Test
+        @DisplayName("silently skips deleted levels")
+        void silentlySkipsDeletedLevels() {
+            final Level existingLevel = new Level("level-1", SWITCH_ID_1, "", new WorldLayer(), new ObjectLayer(),
+                    new ClearCondition());
+
+            final LevelReaction reaction1 = new LevelReaction(SWITCH_ID_1, "level-1", ReactionType.FAVORITE,
+                    LocalDateTime.now(ZoneOffset.UTC));
+            final LevelReaction reaction2 = new LevelReaction(SWITCH_ID_1, "deleted-level", ReactionType.FAVORITE,
+                    LocalDateTime.now(ZoneOffset.UTC));
+
+            Mockito.when(levelReactionRepository.findAllByUserIdAndType(SWITCH_ID_1, ReactionType.FAVORITE))
+                    .thenReturn(List.of(reaction1, reaction2));
+            Mockito.when(levelRepository.findById("level-1")).thenReturn(Optional.of(existingLevel));
+            Mockito.when(levelRepository.findById("deleted-level")).thenReturn(Optional.empty());
 
             final List<Level> result = userService.listFavorites(SWITCH_ID_1);
 
-            Assertions.assertEquals(List.of(level2), result);
+            Assertions.assertAll(
+                    () -> Assertions.assertEquals(1, result.size()),
+                    () -> Assertions.assertTrue(result.contains(existingLevel)));
+        }
+    }
+
+    /// Test class for listLiked(String switchId).
+    ///
+    @Nested
+    @DisplayName("listLiked")
+    class ListLikedTests {
+
+        @Test
+        @DisplayName("returns liked levels for a user who has liked levels")
+        void returnsLikedLevelsWhenUserHasLikedLevels() {
+            final Level level1 = new Level("level-3", SWITCH_ID_2, "", new WorldLayer(), new ObjectLayer(),
+                    new ClearCondition());
+
+            final LevelReaction reaction = new LevelReaction(SWITCH_ID_2, "level-3", ReactionType.LIKE,
+                    LocalDateTime.now(ZoneOffset.UTC));
+
+            Mockito.when(levelReactionRepository.findAllByUserIdAndType(SWITCH_ID_2, ReactionType.LIKE))
+                    .thenReturn(List.of(reaction));
+            Mockito.when(levelRepository.findById("level-3")).thenReturn(Optional.of(level1));
+
+            final List<Level> result = userService.listLiked(SWITCH_ID_2);
+
+            Assertions.assertAll(
+                    () -> Assertions.assertEquals(1, result.size()),
+                    () -> Assertions.assertTrue(result.contains(level1)));
+            Mockito.verify(levelReactionRepository).findAllByUserIdAndType(SWITCH_ID_2, ReactionType.LIKE);
+        }
+
+        @Test
+        @DisplayName("returns empty list when user has no liked levels")
+        void returnsEmptyListWhenUserHasNoLikedLevels() {
+            Mockito.when(levelReactionRepository.findAllByUserIdAndType(SWITCH_ID_1, ReactionType.LIKE))
+                    .thenReturn(List.of());
+
+            final List<Level> result = userService.listLiked(SWITCH_ID_1);
+
+            Assertions.assertTrue(result.isEmpty());
+            Mockito.verify(levelReactionRepository).findAllByUserIdAndType(SWITCH_ID_1, ReactionType.LIKE);
+        }
+
+        @Test
+        @DisplayName("silently skips deleted levels")
+        void silentlySkipsDeletedLevels() {
+            final LevelReaction reaction1 = new LevelReaction(SWITCH_ID_2, "level-3", ReactionType.LIKE,
+                    LocalDateTime.now(ZoneOffset.UTC));
+            final LevelReaction reaction2 = new LevelReaction(SWITCH_ID_2, "deleted-level", ReactionType.LIKE,
+                    LocalDateTime.now(ZoneOffset.UTC));
+
+            Mockito.when(levelReactionRepository.findAllByUserIdAndType(SWITCH_ID_2, ReactionType.LIKE))
+                    .thenReturn(List.of(reaction1, reaction2));
+            Mockito.when(levelRepository.findById("level-3"))
+                    .thenReturn(Optional.of(new Level("level-3", SWITCH_ID_2, "", new WorldLayer(), new ObjectLayer(),
+                            new ClearCondition())));
+            Mockito.when(levelRepository.findById("deleted-level")).thenReturn(Optional.empty());
+
+            final List<Level> result = userService.listLiked(SWITCH_ID_2);
+
+            Assertions.assertEquals(1, result.size());
+        }
+    }
+
+    /// Test class for listDisliked(String switchId).
+    ///
+    @Nested
+    @DisplayName("listDisliked")
+    class ListDislikedTests {
+
+        @Test
+        @DisplayName("returns disliked levels for a user who has disliked levels")
+        void returnsDislikedLevelsWhenUserHasDislikedLevels() {
+            final Level level1 = new Level("level-4", SWITCH_ID_1, "", new WorldLayer(), new ObjectLayer(),
+                    new ClearCondition());
+
+            final LevelReaction reaction = new LevelReaction(SWITCH_ID_1, "level-4", ReactionType.DISLIKE,
+                    LocalDateTime.now(ZoneOffset.UTC));
+
+            Mockito.when(levelReactionRepository.findAllByUserIdAndType(SWITCH_ID_1, ReactionType.DISLIKE))
+                    .thenReturn(List.of(reaction));
+            Mockito.when(levelRepository.findById("level-4")).thenReturn(Optional.of(level1));
+
+            final List<Level> result = userService.listDisliked(SWITCH_ID_1);
+
+            Assertions.assertAll(
+                    () -> Assertions.assertEquals(1, result.size()),
+                    () -> Assertions.assertTrue(result.contains(level1)));
+            Mockito.verify(levelReactionRepository).findAllByUserIdAndType(SWITCH_ID_1, ReactionType.DISLIKE);
+        }
+
+        @Test
+        @DisplayName("returns empty list when user has no disliked levels")
+        void returnsEmptyListWhenUserHasNoDislikedLevels() {
+            Mockito.when(levelReactionRepository.findAllByUserIdAndType(SWITCH_ID_2, ReactionType.DISLIKE))
+                    .thenReturn(List.of());
+
+            final List<Level> result = userService.listDisliked(SWITCH_ID_2);
+
+            Assertions.assertTrue(result.isEmpty());
+            Mockito.verify(levelReactionRepository).findAllByUserIdAndType(SWITCH_ID_2, ReactionType.DISLIKE);
+        }
+
+        @Test
+        @DisplayName("silently skips deleted levels")
+        void silentlySkipsDeletedLevels() {
+            final LevelReaction reaction1 = new LevelReaction(SWITCH_ID_1, "level-4", ReactionType.DISLIKE,
+                    LocalDateTime.now(ZoneOffset.UTC));
+            final LevelReaction reaction2 = new LevelReaction(SWITCH_ID_1, "deleted-level", ReactionType.DISLIKE,
+                    LocalDateTime.now(ZoneOffset.UTC));
+
+            Mockito.when(levelReactionRepository.findAllByUserIdAndType(SWITCH_ID_1, ReactionType.DISLIKE))
+                    .thenReturn(List.of(reaction1, reaction2));
+            Mockito.when(levelRepository.findById("level-4"))
+                    .thenReturn(Optional.of(new Level("level-4", SWITCH_ID_1, "", new WorldLayer(), new ObjectLayer(),
+                            new ClearCondition())));
+            Mockito.when(levelRepository.findById("deleted-level")).thenReturn(Optional.empty());
+
+            final List<Level> result = userService.listDisliked(SWITCH_ID_1);
+
+            Assertions.assertEquals(1, result.size());
         }
     }
 }

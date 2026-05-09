@@ -12,6 +12,7 @@ import ch.usi.inf.bsc.sa4.blockhop.model.ObjectLayer;
 import ch.usi.inf.bsc.sa4.blockhop.model.LevelSortType;
 import ch.usi.inf.bsc.sa4.blockhop.model.LevelOrderType;
 import ch.usi.inf.bsc.sa4.blockhop.repository.UserRepository;
+import ch.usi.inf.bsc.sa4.blockhop.service.LevelReactionService;
 import ch.usi.inf.bsc.sa4.blockhop.service.LevelService;
 import tools.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
@@ -27,6 +28,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.List;
 import java.util.NoSuchElementException;
+import java.util.Optional;
 
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.verify;
@@ -101,11 +103,20 @@ class LevelControllerTest {
     @MockitoBean
     private UserRepository userRepository;
 
+    /// The mocked levelReactionService used to stub level reactions.
+    @MockitoBean
+    private LevelReactionService levelReactionService;
+
 
     @BeforeEach
     void setUp() {
         when(levelService.getLevelStats(any(Level.class)))
                 .thenReturn(new LevelService.LevelStats(10, 5, 0.5));
+
+        when(levelReactionService.getLikeOrDislikeByUserForLevel(any(), any()))
+            .thenReturn(Optional.empty());
+        when(levelReactionService.countReactionsByLevelAndType(any(), any()))
+                .thenReturn(0);
     }
 
     private Level createTestLevel(final String name) {
