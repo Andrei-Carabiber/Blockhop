@@ -28,7 +28,8 @@ public record LevelSearchCriteriaDTO(
         int maxResult
 ) {
 
-    private static final int MAX_ATTEMPTS = 200;
+    /// maximum number of results
+    private static final int MAX_RESULTS = 200;
 
     public LevelSearchCriteriaDTO {
         if (minClearRate < 0 || maxClearRate > 1){
@@ -46,6 +47,6 @@ public record LevelSearchCriteriaDTO(
         if (maxResult <= 0) {
             throw new IllegalArgumentException("maxResult must be positive");
         }
-        if (maxResult > 200) maxResult = MAX_ATTEMPTS;
+        if (maxResult > MAX_RESULTS) maxResult = MAX_RESULTS;
     }
 }

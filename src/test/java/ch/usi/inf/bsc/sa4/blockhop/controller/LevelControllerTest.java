@@ -84,6 +84,24 @@ class LevelControllerTest {
     /// The string representation of the default clear condition type.
     private static final String NONE = "NONE";
 
+    /// string for search path
+    public static final String SEARCH_PATH = "/levels/search";
+    /// string for min clear rate
+    public static final String MIN_CLEAR_RATE = "minClearRate";
+    /// string for max clear rate
+    public static final String MAX_CLEAR_RATE = "maxClearRate";
+    /// string for min attempts
+    public static final String MIN_ATTEMPTS = "minAttempts";
+    /// string for max attempts
+    public static final String MAX_ATTEMPTS = "maxAttempts";
+    /// string for themes
+    public static final String THEMES = "themes";
+    /// string for query
+    public static final String Q = "q";
+    /// string for max results
+    public static final String MAX_RESULTS = "maxResults";
+    public static final String LEVELS_SEARCH_RANDOM = "/levels/search/random";
+
 
     /// The MockMvc instance used to perform HTTP requests.
     @Autowired
@@ -566,14 +584,7 @@ class LevelControllerTest {
     @DisplayName("When searching levels")
     class WhenSearchingLevels {
 
-        public static final String SEARCH_PATH = "/levels/search";
-        public static final String MIN_CLEAR_RATE = "minClearRate";
-        public static final String MAX_CLEAR_RATE = "maxClearRate";
-        public static final String MIN_ATTEMPTS = "minAttempts";
-        public static final String MAX_ATTEMPTS = "maxAttempts";
-        public static final String THEMES = "themes";
-        public static final String Q = "q";
-        public static final String MAX_RESULTS = "maxResults";
+
 
         @Test
         @DisplayName("GET /levels/search should return 200 OK with default parameters")
@@ -656,7 +667,7 @@ class LevelControllerTest {
                             dto.maxClearRate() == 1.0 &&
                             dto.minAttempts() == 10L &&
                             dto.maxAttempts() == 50L &&
-                            dto.q().equals("test") &&
+                            "test".equals(dto.q()) &&
                             dto.maxResult() == 5
             ));
         }
@@ -675,7 +686,7 @@ class LevelControllerTest {
             when(levelService.pickRandomMatch(any(), anyLong()))
                     .thenReturn(java.util.Optional.of(testLevel));
 
-            mockMvc.perform(get("/levels/search/random")
+            mockMvc.perform(get(LEVELS_SEARCH_RANDOM)
                             .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER1))))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.clearCondition.type").value(NONE));
@@ -687,7 +698,7 @@ class LevelControllerTest {
             when(levelService.pickRandomMatch(any(), anyLong()))
                     .thenReturn(java.util.Optional.empty());
 
-            mockMvc.perform(get("/levels/search/random")
+            mockMvc.perform(get(LEVELS_SEARCH_RANDOM)
                             .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER1))))
                     .andExpect(status().isNotFound());
         }
@@ -700,14 +711,14 @@ class LevelControllerTest {
             when(levelService.pickRandomMatch(any(), anyLong()))
                     .thenReturn(java.util.Optional.of(testLevel));
 
-            mockMvc.perform(get("/levels/search/random")
-                            .param("minClearRate", "0.2")
-                            .param("maxClearRate", "0.8")
-                            .param("minAttempts", "5")
-                            .param("maxAttempts", "100")
-                            .param("themes", "GROUND,SNOW")
-                            .param("q", "jungle")
-                            .param("maxResults", "10")
+            mockMvc.perform(get(LEVELS_SEARCH_RANDOM)
+                            .param(MIN_CLEAR_RATE, "0.2")
+                            .param(MAX_CLEAR_RATE, "0.8")
+                            .param(MIN_ATTEMPTS, "5")
+                            .param(MAX_ATTEMPTS, "100")
+                            .param(THEMES, "GROUND,SNOW")
+                            .param(Q, "jungle")
+                            .param(MAX_RESULTS, "10")
                             .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER1))))
                     .andExpect(status().isOk());
         }
@@ -718,9 +729,9 @@ class LevelControllerTest {
             when(levelService.pickRandomMatch(any(), anyLong()))
                     .thenThrow(new IllegalArgumentException("Invalid criteria"));
 
-            mockMvc.perform(get("/levels/search/random")
-                            .param("minClearRate", "0.9")
-                            .param("maxClearRate", "0.1") // min > max — invalid
+            mockMvc.perform(get(LEVELS_SEARCH_RANDOM)
+                            .param(MIN_CLEAR_RATE, "0.9")
+                            .param(MAX_CLEAR_RATE, "0.1") // min > max — invalid
                             .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER1))))
                     .andExpect(status().isBadRequest());
         }
@@ -731,14 +742,14 @@ class LevelControllerTest {
             when(levelService.pickRandomMatch(any(), anyLong()))
                     .thenReturn(java.util.Optional.empty());
 
-            mockMvc.perform(get("/levels/search/random")
-                            .param("minClearRate", "0.3")
-                            .param("maxClearRate", "0.7")
-                            .param("minAttempts", "2")
-                            .param("maxAttempts", "20")
-                            .param("themes", "SNOW")
-                            .param("q", "snow")
-                            .param("maxResults", "3")
+            mockMvc.perform(get(LEVELS_SEARCH_RANDOM)
+                            .param(MIN_CLEAR_RATE, "0.3")
+                            .param(MAX_CLEAR_RATE, "0.7")
+                            .param(MIN_ATTEMPTS, "2")
+                            .param(MAX_ATTEMPTS, "20")
+                            .param(THEMES, "SNOW")
+                            .param(Q, "snow")
+                            .param(MAX_RESULTS, "3")
                             .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER1))))
                     .andExpect(status().isNotFound());
 

@@ -11,8 +11,6 @@ import ch.usi.inf.bsc.sa4.blockhop.utils.LevelValidator;
 
 import com.cloudinary.Cloudinary;
 import com.cloudinary.utils.ObjectUtils;
-import org.bson.BsonArray;
-import org.bson.BsonString;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -22,7 +20,6 @@ import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.logging.Logger;
-import java.util.stream.Collectors;
 
 /// Service for managing and manipulating levels
 /// provides functionalities to add, retrieve, delete and update levels
