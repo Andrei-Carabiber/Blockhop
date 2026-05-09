@@ -1,11 +1,8 @@
 package ch.usi.inf.bsc.sa4.blockhop.service;
 
 import ch.usi.inf.bsc.sa4.blockhop.model.Level;
-import ch.usi.inf.bsc.sa4.blockhop.model.ClearCondition;
 import ch.usi.inf.bsc.sa4.blockhop.model.LevelReaction;
-import ch.usi.inf.bsc.sa4.blockhop.model.ObjectLayer;
 import ch.usi.inf.bsc.sa4.blockhop.model.ReactionType;
-import ch.usi.inf.bsc.sa4.blockhop.model.WorldLayer;
 import ch.usi.inf.bsc.sa4.blockhop.repository.LevelReactionRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;

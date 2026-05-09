@@ -150,10 +150,10 @@ public class LevelReactionControllerTest {
         @Test
         @DisplayName("returns 404 when the level does not exist")
         void shouldReturn404WhenLevelDoesNotExist() throws Exception {
-            Mockito.doThrow(new SecurityException("User is not the owner and the level is not published"))
+            Mockito.doThrow(new NoSuchElementException("Level not found."))
                     .when(levelReactionService).removeReaction(SWITCH_ID, LEVEL_ID, ReactionType.DISLIKE);
 
-            mockMvc.perform(post(LIKE_URL)
+            mockMvc.perform(delete(DISLIKE_URL)
                     .with(oauth2Login().attributes(attrs -> attrs.put(SUB, SWITCH_ID))))
                     .andExpect(status().isNotFound());
         }

@@ -12,6 +12,7 @@ import ch.usi.inf.bsc.sa4.blockhop.model.Position;
 import ch.usi.inf.bsc.sa4.blockhop.model.User;
 import ch.usi.inf.bsc.sa4.blockhop.model.WorldLayer;
 import ch.usi.inf.bsc.sa4.blockhop.repository.UserRepository;
+import ch.usi.inf.bsc.sa4.blockhop.service.LevelReactionService;
 import ch.usi.inf.bsc.sa4.blockhop.service.LevelService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -29,9 +30,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
-///
-/// Unit tests for the LevelMapper component.
-/// Verifies DTO conversion logic for Level entities.
+/// Unit tests for the LevelMapper component. Verifies DTO conversion logic for
+/// Level entities.
 ///
 @SpringBootTest
 @DisplayName("The LevelMapper")
@@ -50,6 +50,10 @@ class LevelMapperTest {
     @MockitoBean
     private UserRepository userRepository;
 
+    /// Mocked level reaction service for reaction retrieval.
+    @MockitoBean
+    private LevelReactionService levelReactionService;
+
     /// A mock level used across tests.
     private Level mockLevel;
 
@@ -63,9 +67,8 @@ class LevelMapperTest {
     private static final String USERNAME = "shasvi";
 
     /// The email used across tests.
-    private static  final String EMAIL = "shasvi@example.com";
+    private static final String EMAIL = "shasvi@example.com";
 
-    ///
     /// Sets up the test fixtures before each test.
     ///
     @BeforeEach
@@ -75,9 +78,13 @@ class LevelMapperTest {
                 new WorldLayer(), new ObjectLayer(), mockClearCondition);
         when(levelService.getLevelStats(any(Level.class)))
                 .thenReturn(new LevelService.LevelStats(10, 5, 0.5));
+
+        when(levelReactionService.getLikeOrDislikeByUserForLevel(any(), any()))
+                .thenReturn(Optional.empty());
+        when(levelReactionService.countReactionsByLevelAndType(any(), any()))
+                .thenReturn(0);
     }
 
-    ///
     /// Creates a level with one BOX+COIN_GOLD object at position (1,2).
     ///
     private Level createLevelWithObject() {
@@ -90,9 +97,8 @@ class LevelMapperTest {
     /// Tests for resolving creator name.
     @Nested
     @DisplayName("When resolving creator name")
-            /* default */ class WhenResolvingCreatorName {
+    /* default */ class WhenResolvingCreatorName {
 
-        ///
         /// Tests that resolveCreatorName returns the part before @ for email usernames.
         ///
         @Test
@@ -104,7 +110,6 @@ class LevelMapperTest {
             assertThat(levelMapper.resolveCreatorName(CREATOR_ID)).isEqualTo(USERNAME);
         }
 
-        ///
         /// Tests that resolveCreatorName returns the full username when not an email.
         ///
         @Test
@@ -116,8 +121,8 @@ class LevelMapperTest {
             assertThat(levelMapper.resolveCreatorName(CREATOR_ID)).isEqualTo(USERNAME);
         }
 
-        ///
-        /// Tests that resolveCreatorName returns the creatorSwitchId when user not found.
+        /// Tests that resolveCreatorName returns the creatorSwitchId when user
+        /// not found.
         ///
         @Test
         @DisplayName("resolveCreatorName should return creatorSwitchId when user not found")
@@ -131,9 +136,8 @@ class LevelMapperTest {
     /// Tests for converting to ClearConditionDto.
     @Nested
     @DisplayName("When converting to ClearConditionDto")
-            /* default */ class WhenConvertingToClearConditionDto {
+    /* default */ class WhenConvertingToClearConditionDto {
 
-        ///
         /// Tests that toClearConditionDto returns the correct type.
         ///
         @Test
@@ -143,7 +147,6 @@ class LevelMapperTest {
                     .isEqualTo(ClearConditionType.COLLECT_COINS.toString());
         }
 
-        ///
         /// Tests that toClearConditionDto returns the correct target value.
         ///
         @Test
@@ -157,9 +160,8 @@ class LevelMapperTest {
     /// Tests for converting to LevelDetailsDto.
     @Nested
     @DisplayName("When converting to LevelDetailsDto")
-            /* default */ class WhenConvertingToDetails {
+    /* default */ class WhenConvertingToDetails {
 
-        ///
         /// Tests that toDetails returns the correct title.
         ///
         @Test
@@ -169,7 +171,6 @@ class LevelMapperTest {
                     .isEqualTo("Test Level");
         }
 
-        ///
         /// Tests that toDetails returns the correct creatorId.
         ///
         @Test
@@ -180,7 +181,6 @@ class LevelMapperTest {
         }
     }
 
-    ///
     /// Tests that toSummary returns the correct players played count.
     ///
     @Test
@@ -191,7 +191,6 @@ class LevelMapperTest {
         assertThat(levelMapper.toSummary(mockLevel).playersPlayed()).isEqualTo(10);
     }
 
-    ///
     /// Tests that toSummary returns the correct players completed count.
     ///
     @Test
@@ -205,9 +204,8 @@ class LevelMapperTest {
     /// Tests for converting to LevelPlayDto.
     @Nested
     @DisplayName("When converting to LevelPlayDto")
-            /* default */ class WhenConvertingToPlay {
+    /* default */ class WhenConvertingToPlay {
 
-        ///
         /// Tests that toPlay returns the correct world layer.
         ///
         @Test
@@ -217,7 +215,6 @@ class LevelMapperTest {
                     .isEqualTo(mockLevel.getWorldLayer());
         }
 
-        ///
         /// Tests that toPlay returns a non-null object layer.
         ///
         @Test
@@ -226,7 +223,6 @@ class LevelMapperTest {
             assertThat(levelMapper.toPlay(mockLevel).objectLayer()).isNotNull();
         }
 
-        ///
         /// Tests that the ObjectLayerObjectDto list has the correct size.
         ///
         @Test
@@ -236,7 +232,6 @@ class LevelMapperTest {
                     .hasSize(1);
         }
 
-        ///
         /// Tests that the x value in ObjectLayerObjectDto is correct.
         ///
         @Test
@@ -248,7 +243,6 @@ class LevelMapperTest {
             assertThat(obj.x()).isEqualTo(1);
         }
 
-        ///
         /// Tests that the y value in ObjectLayerObjectDto is correct.
         ///
         @Test
@@ -260,7 +254,6 @@ class LevelMapperTest {
             assertThat(obj.y()).isEqualTo(2);
         }
 
-        ///
         /// Tests that the type value in ObjectLayerObjectDto is correct.
         ///
         @Test
@@ -272,7 +265,6 @@ class LevelMapperTest {
             assertThat(obj.type()).isEqualTo(ObjectType.BOX);
         }
 
-        ///
         /// Tests that the content value in ObjectLayerObjectDto is correct.
         ///
         @Test
@@ -284,7 +276,6 @@ class LevelMapperTest {
             assertThat(obj.content()).isEqualTo(ObjectType.COIN_GOLD);
         }
 
-        ///
         /// Tests that toPlay returns a non-null clear condition.
         ///
         @Test
