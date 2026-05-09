@@ -4,19 +4,18 @@ import ch.usi.inf.bsc.sa4.blockhop.controller.dto.UpdateLevelPropertiesDto;
 
 import ch.usi.inf.bsc.sa4.blockhop.model.Level;
 import ch.usi.inf.bsc.sa4.blockhop.model.LevelSortType;
-import ch.usi.inf.bsc.sa4.blockhop.model.LevelTheme;
 import ch.usi.inf.bsc.sa4.blockhop.model.MapDimensions;
 import ch.usi.inf.bsc.sa4.blockhop.model.CheckpointPosition;
 import ch.usi.inf.bsc.sa4.blockhop.model.ClearCondition;
 import ch.usi.inf.bsc.sa4.blockhop.model.ObjectLayer;
 import ch.usi.inf.bsc.sa4.blockhop.model.WorldLayer;
-import ch.usi.inf.bsc.sa4.blockhop.model.ClearConditionType;
 import ch.usi.inf.bsc.sa4.blockhop.model.LevelOrderType;
 import ch.usi.inf.bsc.sa4.blockhop.model.Attempt;
 
 import ch.usi.inf.bsc.sa4.blockhop.repository.AttemptRepository;
 import ch.usi.inf.bsc.sa4.blockhop.repository.LevelRepository;
 import ch.usi.inf.bsc.sa4.blockhop.utils.LevelValidator;
+import ch.usi.inf.bsc.sa4.blockhop.utils.LevelValidationUtils;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -67,36 +66,6 @@ public class LevelService {
         this.attemptRepository = attemptRepository;
     }
 
-    /// Create a clearCondition from type and value
-    ///
-    /// @param type  the type of the clearCondition
-    /// @param value the value of the clearCondition
-    /// @return the corresponding ClearCondition object
-    /// @throws IllegalArgumentException when type is not valid clearConditionType
-    private ClearCondition clearConditionFromParams(final String type,final int value) {
-        if (type == null) {
-            throw new IllegalArgumentException("Clear condition type cannot be null");
-        }
-        try {
-            final ClearConditionType clearConditionType = ClearConditionType.valueOf(type.toUpperCase(Locale.ENGLISH));
-            return new ClearCondition(clearConditionType, value);
-        } catch (IllegalArgumentException e) {
-            throw new IllegalArgumentException("Invalid clear condition type: " + type, e);
-        }
-    }
-
-    /// Validates that the given theme string matches a known LevelTheme value.
-    ///
-    /// @param theme the theme string to validate
-    /// @throws IllegalArgumentException if the theme is not valid
-    private void validateTheme(final String theme) {
-        try {
-            LevelTheme.valueOf(theme);
-        } catch (IllegalArgumentException e) {
-            throw new IllegalArgumentException("Invalid theme: " + theme, e);
-        }
-    }
-
     /// Create a new level.
     ///
     /// @param title          the level title
@@ -126,11 +95,11 @@ public class LevelService {
     /// @return the newly created Level
     /// @throws IllegalArgumentException when clearConditionType is not valid
     public Level createLevel(final String creatorId, final WorldLayer worldLayer, final ObjectLayer objectLayer, final CreateLevelDto levelDto, final List<CheckpointPosition> checkpoints) {
-        final ClearCondition clearCondition = clearConditionFromParams(levelDto.clearCondition().type(), levelDto.clearCondition().targetValue());
+        final ClearCondition clearCondition = LevelValidationUtils.createClearCondition(levelDto.clearCondition().type(), levelDto.clearCondition().targetValue());
         levelValidator.checkpointsAreValid(checkpoints, clearCondition, new MapDimensions(worldLayer.getWidth(), worldLayer.getHeight()));
         final Level level = new Level(levelDto.title(), creatorId, levelDto.description(), worldLayer, objectLayer, clearCondition, checkpoints);
         if (levelDto.theme() != null) {
-            validateTheme(levelDto.theme());
+            LevelValidationUtils.validateTheme(levelDto.theme());
             level.setTheme(levelDto.theme());
         }
         return levelRepository.save(level);
@@ -148,7 +117,7 @@ public class LevelService {
     /// @throws IllegalArgumentException when clearConditionType is not valid
     public Level createLevel(final String creatorId, final CreateLevelDto levelDto) {
         final List<CheckpointPosition> checkpoints = levelDto.checkpoints() != null ? levelDto.checkpoints() : new ArrayList<>();
-        final ClearCondition clearCondition = clearConditionFromParams(levelDto.clearCondition().type(), levelDto.clearCondition().targetValue());
+        final ClearCondition clearCondition = LevelValidationUtils.createClearCondition(levelDto.clearCondition().type(), levelDto.clearCondition().targetValue());
         levelValidator.checkpointsAreValid(checkpoints, clearCondition, new MapDimensions(WorldLayer.WIDTH, WorldLayer.HEIGHT));
         final Level level = new Level(
                 levelDto.title(),
@@ -160,7 +129,7 @@ public class LevelService {
                 checkpoints
         );
         if (levelDto.theme() != null) {
-            validateTheme(levelDto.theme());
+            LevelValidationUtils.validateTheme(levelDto.theme());
             level.setTheme(levelDto.theme());
         }
         return levelRepository.save(level);
@@ -236,7 +205,7 @@ public class LevelService {
             level.setCheckpoints(levelPropertiesDto.checkpoints());
         }
         if (levelPropertiesDto.theme() != null) {
-            validateTheme(levelPropertiesDto.theme());
+            LevelValidationUtils.validateTheme(levelPropertiesDto.theme());
             level.setTheme(levelPropertiesDto.theme());
         }
         levelRepository.save(level);
@@ -267,7 +236,7 @@ public class LevelService {
 
         level.setTitle(levelPropertiesDto.newTitle());
         level.setDescription(levelPropertiesDto.newDescription());
-        final ClearCondition newCondition = clearConditionFromParams(levelPropertiesDto.newCondition().type(), levelPropertiesDto.newCondition().targetValue());
+        final ClearCondition newCondition = LevelValidationUtils.createClearCondition(levelPropertiesDto.newCondition().type(), levelPropertiesDto.newCondition().targetValue());
         if (levelPropertiesDto.checkpoints() != null) {
             levelValidator.checkpointsAreValid(levelPropertiesDto.checkpoints(), newCondition,
                     new MapDimensions(level.getWorldLayer().getWidth(), level.getWorldLayer().getHeight()));
@@ -279,7 +248,7 @@ public class LevelService {
             level.setCheckpoints(levelPropertiesDto.checkpoints());
         }
         if (levelPropertiesDto.theme() != null) {
-            validateTheme(levelPropertiesDto.theme());
+            LevelValidationUtils.validateTheme(levelPropertiesDto.theme());
             level.setTheme(levelPropertiesDto.theme());
         }
         levelRepository.save(level);

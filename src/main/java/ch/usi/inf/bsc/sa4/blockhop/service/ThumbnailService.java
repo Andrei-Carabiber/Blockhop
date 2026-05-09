@@ -3,11 +3,11 @@ package ch.usi.inf.bsc.sa4.blockhop.service;
 import ch.usi.inf.bsc.sa4.blockhop.model.Level;
 import com.cloudinary.Cloudinary;
 import com.cloudinary.utils.ObjectUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ServerErrorException;
 
+import java.io.IOException;
 import java.util.Map;
 import java.util.Objects;
 
@@ -15,10 +15,13 @@ import java.util.Objects;
 @Service
 public class ThumbnailService {
 
+    /// Cloudinary instance
     private final Cloudinary cloudinary;
 
-    @Autowired
-    public ThumbnailService(Cloudinary cloudinary) {
+    /// Constructs the ThumbnailService with the given Cloudinary instance.
+    ///
+    /// @param cloudinary the Cloudinary instance
+    public ThumbnailService(final Cloudinary cloudinary) {
         this.cloudinary = cloudinary;
     }
 
@@ -27,7 +30,7 @@ public class ThumbnailService {
     /// @param level     the level to upload thumbnail for
     /// @param thumbnail the thumbnail file
     /// @throws ServerErrorException if upload fails
-    public void uploadThumbnail(Level level, MultipartFile thumbnail) {
+    public void uploadThumbnail(final Level level, final MultipartFile thumbnail) {
         try {
             // Delete existing thumbnail if present
             if (!level.getThumbnailPublicId().isEmpty()) {
@@ -37,17 +40,17 @@ public class ThumbnailService {
             }
 
             // Upload new thumbnail
-            Map<String, Object> uploadResult = cloudinary.uploader().upload(
+            final Map<String, Object> uploadResult = cloudinary.uploader().upload(
                     thumbnail.getBytes(),
                     ObjectUtils.emptyMap()
             );
 
-            String thumbnailPublicId = Objects.requireNonNull(
+            final String thumbnailPublicId = Objects.requireNonNull(
                     uploadResult.get("public_id"),
                     "Missing public_id from Cloudinary"
             ).toString();
 
-            String thumbnailUrl = Objects.requireNonNull(
+            final String thumbnailUrl = Objects.requireNonNull(
                     uploadResult.get("secure_url"),
                     "Missing secure_url from Cloudinary"
             ).toString();
@@ -55,7 +58,7 @@ public class ThumbnailService {
             level.setThumbnailUrl(thumbnailUrl);
             level.setThumbnailPublicId(thumbnailPublicId);
 
-        } catch (Exception e) {
+        } catch (IOException e) {
             throw new ServerErrorException("Failed uploading the thumbnail.", e);
         }
     }
@@ -64,19 +67,19 @@ public class ThumbnailService {
     ///
     /// @param level the level whose thumbnail to delete
     /// @throws ServerErrorException if deletion fails
-    public void deleteThumbnailIfExists(Level level) {
+    public void deleteThumbnailIfExists(final Level level) {
         if (!level.getThumbnailPublicId().isEmpty()) {
             try {
                 deleteThumbnail(level.getThumbnailPublicId());
                 level.setThumbnailPublicId("");
                 level.setThumbnailUrl("");
-            } catch (Exception e) {
+            } catch (IOException e) {
                 throw new ServerErrorException("Failed to delete thumbnail.", e);
             }
         }
     }
 
-    private void deleteThumbnail(String publicId) throws Exception {
+    private void deleteThumbnail(final String publicId) throws IOException {
         cloudinary.uploader().destroy(publicId, ObjectUtils.emptyMap());
     }
 }

@@ -26,6 +26,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.util.ReflectionTestUtils;
 import ch.usi.inf.bsc.sa4.blockhop.model.Attempt;
 
+import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -1182,7 +1183,7 @@ class LevelServiceTest {
                     .thenReturn(Optional.of(sampleLevel));
 
             final MultipartFile file = Mockito.mock(MultipartFile.class);
-            Mockito.when(file.getBytes()).thenThrow(new RuntimeException());
+            Mockito.when(file.getBytes()).thenThrow(new IOException());
 
             Assertions.assertThrows(ServerErrorException.class, () -> levelService.uploadThumbnail(
                     sampleLevel.getId(),
@@ -1226,7 +1227,7 @@ class LevelServiceTest {
             Mockito.when(levelRepository.findById(sampleLevel.getId()))
                     .thenReturn(Optional.of(sampleLevel));
 
-            Mockito.doThrow(new RuntimeException())
+            Mockito.doThrow(new IOException())
                     .when(uploader)
                     .destroy(Mockito.eq(ABC), ArgumentMatchers.anyMap());
 
