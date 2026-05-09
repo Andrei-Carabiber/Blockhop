@@ -13,8 +13,6 @@ import ch.usi.inf.bsc.sa4.blockhop.model.ReactionType;
 import ch.usi.inf.bsc.sa4.blockhop.repository.UserRepository;
 import ch.usi.inf.bsc.sa4.blockhop.service.LevelReactionService;
 import ch.usi.inf.bsc.sa4.blockhop.service.LevelService;
-
-import org.springframework.data.mongodb.gridfs.GridFsObject.Options;
 import org.springframework.stereotype.Component;
 
 import java.util.List;

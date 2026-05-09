@@ -1,8 +1,5 @@
 package ch.usi.inf.bsc.sa4.blockhop.controller;
-
-import ch.usi.inf.bsc.sa4.blockhop.controller.dto.AttemptDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.ReactionsDto;
-import ch.usi.inf.bsc.sa4.blockhop.model.Attempt;
 import ch.usi.inf.bsc.sa4.blockhop.model.LevelReaction;
 import ch.usi.inf.bsc.sa4.blockhop.model.ReactionType;
 import ch.usi.inf.bsc.sa4.blockhop.service.LevelReactionService;
@@ -53,7 +50,10 @@ public class LevelReactionController {
     ///
     /// @param levelId the id of the level to like
     /// @param userId  the id of the authenticated user
-    /// @return 200 OK on success
+    /// @return ResponseEntity with:
+    /// - 200 OK and ReactionDTO on success
+    /// - 403 Forbidden if the user is not the owner of an unpublished level
+    /// - 404 Not Found if the original level does not exist
     @PostMapping("/{levelId}/like")
     public ResponseEntity<ReactionsDto> addLike(
             @PathVariable final String levelId,
@@ -68,7 +68,10 @@ public class LevelReactionController {
     ///
     /// @param levelId the id of the level to unlike
     /// @param userId  the id of the authenticated user
-    /// @return 200 OK on success
+    /// @return ResponseEntity with:
+    /// - 200 OK and ReactionDTO on success
+    /// - 403 Forbidden if the user is not the owner of an unpublished level
+    /// - 404 Not Found if the original level does not exist
     @DeleteMapping("/{levelId}/like")
     public ResponseEntity<ReactionsDto> removeLike(
             @PathVariable final String levelId,
@@ -82,7 +85,10 @@ public class LevelReactionController {
     ///
     /// @param levelId the id of the level to dislike
     /// @param userId  the id of the authenticated user
-    /// @return 200 OK on success
+    /// @return ResponseEntity with:
+    /// - 200 OK and ReactionDTO on success
+    /// - 403 Forbidden if the user is not the owner of an unpublished level
+    /// - 404 Not Found if the original level does not exist
     @PostMapping("/{levelId}/dislike")
     public ResponseEntity<ReactionsDto> addDislike(
             @PathVariable final String levelId,
@@ -96,7 +102,10 @@ public class LevelReactionController {
     ///
     /// @param levelId the id of the level to un-dislike
     /// @param userId  the id of the authenticated user
-    /// @return 200 OK on success
+    /// @return ResponseEntity with:
+    /// - 200 OK and ReactionDTO on success
+    /// - 403 Forbidden if the user is not the owner of an unpublished level
+    /// - 404 Not Found if the original level does not exist
     @DeleteMapping("/{levelId}/dislike")
     public ResponseEntity<ReactionsDto> removeDislike(
             @PathVariable final String levelId,
@@ -110,7 +119,10 @@ public class LevelReactionController {
     ///
     /// @param levelId the id of the level to favorite
     /// @param userId  the id of the authenticated user
-    /// @return 200 OK on success
+    /// @return ResponseEntity with:
+    /// - 200 OK and ReactionDTO on success
+    /// - 403 Forbidden if the user is not the owner of an unpublished level
+    /// - 404 Not Found if the original level does not exist
     @PostMapping("/{levelId}/favorite")
     public ResponseEntity<ReactionsDto> addFavorite(
             @PathVariable final String levelId,
@@ -124,7 +136,10 @@ public class LevelReactionController {
     ///
     /// @param levelId the id of the level to un-favorite
     /// @param userId  the id of the authenticated user
-    /// @return 200 OK on success
+    /// @return ResponseEntity with:
+    /// - 200 OK and ReactionDTO on success
+    /// - 403 Forbidden if the user is not the owner of an unpublished level
+    /// - 404 Not Found if the original level does not exist
     @DeleteMapping("/{levelId}/favorite")
     public ResponseEntity<ReactionsDto> removeFavorite(
             @PathVariable final String levelId,

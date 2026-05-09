@@ -10,6 +10,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
+import java.util.NoSuchElementException;
 
 import ch.usi.inf.bsc.sa4.blockhop.configuration.SecurityConfiguration;
 import ch.usi.inf.bsc.sa4.blockhop.model.LevelReaction;
@@ -19,13 +20,13 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-///
 /// Tests for the LevelReactionController class.
 ///
 @WebMvcTest(LevelReactionController.class)
@@ -44,9 +45,6 @@ public class LevelReactionControllerTest {
     /// Sample Switch ID for the authenticated user.
     private static final String SWITCH_ID = "user-123";
 
-    /// Sample email for the authenticated user.
-    private static final String EMAIL = "user@example.com";
-
     /// Sample level ID used throughout the tests.
     private static final String LEVEL_ID = "level-abc";
 
@@ -54,8 +52,8 @@ public class LevelReactionControllerTest {
     private static final String SUB = "sub";
 
     /// Base URL template for reaction endpoints.
-    private static final String LIKE_URL     = "/levels/" + LEVEL_ID + "/like";
-    private static final String DISLIKE_URL  = "/levels/" + LEVEL_ID + "/dislike";
+    private static final String LIKE_URL = "/levels/" + LEVEL_ID + "/like";
+    private static final String DISLIKE_URL = "/levels/" + LEVEL_ID + "/dislike";
     private static final String FAVORITE_URL = "/levels/" + LEVEL_ID + "/favorite";
 
     @BeforeEach
@@ -65,7 +63,6 @@ public class LevelReactionControllerTest {
         when(levelReactionService.countReactionsByLevelAndType(LEVEL_ID, ReactionType.FAVORITE)).thenReturn(2);
     }
 
-    ///
     /// Tests for POST /levels/{levelId}/like.
     ///
     @Nested
@@ -82,7 +79,8 @@ public class LevelReactionControllerTest {
         @Test
         @DisplayName("returns 200 with updated reaction counts after liking")
         void shouldReturn200WithReactionCountsAfterLiking() throws Exception {
-            final LevelReaction reaction = new LevelReaction(SWITCH_ID, LEVEL_ID, ReactionType.LIKE, LocalDateTime.now(ZoneOffset.UTC));
+            final LevelReaction reaction = new LevelReaction(SWITCH_ID, LEVEL_ID, ReactionType.LIKE,
+                    LocalDateTime.now(ZoneOffset.UTC));
             when(levelReactionService.addReaction(SWITCH_ID, LEVEL_ID, ReactionType.LIKE))
                     .thenReturn(reaction);
             when(levelReactionService.isLevelFavoritedByUser(SWITCH_ID, LEVEL_ID)).thenReturn(false);
@@ -98,9 +96,30 @@ public class LevelReactionControllerTest {
 
             verify(levelReactionService).addReaction(SWITCH_ID, LEVEL_ID, ReactionType.LIKE);
         }
+
+        @Test
+        @DisplayName("returns 404 when the level does not exist")
+        void shouldReturn404WhenLevelDoesNotExist() throws Exception {
+            when(levelReactionService.addReaction(SWITCH_ID, LEVEL_ID, ReactionType.LIKE))
+                    .thenThrow(new NoSuchElementException("Level not found"));
+
+            mockMvc.perform(post(LIKE_URL)
+                    .with(oauth2Login().attributes(attrs -> attrs.put(SUB, SWITCH_ID))))
+                    .andExpect(status().isNotFound());
+        }
+
+        @Test
+        @DisplayName("returns 403 when user is not the owner of an unpublished level")
+        void shouldReturn403WhenUserIsNotOwnerOfUnpublishedLevel() throws Exception {
+            when(levelReactionService.addReaction(SWITCH_ID, LEVEL_ID, ReactionType.LIKE))
+                    .thenThrow(new SecurityException("User is not the owner of this level"));
+
+            mockMvc.perform(post(LIKE_URL)
+                    .with(oauth2Login().attributes(attrs -> attrs.put(SUB, SWITCH_ID))))
+                    .andExpect(status().isForbidden());
+        }
     }
 
-    ///
     /// Tests for DELETE /levels/{levelId}/like.
     ///
     @Nested
@@ -127,9 +146,30 @@ public class LevelReactionControllerTest {
 
             verify(levelReactionService).removeReaction(SWITCH_ID, LEVEL_ID, ReactionType.LIKE);
         }
+
+        @Test
+        @DisplayName("returns 404 when the level does not exist")
+        void shouldReturn404WhenLevelDoesNotExist() throws Exception {
+            Mockito.doThrow(new SecurityException("User is not the owner and the level is not published"))
+                    .when(levelReactionService).removeReaction(SWITCH_ID, LEVEL_ID, ReactionType.DISLIKE);
+
+            mockMvc.perform(post(LIKE_URL)
+                    .with(oauth2Login().attributes(attrs -> attrs.put(SUB, SWITCH_ID))))
+                    .andExpect(status().isNotFound());
+        }
+
+        @Test
+        @DisplayName("returns 403 when user is not the owner of an unpublished level")
+        void shouldReturn403WhenUserIsNotOwnerOfUnpublishedLevel() throws Exception {
+            Mockito.doThrow(new SecurityException("User is not the owner and the level is not published"))
+                    .when(levelReactionService).removeReaction(SWITCH_ID, LEVEL_ID, ReactionType.DISLIKE);
+
+            mockMvc.perform(delete(DISLIKE_URL)
+                    .with(oauth2Login().attributes(attrs -> attrs.put(SUB, SWITCH_ID))))
+                    .andExpect(status().isForbidden());
+        }
     }
 
-    ///
     /// Tests for POST /levels/{levelId}/dislike.
     ///
     @Nested
@@ -146,7 +186,8 @@ public class LevelReactionControllerTest {
         @Test
         @DisplayName("returns 200 with updated reaction counts after disliking")
         void shouldReturn200WithReactionCountsAfterDisliking() throws Exception {
-            final LevelReaction reaction = new LevelReaction(SWITCH_ID, LEVEL_ID, ReactionType.DISLIKE, LocalDateTime.now(ZoneOffset.UTC));
+            final LevelReaction reaction = new LevelReaction(SWITCH_ID, LEVEL_ID, ReactionType.DISLIKE,
+                    LocalDateTime.now(ZoneOffset.UTC));
             when(levelReactionService.addReaction(SWITCH_ID, LEVEL_ID, ReactionType.DISLIKE))
                     .thenReturn(reaction);
             when(levelReactionService.isLevelFavoritedByUser(SWITCH_ID, LEVEL_ID)).thenReturn(false);
@@ -164,7 +205,6 @@ public class LevelReactionControllerTest {
         }
     }
 
-    ///
     /// Tests for DELETE /levels/{levelId}/dislike.
     ///
     @Nested
@@ -193,7 +233,6 @@ public class LevelReactionControllerTest {
         }
     }
 
-    ///
     /// Tests for POST /levels/{levelId}/favorite.
     ///
     @Nested
@@ -210,7 +249,8 @@ public class LevelReactionControllerTest {
         @Test
         @DisplayName("returns 200 with isFavorited true after favoriting")
         void shouldReturn200WithIsFavoritedTrueAfterFavoriting() throws Exception {
-            final LevelReaction reaction = new LevelReaction(SWITCH_ID, LEVEL_ID, ReactionType.FAVORITE, LocalDateTime.now(ZoneOffset.UTC));
+            final LevelReaction reaction = new LevelReaction(SWITCH_ID, LEVEL_ID, ReactionType.FAVORITE,
+                    LocalDateTime.now(ZoneOffset.UTC));
             when(levelReactionService.addReaction(SWITCH_ID, LEVEL_ID, ReactionType.FAVORITE))
                     .thenReturn(reaction);
             when(levelReactionService.isLevelFavoritedByUser(SWITCH_ID, LEVEL_ID)).thenReturn(true);
@@ -228,7 +268,6 @@ public class LevelReactionControllerTest {
         }
     }
 
-    ///
     /// Tests for DELETE /levels/{levelId}/favorite.
     ///
     @Nested

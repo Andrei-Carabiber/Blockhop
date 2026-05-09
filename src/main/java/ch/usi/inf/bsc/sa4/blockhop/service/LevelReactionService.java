@@ -1,5 +1,6 @@
 package ch.usi.inf.bsc.sa4.blockhop.service;
 
+import ch.usi.inf.bsc.sa4.blockhop.model.Level;
 import ch.usi.inf.bsc.sa4.blockhop.model.LevelReaction;
 import ch.usi.inf.bsc.sa4.blockhop.model.ReactionType;
 import ch.usi.inf.bsc.sa4.blockhop.repository.LevelReactionRepository;
@@ -8,6 +9,7 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.Optional;
 
 /// Service for managing and manipulating level reactions. Provides
@@ -15,16 +17,34 @@ import java.util.Optional;
 @Service
 public class LevelReactionService {
 
+    /// Constant for message when user is not owner and level is not published
+    public static final String USER_NOT_OWNER_AND_LEVEL_UNPUBLISHED_MESSAGE = "user is not the owner and the level is not published";
+
     /// Repository for operations on level reactions.
     private final LevelReactionRepository levelReactionRepository;
+
+    /// Service for managing level-related operations.
+    private final LevelService levelService;
 
     /// Constructs a LevelReactionService with the required dependencies.
     ///
     /// @param levelReactionRepository the repository for level reaction data
-    public LevelReactionService(final LevelReactionRepository levelReactionRepository) {
+    public LevelReactionService(final LevelReactionRepository levelReactionRepository, final LevelService levelService) {
         this.levelReactionRepository = levelReactionRepository;
+        this.levelService = levelService;
     }
 
+    /// Adds a LIKE or DISLIKE reaction for a user on a level. If the user already
+    /// has a LIKE/DISLIKE reaction of that type on the level, we update it.
+    ///
+    /// @spec.requires nothing
+    /// @spec.modifies this
+    /// @spec.effects creates and persists a new reaction if one does not already
+    ///               exist, otherwise updates it.
+    /// @param userId  the id of the user reacting
+    /// @param levelId the id of the level being reacted to
+    /// @param type    the type of reaction
+    /// @return the newly created reaction
     public LevelReaction addLikeDislikeReaction(final String userId, final String levelId, final ReactionType type) {
 
         Optional<LevelReaction> currentLike = levelReactionRepository.findByUserIdAndLevelIdAndType(userId, levelId,
@@ -66,7 +86,14 @@ public class LevelReactionService {
     /// @param type    the type of reaction
     /// @return the newly created reaction, or the existing one if level
     ///         already favorited.
+    /// @throws NoSuchElementException if level is not found
+    /// @throws SecurityException      if user is not the owner and the level is unpublished
     public LevelReaction addReaction(final String userId, final String levelId, final ReactionType type) {
+
+        final Level level = levelService.getLevelById(levelId);
+        if (!level.getCreatorSwitchId().equals(userId) && !level.isPublished()) {
+            throw new SecurityException(USER_NOT_OWNER_AND_LEVEL_UNPUBLISHED_MESSAGE);
+        }
 
         Optional<LevelReaction> currentReaction;
         final LevelReaction newReaction;
@@ -94,7 +121,14 @@ public class LevelReactionService {
     /// @param userId  the id of the user
     /// @param levelId the id of the level
     /// @param type    the type of reaction to remove
+    /// @throws NoSuchElementException if level is not found
+    /// @throws SecurityException      if user is not the owner and the level is unpublished
     public void removeReaction(final String userId, final String levelId, final ReactionType type) {
+        final Level level = levelService.getLevelById(levelId);
+        if (!level.getCreatorSwitchId().equals(userId) && !level.isPublished()) {
+            throw new SecurityException(USER_NOT_OWNER_AND_LEVEL_UNPUBLISHED_MESSAGE);
+        }
+
         levelReactionRepository.findByUserIdAndLevelIdAndType(userId, levelId, type)
                 .ifPresent(levelReactionRepository::delete);
     }
@@ -120,7 +154,14 @@ public class LevelReactionService {
     /// @param userId  the id of the user
     /// @param levelId the type of the level
     /// @return the reaction of the user if present
+    /// @throws NoSuchElementException if level is not found
+    /// @throws SecurityException      if user is not the owner and the level is unpublished
     public Optional<LevelReaction> getLikeOrDislikeByUserForLevel(final String userId, final String levelId) {
+
+        final Level level = levelService.getLevelById(levelId);
+        if (!level.getCreatorSwitchId().equals(userId) && !level.isPublished()) {
+            throw new SecurityException(USER_NOT_OWNER_AND_LEVEL_UNPUBLISHED_MESSAGE);
+        }
 
         Optional<LevelReaction> reaction = levelReactionRepository.findByUserIdAndLevelIdAndType(userId, levelId,
                 ReactionType.LIKE);
@@ -139,8 +180,9 @@ public class LevelReactionService {
     /// @param userId  the id of the user
     /// @param levelId the type of the level
     /// @return whether the level has been favorited
+    /// @throws NoSuchElementException if level is not found
     public boolean isLevelFavoritedByUser(final String userId, final String levelId) {
-
+        
         Optional<LevelReaction> reaction = levelReactionRepository.findByUserIdAndLevelIdAndType(userId, levelId,
                 ReactionType.FAVORITE);
         if (reaction.isEmpty()) return false;
@@ -156,6 +198,7 @@ public class LevelReactionService {
     /// @param levelId the id of the level
     /// @param type    the type of reaction
     /// @return the number of reactions of that type on the level
+    /// @throws NoSuchElementException if level is not found
     public int countReactionsByLevelAndType(final String levelId, final ReactionType type) {
         return levelReactionRepository.countByLevelIdAndType(levelId, type);
     }

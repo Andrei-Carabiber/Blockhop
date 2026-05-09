@@ -159,7 +159,7 @@ public class LevelController {
     /// @param authentication the OAuth2 authentication token of the requesting user
     /// @return ResponseEntity with:
     /// - 201 Created and LevelDetailsDto of the duplicated level if successful
-    /// - 403 Forbidden if the user is not the owner of an unplished level
+    /// - 403 Forbidden if the user is not the owner of an unpublished level
     /// - 404 Not Found if the original level does not exist
     @PostMapping("/{id}/duplicate")
     public ResponseEntity<LevelDetailsDto> duplicateLevel(
