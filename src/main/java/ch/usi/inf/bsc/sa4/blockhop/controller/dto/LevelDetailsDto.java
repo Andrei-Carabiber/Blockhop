@@ -1,7 +1,10 @@
 package ch.usi.inf.bsc.sa4.blockhop.controller.dto;
 
+import ch.usi.inf.bsc.sa4.blockhop.model.CheckpointPosition;
 import ch.usi.inf.bsc.sa4.blockhop.model.ObjectLayer;
 import ch.usi.inf.bsc.sa4.blockhop.model.WorldLayer;
+
+import java.util.List;
 
 /// Data Transfer Object containing full details of a level.
 ///
@@ -17,6 +20,7 @@ import ch.usi.inf.bsc.sa4.blockhop.model.WorldLayer;
 /// @param clearCondition   the clear condition of the level
 /// @param thumbnailURL     the URL of the level thumbnail
 /// @param theme            the visual theme of the level
+/// @param checkpoints      the checkpoints of the level
 /// @spec.requires nothing
 /// @spec.modifies nothing
 /// @spec.effects provides full level detail data for API responses
@@ -33,5 +37,6 @@ public record LevelDetailsDto(
     double clearRate,
     ClearConditionDto clearCondition,
     String thumbnailURL,
-    String theme
+    String theme,
+    List<CheckpointPosition> checkpoints
 ) {}

@@ -118,6 +118,7 @@ class LevelControllerTest {
                 "New Title",
                 "New Description",
                 new ClearConditionDto(NONE, 0),
+                null,
                 null
         );
     }

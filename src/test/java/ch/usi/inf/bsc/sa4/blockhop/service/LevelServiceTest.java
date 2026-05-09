@@ -363,6 +363,7 @@ class LevelServiceTest {
                             TITLE,
                             DESCRIPTION,
                             new ClearConditionDto(KILL_ENEMIES, 1),
+                            null,
                             null));
 
             Mockito.verify(levelRepository).save(sampleLevel);
@@ -377,7 +378,7 @@ class LevelServiceTest {
             Mockito.when(levelRepository.save(ArgumentMatchers.any(Level.class))).thenReturn(sampleLevel);
 
             final Level updated = levelService.updateLevelProperties(LEVEL, USER_ID,
-                    new UpdateLevelPropertiesDto(newTitle, newDescription, new ClearConditionDto("", 0), null),
+                    new UpdateLevelPropertiesDto(newTitle, newDescription, new ClearConditionDto("", 0), null, null),
                     new ClearCondition());
 
             Assertions.assertAll(
@@ -392,7 +393,7 @@ class LevelServiceTest {
         void itShouldThrowIfUserIsNotOwner() {
             Assertions.assertThrows(SecurityException.class,
                     () -> levelService.updateLevelProperties(LEVEL, "WrongUser",
-                            new UpdateLevelPropertiesDto(TITLE, NEW_DESCRIPTION, new ClearConditionDto("", 0), null),
+                            new UpdateLevelPropertiesDto(TITLE, NEW_DESCRIPTION, new ClearConditionDto("", 0), null, null),
                             new ClearCondition()));
             Mockito.verify(levelRepository, Mockito.never()).save(ArgumentMatchers.any(Level.class));
         }
@@ -404,7 +405,7 @@ class LevelServiceTest {
 
             Assertions.assertThrows(IllegalStateException.class,
                     () -> levelService.updateLevelProperties(LEVEL, USER_ID,
-                            new UpdateLevelPropertiesDto(TITLE, NEW_DESCRIPTION, new ClearConditionDto("", 0), null),
+                            new UpdateLevelPropertiesDto(TITLE, NEW_DESCRIPTION, new ClearConditionDto("", 0), null, null),
                             new ClearCondition()));
 
             Mockito.verify(levelRepository, Mockito.never()).save(ArgumentMatchers.any(Level.class));
@@ -417,7 +418,7 @@ class LevelServiceTest {
 
             Assertions.assertThrows(NoSuchElementException.class,
                     () -> levelService.updateLevelProperties("Invalid ID", USER_ID,
-                            new UpdateLevelPropertiesDto(TITLE, NEW_DESCRIPTION, new ClearConditionDto("", 0), null),
+                            new UpdateLevelPropertiesDto(TITLE, NEW_DESCRIPTION, new ClearConditionDto("", 0), null, null),
                             new ClearCondition()));
         }
 
@@ -430,7 +431,7 @@ class LevelServiceTest {
             Mockito.when(levelRepository.save(ArgumentMatchers.any(Level.class))).thenReturn(sampleLevel);
 
             final Level updated = levelService.updateLevelProperties(LEVEL, USER_ID, new UpdateLevelPropertiesDto(
-                    newTitle, newDescription, new ClearConditionDto(KILL_ENEMIES, 1), null));
+                    newTitle, newDescription, new ClearConditionDto(KILL_ENEMIES, 1), null, null));
 
             Assertions.assertAll(
                     () -> Assertions.assertEquals(updated, sampleLevel),
@@ -448,7 +449,7 @@ class LevelServiceTest {
 
             Assertions.assertThrows(IllegalArgumentException.class, () -> levelService.updateLevelProperties(LEVEL,
                     USER_ID,
-                    new UpdateLevelPropertiesDto(newTitle, NEW_DESCRIPTION, new ClearConditionDto("INVALID", 1), null)));
+                    new UpdateLevelPropertiesDto(newTitle, NEW_DESCRIPTION, new ClearConditionDto("INVALID", 1), null, null)));
         }
 
         @Test
@@ -456,7 +457,7 @@ class LevelServiceTest {
         void itShouldUpdateThemeWhenValid() {
             Mockito.when(levelRepository.save(ArgumentMatchers.any(Level.class))).thenReturn(sampleLevel);
             levelService.updateLevelProperties(LEVEL, USER_ID,
-                    new UpdateLevelPropertiesDto(TITLE, DESCRIPTION, new ClearConditionDto(KILL_ENEMIES, 1), "SNOW"));
+                    new UpdateLevelPropertiesDto(TITLE, DESCRIPTION, new ClearConditionDto(KILL_ENEMIES, 1), "SNOW", null));
             Assertions.assertEquals("SNOW", sampleLevel.getTheme());
         }
 
@@ -465,7 +466,7 @@ class LevelServiceTest {
         void itShouldThrowWhenThemeIsInvalidOnUpdate() {
             Assertions.assertThrows(IllegalArgumentException.class,
                     () -> levelService.updateLevelProperties(LEVEL, USER_ID, new UpdateLevelPropertiesDto(TITLE,
-                            DESCRIPTION, new ClearConditionDto(KILL_ENEMIES, 1), "INVALID_THEME")));
+                            DESCRIPTION, new ClearConditionDto(KILL_ENEMIES, 1), "INVALID_THEME", null)));
         }
 
         @Test
@@ -473,7 +474,7 @@ class LevelServiceTest {
         void itShouldUpdateThemeWithNewConditionOverload() {
             Mockito.when(levelRepository.save(ArgumentMatchers.any(Level.class))).thenReturn(sampleLevel);
             levelService.updateLevelProperties(LEVEL, USER_ID,
-                    new UpdateLevelPropertiesDto(TITLE, DESCRIPTION, new ClearConditionDto(KILL_ENEMIES, 1), SAND),
+                    new UpdateLevelPropertiesDto(TITLE, DESCRIPTION, new ClearConditionDto(KILL_ENEMIES, 1), SAND, null),
                     new ClearCondition(ClearConditionType.KILL_ENEMIES, 1));
             Assertions.assertEquals(SAND, sampleLevel.getTheme());
         }

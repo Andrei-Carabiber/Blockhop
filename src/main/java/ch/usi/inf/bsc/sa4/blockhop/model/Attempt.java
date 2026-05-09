@@ -10,8 +10,6 @@ import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.FieldType;
 import org.springframework.data.mongodb.core.mapping.MongoId;
 
-import ch.usi.inf.bsc.sa4.blockhop.utils.LevelValidator;
-
 /// Represents a player's attempt at completing a level.
 @Document("attempts")
 public class Attempt {
