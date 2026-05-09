@@ -12,7 +12,7 @@ import org.springframework.data.mongodb.core.mapping.MongoId;
 
 /// Represents a player's attempt at completing a level.
 @Document("attempts")
-public class Attempt {
+public final class Attempt {
 
     /// The unique identifier of this attempt.
     @Id
@@ -96,7 +96,8 @@ public class Attempt {
     /// @param snailsKilled   the number of snails killed
     /// @param slimesKilled   the number of slimes killed
     /// @param boxesBroken    the number of boxes broken
-    /// @param startedFromCheckpoint the checkpoint index from which the attempt started, or null if from spawn
+    /// @param startedFromCheckpoint the checkpoint index 
+    /// from which the attempt started, or null if from spawn
     /// 
     @PersistenceCreator
     private Attempt(final String id, final String userId, final String levelId, final boolean completed,

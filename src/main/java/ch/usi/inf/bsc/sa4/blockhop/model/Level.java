@@ -391,7 +391,8 @@ public final class Level {
     /// @throws IllegalStateException if there is a ClearCondition.
     ///
     public void setCheckpoints(final List<CheckpointPosition> checkpoints) {
-        if (checkpoints.size() > 3) {
+        final int MAX_CHECKPOINTS = 3;
+        if (checkpoints.size() > MAX_CHECKPOINTS) {
             throw new IllegalArgumentException("Level must have at most 3 checkpoints.");
         }
         if (clearCondition.getType() != ClearConditionType.NONE && !checkpoints.isEmpty()) {
@@ -401,7 +402,7 @@ public final class Level {
         this.needsRecompletionBeforePublish = true;
 
         final List<CheckpointPosition> checkpointsCopy = new ArrayList<>();
-        for (CheckpointPosition checkpoint : checkpoints) {
+        for (final CheckpointPosition checkpoint : checkpoints) {
             checkpointsCopy.add(new CheckpointPosition(checkpoint));
         }
         this.checkpoints = checkpointsCopy;
@@ -444,25 +445,26 @@ public final class Level {
     /// @return true if the level is publishable, false otherwise.
     ///
     public boolean canPublish(final List<Attempt> attempts) {
-        boolean hasCompletionFromSpawn = attempts.stream()
+        final boolean spawnComplete = attempts.stream()
                 .filter(Attempt::isCompleted)
                 .anyMatch(a -> a.getStartedFromCheckpoint() == null);
 
-        boolean hasCompletionFromCheckpoints = true;
+        // Completion from checkpoints
+        boolean cpsComplete = true;
 
         for (int i = 0; i < checkpoints.size(); i++) {
             final int checkpointIndex = i;
-            boolean hasCompletionFromCheckpoint = attempts.stream()
+            final boolean cpComplete = attempts.stream()
                     .filter(Attempt::isCompleted)
                     .anyMatch(a -> a.getStartedFromCheckpoint() != null && a.getStartedFromCheckpoint().equals(checkpointIndex));
 
-            if (!hasCompletionFromCheckpoint) {
-                hasCompletionFromCheckpoints = false;
+            if (!cpComplete) {
+                cpsComplete = false;
                 break;
             }
         }
 
-        return hasCompletionFromSpawn && hasCompletionFromCheckpoints && isPublishable();
+        return spawnComplete && cpsComplete && isPublishable();
     }
 
     /// Returns a string representation of the level.

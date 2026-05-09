@@ -1,12 +1,8 @@
 package ch.usi.inf.bsc.sa4.blockhop.controller;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
-
-
-import ch.usi.inf.bsc.sa4.blockhop.model.CheckpointPosition;
 import ch.usi.inf.bsc.sa4.blockhop.model.Level;
 import ch.usi.inf.bsc.sa4.blockhop.model.LevelOrderType;
 import ch.usi.inf.bsc.sa4.blockhop.model.LevelSortType;

@@ -135,7 +135,7 @@ class AttemptControllerTest {
     @DisplayName("Start Attempt - POST /levels/{id}/attempts - Success (201 Created)")
     void testStartAttemptSuccess() throws Exception {
         when(levelService.getLevelById(LEVEL_ID)).thenReturn(mockLevel);
-        when(attemptService.startAttempt(USER_ID, mockLevel)).thenReturn(inProgressAttempt);
+        when(attemptService.startAttempt(eq(USER_ID), eq(mockLevel), any())).thenReturn(inProgressAttempt);
 
         mockMvc.perform(post("/levels/{id}/attempts", LEVEL_ID)
                         .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER_ID))))
@@ -161,7 +161,7 @@ class AttemptControllerTest {
     @WithMockUser(USER_ID)
     void testStartAttemptLevelNotPublished() throws Exception {
         when(levelService.getLevelById(LEVEL_ID)).thenReturn(mockLevel);
-        when(attemptService.startAttempt(USER_ID, mockLevel)).thenThrow(new IllegalArgumentException("Not published"));
+        when(attemptService.startAttempt(USER_ID, mockLevel, null)).thenThrow(new IllegalArgumentException("Not published"));
 
         mockMvc.perform(post("/levels/{id}/attempts", LEVEL_ID)
                         .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER_ID))))

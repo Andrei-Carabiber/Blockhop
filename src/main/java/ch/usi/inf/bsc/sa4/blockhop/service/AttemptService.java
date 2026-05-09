@@ -8,6 +8,7 @@ import ch.usi.inf.bsc.sa4.blockhop.model.Level;
 import ch.usi.inf.bsc.sa4.blockhop.repository.AttemptRepository;
 import ch.usi.inf.bsc.sa4.blockhop.repository.LevelRepository;
 import org.springframework.stereotype.Service;
+import org.jspecify.annotations.Nullable;
 
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
@@ -50,10 +51,34 @@ public class AttemptService {
     /// @throws IllegalArgumentException if the level is not published
     ///                                  and the user is not the creator
     public Attempt startAttempt(final String userId, final Level level) {
+        return startAttempt(userId, level, null);
+    }
+
+    /// Creates a new in-progress attempt for a user on a specific level.
+    /// The level must be published, unless the user is the creator of the level,
+    /// in which case they may attempt their own unpublished level.
+    ///
+    /// @spec.requires nothing
+    /// @spec.modifies this
+    /// @spec.effects creates and persists a new in-progress attempt for
+    ///               the given user and level
+    /// @param userId the id of the user starting the attempt
+    /// @param level  the level being attempted
+    /// @param startedFromCheckpoint the checkpoint index from which the attempt started
+    /// @return the newly created and saved attempt
+    /// @throws IllegalArgumentException if the level is not published
+    ///                                  and the user is not the creator
+    public Attempt startAttempt(final String userId, final Level level, final @Nullable Integer startedFromCheckpoint) {
         if (!level.isPublished() && !userId.equals(level.getCreatorSwitchId())) {
             throw new IllegalArgumentException("Cannot attempt an unpublished level");
         }
-        final Attempt attempt = new Attempt(userId, level.getId(), LocalDateTime.now(ZoneOffset.UTC), null);
+        if (startedFromCheckpoint != null) {
+            final int checkpointCount = level.getCheckpoints().size();
+            if (startedFromCheckpoint < 0 || startedFromCheckpoint >= checkpointCount) {
+                throw new IllegalArgumentException("Invalid checkpoint index: " + startedFromCheckpoint);
+            }
+        }
+        final Attempt attempt = new Attempt(userId, level.getId(), LocalDateTime.now(ZoneOffset.UTC), startedFromCheckpoint);
         return attemptRepository.save(attempt);
     }
 

@@ -7,6 +7,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -91,7 +92,8 @@ class LevelTest { /* default */
                 () -> Assertions.assertEquals(creatorSwitchId, level.getCreatorSwitchId()),
                 () -> Assertions.assertEquals(description, level.getDescription()),
                 () -> Assertions.assertNull(level.getId()),
-                () -> Assertions.assertEquals("", level.getThumbnailUrl())
+                () -> Assertions.assertEquals("", level.getThumbnailUrl()),
+                () -> Assertions.assertEquals(checkpoints, level.getCheckpoints())
             );
         }
 
@@ -156,6 +158,22 @@ class LevelTest { /* default */
             final List<CheckpointPosition> checkpoints = new ArrayList<>();
             final Level level = new Level("Title", "Creator", "Desc", new WorldLayer(), new ObjectLayer(), new ClearCondition(), checkpoints);
             Assertions.assertNotSame(checkpoints, level.getCheckpoints());
+        }
+
+        @Test
+        @DisplayName("getCheckpoints returns an unmodifiable list")
+        void testGetCheckpointsReturnsUnmodifiableList() {
+            final List<CheckpointPosition> checkpoints = new ArrayList<>();
+            final Level level = new Level("Title", "Creator", "Desc", new WorldLayer(), new ObjectLayer(), new ClearCondition(), checkpoints);
+            Assertions.assertThrows(UnsupportedOperationException.class, () -> level.getCheckpoints().add(new CheckpointPosition(0, 0)));
+        }
+
+        @Test
+        @DisplayName("getId returns the id of the level")
+        void testGetId() {
+            final Level level = new Level("Title", "Creator", "Desc", new WorldLayer(), new ObjectLayer(), new ClearCondition(), new ArrayList<>());
+            ReflectionTestUtils.setField(level, "id", ("1234"));
+            Assertions.assertEquals("1234", level.getId());
         }
     }
 
@@ -259,6 +277,15 @@ class LevelTest { /* default */
             final List<CheckpointPosition> checkpoints = new ArrayList<>();
             level.setCheckpoints(checkpoints);
             Assertions.assertEquals(checkpoints, level.getCheckpoints());
+        }
+
+        @Test
+        @DisplayName("for checkpoints invalidates publishability")
+        void checkpointsSetterInvalidatesPublishability() {
+            level.setNeedsRecompletionBeforePublish(false);
+            final List<CheckpointPosition> checkpoints = List.of(new CheckpointPosition(0, 0));
+            level.setCheckpoints(checkpoints);
+            Assertions.assertTrue(level.needsRecompletionBeforePublish());
         }
 
         @Test

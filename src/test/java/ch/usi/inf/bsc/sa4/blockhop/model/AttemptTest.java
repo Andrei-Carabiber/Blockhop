@@ -53,7 +53,8 @@ class AttemptTest { /* default */
                     () -> Assertions.assertEquals(VALID_LEVEL_ID, attempt.getLevelId()),
                     () -> Assertions.assertEquals(START, attempt.getStartedAt()),
                     () -> Assertions.assertFalse(attempt.isCompleted()),
-                    () -> Assertions.assertTrue(attempt.getEndedAt().isEmpty())
+                    () -> Assertions.assertTrue(attempt.getEndedAt().isEmpty()),
+                    () -> Assertions.assertEquals(STARTED_FROM_CHECKPOINT, attempt.getStartedFromCheckpoint())
             );
         }
 
@@ -67,7 +68,8 @@ class AttemptTest { /* default */
                     () -> Assertions.assertEquals(VALID_LEVEL_ID, attempt.getLevelId()),
                     () -> Assertions.assertEquals(START, attempt.getStartedAt()),
                     () -> Assertions.assertTrue(attempt.isCompleted()),
-                    () -> Assertions.assertEquals(Optional.of(END), attempt.getEndedAt())
+                    () -> Assertions.assertEquals(Optional.of(END), attempt.getEndedAt()),
+                    () -> Assertions.assertEquals(STARTED_FROM_CHECKPOINT, attempt.getStartedFromCheckpoint())
             );
         }
 
@@ -300,14 +302,22 @@ class AttemptTest { /* default */
         }
 
         @Test
-        @DisplayName("hashCode() is the same for two attempts with the same fields")
-        void sameHashCodeForEqualAttempts() {
+        @DisplayName("hashCode() is the same for two attempts with the same checkpoint start")
+        void sameHashCodeForEqualAttemptsWithCheckpoint() {
             final Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START, STARTED_FROM_CHECKPOINT);
             final Attempt other  = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START, STARTED_FROM_CHECKPOINT);
 
-            if (attempt.equals(other)) {
-                Assertions.assertEquals(attempt.hashCode(), other.hashCode());
-            }
+            Assertions.assertEquals(attempt, other);
+            Assertions.assertEquals(attempt.hashCode(), other.hashCode());
+        }
+
+        @Test
+        @DisplayName("equals() returns false when startedFromCheckpoint differs")
+        void equalsReturnsFalseWhenStartedFromCheckpointDiffers() {
+            final Attempt attemptFromCheckpoint = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START, STARTED_FROM_CHECKPOINT);
+            final Attempt attemptFromSpawn = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START, null);
+
+            Assertions.assertNotEquals(attemptFromCheckpoint, attemptFromSpawn);
         }
     }
 

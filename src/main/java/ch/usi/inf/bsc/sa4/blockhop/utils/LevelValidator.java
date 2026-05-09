@@ -66,17 +66,21 @@ public class LevelValidator {
     /// @param checkpoints the list of checkpoints to validate.
     /// @param clearCondition the clear condition of the level.
     /// @param mapDimensions the dimensions of the map.
-    /// @throws IllegalArgumentException if the checkpoints are more than 3 or positions are out of bounds.
-    /// @throws IllegalStateException if there is a ClearCondition and checkpoints are not empty.
+    /// @throws IllegalArgumentException if the checkpoints 
+    /// are more than 3 or positions are out of bounds.
+    /// @throws IllegalStateException if there is a 
+    /// ClearCondition and checkpoints are not empty.
     ///
     public void checkpointsAreValid(final List<CheckpointPosition> checkpoints, final ClearCondition clearCondition, final MapDimensions mapDimensions) {
-        if (checkpoints.size() > 3) {
+        final int MAX_CHECKPOINTS = 3;
+
+        if (checkpoints.size() > MAX_CHECKPOINTS) {
             throw new IllegalArgumentException("Level must have at most 3 checkpoints.");
         }
         if (clearCondition.getType() != ClearConditionType.NONE && !checkpoints.isEmpty()) {
             throw new IllegalStateException("Level cannot have checkpoints if it has a ClearCondition.");
         }
-        for (CheckpointPosition cp : checkpoints) {
+        for (final CheckpointPosition cp : checkpoints) {
             if (cp.x() < 0 || cp.x() >= mapDimensions.width() || cp.y() < 0 || cp.y() >= mapDimensions.height()) {
                 throw new IllegalArgumentException("Checkpoint position out of bounds.");
             }

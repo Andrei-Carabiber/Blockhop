@@ -231,9 +231,15 @@ public class LevelService {
 
         level.setTitle(levelPropertiesDto.newTitle());
         level.setDescription(levelPropertiesDto.newDescription());
-        
+        if (levelPropertiesDto.checkpoints() != null) {
+            levelValidator.checkpointsAreValid(levelPropertiesDto.checkpoints(), newCondition,
+                    new MapDimensions(level.getWorldLayer().getWidth(), level.getWorldLayer().getHeight()));
+        }
         if (!newCondition.equals(level.getClearCondition())) {
             level.setClearCondition(newCondition);
+        }
+        if (levelPropertiesDto.checkpoints() != null) {
+            level.setCheckpoints(levelPropertiesDto.checkpoints());
         }
         if (levelPropertiesDto.theme() != null) {
             validateTheme(levelPropertiesDto.theme());
@@ -268,8 +274,15 @@ public class LevelService {
         level.setTitle(levelPropertiesDto.newTitle());
         level.setDescription(levelPropertiesDto.newDescription());
         final ClearCondition newCondition = clearConditionFromParams(levelPropertiesDto.newCondition().type(), levelPropertiesDto.newCondition().targetValue());
+        if (levelPropertiesDto.checkpoints() != null) {
+            levelValidator.checkpointsAreValid(levelPropertiesDto.checkpoints(), newCondition,
+                    new MapDimensions(level.getWorldLayer().getWidth(), level.getWorldLayer().getHeight()));
+        }
         if (!newCondition.equals(level.getClearCondition())) {
             level.setClearCondition(newCondition);
+        }
+        if (levelPropertiesDto.checkpoints() != null) {
+            level.setCheckpoints(levelPropertiesDto.checkpoints());
         }
         if (levelPropertiesDto.theme() != null) {
             validateTheme(levelPropertiesDto.theme());
@@ -433,7 +446,7 @@ public class LevelService {
     public boolean isLevelPublishable(final String levelId) {
         final Level level = getLevelById(levelId);
 
-        List<Attempt> attempts = attemptRepository.findAllByUserIdAndLevelId(level.getCreatorSwitchId(), levelId);
+        final List<Attempt> attempts = attemptRepository.findAllByUserIdAndLevelId(level.getCreatorSwitchId(), levelId);
 
         return level.canPublish(attempts);
     }

@@ -11,12 +11,14 @@ public record UpdateLevelPropertiesDto(
         @Nullable String theme,
         @Nullable List<CheckpointPosition> checkpoints
 ) {
+    static final int MAX_CHECKPOINTS = 3;
+
     public UpdateLevelPropertiesDto {
         if (checkpoints != null) {
-            if (checkpoints.size() > 3) {
+            if (checkpoints.size() > MAX_CHECKPOINTS) {
                 throw new IllegalArgumentException("Level cannot have more than 3 checkpoints.");
             }
-            for (CheckpointPosition checkpoint : checkpoints) {
+            for (final CheckpointPosition checkpoint : checkpoints) {
                 if (checkpoint.x() < 0 || checkpoint.y() < 0) {
                     throw new IllegalArgumentException("Checkpoint position coordinates cannot be negative.");
                 }

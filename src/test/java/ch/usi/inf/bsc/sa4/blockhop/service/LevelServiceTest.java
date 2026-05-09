@@ -109,11 +109,10 @@ class LevelServiceTest {
     private static final String SAND = "SAND";
 
     /// Sample checkpoints used throughout the test suites.
-    private static final List<CheckpointPosition> CHECKPOINTS = new ArrayList<>() {{
-        add(new CheckpointPosition(1, 1));
-        add(new CheckpointPosition(2, 2));
-        add(new CheckpointPosition(3, 3));
-    }};
+    private static final List<CheckpointPosition> CHECKPOINTS = List.of(
+        new CheckpointPosition(0, 0), 
+        new CheckpointPosition(1, 1), 
+        new CheckpointPosition(2, 2));
 
     // Mock Database
     @BeforeEach
@@ -296,6 +295,81 @@ class LevelServiceTest {
             final Level level = levelService.createLevel(USER_ID, new WorldLayer(), new ObjectLayer(),
                     new CreateLevelDto(USER_ID, TITLE, DESCRIPTION, new ClearConditionDto("NONE", 0), SAND, null), CHECKPOINTS);
             Assertions.assertEquals(SAND, level.getTheme());
+        }
+
+        @Test
+        @DisplayName("it should reject checkpoints when clear condition is provided")
+        void itShouldRejectCheckpointsWhenClearConditionIsProvided() {
+            final WorldLayer worldLayer = new WorldLayer();
+            final ObjectLayer objectLayer = new ObjectLayer();
+
+            Assertions.assertThrows(IllegalStateException.class, () -> levelService.createLevel(USER_ID,
+                    worldLayer, objectLayer,
+                    new CreateLevelDto(USER_ID, TITLE, DESCRIPTION,
+                            new ClearConditionDto(KILL_ENEMIES, 1), null, null), CHECKPOINTS));
+        }
+
+        @Test
+        @DisplayName("it should reject out-of-bounds checkpoint positions")
+        void itShouldRejectOutOfBoundsCheckpointPositions() {
+            final WorldLayer worldLayer = new WorldLayer();
+            final ObjectLayer objectLayer = new ObjectLayer();
+            final List<CheckpointPosition> invalidCheckpoints = List.of(new CheckpointPosition(WorldLayer.WIDTH, 0));
+
+            Assertions.assertThrows(IllegalArgumentException.class,
+                    () -> levelService.createLevel(USER_ID, worldLayer, objectLayer,
+                            new CreateLevelDto(USER_ID, TITLE, DESCRIPTION,
+                                    new ClearConditionDto("NONE", 0), null, null), invalidCheckpoints));
+        }
+    }
+
+    @DisplayName("When checking level publishability")
+    @Nested
+    class WhenCheckingLevelPublishability {
+
+        @Test
+        @DisplayName("it should only be publishable when spawn and each checkpoint have a completed attempt")
+        void itShouldRequireSpawnAndEachCheckpoint() {
+            final List<CheckpointPosition> checkpoints = List.of(
+                    new CheckpointPosition(0, 0),
+                    new CheckpointPosition(1, 1));
+            final Level publishableLevel = new Level("Title", USER_ID, DESCRIPTION, new WorldLayer(), new ObjectLayer(), new ClearCondition(), checkpoints);
+            ReflectionTestUtils.setField(publishableLevel, "id", LEVEL);
+            publishableLevel.setNeedsRecompletionBeforePublish(false);
+            publishableLevel.setThumbnailUrl("url");
+            publishableLevel.setThumbnailPublicId("id");
+
+            final Attempt spawnAttempt = new Attempt(USER_ID, LEVEL, true, LocalDateTime.now(), Optional.of(LocalDateTime.now().plusMinutes(1)), null);
+            final Attempt checkpoint0 = new Attempt(USER_ID, LEVEL, true, LocalDateTime.now(), Optional.of(LocalDateTime.now().plusMinutes(1)), 0);
+            final Attempt checkpoint1 = new Attempt(USER_ID, LEVEL, true, LocalDateTime.now(), Optional.of(LocalDateTime.now().plusMinutes(1)), 1);
+
+            Mockito.when(levelRepository.findById(LEVEL)).thenReturn(Optional.of(publishableLevel));
+            Mockito.when(attemptRepository.findAllByUserIdAndLevelId(USER_ID, LEVEL))
+                    .thenReturn(List.of(spawnAttempt, checkpoint0, checkpoint1));
+
+            Assertions.assertTrue(levelService.isLevelPublishable(LEVEL));
+        }
+
+        @Test
+        @DisplayName("it should return false when a checkpoint completion is missing")
+        void itShouldReturnFalseWhenCheckpointCompletionIsMissing() {
+            final List<CheckpointPosition> checkpoints = List.of(
+                    new CheckpointPosition(0, 0),
+                    new CheckpointPosition(1, 1));
+            final Level publishableLevel = new Level("Title", USER_ID, DESCRIPTION, new WorldLayer(), new ObjectLayer(), new ClearCondition(), checkpoints);
+            ReflectionTestUtils.setField(publishableLevel, "id", LEVEL);
+            publishableLevel.setNeedsRecompletionBeforePublish(false);
+            publishableLevel.setThumbnailUrl("url");
+            publishableLevel.setThumbnailPublicId("id");
+
+            final Attempt spawnAttempt = new Attempt(USER_ID, LEVEL, true, LocalDateTime.now(), Optional.of(LocalDateTime.now().plusMinutes(1)), null);
+            final Attempt checkpoint0 = new Attempt(USER_ID, LEVEL, true, LocalDateTime.now(), Optional.of(LocalDateTime.now().plusMinutes(1)), 0);
+
+            Mockito.when(levelRepository.findById(LEVEL)).thenReturn(Optional.of(publishableLevel));
+            Mockito.when(attemptRepository.findAllByUserIdAndLevelId(USER_ID, LEVEL))
+                    .thenReturn(List.of(spawnAttempt, checkpoint0));
+
+            Assertions.assertFalse(levelService.isLevelPublishable(LEVEL));
         }
     }
 
@@ -698,10 +772,10 @@ class LevelServiceTest {
             sampleLevel.setThumbnailUrl("https://example.com/img.jpg");
             sampleLevel.setThumbnailPublicId(ABC_123);
 
-            LocalDateTime startTime = LocalDateTime.now().minusMinutes(5);
-            LocalDateTime endTime = LocalDateTime.now();
+            final LocalDateTime startTime = LocalDateTime.now().minusMinutes(5);
+            final LocalDateTime endTime = LocalDateTime.now();
 
-            Attempt attempt = new Attempt(
+            final Attempt attempt = new Attempt(
                 sampleLevel.getCreatorSwitchId(),
                 sampleLevel.getId(),
                 startTime,
@@ -851,10 +925,10 @@ class LevelServiceTest {
 
             Mockito.when(levelRepository.findById(ArgumentMatchers.any())).thenReturn(Optional.of(sampleLevel));
         
-            LocalDateTime startTime = LocalDateTime.now().minusMinutes(5);
-            LocalDateTime endTime = LocalDateTime.now();
+            final LocalDateTime startTime = LocalDateTime.now().minusMinutes(5);
+            final LocalDateTime endTime = LocalDateTime.now();
 
-            Attempt attempt = new Attempt(
+            final Attempt attempt = new Attempt(
                 sampleLevel.getCreatorSwitchId(),
                 sampleLevel.getId(),
                 startTime,
