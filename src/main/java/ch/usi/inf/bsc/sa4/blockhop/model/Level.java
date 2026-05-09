@@ -392,8 +392,8 @@ public final class Level {
     /// @throws IllegalStateException if there is a ClearCondition.
     ///
     public void setCheckpoints(final List<CheckpointPosition> checkpoints) {
-        final int max_checkpoints = 3;
-        if (checkpoints.size() > max_checkpoints) {
+        final int maxCheckpoints = 3;
+        if (checkpoints.size() > maxCheckpoints) {
             throw new IllegalArgumentException("Level must have at most 3 checkpoints.");
         }
         if (clearCondition.getType() != ClearConditionType.NONE && !checkpoints.isEmpty()) {

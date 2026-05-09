@@ -1,8 +1,6 @@
 package ch.usi.inf.bsc.sa4.blockhop.model;
 
-///
-/// A record representing the coordinates of a checkpoint.
-/// 
+/// A record representing the coordinates of a checkpoint. 
 public record CheckpointPosition(int x, int y) {
 
     /// Constructs a new checkpoint position.

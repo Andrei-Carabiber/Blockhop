@@ -18,14 +18,10 @@ import ch.usi.inf.bsc.sa4.blockhop.repository.AttemptRepository;
 import ch.usi.inf.bsc.sa4.blockhop.repository.LevelRepository;
 import ch.usi.inf.bsc.sa4.blockhop.utils.LevelValidator;
 
-import com.cloudinary.Cloudinary;
-import com.cloudinary.utils.ObjectUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
-import org.springframework.web.server.ServerErrorException;
 
-import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.logging.Logger;
@@ -54,21 +50,19 @@ public class LevelService {
     private final LevelRepository levelRepository;
     /// repository for operations on attempt
     private final AttemptRepository attemptRepository;
-    /// cloudinary object for media
-    private final Cloudinary cloudinary;
-
     /// validator for level
     @Autowired
     private LevelValidator levelValidator;
+    /// service for thumbnail operations
+    @Autowired
+    private ThumbnailService thumbnailService;
 
     /// Constructs an LevelService with the required dependencies.
     ///
-    /// @param cloudinary object to manage media
     /// @param levelRepository the repository for level data
     /// @param attemptRepository the repository for attempt data
     @Autowired
-    public LevelService(final Cloudinary cloudinary, final LevelRepository levelRepository, final AttemptRepository attemptRepository) {
-        this.cloudinary = cloudinary;
+    public LevelService(final LevelRepository levelRepository, final AttemptRepository attemptRepository) {
         this.levelRepository = levelRepository;
         this.attemptRepository = attemptRepository;
     }
@@ -336,15 +330,7 @@ public class LevelService {
             throw new SecurityException(USER_NOT_OWNER_MESSAGE);
         }
 
-        if (!level.getThumbnailPublicId().isEmpty()) {
-            try {
-                cloudinary.uploader().destroy(level.getThumbnailPublicId(), ObjectUtils.emptyMap());
-                level.setThumbnailPublicId("");
-                level.setThumbnailUrl("");
-            } catch (IOException e) {
-                throw new ServerErrorException("Failed to delete thumbnail.", e);
-            }
-        }
+        thumbnailService.deleteThumbnailIfExists(level);
 
         levelRepository.delete(level);
     }
@@ -425,15 +411,7 @@ public class LevelService {
         }
 
         level.setPublished(false);
-        if (!level.getThumbnailPublicId().isEmpty()) {
-            try {
-                cloudinary.uploader().destroy(level.getThumbnailPublicId(), ObjectUtils.emptyMap());
-                level.setThumbnailPublicId("");
-                level.setThumbnailUrl("");
-            } catch (Exception e) {
-                throw new ServerErrorException("Failed to delete thumbnail.", e);
-            }
-        }
+        thumbnailService.deleteThumbnailIfExists(level);
 
         levelRepository.save(level);
         return level;
@@ -472,36 +450,8 @@ public class LevelService {
             throw new IllegalStateException(LEVEL_PUBLISHED_MESSAGE);
         }
 
-        try {
-
-            if (!level.getThumbnailPublicId().isEmpty()) {
-                cloudinary.uploader().destroy(level.getThumbnailPublicId(), ObjectUtils.emptyMap());
-                level.setThumbnailPublicId("");
-                level.setThumbnailUrl("");
-            }
-
-            final Map<String, Object> uploadResult;
-            uploadResult = cloudinary.uploader().upload(
-                    thumbnail.getBytes(),
-                    ObjectUtils.emptyMap()
-            );
-
-            final String thumbnailPublicId = Objects.requireNonNull(
-                    uploadResult.get("public_id"),
-                    "Missing public_id from Cloudinary"
-            ).toString();
-
-            final String thumbnailUrl = Objects.requireNonNull(
-                    uploadResult.get("secure_url"),
-                    "Missing secure_url from Cloudinary"
-            ).toString();
-            level.setThumbnailUrl(thumbnailUrl);
-            level.setThumbnailPublicId(thumbnailPublicId);
-            levelRepository.save(level);
-
-        } catch (Exception e) {
-            throw new ServerErrorException("Failed uploading the thumbnail.", e);
-        }
+        thumbnailService.uploadThumbnail(level, thumbnail);
+        levelRepository.save(level);
 
         return level;
     }
