@@ -112,6 +112,7 @@ public class LevelService {
     /// @param clearCondition the clear condition
     /// @return the newly created Level
     public Level createLevel(final String title, final String creatorId, final String description, final WorldLayer worldLayer, final ObjectLayer objectLayer, final ClearCondition clearCondition, final List<CheckpointPosition> checkpoints) {
+        levelValidator.checkpointsAreValid(checkpoints, clearCondition, new MapDimensions(worldLayer.getWidth(), worldLayer.getHeight()));
         final Level level = new Level(title, creatorId, description, worldLayer, objectLayer, clearCondition, checkpoints);
         return levelRepository.save(level);
     }

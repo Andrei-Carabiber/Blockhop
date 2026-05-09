@@ -1,6 +1,5 @@
 package ch.usi.inf.bsc.sa4.blockhop.utils;
 
-import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Component;
 
 import ch.usi.inf.bsc.sa4.blockhop.model.Level;
@@ -70,7 +69,7 @@ public class LevelValidator {
     /// @throws IllegalArgumentException if the checkpoints are more than 3 or positions are out of bounds.
     /// @throws IllegalStateException if there is a ClearCondition and checkpoints are not empty.
     ///
-    public static void checkpointsAreValid(final List<CheckpointPosition> checkpoints, final ClearCondition clearCondition, final MapDimensions mapDimensions) {
+    public void checkpointsAreValid(final List<CheckpointPosition> checkpoints, final ClearCondition clearCondition, final MapDimensions mapDimensions) {
         if (checkpoints.size() > 3) {
             throw new IllegalArgumentException("Level must have at most 3 checkpoints.");
         }

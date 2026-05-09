@@ -316,6 +316,17 @@ public class Attempt {
         return boxesBroken;
     }
 
+    /// Returns the checkpoint index from which this attempt started.
+    /// 
+    /// @spec.requires nothing.
+    /// @spec.modifies nothing.
+    /// @spec.effects nothing.
+    /// @return the checkpoint index, or null if started from spawn.
+    /// 
+    public @Nullable Integer getStartedFromCheckpoint() {
+        return startedFromCheckpoint;
+    }
+
 
     /* OVERRIDDEN METHODS */
 
@@ -418,10 +429,4 @@ public class Attempt {
             throw new IllegalArgumentException("amount must be a positive value or zero");
         }
     }
-
-    /// Validates the given startedFromCheckpoint 
-    /// and returns it if valid, otherwise throws an exception.
-    /// 
-    /// @param startedFromCheckpoint the startedFromCheckpoint to validate.
-    /// @return the validated startedFromCheckpoint.
 }
