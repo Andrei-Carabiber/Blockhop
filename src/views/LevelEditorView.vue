@@ -5,6 +5,7 @@ import LevelEditorCanvas from '@/components/editor/LevelEditorCanvas.vue'
 import WorldLayerToolbar from '@/components/editor/WorldLayerToolbar.vue'
 import ObjectLayerToolbar from '@/components/editor/ObjectLayerToolbar.vue'
 import ObjectPropertyPanel from '@/components/editor/ObjectPropertyPanel.vue'
+import UnsavedChangesDialog from '@/components/editor/UnsavedChangesDialog.vue'
 
 // Import APIs.
 import WorldLayerApi from '@/services/worldLayerEditorApi.js'
@@ -26,9 +27,19 @@ export default {
     WorldLayerToolbar,
     ObjectLayerToolbar,
     ObjectPropertyPanel,
+    UnsavedChangesDialog,
     PlayIcon,
     ArrowUturnLeftIcon,
     ArrowUturnRightIcon
+  },
+
+  async beforeRouteLeave(to, from, next) {
+    try {
+      const canLeave = await this.tryLeave()
+      next(canLeave)
+    } catch {
+      next(false)
+    }
   },
 
   data() {
@@ -57,7 +68,13 @@ export default {
 
       // Reactive mirrors of the (non-reactive) history state, bound to the toolbars.
       canUndo: false,
-      canRedo: false
+      canRedo: false,
+
+      // Dirty buffer.
+      dirtyOps: [],
+      hasUnsavedChanges: false,
+      dialogVisible: false,
+      dialogResolve: null,
     }
   },
 
@@ -68,12 +85,14 @@ export default {
 
   async mounted() {
     window.addEventListener("keydown", this.onKeydown);
+    window.addEventListener("beforeunload", this.onBeforeUnload);
     await this.handleWorldLayerFetch();
     await this.handleObjectLayerFetch();
   },
 
   beforeUnmount() {
     window.removeEventListener("keydown", this.onKeydown);
+    window.removeEventListener("beforeunload", this.onBeforeUnload);
     // Leaving the editor view clears the stacks (per-session requirement).
     this.history.clear();
     this.syncHistoryFlags();
@@ -92,6 +111,8 @@ export default {
       if (!op) return;
       this.history.push(op);
       this.syncHistoryFlags();
+      this.dirtyOps.push(op);
+      this.hasUnsavedChanges = true;
     },
 
     onKeydown(event) {
@@ -105,6 +126,13 @@ export default {
       // Ctrl on Win/Linux, Cmd on Mac.
       const isMeta = event.ctrlKey || event.metaKey;
       if (!isMeta) return;
+
+      if (event.key.toLowerCase() === "s") {
+        event.preventDefault();
+        await this.save();
+        return;
+      }
+
       if (event.key.toLowerCase() !== "z") return;
 
       event.preventDefault();
@@ -206,6 +234,74 @@ export default {
         console.log("Error applying history op:", error);
         this.errors.push("Error applying history op: " + error.message);
       }
+    },
+
+    // ----- DIRTY BUFFER ----- //
+
+    onBeforeUnload(event) {
+      if (this.hasUnsavedChanges) {
+        event.preventDefault();
+        event.returnValue = '';
+      }
+    },
+
+    showDialog() {
+      this.dialogVisible = true;
+      return new Promise(resolve => { this.dialogResolve = resolve; });
+    },
+
+    onDialogSave() {
+      this.dialogVisible = false;
+      this.dialogResolve?.('save');
+    },
+
+    onDialogDiscard() {
+      this.dialogVisible = false;
+      this.dialogResolve?.('discard');
+    },
+
+    onDialogCancel() {
+      this.dialogVisible = false;
+      this.dialogResolve?.('cancel');
+    },
+
+    async save() {
+      try {
+        const worldOps = this.dirtyOps.filter(op => op.kind.startsWith('world'));
+        const objectOps = this.dirtyOps.filter(op => op.kind.startsWith('object'));
+        if (worldOps.length > 0) {
+          await WorldLayerApi.saveBatch(this.levelId, worldOps);
+        }
+        if (objectOps.length > 0) {
+          await ObjectLayerApi.saveBatch(this.levelId, objectOps);
+        }
+        this.dirtyOps = [];
+        this.hasUnsavedChanges = false;
+      } catch (error) {
+        this.errors.push("Failed to save: " + error.message);
+        throw error;
+      }
+    },
+
+    async discard() {
+      await this.handleWorldLayerFetch();
+      await this.handleObjectLayerFetch();
+      this.dirtyOps = [];
+      this.hasUnsavedChanges = false;
+    },
+
+    async tryLeave() {
+      if (!this.hasUnsavedChanges) return true;
+      const choice = await this.showDialog();
+      if (choice === 'save') {
+        await this.save();
+        return true;
+      }
+      if (choice === 'discard') {
+        await this.discard();
+        return true;
+      }
+      return false;
     },
 
     // ----- WORLD LAYER ----- //
@@ -413,10 +509,19 @@ export default {
     />
 
     <div class="toolbars">
-      <WorldLayerToolbar :selectedGid="selectedWorldGid" @selected-gid="handleGidSelection"/>
-      <ObjectLayerToolbar 
-         :selectedType="selectedObject"
-         @update:selected-type="handleObjectSelection"
+      <WorldLayerToolbar
+        :selectedGid="selectedWorldGid"
+        :hasUnsavedChanges="hasUnsavedChanges"
+        @selected-gid="handleGidSelection"
+        @save="save"
+        @discard="tryLeave"
+      />
+      <ObjectLayerToolbar
+        :selectedType="selectedObject"
+        :hasUnsavedChanges="hasUnsavedChanges"
+        @update:selected-type="handleObjectSelection"
+        @save="save"
+        @discard="tryLeave"
       />
       
       <ObjectPropertyPanel 
@@ -433,6 +538,13 @@ export default {
       />
     </div>
   </div>
+
+  <UnsavedChangesDialog
+    :visible="dialogVisible"
+    @save="onDialogSave"
+    @discard="onDialogDiscard"
+    @cancel="onDialogCancel"
+  />
 </template>
 
 <style scoped>
