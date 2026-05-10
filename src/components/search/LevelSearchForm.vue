@@ -3,98 +3,50 @@
 
     <div class="form-group">
       <label for="q">Search</label>
-      <input
-        id="q"
-        type="text"
-        :value="criteria.q"
-        @input="update('q', $event.target.value)"
-        placeholder="Search by description..."
-      />
+      <input id="q" type="text" :value="criteria.q" @input="update('q', $event.target.value)"
+        placeholder="Search by description..." />
     </div>
 
     <div class="form-row">
       <div class="form-group">
         <label for="minClearRate">Min clear rate</label>
-        <input
-          id="minClearRate"
-          type="number"
-          min="0"
-          max="1"
-          step="0.01"
-          :value="criteria.minClearRate"
-          @input="update('minClearRate', parseFloatOrUndefined($event.target.value))"
-          placeholder="0"
-        />
+        <input id="minClearRate" type="number" min="0" max="1" step="0.01" :value="criteria.minClearRate"
+          @input="update('minClearRate', parseFloatOrUndefined($event.target.value))" placeholder="0" />
       </div>
       <div class="form-group">
         <label for="maxClearRate">Max clear rate</label>
-        <input
-          id="maxClearRate"
-          type="number"
-          min="0"
-          max="1"
-          step="0.01"
-          :value="criteria.maxClearRate"
-          @input="update('maxClearRate', parseFloatOrUndefined($event.target.value))"
-          placeholder="1"
-        />
+        <input id="maxClearRate" type="number" min="0" max="1" step="0.01" :value="criteria.maxClearRate"
+          @input="update('maxClearRate', parseFloatOrUndefined($event.target.value))" placeholder="1" />
       </div>
     </div>
 
     <div class="form-row">
       <div class="form-group">
         <label for="minAttempts">Min attempts</label>
-        <input
-          id="minAttempts"
-          type="number"
-          min="0"
-          :value="criteria.minAttempts"
-          @input="update('minAttempts', parseIntOrUndefined($event.target.value))"
-          placeholder="0"
-        />
+        <input id="minAttempts" type="number" min="0" :value="criteria.minAttempts"
+          @input="update('minAttempts', parseIntOrUndefined($event.target.value))" placeholder="0" />
       </div>
       <div class="form-group">
         <label for="maxAttempts">Max attempts</label>
-        <input
-          id="maxAttempts"
-          type="number"
-          min="0"
-          :value="criteria.maxAttempts"
-          @input="update('maxAttempts', parseIntOrUndefined($event.target.value))"
-          placeholder="Any"
-        />
+        <input id="maxAttempts" type="number" min="0" :value="criteria.maxAttempts"
+          @input="update('maxAttempts', parseIntOrUndefined($event.target.value))" placeholder="Any" />
       </div>
     </div>
 
     <div class="form-group">
-      <label>Themes</label>
-      <div class="theme-checkboxes">
-        <label
-          v-for="theme in THEMES"
-          :key="theme.value"
-          class="checkbox-label"
-        >
-          <input
-            type="checkbox"
-            :value="theme.value"
-            :checked="selectedThemes.includes(theme.value)"
-            @change="toggleTheme(theme.value)"
-          />
+      <label for="theme">Theme</label>
+      <select id="theme" :value="criteria.theme" @change="update('theme', $event.target.value || undefined)">
+        <option value="">Any theme</option>
+        <option v-for="theme in THEMES" :key="theme.value" :value="theme.value">
           {{ theme.label }}
-        </label>
-      </div>
+        </option>
+      </select>
     </div>
 
     <div class="form-group">
       <label for="maxResults">Max results</label>
-      <input
-        id="maxResults"
-        type="number"
-        min="1"
-        :value="criteria.maxResults"
-        @input="update('maxResults', parseIntOrUndefined($event.target.value))"
-        placeholder="200"
-      />
+      <input id="maxResults" type="number" min="1" :value="criteria.maxResults"
+        @input="update('maxResults', parseIntOrUndefined($event.target.value))" placeholder="200" />
     </div>
 
     <div class="form-actions">
@@ -109,10 +61,10 @@
 <script>
 const THEMES = [
   { value: 'GROUND', label: 'Ground' },
-  { value: 'DIRT',   label: 'Dirt'   },
-  { value: 'SAND',   label: 'Sand'   },
-  { value: 'SNOW',   label: 'Snow'   },
-  { value: 'STONE',  label: 'Stone'  },
+  { value: 'DIRT', label: 'Dirt' },
+  { value: 'SAND', label: 'Sand' },
+  { value: 'SNOW', label: 'Snow' },
+  { value: 'STONE', label: 'Stone' },
   { value: 'CASTLE', label: 'Castle' },
 ];
 
@@ -123,13 +75,13 @@ export default {
     criteria: {
       type: Object,
       default: () => ({
-        q:            undefined,
+        q: undefined,
         minClearRate: undefined,
         maxClearRate: undefined,
-        minAttempts:  undefined,
-        maxAttempts:  undefined,
-        themes:       undefined,
-        maxResults:   undefined,
+        minAttempts: undefined,
+        maxAttempts: undefined,
+        themes: undefined,
+        maxResults: undefined,
       }),
     },
   },

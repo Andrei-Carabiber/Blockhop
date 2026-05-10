@@ -8,7 +8,7 @@ export const useSearchStore = defineStore('search', {
             maxClearRate: undefined,
             minAttempts:  undefined,
             maxAttempts:  undefined,
-            themes:       undefined,
+            theme:       undefined,
             q:            undefined,
             maxResults:   undefined,
         },
@@ -26,7 +26,7 @@ export const useSearchStore = defineStore('search', {
                 maxClearRate: undefined,
                 minAttempts:  undefined,
                 maxAttempts:  undefined,
-                themes:       undefined,
+                theme:       undefined,
                 q:            undefined,
                 maxResults:   undefined,
             };
