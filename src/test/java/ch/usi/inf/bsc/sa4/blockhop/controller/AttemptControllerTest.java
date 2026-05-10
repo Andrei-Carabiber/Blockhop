@@ -97,6 +97,9 @@ class AttemptControllerTest {
     /// The fixed start time used across tests.
     private static final LocalDateTime START_TIME = LocalDateTime.of(2026, 3, 21, 14, 0);
 
+    /// The index of the checkpoint to start from.
+    private static final Integer STARTED_FROM_CHECKPOINT = 0;
+
     ///
     /// Helper method to create a JSON body for completing an attempt.
     ///
@@ -120,19 +123,19 @@ class AttemptControllerTest {
     @BeforeEach
     void setUp() {
         mockLevel = new Level("Test Level", USER_ID, "description",
-                new WorldLayer(), new ObjectLayer(), new ClearCondition());
+                new WorldLayer(), new ObjectLayer(), new ClearCondition(), new ArrayList<>());
 
         when(levelService.getLevelById(LEVEL_ID)).thenReturn(mockLevel);
 
-        inProgressAttempt = new Attempt(USER_ID, LEVEL_ID, START_TIME);
-        completedAttempt = new Attempt(USER_ID, LEVEL_ID, true, START_TIME, Optional.of(START_TIME.plusMinutes(5)));
+        inProgressAttempt = new Attempt(USER_ID, LEVEL_ID, START_TIME, STARTED_FROM_CHECKPOINT);
+        completedAttempt = new Attempt(USER_ID, LEVEL_ID, true, START_TIME, Optional.of(START_TIME.plusMinutes(5)), STARTED_FROM_CHECKPOINT);
     }
 
         @Test
     @DisplayName("Start Attempt - POST /levels/{id}/attempts - Success (201 Created)")
     void testStartAttemptSuccess() throws Exception {
         when(levelService.getLevelById(LEVEL_ID)).thenReturn(mockLevel);
-        when(attemptService.startAttempt(USER_ID, mockLevel)).thenReturn(inProgressAttempt);
+        when(attemptService.startAttempt(eq(USER_ID), eq(mockLevel), any())).thenReturn(inProgressAttempt);
 
         mockMvc.perform(post("/levels/{id}/attempts", LEVEL_ID)
                         .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER_ID))))
@@ -158,11 +161,45 @@ class AttemptControllerTest {
     @WithMockUser(USER_ID)
     void testStartAttemptLevelNotPublished() throws Exception {
         when(levelService.getLevelById(LEVEL_ID)).thenReturn(mockLevel);
-        when(attemptService.startAttempt(USER_ID, mockLevel)).thenThrow(new IllegalArgumentException("Not published"));
+        when(attemptService.startAttempt(USER_ID, mockLevel, null)).thenThrow(new IllegalArgumentException("Not published"));
 
         mockMvc.perform(post("/levels/{id}/attempts", LEVEL_ID)
                         .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER_ID))))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @DisplayName("POST /levels/{id}/attempts - With Checkpoint Body - Success (201 Created)")
+    void testStartAttemptWithCheckpointBody() throws Exception {
+        final Attempt cpAttempt = new Attempt(USER_ID, LEVEL_ID, START_TIME, 1);
+        when(levelService.getLevelById(LEVEL_ID)).thenReturn(mockLevel);
+        when(attemptService.startAttempt(eq(USER_ID), eq(mockLevel), eq(1))).thenReturn(cpAttempt);
+
+        mockMvc.perform(post("/levels/{id}/attempts", LEVEL_ID)
+                        .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER_ID)))
+                        .contentType(APPLICATION_JSON)
+                        .content("{\"startedFromCheckpoint\":1}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.userId").value(USER_ID))
+                .andExpect(jsonPath("$.levelId").value(LEVEL_ID))
+                .andExpect(jsonPath(COMPLETED_PATH).value(Boolean.FALSE));
+
+        verify(attemptService).startAttempt(USER_ID, mockLevel, 1);
+    }
+
+    @Test
+    @DisplayName("POST /levels/{id}/attempts - With Null Checkpoint Body - Success (201 Created)")
+    void testStartAttemptWithNullCheckpointBody() throws Exception {
+        when(levelService.getLevelById(LEVEL_ID)).thenReturn(mockLevel);
+        when(attemptService.startAttempt(eq(USER_ID), eq(mockLevel), isNull())).thenReturn(inProgressAttempt);
+
+        mockMvc.perform(post("/levels/{id}/attempts", LEVEL_ID)
+                        .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER_ID)))
+                        .contentType(APPLICATION_JSON)
+                        .content("{\"startedFromCheckpoint\":null}"))
+                .andExpect(status().isCreated());
+
+        verify(attemptService).startAttempt(USER_ID, mockLevel, null);
     }
 
     @Test
@@ -249,7 +286,7 @@ class AttemptControllerTest {
     @Test
     @DisplayName("POST /attempts/{id}/complete - reachedEndGate=true, isSuccessful=false -> completed=false")
     void testCompleteAttemptReachedGateButNotSuccessful() throws Exception {
-        final Attempt failedAttempt = new Attempt(USER_ID, LEVEL_ID, START_TIME);
+        final Attempt failedAttempt = new Attempt(USER_ID, LEVEL_ID, START_TIME, STARTED_FROM_CHECKPOINT);
 
         when(levelService.getLevelById(LEVEL_ID)).thenReturn(mockLevel);
         when(attemptService.completeAttempt(eq(ATTEMPT_ID), any(Level.class), any(CompleteAttemptDto.class)))
@@ -269,7 +306,7 @@ class AttemptControllerTest {
     @Test
     @DisplayName("POST /attempts/{id}/complete - reachedEndGate=false -> completed=false")
     void testCompleteAttemptNotReachedGate() throws Exception {
-        final Attempt failedAttempt = new Attempt(USER_ID, LEVEL_ID, START_TIME);
+        final Attempt failedAttempt = new Attempt(USER_ID, LEVEL_ID, START_TIME, STARTED_FROM_CHECKPOINT);
 
         when(levelService.getLevelById(LEVEL_ID)).thenReturn(mockLevel);
         when(attemptService.completeAttempt(eq(ATTEMPT_ID), any(Level.class), any(CompleteAttemptDto.class)))

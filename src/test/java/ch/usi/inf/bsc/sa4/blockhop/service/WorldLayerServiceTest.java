@@ -6,6 +6,7 @@ import ch.usi.inf.bsc.sa4.blockhop.model.Level;
 import ch.usi.inf.bsc.sa4.blockhop.model.WorldLayer;
 import ch.usi.inf.bsc.sa4.blockhop.model.ClearCondition;
 import ch.usi.inf.bsc.sa4.blockhop.model.ObjectLayer;
+import ch.usi.inf.bsc.sa4.blockhop.repository.AttemptRepository;
 import ch.usi.inf.bsc.sa4.blockhop.repository.LevelRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -22,12 +23,14 @@ import java.util.NoSuchElementException;
 import java.util.Random;
 import java.util.stream.Stream;
 
+import java.util.ArrayList;
+
 import org.junit.jupiter.api.Assertions;
 
 ///
 ///Tests for the WorldLayerService class.
 ///
-@SpringBootTest(classes = WorldLayerService.class)
+@SpringBootTest
 @DisplayName("In the WorldLayer Service class")
 class WorldLayerServiceTest {
 
@@ -54,7 +57,13 @@ class WorldLayerServiceTest {
     /// Mock for LevelRepository.
     ///
     @MockitoBean
-    private final LevelRepository levelRepository = Mockito.mock(LevelRepository.class);
+    private LevelRepository levelRepository;
+
+    ///
+    /// Mock for AttemptRepository.
+    ///
+    @MockitoBean
+    private AttemptRepository attemptRepository;
 
     ///
     /// Test class for getTileAtById.
@@ -214,7 +223,8 @@ class WorldLayerServiceTest {
                     "desc",
                     new WorldLayer(),
                     new ObjectLayer(),
-                    new ClearCondition());
+                    new ClearCondition(),
+                    new ArrayList<>());
         }
 
         @Test

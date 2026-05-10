@@ -4,12 +4,20 @@ import org.springframework.stereotype.Component;
 
 import ch.usi.inf.bsc.sa4.blockhop.model.Level;
 import ch.usi.inf.bsc.sa4.blockhop.service.LevelService;
+import ch.usi.inf.bsc.sa4.blockhop.model.ClearCondition;
+import ch.usi.inf.bsc.sa4.blockhop.model.ClearConditionType;
+import ch.usi.inf.bsc.sa4.blockhop.model.MapDimensions;
+import ch.usi.inf.bsc.sa4.blockhop.model.CheckpointPosition;
+import java.util.Collection;
 
 /// Validator to check ownership and publishability of level, 
 /// and whether it has been published already or has a thumbnail
 @SuppressWarnings("PMD.AtLeastOneConstructor")
 @Component
-public class LevelValidator {
+public final class LevelValidator {
+
+    /// Maximum number of checkpoints.
+    private static final int MAX_CHECKPOINTS = 3;
 
     /// Checks ownership of the level
     ///
@@ -53,6 +61,54 @@ public class LevelValidator {
     public void validateHasThumbnail(final Level level) {
         if (level.getThumbnailUrl().isEmpty() || level.getThumbnailPublicId().isEmpty()) {
             throw new IllegalStateException("Level has no thumbnail.");
+        }
+    }
+
+    /// Validates the given list of checkpoints.
+    ///
+    /// @param checkpoints the list of checkpoints to validate.
+    /// @param clearCondition the clear condition of the level.
+    /// @param mapDimensions the dimensions of the map.
+    /// @throws IllegalArgumentException if the checkpoints 
+    /// are more than 3 or positions are out of bounds.
+    /// @throws IllegalStateException if there is a 
+    /// ClearCondition and checkpoints are not empty.
+    ///
+    public void checkpointsAreValid(final Collection<CheckpointPosition> checkpoints, final ClearCondition clearCondition, final MapDimensions mapDimensions) {
+        if (checkpoints.size() > MAX_CHECKPOINTS) {
+            throw new IllegalArgumentException("Level must have at most 3 checkpoints.");
+        }
+
+        if (clearCondition.getType() != ClearConditionType.NONE && !checkpoints.isEmpty()) {
+            throw new IllegalStateException("Level cannot have checkpoints if it has a ClearCondition.");
+        }
+
+        validateCheckpointsPosition(checkpoints, mapDimensions);
+    }
+    
+    /// Validates the given list of checkpoints
+    /// by checking if they are within the bounds of the map.
+    ///
+    /// @param checkpoints the list of checkpoints to validate.
+    /// @param mapDimensions the dimensions of the map.
+    /// @throws IllegalArgumentException if the checkpoints are out of bounds.
+    ///
+    public void validateCheckpointsPosition(final Collection<CheckpointPosition> checkpoints, final MapDimensions mapDimensions) {
+        for (final CheckpointPosition cp : checkpoints) {
+            validateCheckpointPosition(cp, mapDimensions);
+        }
+    }
+
+    /// Validates the given checkpoint position
+    /// by checking if it is within the bounds of the map.
+    ///
+    /// @param cp the checkpoint position to validate.
+    /// @param mapDimensions the dimensions of the map.
+    /// @throws IllegalArgumentException if the checkpoint position is out of bounds.
+    ///
+    public void validateCheckpointPosition(final CheckpointPosition cp, final MapDimensions mapDimensions) {
+        if (cp.x() < 0 || cp.x() >= mapDimensions.width() || cp.y() < 0 || cp.y() >= mapDimensions.height()) {
+            throw new IllegalArgumentException("Checkpoint position out of bounds.");
         }
     }
 }
