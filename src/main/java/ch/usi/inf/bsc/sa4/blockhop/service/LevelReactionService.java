@@ -57,7 +57,7 @@ public class LevelReactionService {
 
         Optional<LevelReaction> currentReaction = Optional.empty();
 
-        if (type.equals(ReactionType.LIKE)) {
+        if (type == ReactionType.LIKE) {
 
             if (currentDislike.isPresent()) {
                 levelReactionRepository.delete(currentDislike.get());
@@ -67,7 +67,7 @@ public class LevelReactionService {
                 currentReaction = Optional.of(currentLike.get());
             }
 
-        } else if (type.equals(ReactionType.DISLIKE)) {
+        } else if (type == ReactionType.DISLIKE) {
 
             if (currentLike.isPresent()) {
                 levelReactionRepository.delete(currentLike.get());
@@ -109,7 +109,7 @@ public class LevelReactionService {
         final Optional<LevelReaction> currentReaction;
         final LevelReaction newReaction;
 
-        if (type.equals(ReactionType.FAVORITE)) {
+        if (type == ReactionType.FAVORITE) {
             currentReaction = levelReactionRepository.findByUserIdAndLevelIdAndType(userId, levelId, type);
 
             if (currentReaction.isEmpty())

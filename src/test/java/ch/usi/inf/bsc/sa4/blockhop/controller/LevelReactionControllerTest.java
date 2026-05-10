@@ -83,7 +83,7 @@ public class LevelReactionControllerTest {
                     LocalDateTime.now(ZoneOffset.UTC));
             when(levelReactionService.addReaction(SWITCH_ID, LEVEL_ID, ReactionType.LIKE))
                     .thenReturn(reaction);
-            when(levelReactionService.isLevelFavoritedByUser(SWITCH_ID, LEVEL_ID)).thenReturn(false);
+            when(levelReactionService.isLevelFavoritedByUser(SWITCH_ID, LEVEL_ID)).thenReturn(Boolean.FALSE);
 
             mockMvc.perform(post(LIKE_URL)
                     .with(oauth2Login().attributes(attrs -> attrs.put(SUB, SWITCH_ID))))
@@ -92,7 +92,7 @@ public class LevelReactionControllerTest {
                     .andExpect(jsonPath("$.dislikes").value(1))
                     .andExpect(jsonPath("$.favorites").value(2))
                     .andExpect(jsonPath("$.myReaction").value("LIKE"))
-                    .andExpect(jsonPath("$.isFavorited").value(false));
+                    .andExpect(jsonPath("$.isFavorited").value(Boolean.FALSE));
 
             verify(levelReactionService).addReaction(SWITCH_ID, LEVEL_ID, ReactionType.LIKE);
         }
@@ -190,7 +190,7 @@ public class LevelReactionControllerTest {
                     LocalDateTime.now(ZoneOffset.UTC));
             when(levelReactionService.addReaction(SWITCH_ID, LEVEL_ID, ReactionType.DISLIKE))
                     .thenReturn(reaction);
-            when(levelReactionService.isLevelFavoritedByUser(SWITCH_ID, LEVEL_ID)).thenReturn(false);
+            when(levelReactionService.isLevelFavoritedByUser(SWITCH_ID, LEVEL_ID)).thenReturn(Boolean.FALSE);
 
             mockMvc.perform(post(DISLIKE_URL)
                     .with(oauth2Login().attributes(attrs -> attrs.put(SUB, SWITCH_ID))))
@@ -199,7 +199,7 @@ public class LevelReactionControllerTest {
                     .andExpect(jsonPath("$.dislikes").value(1))
                     .andExpect(jsonPath("$.favorites").value(2))
                     .andExpect(jsonPath("$.myReaction").value("DISLIKE"))
-                    .andExpect(jsonPath("$.isFavorited").value(false));
+                    .andExpect(jsonPath("$.isFavorited").value(Boolean.FALSE));
 
             verify(levelReactionService).addReaction(SWITCH_ID, LEVEL_ID, ReactionType.DISLIKE);
         }
@@ -253,7 +253,7 @@ public class LevelReactionControllerTest {
                     LocalDateTime.now(ZoneOffset.UTC));
             when(levelReactionService.addReaction(SWITCH_ID, LEVEL_ID, ReactionType.FAVORITE))
                     .thenReturn(reaction);
-            when(levelReactionService.isLevelFavoritedByUser(SWITCH_ID, LEVEL_ID)).thenReturn(true);
+            when(levelReactionService.isLevelFavoritedByUser(SWITCH_ID, LEVEL_ID)).thenReturn(Boolean.TRUE);
 
             mockMvc.perform(post(FAVORITE_URL)
                     .with(oauth2Login().attributes(attrs -> attrs.put(SUB, SWITCH_ID))))
@@ -262,7 +262,7 @@ public class LevelReactionControllerTest {
                     .andExpect(jsonPath("$.dislikes").value(1))
                     .andExpect(jsonPath("$.favorites").value(2))
                     .andExpect(jsonPath("$.myReaction").value("FAVORITE"))
-                    .andExpect(jsonPath("$.isFavorited").value(true));
+                    .andExpect(jsonPath("$.isFavorited").value(Boolean.TRUE));
 
             verify(levelReactionService).addReaction(SWITCH_ID, LEVEL_ID, ReactionType.FAVORITE);
         }
@@ -291,7 +291,7 @@ public class LevelReactionControllerTest {
                     .andExpect(jsonPath("$.dislikes").value(1))
                     .andExpect(jsonPath("$.favorites").value(2))
                     .andExpect(jsonPath("$.myReaction").value("NONE"))
-                    .andExpect(jsonPath("$.isFavorited").value(false));
+                    .andExpect(jsonPath("$.isFavorited").value(Boolean.FALSE));
 
             verify(levelReactionService).removeReaction(SWITCH_ID, LEVEL_ID, ReactionType.FAVORITE);
         }

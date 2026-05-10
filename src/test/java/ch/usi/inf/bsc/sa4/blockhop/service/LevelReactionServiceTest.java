@@ -58,12 +58,12 @@ class LevelReactionServiceTest {
         // A published level — any user can react to it.
         publishedLevel = Mockito.mock(Level.class);
         Mockito.when(publishedLevel.getCreatorSwitchId()).thenReturn(USER_ID);
-        Mockito.when(publishedLevel.isPublished()).thenReturn(true);
+        Mockito.when(publishedLevel.isPublished()).thenReturn(Boolean.TRUE);
 
         // An unpublished level owned by USER_ID — only USER_ID can react.
         unpublishedLevel = Mockito.mock(Level.class);
         Mockito.when(unpublishedLevel.getCreatorSwitchId()).thenReturn(USER_ID);
-        Mockito.when(unpublishedLevel.isPublished()).thenReturn(false);
+        Mockito.when(unpublishedLevel.isPublished()).thenReturn(Boolean.FALSE);
 
         Mockito.when(levelService.getLevelById(LEVEL_ID)).thenReturn(publishedLevel);
     }

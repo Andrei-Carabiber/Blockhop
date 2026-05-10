@@ -221,26 +221,6 @@ public class UserControllerTest {
     @DisplayName("GET /me/favorites")
     class ListFavoritesTests {
 
-        private Level level1;
-        private Level level2;
-        private LevelSummaryDto summaryDto1;
-        private LevelSummaryDto summaryDto2;
-
-        @BeforeEach
-        void setUp() {
-            level1 = new Level(LEVEL_ID_1, SWITCH_ID_1, "", new WorldLayer(), new ObjectLayer(), new ClearCondition());
-            level2 = new Level(LEVEL_ID_2, SWITCH_ID_1, "", new WorldLayer(), new ObjectLayer(), new ClearCondition());
-
-            summaryDto1 = new LevelSummaryDto(LEVEL_ID_1, "", SWITCH_ID_1, false, false, 0, 0, 0.0, "", "", true, 0,
-                    0, 0, ReactionType.FAVORITE);
-            summaryDto2 = new LevelSummaryDto(LEVEL_ID_2, "", SWITCH_ID_1, false, false, 0, 0, 0.0, "", "", true, 0,
-                    0, 0, ReactionType.FAVORITE);
-
-            when(userService.listFavorites(SWITCH_ID_1)).thenReturn(List.of(level1, level2));
-            when(levelMapper.toSummaryForUser(level1, SWITCH_ID_1)).thenReturn(summaryDto1);
-            when(levelMapper.toSummaryForUser(level2, SWITCH_ID_1)).thenReturn(summaryDto2);
-        }
-
         @Test
         @DisplayName("should return 401 when not authenticated")
         void shouldReturn401WhenNotAuthenticated() throws Exception {
@@ -251,11 +231,25 @@ public class UserControllerTest {
         @Test
         @DisplayName("should return 200 with list of favorite levels")
         void shouldReturnFavoriteLevels() throws Exception {
+            final Level level1 = new Level(LEVEL_ID_1, SWITCH_ID_1, "",
+                    new WorldLayer(), new ObjectLayer(), new ClearCondition());
+            final Level level2 = new Level(LEVEL_ID_2, SWITCH_ID_1, "",
+                    new WorldLayer(), new ObjectLayer(), new ClearCondition());
+
+            final LevelSummaryDto dto1 = new LevelSummaryDto(LEVEL_ID_1, "", SWITCH_ID_1,
+                    false, false, 0, 0, 0.0, "", "", true, 0, 0, 0, ReactionType.FAVORITE);
+            final LevelSummaryDto dto2 = new LevelSummaryDto(LEVEL_ID_2, "", SWITCH_ID_1,
+                    false, false, 0, 0, 0.0, "", "", true, 0, 0, 0, ReactionType.FAVORITE);
+
+            when(userService.listFavorites(SWITCH_ID_1)).thenReturn(List.of(level1, level2));
+            when(levelMapper.toSummaryForUser(level1, SWITCH_ID_1)).thenReturn(dto1);
+            when(levelMapper.toSummaryForUser(level2, SWITCH_ID_1)).thenReturn(dto2);
+
             mockMvc.perform(get(FAVORITES)
-                    .with(oauth2Login().attributes(attrs -> {
-                        attrs.put(SUB, SWITCH_ID_1);
-                        attrs.put(EMAIL, USERNAME_1);
-                    })))
+                            .with(oauth2Login().attributes(attrs -> {
+                                attrs.put(SUB, SWITCH_ID_1);
+                                attrs.put(EMAIL, USERNAME_1);
+                            })))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.length()").value(2));
 
@@ -270,10 +264,10 @@ public class UserControllerTest {
             when(userService.listFavorites(SWITCH_ID_2)).thenReturn(List.of());
 
             mockMvc.perform(get(FAVORITES)
-                    .with(oauth2Login().attributes(attrs -> {
-                        attrs.put(SUB, SWITCH_ID_2);
-                        attrs.put(EMAIL, USERNAME_2);
-                    })))
+                            .with(oauth2Login().attributes(attrs -> {
+                                attrs.put(SUB, SWITCH_ID_2);
+                                attrs.put(EMAIL, USERNAME_2);
+                            })))
                     .andExpect(status().isOk())
                     .andExpect(content().json("[]"));
 
@@ -288,20 +282,6 @@ public class UserControllerTest {
 
         private static final String LIKED = "/me/liked";
 
-        private Level level1;
-        private LevelSummaryDto summaryDto1;
-
-        @BeforeEach
-        void setUp() {
-            level1 = new Level(LEVEL_ID_1, SWITCH_ID_1, "", new WorldLayer(), new ObjectLayer(), new ClearCondition());
-
-            summaryDto1 = new LevelSummaryDto(LEVEL_ID_1, "", SWITCH_ID_1, false, false, 0, 0, 0.0, "", "", true, 0, 0,
-                    0, ReactionType.FAVORITE);
-
-            when(userService.listLiked(SWITCH_ID_1)).thenReturn(List.of(level1));
-            when(levelMapper.toSummaryForUser(level1, SWITCH_ID_1)).thenReturn(summaryDto1);
-        }
-
         @Test
         @DisplayName("should return 401 when not authenticated")
         void shouldReturn401WhenNotAuthenticated() throws Exception {
@@ -312,16 +292,25 @@ public class UserControllerTest {
         @Test
         @DisplayName("should return 200 with list of liked levels")
         void shouldReturnLikedLevels() throws Exception {
+            final Level level = new Level(LEVEL_ID_1, SWITCH_ID_1, "",
+                    new WorldLayer(), new ObjectLayer(), new ClearCondition());
+
+            final LevelSummaryDto dto = new LevelSummaryDto(LEVEL_ID_1, "", SWITCH_ID_1,
+                    false, false, 0, 0, 0.0, "", "", true, 0, 0, 0, ReactionType.LIKE);
+
+            when(userService.listLiked(SWITCH_ID_1)).thenReturn(List.of(level));
+            when(levelMapper.toSummaryForUser(level, SWITCH_ID_1)).thenReturn(dto);
+
             mockMvc.perform(get(LIKED)
-                    .with(oauth2Login().attributes(attrs -> {
-                        attrs.put(SUB, SWITCH_ID_1);
-                        attrs.put(EMAIL, USERNAME_1);
-                    })))
+                            .with(oauth2Login().attributes(attrs -> {
+                                attrs.put(SUB, SWITCH_ID_1);
+                                attrs.put(EMAIL, USERNAME_1);
+                            })))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.length()").value(1));
 
             verify(userService).listLiked(SWITCH_ID_1);
-            verify(levelMapper).toSummaryForUser(level1, SWITCH_ID_1);
+            verify(levelMapper).toSummaryForUser(level, SWITCH_ID_1);
         }
 
         @Test
@@ -330,10 +319,10 @@ public class UserControllerTest {
             when(userService.listLiked(SWITCH_ID_2)).thenReturn(List.of());
 
             mockMvc.perform(get(LIKED)
-                    .with(oauth2Login().attributes(attrs -> {
-                        attrs.put(SUB, SWITCH_ID_2);
-                        attrs.put(EMAIL, USERNAME_2);
-                    })))
+                            .with(oauth2Login().attributes(attrs -> {
+                                attrs.put(SUB, SWITCH_ID_2);
+                                attrs.put(EMAIL, USERNAME_2);
+                            })))
                     .andExpect(status().isOk())
                     .andExpect(content().json("[]"));
 
@@ -348,20 +337,6 @@ public class UserControllerTest {
 
         private static final String DISLIKED = "/me/disliked";
 
-        private Level level1;
-        private LevelSummaryDto summaryDto1;
-
-        @BeforeEach
-        void setUp() {
-            level1 = new Level(LEVEL_ID_1, SWITCH_ID_1, "", new WorldLayer(), new ObjectLayer(), new ClearCondition());
-
-            summaryDto1 = new LevelSummaryDto(LEVEL_ID_1, "", SWITCH_ID_1, false, false, 0, 0, 0.0, "", "", true, 0,
-                    0, 0, ReactionType.DISLIKE);
-
-            when(userService.listDisliked(SWITCH_ID_1)).thenReturn(List.of(level1));
-            when(levelMapper.toSummaryForUser(level1, SWITCH_ID_1)).thenReturn(summaryDto1);
-        }
-
         @Test
         @DisplayName("should return 401 when not authenticated")
         void shouldReturn401WhenNotAuthenticated() throws Exception {
@@ -372,16 +347,25 @@ public class UserControllerTest {
         @Test
         @DisplayName("should return 200 with list of disliked levels")
         void shouldReturnDislikedLevels() throws Exception {
+            final Level level = new Level(LEVEL_ID_1, SWITCH_ID_1, "",
+                    new WorldLayer(), new ObjectLayer(), new ClearCondition());
+
+            final LevelSummaryDto dto = new LevelSummaryDto(LEVEL_ID_1, "", SWITCH_ID_1,
+                    false, false, 0, 0, 0.0, "", "", true, 0, 0, 0, ReactionType.DISLIKE);
+
+            when(userService.listDisliked(SWITCH_ID_1)).thenReturn(List.of(level));
+            when(levelMapper.toSummaryForUser(level, SWITCH_ID_1)).thenReturn(dto);
+
             mockMvc.perform(get(DISLIKED)
-                    .with(oauth2Login().attributes(attrs -> {
-                        attrs.put(SUB, SWITCH_ID_1);
-                        attrs.put(EMAIL, USERNAME_1);
-                    })))
+                            .with(oauth2Login().attributes(attrs -> {
+                                attrs.put(SUB, SWITCH_ID_1);
+                                attrs.put(EMAIL, USERNAME_1);
+                            })))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.length()").value(1));
 
             verify(userService).listDisliked(SWITCH_ID_1);
-            verify(levelMapper).toSummaryForUser(level1, SWITCH_ID_1);
+            verify(levelMapper).toSummaryForUser(level, SWITCH_ID_1);
         }
 
         @Test
@@ -390,10 +374,10 @@ public class UserControllerTest {
             when(userService.listDisliked(SWITCH_ID_2)).thenReturn(List.of());
 
             mockMvc.perform(get(DISLIKED)
-                    .with(oauth2Login().attributes(attrs -> {
-                        attrs.put(SUB, SWITCH_ID_2);
-                        attrs.put(EMAIL, USERNAME_2);
-                    })))
+                            .with(oauth2Login().attributes(attrs -> {
+                                attrs.put(SUB, SWITCH_ID_2);
+                                attrs.put(EMAIL, USERNAME_2);
+                            })))
                     .andExpect(status().isOk())
                     .andExpect(content().json("[]"));
 
