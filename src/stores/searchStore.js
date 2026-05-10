@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import levelsApi from '@/services/creatorLevelsApi'
+import levelsApi from '@/services/levelsApi'
 
 export const useSearchStore = defineStore('search', {
     state: () => ({

@@ -1,7 +1,7 @@
 <template>
   <main>
     <div class="results-header">
-      <span class="results-count" v-if="results.length > 0">
+      <span class="results-count">
         {{ results.length }} result{{ results.length === 1 ? '' : 's' }}
       </span>
     </div>
@@ -15,12 +15,7 @@
     </div>
 
     <div v-else class="results-grid">
-      <PublishedLevelCard
-        v-for="level in results"
-        :key="level.id"
-        :level="level"
-        @select="goToLevel"
-      />
+      <PublishedLevelCard v-for="level in results" :key="level.id" :level="level" @select="goToLevel" />
     </div>
   </main>
 </template>
@@ -34,28 +29,75 @@ export default {
   components: { PublishedLevelCard },
 
   setup() {
-    return { searchStore: useSearchStore() };
+    return {
+      searchStore: useSearchStore(),
+    };
   },
 
   computed: {
-    results(){ 
-        return this.searchStore.results; 
+    results() {
+      return this.searchStore.results;
     },
-    loading(){
-         return this.searchStore.loading;  
+
+    loading() {
+      return this.searchStore.loading;
     },
-    error(){ 
-        return this.searchStore.error;   
+
+    error() {
+      return this.searchStore.error;
     },
   },
 
   methods: {
+    parseCriteriaFromQuery(query) {
+      return {
+        q: query.q || undefined,
+        theme: query.theme || undefined,
+        minClearRate: this.parseNumberOrUndefined(query.minClearRate),
+        maxClearRate: this.parseNumberOrUndefined(query.maxClearRate),
+        minAttempts: this.parseNumberOrUndefined(query.minAttempts),
+        maxAttempts: this.parseNumberOrUndefined(query.maxAttempts),
+        maxResults: this.parseNumberOrUndefined(query.maxResults),
+      };
+    },
+
+    parseNumberOrUndefined(value) {
+      if (value === undefined || value === null || value === '') {
+        return undefined;
+      }
+
+      const numberValue = Number(value);
+      return Number.isNaN(numberValue) ? undefined : numberValue;
+    },
+
+    async loadResultsFromRoute() {
+      const criteria = this.parseCriteriaFromQuery(this.$route.query);
+      this.searchStore.setCriteria(criteria);
+      await this.searchStore.search();
+    },
+
     goToLevel(id) {
-      this.$router.push({ name: 'play', params: { id } });
+      this.$router.push({
+        name: 'play',
+        params: { id },
+      });
+    },
+  },
+
+  mounted() {
+    this.loadResultsFromRoute();
+  },
+
+  watch: {
+    '$route.query': {
+      handler() {
+        this.loadResultsFromRoute();
+      },
     },
   },
 };
 </script>
+
 
 <style scoped>
 main {

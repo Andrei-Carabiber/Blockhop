@@ -16,12 +16,7 @@
         Minimum values cannot be greater than maximum values.
       </p>
 
-      <LevelSearchForm
-        v-model:criteria="criteria"
-        @search="search"
-        @search-random="playRandom"
-        @reset="resetSearch"
-      />
+      <LevelSearchForm v-model:criteria="criteria" @search="search" @search-random="playRandom" @reset="resetSearch" />
     </aside>
 
     <div class="home-content">
@@ -89,12 +84,10 @@ export default {
       );
     },
 
-    async search() {
+    search() {
       if (this.hasInvalidRanges) {
         return;
       }
-
-      await this.searchStore.search();
 
       this.$router.push({
         name: 'search',
@@ -197,19 +190,6 @@ main {
 .home-content {
   max-width: 1200px;
   margin: 0 auto;
-}
-
-.theme-checkboxes {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.5rem;
-}
-
-.checkbox-label {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-weight: normal;
 }
 
 </style>

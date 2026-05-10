@@ -80,7 +80,7 @@ export default {
         maxClearRate: undefined,
         minAttempts: undefined,
         maxAttempts: undefined,
-        themes: undefined,
+        theme: undefined,
         maxResults: undefined,
       }),
     },
@@ -92,31 +92,10 @@ export default {
     return { THEMES };
   },
 
-  computed: {
-    // themes is stored as a comma-separated string e.g. "GROUND,SNOW"
-    // split it into an array for the checkboxes
-    selectedThemes() {
-      if (!this.criteria.themes) return THEMES.map(t => t.value); // all selected by default
-      return this.criteria.themes.split(',').map(t => t.trim()).filter(Boolean);
-    },
-  },
-
   methods: {
     // Emit a full updated criteria object with one field changed
     update(field, value) {
       this.$emit('update:criteria', { ...this.criteria, [field]: value });
-    },
-
-    toggleTheme(theme) {
-      const current = new Set(this.selectedThemes);
-      if (current.has(theme)) {
-        current.delete(theme);
-      } else {
-        current.add(theme);
-      }
-      // If all themes selected, set to undefined so the backend uses its default
-      const allSelected = current.size === THEMES.length;
-      this.update('themes', allSelected ? undefined : [...current].join(','));
     },
 
     parseFloatOrUndefined(value) {
@@ -161,20 +140,6 @@ export default {
 
 .form-row .form-group {
   flex: 1;
-}
-
-.theme-checkboxes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.checkbox-label {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-  font-weight: normal;
-  cursor: pointer;
 }
 
 .form-actions {
