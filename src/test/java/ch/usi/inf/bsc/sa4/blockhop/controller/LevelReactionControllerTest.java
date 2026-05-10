@@ -61,7 +61,7 @@ public class LevelReactionControllerTest {
     private static final String FAVORITE_URL = "/levels/" + LEVEL_ID + "/favorite";
 
     /// Display name shared by all unauthenticated test cases.
-    private static final String UNAUTHENTICATED_DISPLAY_NAME = "returns 401 when not authenticated";
+    private static final String UNAUTHENTICATED = "returns 401 when not authenticated";
 
     /// JSON path to the likes count in the response body.
     private static final String JSON_LIKES = "$.likes";
@@ -91,7 +91,7 @@ public class LevelReactionControllerTest {
     class AddLikeTests {
 
         @Test
-        @DisplayName(UNAUTHENTICATED_DISPLAY_NAME)
+        @DisplayName(UNAUTHENTICATED)
         void shouldReturn401WhenNotAuthenticated() {
             Assertions.assertDoesNotThrow(() ->
                     mockMvc.perform(post(LIKE_URL))
@@ -149,7 +149,7 @@ public class LevelReactionControllerTest {
     class RemoveLikeTests {
 
         @Test
-        @DisplayName(UNAUTHENTICATED_DISPLAY_NAME)
+        @DisplayName(UNAUTHENTICATED)
         void shouldReturn401WhenNotAuthenticated() {
             Assertions.assertDoesNotThrow(() ->
                     mockMvc.perform(delete(LIKE_URL))
@@ -200,7 +200,7 @@ public class LevelReactionControllerTest {
     class AddDislikeTests {
 
         @Test
-        @DisplayName(UNAUTHENTICATED_DISPLAY_NAME)
+        @DisplayName(UNAUTHENTICATED)
         void shouldReturn401WhenNotAuthenticated() {
             Assertions.assertDoesNotThrow(() ->
                     mockMvc.perform(post(DISLIKE_URL))
@@ -236,7 +236,7 @@ public class LevelReactionControllerTest {
     class RemoveDislikeTests {
 
         @Test
-        @DisplayName(UNAUTHENTICATED_DISPLAY_NAME)
+        @DisplayName(UNAUTHENTICATED)
         void shouldReturn401WhenNotAuthenticated() {
             Assertions.assertDoesNotThrow(() ->
                     mockMvc.perform(delete(DISLIKE_URL))
@@ -265,7 +265,7 @@ public class LevelReactionControllerTest {
     class AddFavoriteTests {
 
         @Test
-        @DisplayName(UNAUTHENTICATED_DISPLAY_NAME)
+        @DisplayName(UNAUTHENTICATED)
         void shouldReturn401WhenNotAuthenticated() {
             Assertions.assertDoesNotThrow(() ->
                     mockMvc.perform(post(FAVORITE_URL))
@@ -301,7 +301,7 @@ public class LevelReactionControllerTest {
     class RemoveFavoriteTests {
 
         @Test
-        @DisplayName(UNAUTHENTICATED_DISPLAY_NAME)
+        @DisplayName(UNAUTHENTICATED)
         void shouldReturn401WhenNotAuthenticated() {
             Assertions.assertDoesNotThrow(() ->
                     mockMvc.perform(delete(FAVORITE_URL))

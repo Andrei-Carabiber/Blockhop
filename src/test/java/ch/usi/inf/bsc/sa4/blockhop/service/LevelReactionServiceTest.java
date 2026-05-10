@@ -34,12 +34,12 @@ class LevelReactionServiceTest {
 
     /// Display name shared by all tests asserting a SecurityException
     /// for unauthorized access to an unpublished level.
-    private static final String SECURITY_EXCEPTION_DISPLAY_NAME =
+    private static final String SECURITY_EXCEPTION=
             "throws SecurityException when user is not owner and level is not published";
 
     /// Display name shared by all tests asserting NoSuchElementException
     /// when the level is missing.
-    private static final String LEVEL_NOT_FOUND_DISPLAY_NAME =
+    private static final String LEVEL_NOT_FOUND =
             "throws NoSuchElementException when level is not found";
 
     /// Message used when stubbing missing-level exceptions.
@@ -118,7 +118,7 @@ class LevelReactionServiceTest {
         }
 
         @Test
-        @DisplayName(SECURITY_EXCEPTION_DISPLAY_NAME)
+        @DisplayName(SECURITY_EXCEPTION)
         void throwsSecurityExceptionWhenUserNotOwnerAndLevelUnpublished() {
             final Level unpublished = unpublishedLevel();
             Mockito.when(levelService.getLevelById(LEVEL_ID)).thenReturn(unpublished);
@@ -128,7 +128,7 @@ class LevelReactionServiceTest {
         }
 
         @Test
-        @DisplayName(LEVEL_NOT_FOUND_DISPLAY_NAME)
+        @DisplayName(LEVEL_NOT_FOUND)
         void throwsNoSuchElementExceptionWhenLevelNotFound() {
             Mockito.when(levelService.getLevelById(LEVEL_ID))
                     .thenThrow(new NoSuchElementException(LEVEL_NOT_FOUND_MESSAGE));
@@ -200,7 +200,7 @@ class LevelReactionServiceTest {
         }
 
         @Test
-        @DisplayName(SECURITY_EXCEPTION_DISPLAY_NAME)
+        @DisplayName(SECURITY_EXCEPTION)
         void throwsSecurityExceptionWhenUserNotOwnerAndLevelUnpublished() {
             final Level unpublished = unpublishedLevel();
             Mockito.when(levelService.getLevelById(LEVEL_ID)).thenReturn(unpublished);
@@ -210,7 +210,7 @@ class LevelReactionServiceTest {
         }
 
         @Test
-        @DisplayName(LEVEL_NOT_FOUND_DISPLAY_NAME)
+        @DisplayName(LEVEL_NOT_FOUND)
         void throwsNoSuchElementExceptionWhenLevelNotFound() {
             Mockito.when(levelService.getLevelById(LEVEL_ID))
                     .thenThrow(new NoSuchElementException(LEVEL_NOT_FOUND_MESSAGE));
@@ -282,7 +282,7 @@ class LevelReactionServiceTest {
         }
 
         @Test
-        @DisplayName(SECURITY_EXCEPTION_DISPLAY_NAME)
+        @DisplayName(SECURITY_EXCEPTION)
         void throwsSecurityExceptionWhenUserNotOwnerAndLevelUnpublished() {
             final Level unpublished = unpublishedLevel();
             Mockito.when(levelService.getLevelById(LEVEL_ID)).thenReturn(unpublished);
@@ -292,7 +292,7 @@ class LevelReactionServiceTest {
         }
 
         @Test
-        @DisplayName(LEVEL_NOT_FOUND_DISPLAY_NAME)
+        @DisplayName(LEVEL_NOT_FOUND)
         void throwsNoSuchElementExceptionWhenLevelNotFound() {
             Mockito.when(levelService.getLevelById(LEVEL_ID))
                     .thenThrow(new NoSuchElementException(LEVEL_NOT_FOUND_MESSAGE));
@@ -331,7 +331,7 @@ class LevelReactionServiceTest {
         }
 
         @Test
-        @DisplayName(SECURITY_EXCEPTION_DISPLAY_NAME)
+        @DisplayName(SECURITY_EXCEPTION)
         void throwsSecurityExceptionWhenUserNotOwnerAndLevelUnpublished() {
             final Level unpublished = unpublishedLevel();
             Mockito.when(levelService.getLevelById(LEVEL_ID)).thenReturn(unpublished);
@@ -341,7 +341,7 @@ class LevelReactionServiceTest {
         }
 
         @Test
-        @DisplayName(LEVEL_NOT_FOUND_DISPLAY_NAME)
+        @DisplayName(LEVEL_NOT_FOUND)
         void throwsNoSuchElementExceptionWhenLevelNotFound() {
             Mockito.when(levelService.getLevelById(LEVEL_ID))
                     .thenThrow(new NoSuchElementException(LEVEL_NOT_FOUND_MESSAGE));
@@ -432,7 +432,7 @@ class LevelReactionServiceTest {
         }
 
         @Test
-        @DisplayName(SECURITY_EXCEPTION_DISPLAY_NAME)
+        @DisplayName(SECURITY_EXCEPTION)
         void throwsSecurityExceptionWhenUserNotOwnerAndLevelUnpublished() {
             final Level unpublished = unpublishedLevel();
             Mockito.when(levelService.getLevelById(LEVEL_ID)).thenReturn(unpublished);
@@ -442,7 +442,7 @@ class LevelReactionServiceTest {
         }
 
         @Test
-        @DisplayName(LEVEL_NOT_FOUND_DISPLAY_NAME)
+        @DisplayName(LEVEL_NOT_FOUND)
         void throwsNoSuchElementExceptionWhenLevelNotFound() {
             Mockito.when(levelService.getLevelById(LEVEL_ID))
                     .thenThrow(new NoSuchElementException(LEVEL_NOT_FOUND_MESSAGE));

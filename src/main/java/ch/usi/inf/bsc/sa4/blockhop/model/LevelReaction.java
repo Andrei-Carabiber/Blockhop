@@ -11,7 +11,7 @@ import com.mongodb.lang.Nullable;
 
 /// Represents a user's reaction to a level.
 @Document("levelreactions")
-public class LevelReaction {
+public final class LevelReaction {
 
     /// The unique identifier of this reaction.
     @Id
