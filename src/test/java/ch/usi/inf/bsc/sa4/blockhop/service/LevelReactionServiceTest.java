@@ -60,7 +60,8 @@ class LevelReactionServiceTest {
         levelService = Mockito.mock(LevelService.class);
         levelReactionService = new LevelReactionService(levelReactionRepository, levelService);
 
-        Mockito.when(levelService.getLevelById(LEVEL_ID)).thenReturn(publishedLevel());
+        final Level published = publishedLevel();
+        Mockito.when(levelService.getLevelById(LEVEL_ID)).thenReturn(published);
     }
 
     /// Creates a published level mock owned by USER_ID.
@@ -119,7 +120,8 @@ class LevelReactionServiceTest {
         @Test
         @DisplayName(SECURITY_EXCEPTION_DISPLAY_NAME)
         void throwsSecurityExceptionWhenUserNotOwnerAndLevelUnpublished() {
-            Mockito.when(levelService.getLevelById(LEVEL_ID)).thenReturn(unpublishedLevel());
+            final Level unpublished = unpublishedLevel();
+            Mockito.when(levelService.getLevelById(LEVEL_ID)).thenReturn(unpublished);
 
             Assertions.assertThrows(SecurityException.class,
                     () -> levelReactionService.addReaction(OTHER_USER_ID, LEVEL_ID, ReactionType.FAVORITE));
@@ -200,7 +202,8 @@ class LevelReactionServiceTest {
         @Test
         @DisplayName(SECURITY_EXCEPTION_DISPLAY_NAME)
         void throwsSecurityExceptionWhenUserNotOwnerAndLevelUnpublished() {
-            Mockito.when(levelService.getLevelById(LEVEL_ID)).thenReturn(unpublishedLevel());
+            final Level unpublished = unpublishedLevel();
+            Mockito.when(levelService.getLevelById(LEVEL_ID)).thenReturn(unpublished);
 
             Assertions.assertThrows(SecurityException.class,
                     () -> levelReactionService.addReaction(OTHER_USER_ID, LEVEL_ID, ReactionType.LIKE));
@@ -281,7 +284,8 @@ class LevelReactionServiceTest {
         @Test
         @DisplayName(SECURITY_EXCEPTION_DISPLAY_NAME)
         void throwsSecurityExceptionWhenUserNotOwnerAndLevelUnpublished() {
-            Mockito.when(levelService.getLevelById(LEVEL_ID)).thenReturn(unpublishedLevel());
+            final Level unpublished = unpublishedLevel();
+            Mockito.when(levelService.getLevelById(LEVEL_ID)).thenReturn(unpublished);
 
             Assertions.assertThrows(SecurityException.class,
                     () -> levelReactionService.addReaction(OTHER_USER_ID, LEVEL_ID, ReactionType.DISLIKE));
@@ -329,7 +333,8 @@ class LevelReactionServiceTest {
         @Test
         @DisplayName(SECURITY_EXCEPTION_DISPLAY_NAME)
         void throwsSecurityExceptionWhenUserNotOwnerAndLevelUnpublished() {
-            Mockito.when(levelService.getLevelById(LEVEL_ID)).thenReturn(unpublishedLevel());
+            final Level unpublished = unpublishedLevel();
+            Mockito.when(levelService.getLevelById(LEVEL_ID)).thenReturn(unpublished);
 
             Assertions.assertThrows(SecurityException.class,
                     () -> levelReactionService.removeReaction(OTHER_USER_ID, LEVEL_ID, ReactionType.LIKE));
@@ -429,7 +434,8 @@ class LevelReactionServiceTest {
         @Test
         @DisplayName(SECURITY_EXCEPTION_DISPLAY_NAME)
         void throwsSecurityExceptionWhenUserNotOwnerAndLevelUnpublished() {
-            Mockito.when(levelService.getLevelById(LEVEL_ID)).thenReturn(unpublishedLevel());
+            final Level unpublished = unpublishedLevel();
+            Mockito.when(levelService.getLevelById(LEVEL_ID)).thenReturn(unpublished);
 
             Assertions.assertThrows(SecurityException.class,
                     () -> levelReactionService.getLikeOrDislikeByUserForLevel(OTHER_USER_ID, LEVEL_ID));
