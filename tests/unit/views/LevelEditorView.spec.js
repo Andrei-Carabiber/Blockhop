@@ -4,9 +4,8 @@ import { mount, flushPromises } from '@vue/test-utils'
 import LevelEditorView from '@/views/LevelEditorView.vue'
 import WorldLayerApi from '@/services/worldLayerEditorApi.js'
 import ObjectLayerApi from '@/services/objectLayerEditorApi.js'
-import CreatorLevelsApi from '@/services/creatorLevelsApi.js'
 
-// Mock the editor API services so the view never hits the network.
+// Mock the two editor API services so the view never hits the network.
 vi.mock('@/services/worldLayerEditorApi.js', () => ({
   default: {
     getWorldLayer: vi.fn(),
@@ -24,17 +23,10 @@ vi.mock('@/services/objectLayerEditorApi.js', () => ({
   }
 }))
 
-vi.mock('@/services/creatorLevelsApi.js', () => ({
-  default: {
-    getLevelById: vi.fn(),
-    updateLevelProperties: vi.fn()
-  }
-}))
-
 // A non-empty world so the canvas is rendered (the v-if guard requires tiles.length > 0).
 const initialTiles = Array.from({ length: 14 }, () => Array.from({ length: 256 }, () => 0))
 
-function makeOkResponses({ tiles = initialTiles, objects = [], checkpoints = [], clearConditionType = 'NONE' } = {}) {
+function makeOkResponses({ tiles = initialTiles, objects = [] } = {}) {
   WorldLayerApi.getWorldLayer.mockResolvedValue({ tiles })
   WorldLayerApi.updateTileInWorldLayer.mockResolvedValue({ tiles })
   WorldLayerApi.removeTileFromWorldLayer.mockResolvedValue({ tiles })
@@ -42,15 +34,10 @@ function makeOkResponses({ tiles = initialTiles, objects = [], checkpoints = [],
   ObjectLayerApi.addObject.mockResolvedValue({})
   ObjectLayerApi.removeObject.mockResolvedValue({})
   ObjectLayerApi.updateObjectProperty.mockResolvedValue({})
-  CreatorLevelsApi.getLevelById.mockResolvedValue({
-    checkpoints,
-    clearCondition: { type: clearConditionType, targetValue: 0 }
-  })
-  CreatorLevelsApi.updateLevelProperties.mockResolvedValue({})
 }
 
-async function mountView({ objects = [], checkpoints = [], clearConditionType = 'NONE' } = {}) {
-  makeOkResponses({ objects, checkpoints, clearConditionType })
+async function mountView({ objects = [] } = {}) {
+  makeOkResponses({ objects })
   const wrapper = mount(LevelEditorView, {
     global: {
       mocks: {
@@ -631,145 +618,5 @@ describe('LevelEditorView - condition coverage on handleObjectRemove fallback', 
     const wrapper = await mountView({ objects: [] })
     await wrapper.vm.handleObjectRemove({ x: 99, y: 99 })
     expect(wrapper.vm.canUndo).toBe(false)
-  })
-})
-
-// ---------------------------------------------------------------------------
-// Checkpoint feature
-// ---------------------------------------------------------------------------
-
-describe('LevelEditorView - checkpoint metadata fetch', () => {
-  it('loads checkpoints and clearConditionType from the level metadata on mount', async () => {
-    const wrapper = await mountView({
-      checkpoints: [{ x: 1, y: 1 }, { x: 2, y: 2 }],
-      clearConditionType: 'NONE',
-    })
-    expect(CreatorLevelsApi.getLevelById).toHaveBeenCalledWith('L1')
-    expect(wrapper.vm.checkpoints).toEqual([{ x: 1, y: 1 }, { x: 2, y: 2 }])
-    expect(wrapper.vm.clearConditionType).toBe('NONE')
-  })
-
-  it('defaults checkpoints to [] when the backend returns no field', async () => {
-    CreatorLevelsApi.getLevelById.mockResolvedValueOnce({})
-    WorldLayerApi.getWorldLayer.mockResolvedValue({ tiles: initialTiles })
-    ObjectLayerApi.getObjectLayer.mockResolvedValue({ objects: [] })
-
-    const wrapper = mount(LevelEditorView, {
-      global: {
-        mocks: { $route: { params: { levelId: 'L1' } }, $router: { push: vi.fn() } },
-        stubs: { LevelEditorCanvas: true, WorldLayerToolbar: true, ObjectLayerToolbar: true, ObjectPropertyPanel: true }
-      }
-    })
-    await flushPromises()
-    expect(wrapper.vm.checkpoints).toEqual([])
-    expect(wrapper.vm.clearConditionType).toBe('NONE')
-  })
-
-  it('surfaces the error in errors[] when the metadata fetch fails', async () => {
-    CreatorLevelsApi.getLevelById.mockRejectedValueOnce(new Error('meta boom'))
-    WorldLayerApi.getWorldLayer.mockResolvedValue({ tiles: initialTiles })
-    ObjectLayerApi.getObjectLayer.mockResolvedValue({ objects: [] })
-
-    const wrapper = mount(LevelEditorView, {
-      global: {
-        mocks: { $route: { params: { levelId: 'L1' } }, $router: { push: vi.fn() } },
-        stubs: { LevelEditorCanvas: true, WorldLayerToolbar: true, ObjectLayerToolbar: true, ObjectPropertyPanel: true }
-      }
-    })
-    await flushPromises()
-    expect(wrapper.vm.errors.some(e => e.includes('meta boom'))).toBe(true)
-  })
-})
-
-describe('LevelEditorView - handleCheckpointAdd', () => {
-  it('persists the new list, updates state and pushes the op on success', async () => {
-    const wrapper = await mountView()
-    await wrapper.vm.handleCheckpointAdd({ x: 1, y: 1 }, { kind: 'checkpoint.add', x: 1, y: 1 })
-    expect(CreatorLevelsApi.updateLevelProperties).toHaveBeenCalledWith(
-      'L1', undefined, undefined, undefined, undefined, [{ x: 1, y: 1 }]
-    )
-    expect(wrapper.vm.checkpoints).toEqual([{ x: 1, y: 1 }])
-    expect(wrapper.vm.canUndo).toBe(true)
-  })
-
-  it('is a no-op when the level has a non-NONE clear condition', async () => {
-    const wrapper = await mountView({ clearConditionType: 'COLLECT_COINS' })
-    await wrapper.vm.handleCheckpointAdd({ x: 1, y: 1 }, { kind: 'checkpoint.add', x: 1, y: 1 })
-    expect(CreatorLevelsApi.updateLevelProperties).not.toHaveBeenCalled()
-    expect(wrapper.vm.canUndo).toBe(false)
-  })
-
-  it('is a no-op when there are already 3 checkpoints', async () => {
-    const wrapper = await mountView({
-      checkpoints: [{ x: 1, y: 1 }, { x: 2, y: 2 }, { x: 3, y: 3 }]
-    })
-    await wrapper.vm.handleCheckpointAdd({ x: 4, y: 4 }, { kind: 'checkpoint.add', x: 4, y: 4 })
-    expect(CreatorLevelsApi.updateLevelProperties).not.toHaveBeenCalled()
-  })
-
-  it('is a no-op when a checkpoint already exists at the same coordinates', async () => {
-    const wrapper = await mountView({ checkpoints: [{ x: 1, y: 1 }] })
-    await wrapper.vm.handleCheckpointAdd({ x: 1, y: 1 }, { kind: 'checkpoint.add', x: 1, y: 1 })
-    expect(CreatorLevelsApi.updateLevelProperties).not.toHaveBeenCalled()
-  })
-
-  it('surfaces the error and does not push an op when persistence fails', async () => {
-    const wrapper = await mountView()
-    CreatorLevelsApi.updateLevelProperties.mockRejectedValueOnce(new Error('cp boom'))
-    await wrapper.vm.handleCheckpointAdd({ x: 1, y: 1 }, { kind: 'checkpoint.add', x: 1, y: 1 })
-    expect(wrapper.vm.canUndo).toBe(false)
-    expect(wrapper.vm.errors.some(e => e.includes('cp boom'))).toBe(true)
-  })
-})
-
-describe('LevelEditorView - handleCheckpointRemove', () => {
-  it('persists the trimmed list, updates state and pushes the op on success', async () => {
-    const wrapper = await mountView({ checkpoints: [{ x: 1, y: 1 }, { x: 2, y: 2 }] })
-    await wrapper.vm.handleCheckpointRemove({ x: 1, y: 1 }, { kind: 'checkpoint.remove', x: 1, y: 1 })
-    expect(CreatorLevelsApi.updateLevelProperties).toHaveBeenCalledWith(
-      'L1', undefined, undefined, undefined, undefined, [{ x: 2, y: 2 }]
-    )
-    expect(wrapper.vm.checkpoints).toEqual([{ x: 2, y: 2 }])
-    expect(wrapper.vm.canUndo).toBe(true)
-  })
-
-  it('is a no-op when no checkpoint exists at the given coordinates', async () => {
-    const wrapper = await mountView({ checkpoints: [{ x: 1, y: 1 }] })
-    await wrapper.vm.handleCheckpointRemove({ x: 9, y: 9 }, { kind: 'checkpoint.remove', x: 9, y: 9 })
-    expect(CreatorLevelsApi.updateLevelProperties).not.toHaveBeenCalled()
-  })
-
-  it('surfaces the error and does not push an op when persistence fails', async () => {
-    const wrapper = await mountView({ checkpoints: [{ x: 1, y: 1 }] })
-    CreatorLevelsApi.updateLevelProperties.mockRejectedValueOnce(new Error('rm cp boom'))
-    await wrapper.vm.handleCheckpointRemove({ x: 1, y: 1 }, { kind: 'checkpoint.remove', x: 1, y: 1 })
-    expect(wrapper.vm.canUndo).toBe(false)
-    expect(wrapper.vm.errors.some(e => e.includes('rm cp boom'))).toBe(true)
-  })
-})
-
-describe('LevelEditorView - applyOp checkpoint branches', () => {
-  it('checkpoint.add forward appends to the list', async () => {
-    const wrapper = await mountView({ checkpoints: [{ x: 1, y: 1 }] })
-    await wrapper.vm.applyOp({ kind: 'checkpoint.add', x: 2, y: 2 }, /* reverse */ false)
-    expect(wrapper.vm.checkpoints).toEqual([{ x: 1, y: 1 }, { x: 2, y: 2 }])
-  })
-
-  it('checkpoint.add reverse removes from the list', async () => {
-    const wrapper = await mountView({ checkpoints: [{ x: 1, y: 1 }, { x: 2, y: 2 }] })
-    await wrapper.vm.applyOp({ kind: 'checkpoint.add', x: 2, y: 2 }, /* reverse */ true)
-    expect(wrapper.vm.checkpoints).toEqual([{ x: 1, y: 1 }])
-  })
-
-  it('checkpoint.remove forward removes from the list', async () => {
-    const wrapper = await mountView({ checkpoints: [{ x: 1, y: 1 }, { x: 2, y: 2 }] })
-    await wrapper.vm.applyOp({ kind: 'checkpoint.remove', x: 1, y: 1 }, /* reverse */ false)
-    expect(wrapper.vm.checkpoints).toEqual([{ x: 2, y: 2 }])
-  })
-
-  it('checkpoint.remove reverse re-adds to the list', async () => {
-    const wrapper = await mountView({ checkpoints: [{ x: 2, y: 2 }] })
-    await wrapper.vm.applyOp({ kind: 'checkpoint.remove', x: 1, y: 1 }, /* reverse */ true)
-    expect(wrapper.vm.checkpoints).toEqual([{ x: 2, y: 2 }, { x: 1, y: 1 }])
   })
 })

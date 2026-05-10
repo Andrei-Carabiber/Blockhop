@@ -75,16 +75,12 @@ export default {
    * @param {string} description - the new description
    * @param {Object} clearCondition - the new clear condition
    * @param {string} [theme] - the new theme (optional)
-   * @param {Array<{x:number,y:number}>} [checkpoints] - the new checkpoint list (optional)
    * @returns {Promise<Object>} the updated level
    */
-  async updateLevelProperties(levelId, title, description, clearCondition, theme, checkpoints) {
+  async updateLevelProperties(levelId, title, description, clearCondition, theme) {
     const body = { newTitle: title, newDescription: description, newCondition: clearCondition };
     if (theme !== undefined) {
       body.theme = theme;
-    }
-    if (checkpoints !== undefined) {
-      body.checkpoints = checkpoints;
     }
     const response = await fetch(`${BACKEND_URL}/levels/${levelId}`, {
       method: "PATCH",

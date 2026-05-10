@@ -55,8 +55,6 @@ export function setupCollisionHandlers(
         damageBodies,
         groundTileset,
         transformShellToSnail,
-        checkpointState,
-        checkpointSprites,
     },
 ) {
     // ── Helpers ────────────────────────────────────────────────────────────
@@ -220,7 +218,7 @@ export function setupCollisionHandlers(
                 }
             }
 
-            hitDamage(scene, player, {x: otherBody.position.x}, state, checkpointState);
+            hitDamage(scene, player, {x: otherBody.position.x}, state);
         });
     };
 
@@ -394,26 +392,6 @@ export function setupCollisionHandlers(
             coin.destroy();
             EventBus.emit("CoinCollected", coin.coinType);
         });
-
-        if (checkpointState && checkpointSprites) {
-            event.pairs.forEach((pair) => {
-                const {bodyA, bodyB} = pair;
-                const isPlayerA = bodyA.label === "player";
-                const isPlayerB = bodyB.label === "player";
-                if (!isPlayerA && !isPlayerB) return;
-                const otherBody = isPlayerA ? bodyB : bodyA;
-                if (otherBody.label !== "checkpoint") return;
-
-                const entry = checkpointSprites.get(otherBody.id);
-                if (!entry) return;
-                if (!checkpointState.setActive(entry.idx)) return;
-
-                for (const e of checkpointSprites.values()) {
-                    e.sprite.setTint(e.idx === entry.idx ? 0xff5555 : 0x55ff55);
-                }
-                EventBus.emit("CheckpointReached", entry.idx);
-            });
-        }
     });
 
     // Re-check damage every physics step so the player is hit again after

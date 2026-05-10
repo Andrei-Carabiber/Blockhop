@@ -27,13 +27,11 @@ export default {
       clearConditionTarget: 0,
       clearConditionMet: null,
 
-      attemptId: null,  // Current active attempt
-      attempts: new Map(), // All attempts: key=checkpointIndex, value=attemptId
+      attemptId: null,
       coins: 0,
       snailsKilled: 0,
       slimesKilled: 0,
       boxesBroken: 0,
-      startedFromCheckpoint: null,
       
       width: window.innerWidth * gameScaleWidth,
       height: window.innerHeight * gameScaleHeight
@@ -74,99 +72,52 @@ export default {
     },
 
     async onLevelCompleted() {
-      // Complete ALL attempts (spawn + each checkpoint touched)
-      const completePromises = [];
-      for (const [checkpointIndex, attemptId] of this.attempts.entries()) {
-        completePromises.push(
-          completeAttempt(
+      console.log('Level completed!');
+      if (this.attemptId) {
+        await completeAttempt(
             this.$route.params.id,
-            attemptId,
+            this.attemptId,
             true,
             this.coins,
             this.snailsKilled,
             this.slimesKilled,
-            this.boxesBroken,
-          ).catch(err => {
-            console.error('[LevelComplete] Failed to complete attempt:', attemptId, err);
-          })
+            this.boxesBroken
         );
       }
-      await Promise.all(completePromises);
     },
 
     async onDeath() {
-      // Mark current attempt as failed
+      console.log("Player died");
       if (this.attemptId) {
-        try {
-          await completeAttempt(
-              this.$route.params.id,
-              this.attemptId,
-              false,
-              this.coins,
-              this.snailsKilled,
-              this.slimesKilled,
-              this.boxesBroken,
-          );
-        } catch (err) {
-          console.error("[Death] Failed to mark attempt as failed:", err);
-        }
+        await completeAttempt(
+            this.$route.params.id,
+            this.attemptId,
+            false,
+            this.coins,
+            this.snailsKilled,
+            this.slimesKilled,
+            this.boxesBroken
+        );
       }
-
-      // Clear all attempts from this run - must start fresh from spawn
-      const attemptCount = this.attempts.size;
-      this.attempts = new Map();
-      this.attemptId = null;
-      console.log("[Death] Cleared", attemptCount, "attempts from this run");
     },
 
-    async onStart(payload) {
+    async onStart() {
+      console.log("Level started");
       this.coins = 0;
       this.snailsKilled = 0;
       this.slimesKilled = 0;
       this.boxesBroken = 0;
       this.clearConditionMet = false;
-      this.attempts = new Map(); // Reset all attempts for fresh run
-      this.startedFromCheckpoint = payload?.startedFromCheckpoint ?? null;
 
       try {
-        const attemptData = await startAttempt(this.$route.params.id, this.startedFromCheckpoint);
+        const attemptData = await  startAttempt(this.$route.params.id);
         this.attemptId = attemptData.id;
-        this.attempts.set(this.startedFromCheckpoint, attemptData.id);
+        console.log("Saved Attempt ID:", this.attemptId);
       } catch (err) {
-        console.error("[Start] Failed to start attempt tracking:", err);
+        console.error("Failed to start attempt tracking:", err);
       }
 
       this.checkClearCondition();
-    },
-
-    async onCheckpointReached(checkpointIndex) {
-      this.startedFromCheckpoint = checkpointIndex;
-
-      // Create a new attempt for this checkpoint
-      if (!this.attempts.has(checkpointIndex)) {
-        try {
-          const attemptData = await startAttempt(this.$route.params.id, checkpointIndex);
-          this.attempts.set(checkpointIndex, attemptData.id);
-          this.attemptId = attemptData.id; // This becomes the active attempt
-        } catch (err) {
-          console.error("[Checkpoint] Failed to start attempt from checkpoint:", err);
-        }
-      } else {
-        // Switch to existing attempt for this checkpoint
-        this.attemptId = this.attempts.get(checkpointIndex);
-      }
-    },
-
-    async onPlayerRespawned(checkpointIndex) {
-      // After death, attempts were cleared. Create new attempt for this respawn.
-      try {
-        const attemptData = await startAttempt(this.$route.params.id, checkpointIndex);
-        this.attemptId = attemptData.id;
-        this.attempts.set(checkpointIndex, attemptData.id);
-        this.startedFromCheckpoint = checkpointIndex;
-      } catch (err) {
-        console.error("[Respawn] Failed to create attempt after respawn:", err);
-      }
     },
 
     async checkClearCondition() {
@@ -206,8 +157,6 @@ export default {
     EventBus.on('LevelCompleted', this.onLevelCompleted);
     EventBus.on('Death', this.onDeath);
     EventBus.on('LevelStarted', this.onStart);
-    EventBus.on('CheckpointReached', this.onCheckpointReached);
-    EventBus.on('PlayerRespawned', this.onPlayerRespawned);
 
     const levelId = this.$route.params.id;
 
@@ -237,8 +186,6 @@ export default {
     EventBus.off('LevelCompleted', this.onLevelCompleted);
     EventBus.off('Death', this.onDeath);
     EventBus.off('LevelStarted', this.onStart);
-    EventBus.off('CheckpointReached', this.onCheckpointReached);
-    EventBus.off('PlayerRespawned', this.onPlayerRespawned);
   }
 };
 </script>

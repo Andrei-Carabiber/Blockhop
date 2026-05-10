@@ -5,6 +5,7 @@ import LevelEditorCanvas from '@/components/editor/LevelEditorCanvas.vue'
 import WorldLayerToolbar from '@/components/editor/WorldLayerToolbar.vue'
 import ObjectLayerToolbar from '@/components/editor/ObjectLayerToolbar.vue'
 import ObjectPropertyPanel from '@/components/editor/ObjectPropertyPanel.vue'
+import UnsavedChangesDialog from '@/components/editor/UnsavedChangesDialog.vue'
 
 // Import APIs.
 import WorldLayerApi from '@/services/worldLayerEditorApi.js'
@@ -18,6 +19,7 @@ import { createHistory } from '@/components/editor/editorHistory.js'
 import { PlayIcon, ArrowUturnLeftIcon, ArrowUturnRightIcon } from '@heroicons/vue/24/solid'
 
 const HISTORY_LIMIT = 100;
+const MAX_CHECKPOINTS = 3;
 
 export default {
   name: "LevelEditorView",
@@ -27,9 +29,19 @@ export default {
     WorldLayerToolbar,
     ObjectLayerToolbar,
     ObjectPropertyPanel,
+    UnsavedChangesDialog,
     PlayIcon,
     ArrowUturnLeftIcon,
     ArrowUturnRightIcon
+  },
+
+  async beforeRouteLeave(to, from, next) {
+    try {
+      const canLeave = await this.tryLeave()
+      next(canLeave)
+    } catch {
+      next(false)
+    }
   },
 
   data() {
@@ -63,7 +75,13 @@ export default {
 
       // Reactive mirrors of the (non-reactive) history state, bound to the toolbars.
       canUndo: false,
-      canRedo: false
+      canRedo: false,
+
+      // Dirty buffer (covers world, object AND checkpoint ops).
+      dirtyOps: [],
+      hasUnsavedChanges: false,
+      dialogVisible: false,
+      dialogResolve: null,
     }
   },
 
@@ -74,6 +92,7 @@ export default {
 
   async mounted() {
     window.addEventListener("keydown", this.onKeydown);
+    window.addEventListener("beforeunload", this.onBeforeUnload);
     await this.handleWorldLayerFetch();
     await this.handleObjectLayerFetch();
     await this.handleLevelMetadataFetch();
@@ -81,6 +100,7 @@ export default {
 
   beforeUnmount() {
     window.removeEventListener("keydown", this.onKeydown);
+    window.removeEventListener("beforeunload", this.onBeforeUnload);
     // Leaving the editor view clears the stacks (per-session requirement).
     this.history.clear();
     this.syncHistoryFlags();
@@ -99,9 +119,11 @@ export default {
       if (!op) return;
       this.history.push(op);
       this.syncHistoryFlags();
+      this.dirtyOps.push(op);
+      this.hasUnsavedChanges = true;
     },
 
-    onKeydown(event) {
+    async onKeydown(event) {
       // Do not hijack keystrokes when the user is typing in a form field
       // (e.g. the object property panel input).
       const target = event.target;
@@ -112,6 +134,13 @@ export default {
       // Ctrl on Win/Linux, Cmd on Mac.
       const isMeta = event.ctrlKey || event.metaKey;
       if (!isMeta) return;
+
+      if (event.key.toLowerCase() === "s") {
+        event.preventDefault();
+        await this.save();
+        return;
+      }
+
       if (event.key.toLowerCase() !== "z") return;
 
       event.preventDefault();
@@ -122,115 +151,221 @@ export default {
       }
     },
 
-    async handleUndo() {
+    handleUndo() {
       const op = this.history.undo();
       this.syncHistoryFlags();
-      if (!op) return; // no-op on empty stack
-      await this.applyOp(op, /* reverse */ true);
+      if (!op) return;
+      this.applyOp(op, /* reverse */ true);
+      const reverse = this.reverseOp(op);
+      if (reverse) {
+        this.dirtyOps.push(reverse);
+        this.hasUnsavedChanges = true;
+      }
     },
 
-    async handleRedo() {
+    handleRedo() {
       const op = this.history.redo();
       this.syncHistoryFlags();
-      if (!op) return; // no-op when redo stack is empty
-      await this.applyOp(op, /* reverse */ false);
+      if (!op) return;
+      this.applyOp(op, /* reverse */ false);
+      this.dirtyOps.push(op);
+      this.hasUnsavedChanges = true;
     },
 
-    // Apply an op against the existing editor APIs. Does NOT touch the history.
-    async applyOp(op, reverse) {
+    // Returns the compensating dirty op for an undo.
+    reverseOp(op) {
+      switch (op.kind) {
+        case 'world.set':
+          return (!op.prevGid || op.prevGid === 0)
+            ? { kind: 'world.clear', x: op.x, y: op.y, prevGid: op.nextGid }
+            : { kind: 'world.set', x: op.x, y: op.y, nextGid: op.prevGid, prevGid: op.nextGid };
+        case 'world.clear':
+          return { kind: 'world.set', x: op.x, y: op.y, nextGid: op.prevGid, prevGid: 0 };
+        case 'object.add':
+          return { kind: 'object.remove', x: op.x, y: op.y, prevObject: { type: op.nextObject } };
+        case 'object.remove':
+          return { kind: 'object.add', x: op.x, y: op.y, nextObject: op.prevObject.type };
+        case 'object.update':
+          return { kind: 'object.update', x: op.x, y: op.y, prevContent: op.nextContent, nextContent: op.prevContent };
+        case 'checkpoint.add':
+          return { kind: 'checkpoint.remove', x: op.x, y: op.y };
+        case 'checkpoint.remove':
+          return { kind: 'checkpoint.add', x: op.x, y: op.y };
+        default:
+          return null;
+      }
+    },
+
+    // Apply an op to local state only. Does NOT touch history, the dirty buffer, or any API.
+    applyOp(op, reverse) {
       try {
         this.errors = [];
 
         switch (op.kind) {
           case "world.set": {
-            // forward: set nextGid. reverse: restore prevGid (or clear if 0).
-            if (reverse) {
-              if (op.prevGid && op.prevGid !== 0) {
-                const r = await WorldLayerApi.updateTileInWorldLayer(this.levelId, op.x, op.y, op.prevGid);
-                this.tiles = r.tiles;
-              } else {
-                const r = await WorldLayerApi.removeTileFromWorldLayer(this.levelId, op.x, op.y);
-                this.tiles = r.tiles;
-              }
-            } else {
-              const r = await WorldLayerApi.updateTileInWorldLayer(this.levelId, op.x, op.y, op.nextGid);
-              this.tiles = r.tiles;
-            }
+            const gid = reverse ? (op.prevGid || 0) : op.nextGid;
+            this.tiles = this.tiles.map((row, ry) =>
+              ry === op.y ? row.map((cell, cx) => cx === op.x ? gid : cell) : row
+            );
             break;
           }
 
           case "world.clear": {
-            // forward: remove tile. reverse: restore prevGid.
-            if (reverse) {
-              const r = await WorldLayerApi.updateTileInWorldLayer(this.levelId, op.x, op.y, op.prevGid);
-              this.tiles = r.tiles;
-            } else {
-              const r = await WorldLayerApi.removeTileFromWorldLayer(this.levelId, op.x, op.y);
-              this.tiles = r.tiles;
-            }
+            const gid = reverse ? op.prevGid : 0;
+            this.tiles = this.tiles.map((row, ry) =>
+              ry === op.y ? row.map((cell, cx) => cx === op.x ? gid : cell) : row
+            );
             break;
           }
 
           case "object.add": {
-            // forward: add nextObject. reverse: remove it.
             if (reverse) {
-              await ObjectLayerApi.removeObject(this.levelId, op.x, op.y, op.nextObject);
+              this.objects = this.objects.filter(obj => !(obj.x === op.x && obj.y === op.y));
             } else {
-              await ObjectLayerApi.addObject(this.levelId, op.x, op.y, op.nextObject);
+              this.objects = this.objects.filter(obj => !(obj.x === op.x && obj.y === op.y));
+              this.objects = [...this.objects, { x: op.x, y: op.y, type: op.nextObject, content: null }];
             }
-            await this.handleObjectLayerFetch();
             break;
           }
 
           case "object.remove": {
-            // forward: remove prevObject. reverse: re-add it (and restore content if any).
             if (reverse) {
-              await ObjectLayerApi.addObject(this.levelId, op.x, op.y, op.prevObject.type);
-              const prevContent = op.prevObject.content;
-              if (prevContent !== undefined && prevContent !== null && prevContent !== "") {
-                await ObjectLayerApi.updateObjectProperty(this.levelId, op.x, op.y, prevContent);
-              }
+              this.objects = [...this.objects, { ...op.prevObject }];
             } else {
-              await ObjectLayerApi.removeObject(this.levelId, op.x, op.y, op.prevObject.type);
+              this.objects = this.objects.filter(obj => !(obj.x === op.x && obj.y === op.y));
             }
-            await this.handleObjectLayerFetch();
             break;
           }
 
           case "object.update": {
-            // forward: write nextContent. reverse: write prevContent.
             const value = reverse ? op.prevContent : op.nextContent;
-            await ObjectLayerApi.updateObjectProperty(this.levelId, op.x, op.y, value);
-            await this.handleObjectLayerFetch();
+            this.objects = this.objects.map(obj =>
+              obj.x === op.x && obj.y === op.y ? { ...obj, content: value } : obj
+            );
             break;
           }
 
           case "checkpoint.add": {
             if (reverse) {
-              await this.persistCheckpoints(this.checkpoints.filter(c => !(c.x === op.x && c.y === op.y)));
-            } else {
-              await this.persistCheckpoints([...this.checkpoints, { x: op.x, y: op.y }]);
+              this.checkpoints = this.checkpoints.filter(c => !(c.x === op.x && c.y === op.y));
+            } else if (!this.checkpoints.some(c => c.x === op.x && c.y === op.y)) {
+              this.checkpoints = [...this.checkpoints, { x: op.x, y: op.y }];
             }
             break;
           }
 
           case "checkpoint.remove": {
             if (reverse) {
-              await this.persistCheckpoints([...this.checkpoints, { x: op.x, y: op.y }]);
+              if (!this.checkpoints.some(c => c.x === op.x && c.y === op.y)) {
+                this.checkpoints = [...this.checkpoints, { x: op.x, y: op.y }];
+              }
             } else {
-              await this.persistCheckpoints(this.checkpoints.filter(c => !(c.x === op.x && c.y === op.y)));
+              this.checkpoints = this.checkpoints.filter(c => !(c.x === op.x && c.y === op.y));
             }
             break;
           }
 
           default:
-            // Unknown op kind: ignore so undo/redo cannot throw.
             break;
         }
       } catch (error) {
         console.log("Error applying history op:", error);
         this.errors.push("Error applying history op: " + error.message);
       }
+    },
+
+    // ----- DIRTY BUFFER ----- //
+
+    onBeforeUnload(event) {
+      if (this.hasUnsavedChanges) {
+        event.preventDefault();
+        event.returnValue = '';
+      }
+    },
+
+    showDialog() {
+      this.dialogVisible = true;
+      return new Promise(resolve => { this.dialogResolve = resolve; });
+    },
+
+    onDialogSave() {
+      this.dialogVisible = false;
+      this.dialogResolve?.('save');
+    },
+
+    onDialogDiscard() {
+      this.dialogVisible = false;
+      this.dialogResolve?.('discard');
+    },
+
+    onDialogCancel() {
+      this.dialogVisible = false;
+      this.dialogResolve?.('cancel');
+    },
+
+    async save() {
+      try {
+        const worldBatchOps = this.dirtyOps
+          .filter(op => op.kind && op.kind.startsWith('world'))
+          .map(op => {
+            if (op.kind === 'world.set') return { type: 'update', x: op.x, y: op.y, gid: op.nextGid };
+            if (op.kind === 'world.clear') return { type: 'remove', x: op.x, y: op.y };
+            return null;
+          })
+          .filter(Boolean);
+
+        const objectBatchOps = this.dirtyOps
+          .filter(op => op.kind && op.kind.startsWith('object'))
+          .map(op => {
+            if (op.kind === 'object.add') return { type: 'add', x: op.x, y: op.y, objectType: op.nextObject };
+            if (op.kind === 'object.remove') return { type: 'remove', x: op.x, y: op.y, objectType: op.prevObject?.type };
+            if (op.kind === 'object.update') return { type: 'updateProperty', x: op.x, y: op.y, newContent: op.nextContent };
+            return null;
+          })
+          .filter(Boolean);
+
+        const hasCheckpointChanges = this.dirtyOps.some(
+          op => op.kind && op.kind.startsWith('checkpoint')
+        );
+
+        if (worldBatchOps.length > 0) {
+          await WorldLayerApi.saveBatch(this.levelId, worldBatchOps);
+        }
+        if (objectBatchOps.length > 0) {
+          await ObjectLayerApi.saveBatch(this.levelId, objectBatchOps);
+        }
+        if (hasCheckpointChanges) {
+          // Checkpoints don't have a batch endpoint; send the final local state.
+          await this.persistCheckpoints(this.checkpoints);
+        }
+        this.dirtyOps = [];
+        this.hasUnsavedChanges = false;
+      } catch (error) {
+        this.errors.push("Failed to save: " + error.message);
+        throw error;
+      }
+    },
+
+    async discard() {
+      await this.handleWorldLayerFetch();
+      await this.handleObjectLayerFetch();
+      await this.handleLevelMetadataFetch();
+      this.dirtyOps = [];
+      this.hasUnsavedChanges = false;
+    },
+
+    async tryLeave() {
+      if (!this.hasUnsavedChanges) return true;
+      const choice = await this.showDialog();
+      if (choice === 'save') {
+        await this.save();
+        return true;
+      }
+      if (choice === 'discard') {
+        await this.discard();
+        return true;
+      }
+      return false;
     },
 
     // ----- WORLD LAYER ----- //
@@ -255,32 +390,20 @@ export default {
       this.mode = "WorldLayer"
     },
 
-    async handleTileUpdate({x, y, gid}, op) {
-      try {
-        // Clean error messages.
-        this.errors = []
-        // Update the tile in the world layer.
-        const response = await WorldLayerApi.updateTileInWorldLayer(this.levelId, x, y, gid)
-        this.tiles = response.tiles;
-        this.pushOp(op);
-      } catch (error) {
-        console.log("Error updating world layer:", error);
-        this.errors.push("Error updating world layer: " + error.message);
-      }
+    handleTileUpdate({x, y, gid}, op) {
+      this.errors = [];
+      this.tiles = this.tiles.map((row, ry) =>
+        ry === y ? row.map((cell, cx) => cx === x ? gid : cell) : row
+      );
+      this.pushOp(op);
     },
 
-    async handleTileRemove({x, y}, op) {
-      try {
-        // Clean error messages.
-        this.errors = []
-        // Remove the tile from the world layer.
-        const response = await WorldLayerApi.removeTileFromWorldLayer(this.levelId, x, y)
-        this.tiles = response.tiles;
-        this.pushOp(op);
-      } catch (error) {
-        console.log("Error removing tile from world layer:", error);
-        this.errors.push("Error removing tile from world layer: " + error.message);
-      }
+    handleTileRemove({x, y}, op) {
+      this.errors = [];
+      this.tiles = this.tiles.map((row, ry) =>
+        ry === y ? row.map((cell, cx) => cx === x ? 0 : cell) : row
+      );
+      this.pushOp(op);
     },
 
     // ----- OBJECT LAYER ----- //
@@ -305,44 +428,24 @@ export default {
       this.selectedWorldGid = 0
     },
 
-    async handleObjectAdd({x, y, object}, op) {
-      try {
-        // Clean error messages.
-        this.errors = []
-        // Add the object to the object layer.
-        await ObjectLayerApi.addObject(this.levelId, x, y, object)
-        await this.handleObjectLayerFetch();
-        this.pushOp(op);
-      } catch (error) {
-        console.log("Error adding object to object layer:", error);
-        this.errors.push("Error adding object to object layer: " + error.message);
-      }
+    handleObjectAdd({x, y, object}, op) {
+      this.errors = [];
+      this.objects = this.objects.filter(obj => !(obj.x === x && obj.y === y));
+      this.objects = [...this.objects, { x, y, type: object, content: null }];
+      this.pushOp(op);
     },
 
-    async handleObjectRemove({x, y}, op) {
-      try {
-        // Clean error messages.
-        this.errors = []
-
-        const objToRemove = this.objects.find(obj => obj.x === x && obj.y === y)
-        const objType = objToRemove ? objToRemove.type : null;
-        // Remove the object from the object layer.
-        await ObjectLayerApi.removeObject(this.levelId, x, y, objType)
-        await this.handleObjectLayerFetch();
-
-        // Prefer the snapshot the canvas captured pre-remove; fall back to the local copy
-        // so the inverse op can restore both type and content.
-        const prevObject = (op && op.prevObject) ? op.prevObject : objToRemove;
-        if (prevObject) {
-          this.pushOp({
-            kind: "object.remove",
-            x, y,
-            prevObject: { ...prevObject }
-          });
-        }
-      } catch (error) {
-        console.log("Error removing object from object layer:", error);
-        this.errors.push("Error removing object from object layer: " + error.message);
+    handleObjectRemove({x, y}, op) {
+      this.errors = [];
+      const objToRemove = this.objects.find(obj => obj.x === x && obj.y === y);
+      this.objects = this.objects.filter(obj => !(obj.x === x && obj.y === y));
+      const prevObject = (op && op.prevObject) ? op.prevObject : objToRemove;
+      if (prevObject) {
+        this.pushOp({
+          kind: "object.remove",
+          x, y,
+          prevObject: { ...prevObject }
+        });
       }
     },
 
@@ -351,6 +454,8 @@ export default {
       this.propertyPanelVisible = true;
       this.propertyError = "";
     },
+
+    // ----- LEVEL METADATA / CHECKPOINTS ----- //
 
     async handleLevelMetadataFetch() {
       try {
@@ -378,64 +483,39 @@ export default {
       this.checkpoints = nextCheckpoints;
     },
 
-    async handleCheckpointAdd({ x, y }, op) {
-      try {
-        console.log("handleCheckpointAdd called:", { x, y, clearConditionType: this.clearConditionType, checkpoints: this.checkpoints });
-        this.errors = [];
-        if (this.clearConditionType !== "NONE") {
-          console.log("CHECKPOINT blocked: clearConditionType is not NONE:", this.clearConditionType);
-          return;
-        }
-        if (this.checkpoints.length >= 3) {
-          console.log("CHECKPOINT blocked: too many checkpoints:", this.checkpoints.length);
-          return;
-        }
-        if (this.checkpoints.some(c => c.x === x && c.y === y)) {
-          console.log("CHECKPOINT blocked: checkpoint already exists at position");
-          return;
-        }
-        console.log("CHECKPOINT proceeding to persist");
-        await this.persistCheckpoints([...this.checkpoints, { x, y }]);
-        this.pushOp(op);
-      } catch (error) {
-        console.log("Error adding checkpoint:", error);
-        this.errors.push("Error adding checkpoint: " + error.message);
-      }
+    handleCheckpointAdd({ x, y }, op) {
+      this.errors = [];
+      if (this.clearConditionType !== "NONE") return;
+      if (this.checkpoints.length >= MAX_CHECKPOINTS) return;
+      if (this.checkpoints.some(c => c.x === x && c.y === y)) return;
+      this.checkpoints = [...this.checkpoints, { x, y }];
+      this.pushOp(op || { kind: "checkpoint.add", x, y });
     },
 
-    async handleCheckpointRemove({ x, y }, op) {
-      try {
-        this.errors = [];
-        if (!this.checkpoints.some(c => c.x === x && c.y === y)) return;
-        await this.persistCheckpoints(this.checkpoints.filter(c => !(c.x === x && c.y === y)));
-        this.pushOp(op);
-      } catch (error) {
-        console.log("Error removing checkpoint:", error);
-        this.errors.push("Error removing checkpoint: " + error.message);
-      }
+    handleCheckpointRemove({ x, y }, op) {
+      this.errors = [];
+      if (!this.checkpoints.some(c => c.x === x && c.y === y)) return;
+      this.checkpoints = this.checkpoints.filter(c => !(c.x === x && c.y === y));
+      this.pushOp(op || { kind: "checkpoint.remove", x, y });
     },
 
-    async handlePropertySave() {
+    handlePropertySave() {
       if (!this.editingObject) return;
 
       this.isSavingProperties = true;
       this.propertyError = "";
       try {
-        // Capture the previous content BEFORE the PATCH so we can build the inverse op.
         const before = this.objects.find(
           o => o.x === this.editingObject.x && o.y === this.editingObject.y
         );
         const prevContent = before ? before.content : null;
         const nextContent = this.editingObject.content;
 
-        await ObjectLayerApi.updateObjectProperty(
-          this.levelId,
-          this.editingObject.x,
-          this.editingObject.y,
-          nextContent
+        this.objects = this.objects.map(obj =>
+          obj.x === this.editingObject.x && obj.y === this.editingObject.y
+            ? { ...obj, content: nextContent }
+            : obj
         );
-
-        await this.handleObjectLayerFetch();
 
         if (prevContent !== nextContent) {
           this.pushOp({
@@ -481,12 +561,12 @@ export default {
         </button>
       </div>
     </header>
-    
+
     <div class="error-box" v-for="error in errors" :key="error">
       {{ error }}
     </div>
 
-    <LevelEditorCanvas 
+    <LevelEditorCanvas
       v-if="tiles.length > 0"
       :tiles="tiles"
       :objects="objects"
@@ -496,7 +576,7 @@ export default {
       :mode="mode"
       @add-object="handleObjectAdd"
       @delete-object="handleObjectRemove"
-      @edit-object="handleObjectEdit" 
+      @edit-object="handleObjectEdit"
       @add-checkpoint="handleCheckpointAdd"
       @delete-checkpoint="handleCheckpointRemove"
       @update:tiles="handleTileUpdate"
@@ -504,15 +584,24 @@ export default {
     />
 
     <div class="toolbars">
-      <WorldLayerToolbar :selectedGid="selectedWorldGid" @selected-gid="handleGidSelection"/>
-      <ObjectLayerToolbar 
-         :selectedType="selectedObject"
-         :clearConditionType="clearConditionType"
-         :checkpointCount="checkpoints.length"
-         @update:selected-type="handleObjectSelection"
+      <WorldLayerToolbar
+        :selectedGid="selectedWorldGid"
+        :hasUnsavedChanges="hasUnsavedChanges"
+        @selected-gid="handleGidSelection"
+        @save="save"
+        @discard="tryLeave"
       />
-      
-      <ObjectPropertyPanel 
+      <ObjectLayerToolbar
+        :selectedType="selectedObject"
+        :clearConditionType="clearConditionType"
+        :checkpointCount="checkpoints.length"
+        :hasUnsavedChanges="hasUnsavedChanges"
+        @update:selected-type="handleObjectSelection"
+        @save="save"
+        @discard="tryLeave"
+      />
+
+      <ObjectPropertyPanel
         :visible="propertyPanelVisible"
         :tileX="editingObject?.x"
         :tileY="editingObject?.y"
@@ -526,6 +615,13 @@ export default {
       />
     </div>
   </div>
+
+  <UnsavedChangesDialog
+    :visible="dialogVisible"
+    @save="onDialogSave"
+    @discard="onDialogDiscard"
+    @cancel="onDialogCancel"
+  />
 </template>
 
 <style scoped>

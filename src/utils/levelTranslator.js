@@ -51,24 +51,7 @@ export default function translateLevelToTiledJSON(backendLevel) {
         return tiledObj;
     }).filter(o => o !== null);
 
-    const rawCheckpoints = backendLevel.checkpoints || [];
-    const checkpointObjects = rawCheckpoints.map((cp, idx) => ({
-        id: objectsArray.length + idx + 1,
-        name: '',
-        type: 'Checkpoint',
-        gid: GID_MAP.SPAWN,
-        x: cp.x * TILE_SIZE,
-        y: (cp.y + 1) * TILE_SIZE,
-        width: TILE_SIZE,
-        height: TILE_SIZE,
-        rotation: 0,
-        visible: true,
-        properties: [{ name: 'checkpointIndex', type: 'int', value: idx }],
-    }));
-    const allObjects = objectsArray.concat(checkpointObjects);
-
     return {
-        "checkpoints": rawCheckpoints.map((cp) => ({ x: cp.x * TILE_SIZE + TILE_SIZE / 2, y: (cp.y + 1) * TILE_SIZE - TILE_SIZE / 2 })),
         "backgroundcolor": "#000000",
         "compressionlevel": -1,
         "height": height,
@@ -90,7 +73,7 @@ export default function translateLevelToTiledJSON(backendLevel) {
                 "draworder": "topdown",
                 "id": 4,
                 "name": "QMLayer",
-                "objects": allObjects, //objectLayer + checkpoints
+                "objects": objectsArray, //objectLayer
                 "opacity": 1,
                 "type": "objectgroup",
                 "visible": true,
