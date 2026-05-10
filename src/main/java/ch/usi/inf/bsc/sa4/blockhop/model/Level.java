@@ -8,6 +8,12 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.FieldType;
 import org.springframework.data.mongodb.core.mapping.MongoId;
+import com.fasterxml.jackson.annotation.JsonInclude;
+
+import java.util.List;
+import java.util.Collection;
+import java.util.ArrayList;
+import java.util.Collections;
 
 ///
 /// @author Carabiber
@@ -43,24 +49,14 @@ public final class Level {
     private boolean needsRecompletionBeforePublish;
     /// The visual theme of the level, stored as a string for forward compatibility.
     private String theme;
+    /// The checkpoints of the level, stored as a list of checkpoint positions.
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private List<CheckpointPosition> checkpoints = new ArrayList<>();
 
 
     /// The timestamp when the level was last published, or null if never published.
     @Nullable
     private LocalDateTime lastPublishedAt;
-
-
-    /// Returns the id of the level.
-    ///
-    /// @spec.requires nothing
-    /// @spec.modifies nothing
-    /// @spec.effects returns the level id
-    /// @return the level id
-    ///
-    @SuppressWarnings("NullAway")
-    public String getId() {
-        return id;
-    }
 
     /// Verifies a title so that it is not blank.
     ///
@@ -92,7 +88,7 @@ public final class Level {
     /// @throws IllegalArgumentException if title is blank
     ///
     public Level(final String title, final String creatorSwitchId, final String description, final WorldLayer worldLayer,
-                 final ObjectLayer objectLayer, final ClearCondition clearCondition) {
+                 final ObjectLayer objectLayer, final ClearCondition clearCondition, final List<CheckpointPosition> checkpoints) {
         this.title = validateName(title);
         this.creatorSwitchId = creatorSwitchId;
         this.description = description;
@@ -104,6 +100,7 @@ public final class Level {
         this.published = false;
         this.needsRecompletionBeforePublish = true;
         this.theme = LevelTheme.GROUND.name();
+        setCheckpoints(checkpoints);
     }
 
     /// Returns the title of the level.
@@ -127,6 +124,18 @@ public final class Level {
     ///
     public boolean needsRecompletionBeforePublish() {
         return needsRecompletionBeforePublish;
+    }
+
+    /// Returns the id of the level.
+    ///
+    /// @spec.requires nothing
+    /// @spec.modifies nothing
+    /// @spec.effects returns the level id
+    /// @return the level id
+    ///
+    @SuppressWarnings("NullAway")
+    public String getId() {
+        return id;
     }
 
     /// Returns a defensive copy of the world layer of the level.
@@ -206,17 +215,33 @@ public final class Level {
         return thumbnailPublicId;
     }
 
-    /// Returns the last published timestamp of the level.
+    /// Returns the timestamp when the level
+    /// was last published, or null if never published.
     ///
-    /// @spec.requires nothing
-    /// @spec.modifies nothing
-    /// @spec.effects returns the last published timestamp, or null if never
-    ///              published
-    /// @return the last published timestamp, or null
+    /// @spec.requires nothing.
+    /// @spec.modifies nothing.
+    /// @spec.effects nothing.
+    /// @return the last published timestamp, 
+    ///  or null if never published.
     ///
     @Nullable
     public LocalDateTime getLastPublishedAt() {
         return lastPublishedAt;
+    }
+
+    /// Returns checkpoints of the level.
+    /// 
+    /// @spec.requires nothing.
+    /// @spec.modifies nothing.
+    /// @spec.effects nothing.
+    /// @return the checkpoints.
+    ///
+    ///
+    public List<CheckpointPosition> getCheckpoints() {
+        if (checkpoints == null) {
+            checkpoints = new ArrayList<>();
+        }
+        return Collections.unmodifiableList(checkpoints);
     }
 
     /// Sets the title of the level.
@@ -274,8 +299,14 @@ public final class Level {
     /// @spec.effects updates the clear condition and sets
     ///              needsRecompletionBeforePublish to true
     /// @param clearCondition the new clear condition of the level
+    /// @throws IllegalStateException if the level already has checkpoints
     ///
     public void setClearCondition(final ClearCondition clearCondition) {
+        final List<CheckpointPosition> safeCheckpoints = getCheckpoints();
+        if (clearCondition.getType() != ClearConditionType.NONE && !safeCheckpoints.isEmpty()) {
+            throw new IllegalStateException("Level cannot have a ClearCondition if it has checkpoints.");
+        }
+
         this.clearCondition = new ClearCondition(clearCondition);
         this.needsRecompletionBeforePublish = true;
     }
@@ -359,6 +390,35 @@ public final class Level {
         return theme;
     }
 
+    /// Sets the checkpoints of the level.
+    ///
+    /// @spec.requires nothing.
+    /// @spec.modifies this.
+    /// @spec.effects updates the checkpoints.
+    /// @param checkpoints the new checkpoints of the level.
+    /// @throws IllegalArgumentException if the checkpoints are more than 3
+    /// @throws IllegalStateException if there is a ClearCondition.
+    ///
+    public void setCheckpoints(final List<CheckpointPosition> checkpoints) {
+        final List<CheckpointPosition> safeCheckpoints = checkpoints != null ? checkpoints : new ArrayList<>();
+        final int maxCheckpoints = 3;
+        if (safeCheckpoints.size() > maxCheckpoints) {
+            throw new IllegalArgumentException("Level must have at most 3 checkpoints.");
+        }
+        if (clearCondition.getType() != ClearConditionType.NONE && !safeCheckpoints.isEmpty()) {
+            throw new IllegalStateException("Level cannot have checkpoints if it has a ClearCondition.");
+        }
+
+        this.needsRecompletionBeforePublish = true;
+
+        final List<CheckpointPosition> checkpointsCopy = new ArrayList<>(safeCheckpoints.size());
+        for (final CheckpointPosition checkpoint : safeCheckpoints) {
+            checkpointsCopy.add(new CheckpointPosition(checkpoint));
+        }
+        this.checkpoints = checkpointsCopy;
+    }
+
+
     /// Sets the theme of the level and marks it as needing recompletion.
     ///
     /// @spec.requires nothing
@@ -374,7 +434,8 @@ public final class Level {
 
     /// Returns whether the level can be published.
     /// A level is publishable if it is not already published, does not need
-    /// recompletion, and has a thumbnail.
+    /// recompletion, has a thumbnail, and the level has been completed 
+    /// by passing through all checkpoints.
     ///
     /// @spec.requires nothing
     /// @spec.modifies nothing
@@ -384,6 +445,37 @@ public final class Level {
     public boolean isPublishable() {
         return !published && !needsRecompletionBeforePublish
                 && !thumbnailUrl.isEmpty() && !thumbnailPublicId.isEmpty();
+    }
+
+    /// Checks wheter the level can be published.
+    /// 
+    /// @spec.requires nothing.
+    /// @spec.modifies nothing.
+    /// @spec.effects nothing.
+    /// @return true if the level is publishable, false otherwise.
+    ///
+    public boolean canPublish(final Collection<Attempt> attempts) {
+        final boolean spawnComplete = attempts.stream()
+                .filter(Attempt::isCompleted)
+                .anyMatch(a -> a.getStartedFromCheckpoint() == null);
+
+        // Completion from checkpoints
+        boolean cpsComplete = true;
+        final List<CheckpointPosition> safeCheckpoints = getCheckpoints();
+
+        for (int i = 0; i < safeCheckpoints.size(); i++) {
+            final int checkpointIndex = i;
+            final boolean cpComplete = attempts.stream()
+                    .filter(Attempt::isCompleted)
+                    .anyMatch(a -> a.getStartedFromCheckpoint() != null && a.getStartedFromCheckpoint().equals(checkpointIndex));
+
+            if (!cpComplete) {
+                cpsComplete = false;
+                break;
+            }
+        }
+
+        return spawnComplete && cpsComplete && isPublishable();
     }
 
     /// Returns a string representation of the level.
@@ -404,7 +496,8 @@ public final class Level {
                 ", clearCondition=" + clearCondition +
                 ", published=" + published +
                 ", needsRecompletionBeforePublish=" + needsRecompletionBeforePublish +
-                ", theme=" + theme +'}';
+                ", theme=" + theme +
+                ", checkpoints=" + checkpoints + '}';
     }
 
     /// Compares this Level with another object.
@@ -428,7 +521,8 @@ public final class Level {
                 && Objects.equals(creatorSwitchId, other.creatorSwitchId)
                 && needsRecompletionBeforePublish == other.needsRecompletionBeforePublish
                 && Objects.equals(lastPublishedAt, other.lastPublishedAt)
-                && Objects.equals(theme, other.theme));
+                && Objects.equals(theme, other.theme)
+                && Objects.equals(checkpoints, other.checkpoints));
     }
 
     /// Computes the hash code of this Level object.
@@ -442,6 +536,6 @@ public final class Level {
     public int hashCode() {
         return Objects.hash(id, title, creatorSwitchId, description, worldLayer,
                 objectLayer, clearCondition, published, needsRecompletionBeforePublish,
-                lastPublishedAt,theme);
+                lastPublishedAt, theme, checkpoints);
     }
 }

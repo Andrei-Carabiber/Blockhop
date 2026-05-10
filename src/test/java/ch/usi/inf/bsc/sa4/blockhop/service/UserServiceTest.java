@@ -16,6 +16,7 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -177,7 +178,8 @@ class UserServiceTest {
                     "",
                     new WorldLayer(),
                     new ObjectLayer(),
-                    new ClearCondition()
+                    new ClearCondition(),
+                    new ArrayList<>()
             );
 
             final Level level2 = new Level(
@@ -186,7 +188,8 @@ class UserServiceTest {
                     "",
                     new WorldLayer(),
                     new ObjectLayer(),
-                    new ClearCondition()
+                    new ClearCondition(),
+                    new ArrayList<>()
             );
 
             Mockito.when(levelRepository.findAllByPublishedTrue())

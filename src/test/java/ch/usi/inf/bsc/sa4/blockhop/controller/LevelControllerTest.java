@@ -25,6 +25,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
 
@@ -129,7 +130,7 @@ class LevelControllerTest {
     }
 
     private Level createTestLevel(final String name) {
-        return new Level(name, USER1, "", new WorldLayer(), new ObjectLayer(), new ClearCondition());
+        return new Level(name, USER1, "", new WorldLayer(), new ObjectLayer(), new ClearCondition(), new ArrayList<>());
     }
 
     private UpdateLevelPropertiesDto createTestUpdateLevelPropertiesDto() {
@@ -137,6 +138,7 @@ class LevelControllerTest {
                 "New Title",
                 "New Description",
                 new ClearConditionDto(NONE, 0),
+                null,
                 null
         );
     }
@@ -149,6 +151,7 @@ class LevelControllerTest {
                 LEVEL1,
                 "",
                 new ClearConditionDto(NONE, 0),
+                null,
                 null
         );
 
@@ -178,6 +181,7 @@ class LevelControllerTest {
                 LEVEL1,
                 "",
                 new ClearConditionDto("BAD EXAMPLE", -99_999),
+                null,
                 null
         );
 
@@ -399,7 +403,7 @@ class LevelControllerTest {
         @Test
         @DisplayName("POST /levels/{id}/publish should return 200 OK")
         void testPostPublishLevel200() throws Exception {
-            when(levelService.publishLevel(eq(TESTLEVEL), eq(USER1)))
+            when(levelService.publishLevel(TESTLEVEL, USER1))
                     .thenReturn(createTestLevel(TESTLEVEL));
 
             mockMvc.perform(post("/levels/testLevel/publish")
@@ -410,7 +414,7 @@ class LevelControllerTest {
         @Test
         @DisplayName("POST /levels/{id}/publish should return 404 NOT FOUND if level does not exist")
         void testPostPublishLevel404() throws Exception {
-            when(levelService.publishLevel(eq(NO_LEVEL), eq(USER1)))
+            when(levelService.publishLevel(NO_LEVEL, USER1))
                     .thenThrow(new NoSuchElementException());
 
             mockMvc.perform(post("/levels/NoLevel/publish")
@@ -421,7 +425,7 @@ class LevelControllerTest {
         @Test
         @DisplayName("POST /levels/{id}/publish should return 403 FORBIDDEN if user is not owner")
         void testPostPublishLevel403Security() throws Exception {
-            when(levelService.publishLevel(eq(TESTLEVEL), eq(USER2)))
+            when(levelService.publishLevel(TESTLEVEL, USER2))
                     .thenThrow(new SecurityException());
 
             mockMvc.perform(post("/levels/testLevel/publish")
@@ -432,7 +436,7 @@ class LevelControllerTest {
         @Test
         @DisplayName("POST /levels/{id}/publish should return 403 FORBIDDEN if level is not publishable")
         void testPostPublishLevelForbiddenIllegalState() throws Exception {
-            when(levelService.publishLevel(eq("NotPublishable"), eq(USER1)))
+            when(levelService.publishLevel("NotPublishable", USER1))
                     .thenThrow(new IllegalStateException());
 
             mockMvc.perform(post("/levels/NotPublishable/publish")
@@ -448,7 +452,7 @@ class LevelControllerTest {
         @Test
         @DisplayName("POST /levels/{id}/unpublish should return 200 OK")
         void testPostUnpublishLevel200() throws Exception {
-            when(levelService.unpublishLevel(eq(TESTLEVEL), eq(USER1)))
+            when(levelService.unpublishLevel(TESTLEVEL, USER1))
                     .thenReturn(createTestLevel(TESTLEVEL));
 
             mockMvc.perform(post("/levels/testLevel/unpublish")
@@ -459,7 +463,7 @@ class LevelControllerTest {
         @Test
         @DisplayName("POST /levels/{id}/unpublish should return 404 NOT FOUND if level does not exist")
         void testPostUnpublishLevel404() throws Exception {
-            when(levelService.unpublishLevel(eq(NO_LEVEL), eq(USER1)))
+            when(levelService.unpublishLevel(NO_LEVEL, USER1))
                     .thenThrow(new NoSuchElementException());
 
             mockMvc.perform(post("/levels/NoLevel/unpublish")
@@ -470,7 +474,7 @@ class LevelControllerTest {
         @Test
         @DisplayName("POST /levels/{id}/unpublish should return 403 FORBIDDEN if user is not owner")
         void testPostUnpublishLevel403Security() throws Exception {
-            when(levelService.unpublishLevel(eq(TESTLEVEL), eq(USER2)))
+            when(levelService.unpublishLevel(TESTLEVEL, USER2))
                     .thenThrow(new SecurityException());
 
             mockMvc.perform(post("/levels/testLevel/unpublish")
@@ -481,7 +485,7 @@ class LevelControllerTest {
         @Test
         @DisplayName("POST /levels/{id}/unpublish should return 403 FORBIDDEN if level is not published")
         void testPostUnpublishLevelForbiddenIllegalState() throws Exception {
-            when(levelService.unpublishLevel(eq("NotPublished"), eq(USER1)))
+            when(levelService.unpublishLevel("NotPublished", USER1))
                     .thenThrow(new IllegalStateException());
 
             mockMvc.perform(post("/levels/NotPublished/unpublish")
@@ -499,7 +503,7 @@ class LevelControllerTest {
         void testGetLevelForPlay200() throws Exception {
             final Level testLevel = createTestLevel(TESTLEVEL);
 
-            when(levelService.getLevelForPlay(eq(TESTLEVEL), eq(USER1)))
+            when(levelService.getLevelForPlay(TESTLEVEL, USER1))
                     .thenReturn(testLevel);
 
             mockMvc.perform(get("/levels/testLevel/play")
@@ -511,7 +515,7 @@ class LevelControllerTest {
         @Test
         @DisplayName("GET /levels/{id}/play should return 403 FORBIDDEN if access denied")
         void testGetLevelForPlay403() throws Exception {
-            when(levelService.getLevelForPlay(eq(FORBIDDEN_LEVEL), eq(USER2)))
+            when(levelService.getLevelForPlay(FORBIDDEN_LEVEL, USER2))
                     .thenThrow(new SecurityException());
             when(levelService.getLevelById(FORBIDDEN_LEVEL))
                     .thenReturn(createTestLevel(FORBIDDEN_LEVEL));
@@ -524,7 +528,7 @@ class LevelControllerTest {
         @Test
         @DisplayName("GET /levels/{id}/play should return 404 NOT FOUND if level does not exist")
         void testGetLevelForPlay404() throws Exception {
-            when(levelService.getLevelForPlay(eq(NO_LEVEL), eq(USER1)))
+            when(levelService.getLevelForPlay(NO_LEVEL, USER1))
                     .thenThrow(new NoSuchElementException());
             when(levelService.getLevelById(NO_LEVEL))
                     .thenThrow(new NoSuchElementException());

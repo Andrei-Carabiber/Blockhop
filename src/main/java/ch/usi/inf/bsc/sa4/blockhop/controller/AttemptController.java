@@ -2,6 +2,7 @@ package ch.usi.inf.bsc.sa4.blockhop.controller;
 
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.AttemptDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.CompleteAttemptDto;
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.CreateAttemptDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.UserStatsDto;
 import ch.usi.inf.bsc.sa4.blockhop.model.Attempt;
 import ch.usi.inf.bsc.sa4.blockhop.model.Level;
@@ -82,11 +83,13 @@ public class AttemptController {
     @PostMapping("/levels/{id}/attempts")
     public ResponseEntity<AttemptDto> startAttempt(
         @PathVariable("id") final String levelId,
+        @RequestBody(required = false) final CreateAttemptDto dto,
         final OAuth2AuthenticationToken authentication) {
 
         final String userId = authentication.getPrincipal().getName();
         final Level level = levelService.getLevelById(levelId);
-        final Attempt attempt = attemptService.startAttempt(userId, level);
+        final Integer startedFromCheckpoint = dto != null ? dto.startedFromCheckpoint() : null;
+        final Attempt attempt = attemptService.startAttempt(userId, level, startedFromCheckpoint);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(toDto(attempt));
     }

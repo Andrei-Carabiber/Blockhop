@@ -87,7 +87,8 @@ public class LevelMapper {
                 stats.ratio(),
                 clearConditionDto,
                 level.getThumbnailUrl(),
-                level.getTheme());
+                level.getTheme(),
+                level.getCheckpoints());
     }
 
     /// Converts a Level entity into a summary DTO including statistics.
@@ -101,13 +102,14 @@ public class LevelMapper {
                 level.getTitle(),
                 resolveCreatorName(level.getCreatorSwitchId()),
                 level.isPublished(),
-                !level.needsRecompletionBeforePublish(),
+                levelService.isCreatorReadyToPublish(level),
                 stats.players(),
                 stats.playersThatCompleted(),
                 stats.ratio(),
                 stats.totalAttempts(),
                 level.getThumbnailUrl(),
-                level.getTheme());
+                level.getTheme(),
+                level.getCheckpoints().size());
     }
 
     /// Converts a Level entity into a play DTO containing world and object layers.
@@ -127,6 +129,7 @@ public class LevelMapper {
                 level.getWorldLayer(),
                 new ObjectLayerDto(objDtos),
                 toClearConditionDto(level.getClearCondition()),
-                level.getTheme());
+                level.getTheme(),
+                level.getCheckpoints());
     }
 }

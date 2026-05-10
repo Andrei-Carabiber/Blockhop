@@ -21,6 +21,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
+import java.util.ArrayList;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
@@ -72,7 +73,7 @@ class LevelMapperTest {
     void setUp() {
         mockClearCondition = new ClearCondition(ClearConditionType.COLLECT_COINS, 5);
         mockLevel = new Level("Test Level", CREATOR_ID, "description",
-                new WorldLayer(), new ObjectLayer(), mockClearCondition);
+                new WorldLayer(), new ObjectLayer(), mockClearCondition, new ArrayList<>());
         when(levelService.getLevelStats(any(Level.class)))
                 .thenReturn(new LevelService.LevelStats(10, 5, 0.5, 20));
     }
@@ -84,7 +85,7 @@ class LevelMapperTest {
         /* default */ final Map<Position, PlacedObject> objects = new ConcurrentHashMap<>();
         objects.put(new Position(1, 2), new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD));
         return new Level("Test Level", CREATOR_ID, "description",
-                new WorldLayer(), new ObjectLayer(objects), mockClearCondition);
+                new WorldLayer(), new ObjectLayer(objects), mockClearCondition, new ArrayList<>());
     }
 
     /// Tests for resolving creator name.

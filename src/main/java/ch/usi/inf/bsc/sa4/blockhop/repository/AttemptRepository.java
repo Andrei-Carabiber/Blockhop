@@ -98,6 +98,17 @@ public interface AttemptRepository extends MongoRepository<Attempt, String> {
     ///
     List<Attempt> findAllByUserIdAndLevelId(String userId, String levelId);
 
+    /// Deletes all attempts of a specific user for a specific level.
+    /// Used when the level creator modifies their level to invalidate old attempts.
+    ///
+    /// @spec.requires nothing
+    /// @spec.modifies the attempt repository
+    /// @spec.effects deletes all attempts by the given userId and levelId
+    /// @param userId  the id of the user whose attempts should be deleted
+    /// @param levelId the id of the level whose attempts should be deleted
+    ///
+    void deleteByUserIdAndLevelId(String userId, String levelId);
+
     /// Retrieves the most recent attempt of a specific user for a specific level.
     ///
     /// @spec.requires nothing

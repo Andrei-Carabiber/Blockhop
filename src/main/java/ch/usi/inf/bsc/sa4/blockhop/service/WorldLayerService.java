@@ -3,6 +3,7 @@ package ch.usi.inf.bsc.sa4.blockhop.service;
 import ch.usi.inf.bsc.sa4.blockhop.model.Level;
 import ch.usi.inf.bsc.sa4.blockhop.model.Position;
 import ch.usi.inf.bsc.sa4.blockhop.model.WorldLayer;
+import ch.usi.inf.bsc.sa4.blockhop.repository.AttemptRepository;
 import ch.usi.inf.bsc.sa4.blockhop.repository.LevelRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -25,9 +26,10 @@ public class WorldLayerService {
     /// Height of the world layer grid.
     private static final int MAP_HEIGHT = WorldLayer.HEIGHT;
 
-    /// Set of valid ground tile GIDs allowed in the world layer.
+    /// Set of valid ground tile GIDs allowed in world layer.
     public static final Set<Integer> GROUND_GIDS = Set.of(
-            0, 7, 10, 16, 27, 31, 127, 138, 139, 140, 141, 142, 143, 144, 145, 146,
+            0, 1, 2, 3, 4, 5, 6, 7, 10, 11, 12, 13, 14, 15, 16, 33, 51, 52, 53, 61,
+            27, 31, 127, 138, 139, 140, 141, 142, 143, 144, 145, 146,
             147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159,
             160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172,
             173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185,
@@ -46,6 +48,9 @@ public class WorldLayerService {
     /// Repository used to access and persist Level entities.
     private final LevelRepository levelRepository;
 
+    /// Repository used to access and persist Attempt entities.
+    private final AttemptRepository attemptRepository;
+
     /// Error message constant for when a level is not found in the repository.
     private static final String ERR_LEVEL_NOT_FOUND = "Level not found";
 
@@ -56,12 +61,14 @@ public class WorldLayerService {
     private static final String OUT_OF_BOUNDS_SUFFIX = " is outside the map boundaries.";
 
 
-    /// Constructs the service with the given level repository.
+    /// Constructs the service with the given repositories.
     ///
     /// @param levelRepository repository used to access levels
+    /// @param attemptRepository repository used to access attempts
     @Autowired
-    public WorldLayerService(final LevelRepository levelRepository) {
+    public WorldLayerService(final LevelRepository levelRepository, final AttemptRepository attemptRepository) {
         this.levelRepository = levelRepository;
+        this.attemptRepository = attemptRepository;
     }
 
 
@@ -127,6 +134,9 @@ public class WorldLayerService {
         if (!GROUND_GIDS.contains(gid)) {
             throw new IllegalArgumentException("Only ground tiles allowed in world layer");
         }
+
+        // Delete all creator attempts when level is modified - they are no longer valid
+        attemptRepository.deleteByUserIdAndLevelId(userID, levelID);
 
         level.setNeedsRecompletionBeforePublish(true);
         final WorldLayer worldLayer = level.getWorldLayer();
@@ -214,6 +224,9 @@ public class WorldLayerService {
         final WorldLayer current = level.getWorldLayer();
 
         final WorldLayer updated = withoutTileAt(current, pos);
+
+        // Delete all creator attempts when level is modified - they are no longer valid
+        attemptRepository.deleteByUserIdAndLevelId(userId, levelId);
 
         level.setWorldLayer(updated);
         level.setNeedsRecompletionBeforePublish(true);
