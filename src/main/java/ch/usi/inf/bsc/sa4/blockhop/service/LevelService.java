@@ -18,7 +18,7 @@ import java.time.LocalDateTime;
 import java.util.*;
 import java.util.logging.Logger;
 
-@SuppressWarnings("java:S1200")
+
 /// Service for managing and manipulating levels
 /// provides functionalities to add, retrieve, delete and update levels
 /// @author Shasvitha
@@ -49,6 +49,9 @@ public class LevelService {
     /// service for thumbnail operations
     @Autowired
     private ThumbnailService thumbnailService;
+
+    /// random object for random pick
+    private final Random random = new Random();
 
     /// Constructs an LevelService with the required dependencies.
     ///
@@ -368,7 +371,7 @@ public class LevelService {
     public Optional<Level> pickRandomMatch(final LevelSearchCriteriaDTO searchCriteria, final long seed){
         final List<Level> criteriaList = searchLevels(searchCriteria);
 
-        final Random random = new Random(seed);
+        random.setSeed(seed);
 
         return criteriaList.isEmpty()
                 ? Optional.empty() :
