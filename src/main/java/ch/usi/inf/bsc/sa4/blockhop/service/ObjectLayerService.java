@@ -54,7 +54,9 @@ public class ObjectLayerService {
     /// @param attemptRepository the repository for persisting attempt data
     ///
     @Autowired
-    public ObjectLayerService(LevelService levelService, LevelRepository levelRepository, AttemptRepository attemptRepository) {
+    public ObjectLayerService(final LevelService levelService,
+                              final LevelRepository levelRepository,
+                              final AttemptRepository attemptRepository) {
         this.levelService = levelService;
         this.levelRepository = levelRepository;
         this.attemptRepository = attemptRepository;

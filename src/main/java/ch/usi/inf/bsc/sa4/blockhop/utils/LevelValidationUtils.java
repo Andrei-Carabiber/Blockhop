@@ -7,7 +7,7 @@ import ch.usi.inf.bsc.sa4.blockhop.model.LevelTheme;
 import java.util.Locale;
 
 /// Utility class for level validation and creation helpers
-public class LevelValidationUtils {
+public final class LevelValidationUtils {
 
     /// Private constructor to prevent instantiation
     private LevelValidationUtils() {
