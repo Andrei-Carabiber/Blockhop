@@ -1,7 +1,12 @@
 package ch.usi.inf.bsc.sa4.blockhop.model;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 /// A record representing the coordinates of a checkpoint. 
-public record CheckpointPosition(int x, int y) {
+public record CheckpointPosition(
+    @JsonProperty("x") int x, 
+    @JsonProperty("y") int y
+) {
 
     
     public CheckpointPosition {

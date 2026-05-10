@@ -29,7 +29,7 @@ import org.junit.jupiter.api.Assertions;
 ///
 ///Tests for the WorldLayerService class.
 ///
-@SpringBootTest(classes = WorldLayerService.class)
+@SpringBootTest
 @DisplayName("In the WorldLayer Service class")
 class WorldLayerServiceTest {
 

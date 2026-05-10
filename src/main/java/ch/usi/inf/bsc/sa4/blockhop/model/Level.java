@@ -8,6 +8,7 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.FieldType;
 import org.springframework.data.mongodb.core.mapping.MongoId;
+import com.fasterxml.jackson.annotation.JsonInclude;
 
 import java.util.List;
 import java.util.Collection;
@@ -49,6 +50,7 @@ public final class Level {
     /// The visual theme of the level, stored as a string for forward compatibility.
     private String theme;
     /// The checkpoints of the level, stored as a list of checkpoint positions.
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     private List<CheckpointPosition> checkpoints = new ArrayList<>();
 
 
@@ -213,7 +215,8 @@ public final class Level {
         return thumbnailPublicId;
     }
 
-    /// Returns the last published timestamp of the level.
+    /// Returns the timestamp when the level
+    /// was last published, or null if never published.
     ///
     /// @spec.requires nothing.
     /// @spec.modifies nothing.
@@ -226,14 +229,18 @@ public final class Level {
         return lastPublishedAt;
     }
 
-    /// Returns the checkpoints of the level.
+    /// Returns checkpoints of the level.
     /// 
     /// @spec.requires nothing.
     /// @spec.modifies nothing.
     /// @spec.effects nothing.
     /// @return the checkpoints.
     ///
+    ///
     public List<CheckpointPosition> getCheckpoints() {
+        if (checkpoints == null) {
+            checkpoints = new ArrayList<>();
+        }
         return Collections.unmodifiableList(checkpoints);
     }
 
@@ -295,7 +302,8 @@ public final class Level {
     /// @throws IllegalStateException if the level already has checkpoints
     ///
     public void setClearCondition(final ClearCondition clearCondition) {
-        if (clearCondition.getType() != ClearConditionType.NONE && !this.checkpoints.isEmpty()) {
+        final List<CheckpointPosition> safeCheckpoints = getCheckpoints();
+        if (clearCondition.getType() != ClearConditionType.NONE && !safeCheckpoints.isEmpty()) {
             throw new IllegalStateException("Level cannot have a ClearCondition if it has checkpoints.");
         }
 
@@ -392,18 +400,19 @@ public final class Level {
     /// @throws IllegalStateException if there is a ClearCondition.
     ///
     public void setCheckpoints(final List<CheckpointPosition> checkpoints) {
+        final List<CheckpointPosition> safeCheckpoints = checkpoints != null ? checkpoints : new ArrayList<>();
         final int maxCheckpoints = 3;
-        if (checkpoints.size() > maxCheckpoints) {
+        if (safeCheckpoints.size() > maxCheckpoints) {
             throw new IllegalArgumentException("Level must have at most 3 checkpoints.");
         }
-        if (clearCondition.getType() != ClearConditionType.NONE && !checkpoints.isEmpty()) {
+        if (clearCondition.getType() != ClearConditionType.NONE && !safeCheckpoints.isEmpty()) {
             throw new IllegalStateException("Level cannot have checkpoints if it has a ClearCondition.");
         }
 
         this.needsRecompletionBeforePublish = true;
 
-        final List<CheckpointPosition> checkpointsCopy = new ArrayList<>(checkpoints.size());
-        for (final CheckpointPosition checkpoint : checkpoints) {
+        final List<CheckpointPosition> checkpointsCopy = new ArrayList<>(safeCheckpoints.size());
+        for (final CheckpointPosition checkpoint : safeCheckpoints) {
             checkpointsCopy.add(new CheckpointPosition(checkpoint));
         }
         this.checkpoints = checkpointsCopy;
@@ -452,8 +461,9 @@ public final class Level {
 
         // Completion from checkpoints
         boolean cpsComplete = true;
+        final List<CheckpointPosition> safeCheckpoints = getCheckpoints();
 
-        for (int i = 0; i < checkpoints.size(); i++) {
+        for (int i = 0; i < safeCheckpoints.size(); i++) {
             final int checkpointIndex = i;
             final boolean cpComplete = attempts.stream()
                     .filter(Attempt::isCompleted)

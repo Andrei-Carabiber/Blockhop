@@ -5,6 +5,7 @@ import ch.usi.inf.bsc.sa4.blockhop.model.ObjectLayer;
 import ch.usi.inf.bsc.sa4.blockhop.model.Position;
 import ch.usi.inf.bsc.sa4.blockhop.model.PlacedObject;
 import ch.usi.inf.bsc.sa4.blockhop.model.ObjectType;
+import ch.usi.inf.bsc.sa4.blockhop.repository.AttemptRepository;
 import ch.usi.inf.bsc.sa4.blockhop.repository.LevelRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -42,16 +43,21 @@ public class ObjectLayerService {
     /// Repository for persisting level data.
     private final LevelRepository levelRepository;
 
+    /// Repository for persisting attempt data.
+    private final AttemptRepository attemptRepository;
+
     ///
     /// Constructs an ObjectLayerService with the required dependencies.
     ///
     /// @param levelService the service for managing levels
     /// @param levelRepository the repository for persisting level data
+    /// @param attemptRepository the repository for persisting attempt data
     ///
     @Autowired
-    public ObjectLayerService(LevelService levelService, LevelRepository levelRepository) {
+    public ObjectLayerService(LevelService levelService, LevelRepository levelRepository, AttemptRepository attemptRepository) {
         this.levelService = levelService;
         this.levelRepository = levelRepository;
+        this.attemptRepository = attemptRepository;
     }
 
     /* VALIDATE COORDINATES */
@@ -209,6 +215,9 @@ public class ObjectLayerService {
         final ObjectLayer updatedObjectLayer = addObject(level.getObjectLayer(), x, y, placedObject);
         level.setObjectLayer(updatedObjectLayer);
 
+        // Delete all creator attempts when level is modified - they are no longer valid
+        attemptRepository.deleteByUserIdAndLevelId(userId, levelId);
+
         level.setNeedsRecompletionBeforePublish(true);
 
         levelRepository.save(level);
@@ -263,6 +272,9 @@ public class ObjectLayerService {
         final Level level = checkAndGetLevel(levelId, userId);
         final ObjectLayer updatedObjectLayer = removeObject(level.getObjectLayer(), x, y);
         level.setObjectLayer(updatedObjectLayer);
+
+        // Delete all creator attempts when level is modified - they are no longer valid
+        attemptRepository.deleteByUserIdAndLevelId(userId, levelId);
 
         level.setNeedsRecompletionBeforePublish(true);
 
@@ -358,6 +370,9 @@ public class ObjectLayerService {
         final Level level = checkAndGetLevel(levelId, userId);
         final ObjectLayer updatedLayer = updateObjectProperty(level.getObjectLayer(), x, y, content);
         level.setObjectLayer(updatedLayer);
+
+        // Delete all creator attempts when level is modified - they are no longer valid
+        attemptRepository.deleteByUserIdAndLevelId(userId, levelId);
 
         level.setNeedsRecompletionBeforePublish(true);
 

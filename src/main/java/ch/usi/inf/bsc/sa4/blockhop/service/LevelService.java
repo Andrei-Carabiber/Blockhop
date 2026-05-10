@@ -239,15 +239,22 @@ public class LevelService {
         level.setTitle(levelPropertiesDto.newTitle());
         level.setDescription(levelPropertiesDto.newDescription());
         final ClearCondition newCondition = LevelValidationUtils.createClearCondition(levelPropertiesDto.newCondition().type(), levelPropertiesDto.newCondition().targetValue());
+        
+        // Delete all creator attempts when level
+        // is modified - they are no longer valid
+        attemptRepository.deleteByUserIdAndLevelId(userId, id);
+        
+        // Set checkpoints first (if provided) to
+        // avoid validation conflicts
         if (levelPropertiesDto.checkpoints() != null) {
             levelValidator.checkpointsAreValid(levelPropertiesDto.checkpoints(), newCondition,
                     new MapDimensions(level.getWorldLayer().getWidth(), level.getWorldLayer().getHeight()));
+            level.setCheckpoints(levelPropertiesDto.checkpoints());
         }
+        
+        // Set clear condition only after checkpoints are set
         if (!newCondition.equals(level.getClearCondition())) {
             level.setClearCondition(newCondition);
-        }
-        if (levelPropertiesDto.checkpoints() != null) {
-            level.setCheckpoints(levelPropertiesDto.checkpoints());
         }
         setThemeIfNotNull(level, levelPropertiesDto.theme());
         levelRepository.save(level);

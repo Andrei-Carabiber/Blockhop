@@ -14,7 +14,7 @@ import java.util.Collection;
 /// and whether it has been published already or has a thumbnail
 @SuppressWarnings("PMD.AtLeastOneConstructor")
 @Component
-public class LevelValidator {
+public final class LevelValidator {
 
     /// Maximum number of checkpoints.
     private static final int MAX_CHECKPOINTS = 3;

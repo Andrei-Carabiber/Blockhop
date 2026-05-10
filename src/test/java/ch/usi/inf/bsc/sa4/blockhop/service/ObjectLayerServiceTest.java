@@ -30,7 +30,7 @@ import org.mockito.Mockito;
 ///
 /// Tests for the ObjectLayerService class.
 ///
-@SpringBootTest(classes = ObjectLayerService.class)
+@SpringBootTest
 @DisplayName("In the ObjectLayerService class")
 class ObjectLayerServiceTest {
 
