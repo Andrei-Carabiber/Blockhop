@@ -1,7 +1,6 @@
 package ch.usi.inf.bsc.sa4.blockhop.repository;
 
 import ch.usi.inf.bsc.sa4.blockhop.model.Level;
-import org.bson.BsonArray;
 import org.springframework.data.mongodb.repository.Aggregation;
 import org.springframework.data.mongodb.repository.MongoRepository;
 

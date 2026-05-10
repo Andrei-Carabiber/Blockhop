@@ -47,6 +47,8 @@ public record LevelSearchCriteriaDTO(
         if (maxResult <= 0) {
             throw new IllegalArgumentException("maxResult must be positive");
         }
-        if (maxResult > MAX_RESULTS) maxResult = MAX_RESULTS;
+        if (maxResult > MAX_RESULTS){
+            maxResult = MAX_RESULTS;
+        }
     }
 }

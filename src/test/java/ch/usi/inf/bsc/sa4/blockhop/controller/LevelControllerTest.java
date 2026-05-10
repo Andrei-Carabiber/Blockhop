@@ -41,6 +41,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 /// Verifies HTTP endpoints for creating, retrieving,
 /// updating, publishing, and duplicating levels.
 ///
+@SuppressWarnings("java:S112")
 @WebMvcTest(LevelController.class)
 @DisplayName("The level controller")
 @Import({SecurityConfiguration.class, MockMvcDefaultsTestConfiguration.class, LevelMapper.class})
@@ -586,13 +587,11 @@ class LevelControllerTest {
     /// Tests for searching levels.
     @Nested
     @DisplayName("When searching levels")
-    class WhenSearchingLevels {
-
-
+            /* default */ class WhenSearchingLevels {
 
         @Test
         @DisplayName("GET /levels/search should return 200 OK with default parameters")
-        void testGetSearchedLevels200WithDefaults() throws Exception {
+            /* default */ void testGetSearchedLevels200WithDefaults() throws Exception {
             when(levelService.searchLevels(any()))
                     .thenReturn(List.of(createTestLevel(LEVEL1), createTestLevel(LEVEL2)));
 
@@ -608,7 +607,7 @@ class LevelControllerTest {
 
         @Test
         @DisplayName("GET /levels/search should return 200 OK with all parameters specified")
-        void testGetSearchedLevels200WithAllParams() throws Exception {
+            /* default */ void testGetSearchedLevels200WithAllParams() throws Exception {
             when(levelService.searchLevels(any()))
                     .thenReturn(List.of(createTestLevel(LEVEL1)));
 
@@ -629,7 +628,7 @@ class LevelControllerTest {
 
         @Test
         @DisplayName("GET /levels/search should return 200 OK with empty list when no levels match")
-        void testGetSearchedLevels200Empty() throws Exception {
+            /* default */ void testGetSearchedLevels200Empty() throws Exception {
             when(levelService.searchLevels(any()))
                     .thenReturn(List.of());
 
@@ -644,7 +643,7 @@ class LevelControllerTest {
 
         @Test
         @DisplayName("GET /levels/search should return 400 BAD REQUEST when criteria are invalid")
-        void testGetSearchedLevels400() throws Exception {
+            /* default */ void testGetSearchedLevels400() throws Exception {
             when(levelService.searchLevels(any()))
                     .thenThrow(new IllegalArgumentException("Invalid criteria"));
 
@@ -659,7 +658,7 @@ class LevelControllerTest {
 
         @Test
         @DisplayName("GET /levels/search should pass correct criteria to service")
-        void testGetSearchedLevelsCriteriaPassedCorrectly() throws Exception {
+            /* default */ void testGetSearchedLevelsCriteriaPassedCorrectly() throws Exception {
             when(levelService.searchLevels(any()))
                     .thenReturn(List.of());
 
@@ -690,11 +689,11 @@ class LevelControllerTest {
     /// Tests for getting a random level.
     @Nested
     @DisplayName("When getting a random searched level")
-    class WhenGettingRandomSearchedLevel {
+            /* default */ class WhenGettingRandomSearchedLevel {
 
         @Test
         @DisplayName("GET /levels/search/random should return 200 OK when a level is found")
-        void testGetRandomSearchedLevel200() throws Exception {
+            /* default */ void testGetRandomSearchedLevel200() throws Exception {
             final Level testLevel = createTestLevel(LEVEL1);
 
             when(levelService.pickRandomMatch(any(), anyLong()))
@@ -710,7 +709,7 @@ class LevelControllerTest {
 
         @Test
         @DisplayName("GET /levels/search/random should return 404 NOT FOUND when no level matches")
-        void testGetRandomSearchedLevel404() throws Exception {
+            /* default */ void testGetRandomSearchedLevel404() throws Exception {
             when(levelService.pickRandomMatch(any(), anyLong()))
                     .thenReturn(java.util.Optional.empty());
 
@@ -723,7 +722,7 @@ class LevelControllerTest {
 
         @Test
         @DisplayName("GET /levels/search/random should return 200 OK with all parameters specified")
-        void testGetRandomSearchedLevel200WithAllParams() throws Exception {
+            /* default */ void testGetRandomSearchedLevel200WithAllParams() throws Exception {
             final Level testLevel = createTestLevel(LEVEL1);
 
             when(levelService.pickRandomMatch(any(), anyLong()))
@@ -745,7 +744,7 @@ class LevelControllerTest {
 
         @Test
         @DisplayName("GET /levels/search/random should return 400 BAD REQUEST when criteria are invalid")
-        void testGetRandomSearchedLevel400() throws Exception {
+            /* default */ void testGetRandomSearchedLevel400() throws Exception {
             when(levelService.pickRandomMatch(any(), anyLong()))
                     .thenThrow(new IllegalArgumentException("Invalid criteria"));
 
@@ -760,7 +759,7 @@ class LevelControllerTest {
 
         @Test
         @DisplayName("GET /levels/search/random should pass correct criteria to service")
-        void testGetRandomSearchedLevelCriteriaPassedCorrectly() throws Exception {
+            /* default */ void testGetRandomSearchedLevelCriteriaPassedCorrectly() throws Exception {
             when(levelService.pickRandomMatch(any(), anyLong()))
                     .thenReturn(java.util.Optional.empty());
 
