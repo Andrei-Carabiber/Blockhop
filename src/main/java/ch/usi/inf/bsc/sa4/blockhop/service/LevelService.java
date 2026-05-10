@@ -4,20 +4,10 @@ import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelSearchCriteriaDTO;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.UpdateLevelPropertiesDto;
 
 import ch.usi.inf.bsc.sa4.blockhop.model.*;
-import ch.usi.inf.bsc.sa4.blockhop.model.Level;
-import ch.usi.inf.bsc.sa4.blockhop.model.LevelSortType;
-import ch.usi.inf.bsc.sa4.blockhop.model.MapDimensions;
-import ch.usi.inf.bsc.sa4.blockhop.model.CheckpointPosition;
-import ch.usi.inf.bsc.sa4.blockhop.model.ClearCondition;
-import ch.usi.inf.bsc.sa4.blockhop.model.ObjectLayer;
-import ch.usi.inf.bsc.sa4.blockhop.model.WorldLayer;
-import ch.usi.inf.bsc.sa4.blockhop.model.LevelOrderType;
-import ch.usi.inf.bsc.sa4.blockhop.model.Attempt;
 
 import ch.usi.inf.bsc.sa4.blockhop.repository.AttemptRepository;
 import ch.usi.inf.bsc.sa4.blockhop.repository.LevelRepository;
-import ch.usi.inf.bsc.sa4.blockhop.utils.LevelValidator;
-import ch.usi.inf.bsc.sa4.blockhop.utils.LevelValidationUtils;
+import ch.usi.inf.bsc.sa4.blockhop.utils.*;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -28,6 +18,7 @@ import java.time.LocalDateTime;
 import java.util.*;
 import java.util.logging.Logger;
 
+@SuppressWarnings("java:S1200")
 /// Service for managing and manipulating levels
 /// provides functionalities to add, retrieve, delete and update levels
 /// @author Shasvitha
