@@ -5,6 +5,11 @@ spring:
 
   mongodb:
     uri: ${MONGODB_URI:mongodb://localhost:27017/Blockhop}
+    # Connection settings for CI environment
+    client:
+      socket-timeout: 30000
+      connect-timeout: 30000
+      server-selection-timeout: 30000
     
   security:
     oauth2:
