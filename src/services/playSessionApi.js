@@ -3,7 +3,7 @@ import {request} from "@/services/apiClient.js";
 /**
  * Tells the backend a user started a level and returns AttemptDto
  */
-export async function startAttempt(levelId, startedFromCheckpoint = false) {
+export async function startAttempt(levelId, startedFromCheckpoint = null) {
     return await request(`/levels/${levelId}/attempts`, {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
@@ -14,7 +14,7 @@ export async function startAttempt(levelId, startedFromCheckpoint = false) {
 /**
  * Tells the backend the level is finished
  */
-export async function completeAttempt(levelId, attemptId, isSuccessful, coinsCollected, snailsKilled, slimesKilled, boxesBroken, startedFromCheckpoint = false) {
+export async function completeAttempt(levelId, attemptId, isSuccessful, coinsCollected, snailsKilled, slimesKilled, boxesBroken) {
     return await request(`/attempts/${attemptId}/complete`, {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
@@ -26,7 +26,6 @@ export async function completeAttempt(levelId, attemptId, isSuccessful, coinsCol
             snailsKilled: snailsKilled,
             slimesKilled: slimesKilled,
             boxesBroken: boxesBroken,
-            startedFromCheckpoint: startedFromCheckpoint,
         })
     });
 }

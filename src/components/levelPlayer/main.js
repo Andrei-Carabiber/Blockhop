@@ -99,6 +99,9 @@ const state = {
     jumpHoldFrames: 0,
     jumpKeyWasDown: false,
     deathEventFired: false,
+    // Spawn coordinates for checkpoint respawning
+    spawnX: 0,
+    spawnY: 0,
 };
 
 var mapDataObj = null;
@@ -250,6 +253,8 @@ function create() {
     const respawn = checkpointState.getActivePosition({x: spawn.x, y: spawn.y});
     spawn.x = respawn.x;
     spawn.y = respawn.y;
+    state.spawnX = respawn.x;
+    state.spawnY = respawn.y;
 
     completeLevel = () => {
         if (state.isLevelComplete) return;
@@ -258,6 +263,9 @@ function create() {
         // Notify Vue immediately so the attempt is recorded even if the user
         // navigates away before the door animation finishes.
         EventBus.emit("LevelCompleted");
+
+        // Reset checkpoint state so next playthrough starts fresh
+        checkpointState.reset();
 
         // Freeze enemies and shells.
         for (const e of enemies) e.setVelocity(0, 0);
@@ -456,7 +464,7 @@ function create() {
     this.cameras.main.startFollow(player);
 
     EventBus.emit("LevelStarted", {
-        startedFromCheckpoint: checkpointState.activeIndex !== null,
+        startedFromCheckpoint: checkpointState.activeIndex,
     });
 }
 
@@ -611,7 +619,7 @@ function update(time, delta) {
             EventBus.emit("Death")
         }
 
-        resetGame(this, player, state, true); // fell off – skip death animation
+        resetGame(this, player, state, true, checkpointState); // fell off – skip death animation
     }
 }
 

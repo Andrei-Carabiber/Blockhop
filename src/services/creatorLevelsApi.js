@@ -84,7 +84,7 @@ export default {
       body.theme = theme;
     }
     if (checkpoints !== undefined) {
-      body.newCheckpoints = checkpoints;
+      body.checkpoints = checkpoints;
     }
     const response = await fetch(`${BACKEND_URL}/levels/${levelId}`, {
       method: "PATCH",

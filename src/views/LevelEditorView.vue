@@ -41,6 +41,9 @@ export default {
       objects: [],
       checkpoints: [],
       clearConditionType: "NONE",
+      currentTitle: "",
+      currentDescription: "",
+      currentTheme: "",
 
       // Current selected tile.
       selectedWorldGid: 0,
@@ -354,6 +357,9 @@ export default {
         const level = await CreatorLevelsApi.getLevelById(this.levelId);
         this.checkpoints = Array.isArray(level.checkpoints) ? level.checkpoints : [];
         this.clearConditionType = level.clearCondition?.type ?? "NONE";
+        this.currentTitle = level.title;
+        this.currentDescription = level.description;
+        this.currentTheme = level.theme;
       } catch (error) {
         console.log("Error fetching level metadata:", error);
         this.errors.push("Error fetching level metadata: " + error.message);
@@ -363,10 +369,10 @@ export default {
     async persistCheckpoints(nextCheckpoints) {
       await CreatorLevelsApi.updateLevelProperties(
         this.levelId,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
+        this.currentTitle,
+        this.currentDescription,
+        { type: this.clearConditionType, targetValue: 0 },
+        this.currentTheme,
         nextCheckpoints,
       );
       this.checkpoints = nextCheckpoints;
@@ -374,10 +380,21 @@ export default {
 
     async handleCheckpointAdd({ x, y }, op) {
       try {
+        console.log("handleCheckpointAdd called:", { x, y, clearConditionType: this.clearConditionType, checkpoints: this.checkpoints });
         this.errors = [];
-        if (this.clearConditionType !== "NONE") return;
-        if (this.checkpoints.length >= 3) return;
-        if (this.checkpoints.some(c => c.x === x && c.y === y)) return;
+        if (this.clearConditionType !== "NONE") {
+          console.log("CHECKPOINT blocked: clearConditionType is not NONE:", this.clearConditionType);
+          return;
+        }
+        if (this.checkpoints.length >= 3) {
+          console.log("CHECKPOINT blocked: too many checkpoints:", this.checkpoints.length);
+          return;
+        }
+        if (this.checkpoints.some(c => c.x === x && c.y === y)) {
+          console.log("CHECKPOINT blocked: checkpoint already exists at position");
+          return;
+        }
+        console.log("CHECKPOINT proceeding to persist");
         await this.persistCheckpoints([...this.checkpoints, { x, y }]);
         this.pushOp(op);
       } catch (error) {

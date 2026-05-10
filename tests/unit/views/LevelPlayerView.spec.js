@@ -47,33 +47,84 @@ async function mountView() {
 }
 
 describe('LevelPlayerView - startedFromCheckpoint flow', () => {
-    it('forwards startedFromCheckpoint=true from the LevelStarted payload to startAttempt', async () => {
+    it('forwards checkpoint index from LevelStarted payload to startAttempt', async () => {
         const w = await mountView()
-        await w.vm.onStart({ startedFromCheckpoint: true })
-        expect(startAttempt).toHaveBeenCalledWith('L1', true)
-        expect(w.vm.startedFromCheckpoint).toBe(true)
+        await w.vm.onStart({ startedFromCheckpoint: 0 })
+        expect(startAttempt).toHaveBeenCalledWith('L1', 0)
+        expect(w.vm.startedFromCheckpoint).toBe(0)
     })
 
-    it('defaults startedFromCheckpoint to false when the payload is missing or undefined', async () => {
+    it('defaults startedFromCheckpoint to null when payload is missing or undefined', async () => {
         const w = await mountView()
         await w.vm.onStart()
-        expect(startAttempt).toHaveBeenCalledWith('L1', false)
-        expect(w.vm.startedFromCheckpoint).toBe(false)
+        expect(startAttempt).toHaveBeenCalledWith('L1', null)
+        expect(w.vm.startedFromCheckpoint).toBe(null)
     })
 
-    it('passes the same flag to completeAttempt on level completion', async () => {
+    it('creates attempt when checkpoint is reached', async () => {
         const w = await mountView()
-        await w.vm.onStart({ startedFromCheckpoint: true })
+        await w.vm.onStart({ startedFromCheckpoint: null })
+        vi.clearAllMocks()
+        startAttempt.mockResolvedValueOnce({ id: 'A2' })
+
+        await w.vm.onCheckpointReached(0)
+        expect(startAttempt).toHaveBeenCalledWith('L1', 0)
+        expect(w.vm.attemptId).toBe('A2')
+        expect(w.vm.attempts.get(0)).toBe('A2')
+    })
+
+    it('completes ALL attempts when level is completed', async () => {
+        const w = await mountView()
+        // Start from spawn
+        await w.vm.onStart({ startedFromCheckpoint: null })
+        // Touch checkpoints (creates attempts)
+        startAttempt.mockResolvedValueOnce({ id: 'A2' })
+        await w.vm.onCheckpointReached(0)
+        startAttempt.mockResolvedValueOnce({ id: 'A3' })
+        await w.vm.onCheckpointReached(1)
+
+        vi.clearAllMocks()
         await w.vm.onLevelCompleted()
-        const lastArg = completeAttempt.mock.calls[0].at(-1)
-        expect(lastArg).toBe(true)
+
+        // Should complete all 3 attempts
+        expect(completeAttempt).toHaveBeenCalledTimes(3)
+        expect(completeAttempt).toHaveBeenCalledWith('L1', 'A1', true, 0, 0, 0, 0)
+        expect(completeAttempt).toHaveBeenCalledWith('L1', 'A2', true, 0, 0, 0, 0)
+        expect(completeAttempt).toHaveBeenCalledWith('L1', 'A3', true, 0, 0, 0, 0)
     })
 
-    it('passes the same flag to completeAttempt on death', async () => {
+    it('completes current attempt and clears all on death', async () => {
         const w = await mountView()
-        await w.vm.onStart({ startedFromCheckpoint: true })
+        // Create attempts for spawn and checkpoints
+        await w.vm.onStart({ startedFromCheckpoint: null })
+        startAttempt.mockResolvedValueOnce({ id: 'A2' })
+        await w.vm.onCheckpointReached(0)
+        startAttempt.mockResolvedValueOnce({ id: 'A3' })
+        await w.vm.onCheckpointReached(1)
+
+        vi.clearAllMocks()
         await w.vm.onDeath()
-        const lastArg = completeAttempt.mock.calls[0].at(-1)
-        expect(lastArg).toBe(true)
+
+        // Only current attempt should be marked as failed
+        expect(completeAttempt).toHaveBeenCalledTimes(1)
+        expect(completeAttempt).toHaveBeenCalledWith('L1', 'A3', false, 0, 0, 0, 0)
+        // Attempts map should be cleared
+        expect(w.vm.attempts.size).toBe(0)
+        expect(w.vm.attemptId).toBe(null)
+    })
+
+    it('creates new attempt on respawn after death', async () => {
+        const w = await mountView()
+        await w.vm.onStart({ startedFromCheckpoint: null })
+        // Die to clear attempts
+        await w.vm.onDeath()
+        vi.clearAllMocks()
+        startAttempt.mockResolvedValueOnce({ id: 'A2' })
+
+        // Respawn should create new attempt (since attempts were cleared)
+        await w.vm.onPlayerRespawned(0)
+        expect(startAttempt).toHaveBeenCalledWith('L1', 0)
+        expect(w.vm.attemptId).toBe('A2')
+        expect(w.vm.attempts.get(0)).toBe('A2')
     })
 })

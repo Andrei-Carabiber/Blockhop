@@ -228,8 +228,6 @@ export default {
             this.$emit("remove-tile", { x: tx, y: ty }, op);
           }          
         } else {
-          if (this.objects.find(o => o.x === tx && o.y === ty)) return;
-
           if (prevGid !== this.selectedWorldGid) {
             const op = { kind: "world.set", x: tx, y: ty, prevGid: prevGid, nextGid: this.selectedWorldGid };
             this.$emit("update:tiles", { x: tx, y: ty, gid: this.selectedWorldGid }, op);

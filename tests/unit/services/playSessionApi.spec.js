@@ -13,31 +13,31 @@ beforeEach(() => {
 })
 
 describe('startAttempt', () => {
-    it('sends startedFromCheckpoint=false by default', async () => {
+    it('sends startedFromCheckpoint=null by default', async () => {
         await startAttempt('L1')
         expect(request).toHaveBeenCalledWith(
             '/levels/L1/attempts',
             expect.objectContaining({
                 method: 'POST',
-                body: JSON.stringify({ startedFromCheckpoint: false }),
+                body: JSON.stringify({ startedFromCheckpoint: null }),
             })
         )
     })
 
-    it('forwards startedFromCheckpoint=true when provided', async () => {
-        await startAttempt('L1', true)
+    it('forwards checkpoint index when provided', async () => {
+        await startAttempt('L1', 0)
         expect(request).toHaveBeenCalledWith(
             '/levels/L1/attempts',
             expect.objectContaining({
-                body: JSON.stringify({ startedFromCheckpoint: true }),
+                body: JSON.stringify({ startedFromCheckpoint: 0 }),
             })
         )
     })
 })
 
 describe('completeAttempt', () => {
-    it('includes startedFromCheckpoint in the payload', async () => {
-        await completeAttempt('L1', 'A1', true, 5, 1, 0, 2, true)
+    it('sends completion data without startedFromCheckpoint', async () => {
+        await completeAttempt('L1', 'A1', true, 5, 1, 0, 2)
         const call = request.mock.calls[0]
         expect(call[0]).toBe('/attempts/A1/complete')
         const body = JSON.parse(call[1].body)
@@ -48,13 +48,7 @@ describe('completeAttempt', () => {
             snailsKilled: 1,
             slimesKilled: 0,
             boxesBroken: 2,
-            startedFromCheckpoint: true,
         })
-    })
-
-    it('defaults startedFromCheckpoint to false when omitted', async () => {
-        await completeAttempt('L1', 'A1', false, 0, 0, 0, 0)
-        const body = JSON.parse(request.mock.calls[0][1].body)
-        expect(body.startedFromCheckpoint).toBe(false)
+        expect(body.startedFromCheckpoint).toBeUndefined()
     })
 })

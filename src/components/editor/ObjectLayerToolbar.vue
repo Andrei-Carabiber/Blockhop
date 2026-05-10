@@ -38,7 +38,7 @@ export default {
         columns: 10 // from tileset in map1.json
       },
       objectGidMap: {
-        "SPAWN": 69,
+        "SPAWN": 70,
         "COIN_BRONZE": 129,
         "COIN_SILVER": 119,
         "COIN_GOLD": 109,

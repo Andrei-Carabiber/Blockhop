@@ -16,6 +16,7 @@ import {
   PLAYER_SMALL_SCALE, RESTART_DELAY_DEATH_MS, RESTART_DELAY_FALL_MS,
   SHAKE_DAMAGE_DURATION_MS, SHAKE_DAMAGE_INTENSITY, SHAKE_DEATH_DURATION_MS, SHAKE_DEATH_INTENSITY
 } from "./constants.js";
+import {EventBus} from "../EventBus";
 
 /**
  * React to the player touching a damage body.
@@ -28,8 +29,9 @@ import {
  * @param {{x: number}} damageSource  only the `x` coordinate is needed to
  *                                    determine knockback direction
  * @param {object} state  shared game-state flags
+ * @param {object} [checkpointState]  checkpoint state for respawn position
  */
-export function hitDamage(scene, player, damageSource, state) {
+export function hitDamage(scene, player, damageSource, state, checkpointState) {
   if (state.isInvincible) return;
 
   if (!state.isSmall) {
@@ -57,7 +59,7 @@ export function hitDamage(scene, player, damageSource, state) {
     });
   } else {
     // Second hit: die.
-    resetGame(scene, player, state);
+    resetGame(scene, player, state, false, checkpointState);
   }
 }
 
@@ -69,17 +71,27 @@ export function hitDamage(scene, player, damageSource, state) {
  * @param {object}  state
  * @param {boolean} [fromFall=false]  true → instant restart (no animation);
  *                                    false → play the Mario-style death arc first
+ * @param {object} [checkpointState]  checkpoint state for respawn position
  */
-export function resetGame(scene, player, state, fromFall = false) {
+export function resetGame(scene, player, state, fromFall = false, checkpointState) {
   if (state.isDying) return; // already in progress
   state.isDying = true;
   state.isInvincible = true;
   state.isSmall = false;
 
+  // Get respawn position from checkpoint system or spawn point
+  const spawnPoint = { x: state.spawnX, y: state.spawnY };
+  const respawnPos = checkpointState ? checkpointState.getActivePosition(spawnPoint) : spawnPoint;
+
+  // Store the checkpoint index (for switching to correct attempt)
+  const respawnCheckpointIndex = checkpointState ? checkpointState.activeIndex : null;
+
   if (fromFall) {
-    // Fell off screen – no animation, restart promptly.
+    // Fell off screen – no animation, respawn promptly.
     scene.time.delayedCall(RESTART_DELAY_FALL_MS, () => {
-      scene.scene.restart();
+      respawnPlayer(scene, player, state, respawnPos);
+      // Notify Vue that player respawned at checkpoint (for switching to existing attempt)
+      EventBus.emit("PlayerRespawned", respawnCheckpointIndex);
     });
     return;
   }
@@ -87,12 +99,48 @@ export function resetGame(scene, player, state, fromFall = false) {
   // Mario-style death: short camera shake, launch up, fall back down.
   scene.cameras.main.shake(SHAKE_DEATH_DURATION_MS, SHAKE_DEATH_INTENSITY);
 
-  // Stop horizontal motion and launch the sprite straight up.
+  // Stop horizontal motion and launch sprite straight up.
   state.knockbackFrames = 0;
   player.setVelocity(0, DEATH_LAUNCH_VY);
 
-  // Wait long enough for the arc to complete, then restart.
+  // Wait long enough for the arc to complete, then respawn.
   scene.time.delayedCall(RESTART_DELAY_DEATH_MS, () => {
-    scene.scene.restart();
+    respawnPlayer(scene, player, state, respawnPos);
+    // Notify Vue that player respawned at checkpoint (for switching to existing attempt)
+    EventBus.emit("PlayerRespawned", respawnCheckpointIndex);
+  });
+}
+
+/**
+ * Respawn player at the specified position without restarting the scene.
+ *
+ * @param {Phaser.Scene} scene
+ * @param {Phaser.Physics.Matter.Sprite} player
+ * @param {object} state
+ * @param {{x: number, y: number}} respawnPos
+ */
+function respawnPlayer(scene, player, state, respawnPos) {
+  // Reset player state
+  state.isDying = false;
+  state.isInvincible = false;
+  state.isSmall = false;
+  state.knockbackFrames = 0;
+  
+  // Reset player position and physics
+  player.setPosition(respawnPos.x, respawnPos.y);
+  player.setVelocity(0, 0);
+  player.setScale(1); // Reset to normal size
+  player.alpha = 1; // Reset visibility
+  
+  // Flash player to indicate respawn
+  scene.tweens.add({
+    targets: player,
+    alpha: { from: 0.3, to: 1 },
+    duration: 100,
+    repeat: 5,
+    onComplete: () => {
+      player.alpha = 1;
+      state.isInvincible = false;
+    },
   });
 }
