@@ -14,7 +14,8 @@ import {
   DAMAGE_KNOCKBACK_X,
   DAMAGE_KNOCKBACK_Y, DEATH_LAUNCH_VY,
   PLAYER_SMALL_SCALE, RESTART_DELAY_DEATH_MS, RESTART_DELAY_FALL_MS,
-  SHAKE_DAMAGE_DURATION_MS, SHAKE_DAMAGE_INTENSITY, SHAKE_DEATH_DURATION_MS, SHAKE_DEATH_INTENSITY
+  SHAKE_DAMAGE_DURATION_MS, SHAKE_DAMAGE_INTENSITY, SHAKE_DEATH_DURATION_MS, SHAKE_DEATH_INTENSITY,
+  TILE_SIZE,
 } from "./constants.js";
 import {EventBus} from "../EventBus";
 
@@ -129,7 +130,7 @@ function respawnPlayer(scene, player, state, respawnPos) {
   // Reset player position and physics
   player.setPosition(respawnPos.x, respawnPos.y);
   player.setVelocity(0, 0);
-  player.setScale(1); // Reset to normal size
+  player.setDisplaySize(TILE_SIZE, TILE_SIZE); // Reset to normal size
   player.alpha = 1; // Reset visibility
   
   // Flash player to indicate respawn
