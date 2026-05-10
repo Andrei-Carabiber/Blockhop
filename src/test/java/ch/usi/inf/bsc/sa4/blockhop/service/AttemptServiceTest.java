@@ -133,6 +133,64 @@ class AttemptServiceTest {
             Assertions.assertThrows(IllegalArgumentException.class,
                     () -> attemptService.startAttempt(USER_ID, unpublishedLevel));
         }
+
+        @Test
+        @DisplayName("creates an attempt with a valid checkpoint index")
+        void testStartAttemptWithValidCheckpoint() {
+            Mockito.when(publishedLevel.getCheckpoints()).thenReturn(List.of(
+                    new ch.usi.inf.bsc.sa4.blockhop.model.CheckpointPosition(1, 1),
+                    new ch.usi.inf.bsc.sa4.blockhop.model.CheckpointPosition(2, 2)));
+            final Attempt saved = new Attempt(USER_ID, LEVEL_ID, START, 1);
+            Mockito.when(attemptRepository.save(ArgumentMatchers.any(Attempt.class))).thenReturn(saved);
+
+            final Attempt result = attemptService.startAttempt(USER_ID, publishedLevel, 1);
+
+            Assertions.assertAll(
+                    () -> Assertions.assertEquals(USER_ID, result.getUserId()),
+                    () -> Assertions.assertEquals(Integer.valueOf(1), result.getStartedFromCheckpoint()),
+                    () -> Assertions.assertFalse(result.isCompleted())
+            );
+        }
+
+        @Test
+        @DisplayName("creates an attempt from spawn when checkpoint is null")
+        void testStartAttemptWithNullCheckpoint() {
+            final Attempt saved = new Attempt(USER_ID, LEVEL_ID, START, null);
+            Mockito.when(attemptRepository.save(ArgumentMatchers.any(Attempt.class))).thenReturn(saved);
+
+            final Attempt result = attemptService.startAttempt(USER_ID, publishedLevel, null);
+
+            Assertions.assertNull(result.getStartedFromCheckpoint());
+        }
+
+        @Test
+        @DisplayName("throws when checkpoint index is negative")
+        void testStartAttemptWithNegativeCheckpoint() {
+            Mockito.when(publishedLevel.getCheckpoints()).thenReturn(List.of(
+                    new ch.usi.inf.bsc.sa4.blockhop.model.CheckpointPosition(1, 1)));
+
+            Assertions.assertThrows(IllegalArgumentException.class,
+                    () -> attemptService.startAttempt(USER_ID, publishedLevel, -1));
+        }
+
+        @Test
+        @DisplayName("throws when checkpoint index is out of range")
+        void testStartAttemptWithOutOfRangeCheckpoint() {
+            Mockito.when(publishedLevel.getCheckpoints()).thenReturn(List.of(
+                    new ch.usi.inf.bsc.sa4.blockhop.model.CheckpointPosition(1, 1)));
+
+            Assertions.assertThrows(IllegalArgumentException.class,
+                    () -> attemptService.startAttempt(USER_ID, publishedLevel, 5));
+        }
+
+        @Test
+        @DisplayName("throws when checkpoint index is provided but level has no checkpoints")
+        void testStartAttemptCheckpointWithEmptyList() {
+            Mockito.when(publishedLevel.getCheckpoints()).thenReturn(List.of());
+
+            Assertions.assertThrows(IllegalArgumentException.class,
+                    () -> attemptService.startAttempt(USER_ID, publishedLevel, 0));
+        }
     }
 
     ///

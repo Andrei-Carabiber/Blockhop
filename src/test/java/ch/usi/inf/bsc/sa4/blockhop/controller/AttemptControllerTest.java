@@ -169,6 +169,40 @@ class AttemptControllerTest {
     }
 
     @Test
+    @DisplayName("POST /levels/{id}/attempts - With Checkpoint Body - Success (201 Created)")
+    void testStartAttemptWithCheckpointBody() throws Exception {
+        final Attempt cpAttempt = new Attempt(USER_ID, LEVEL_ID, START_TIME, 1);
+        when(levelService.getLevelById(LEVEL_ID)).thenReturn(mockLevel);
+        when(attemptService.startAttempt(eq(USER_ID), eq(mockLevel), eq(1))).thenReturn(cpAttempt);
+
+        mockMvc.perform(post("/levels/{id}/attempts", LEVEL_ID)
+                        .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER_ID)))
+                        .contentType(APPLICATION_JSON)
+                        .content("{\"startedFromCheckpoint\":1}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.userId").value(USER_ID))
+                .andExpect(jsonPath("$.levelId").value(LEVEL_ID))
+                .andExpect(jsonPath(COMPLETED_PATH).value(Boolean.FALSE));
+
+        verify(attemptService).startAttempt(USER_ID, mockLevel, 1);
+    }
+
+    @Test
+    @DisplayName("POST /levels/{id}/attempts - With Null Checkpoint Body - Success (201 Created)")
+    void testStartAttemptWithNullCheckpointBody() throws Exception {
+        when(levelService.getLevelById(LEVEL_ID)).thenReturn(mockLevel);
+        when(attemptService.startAttempt(eq(USER_ID), eq(mockLevel), isNull())).thenReturn(inProgressAttempt);
+
+        mockMvc.perform(post("/levels/{id}/attempts", LEVEL_ID)
+                        .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER_ID)))
+                        .contentType(APPLICATION_JSON)
+                        .content("{\"startedFromCheckpoint\":null}"))
+                .andExpect(status().isCreated());
+
+        verify(attemptService).startAttempt(USER_ID, mockLevel, null);
+    }
+
+    @Test
     @DisplayName("Complete Attempt - POST /attempts/{id}/complete - Success (200 OK)")
     @WithMockUser(USER_ID)
     void testCompleteAttemptSuccess() throws Exception {
