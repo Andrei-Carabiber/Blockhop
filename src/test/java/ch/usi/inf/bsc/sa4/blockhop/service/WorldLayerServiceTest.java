@@ -56,7 +56,7 @@ class WorldLayerServiceTest {
     /// Mock for LevelRepository.
     ///
     @MockitoBean
-    private final LevelRepository levelRepository = Mockito.mock(LevelRepository.class);
+    private LevelRepository levelRepository;
 
     ///
     /// Test class for getTileAtById.
