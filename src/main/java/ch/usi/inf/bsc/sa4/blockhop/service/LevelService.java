@@ -392,6 +392,36 @@ public class LevelService {
         return level;
     }
 
+    /// Returns whether the creator has properly completed the level for publishing.
+    /// Checks that the creator has a completed attempt from spawn and from every
+    /// checkpoint, and that no recompletion is needed.
+    /// The thumbnail is NOT checked here since it is uploaded as part of the publish flow.
+    ///
+    /// @param level the level to check
+    /// @return true if the creator has completed all required paths
+    public boolean isCreatorReadyToPublish(final Level level) {
+        final List<Attempt> attempts = attemptRepository.findAllByUserIdAndLevelId(
+                level.getCreatorSwitchId(), level.getId());
+
+        final boolean spawnComplete = attempts.stream()
+                .filter(Attempt::isCompleted)
+                .anyMatch(a -> a.getStartedFromCheckpoint() == null);
+
+        if (!spawnComplete) return false;
+
+        final List<CheckpointPosition> checkpoints = level.getCheckpoints();
+        for (int i = 0; i < checkpoints.size(); i++) {
+            final int idx = i;
+            final boolean cpDone = attempts.stream()
+                    .filter(Attempt::isCompleted)
+                    .anyMatch(a -> a.getStartedFromCheckpoint() != null
+                            && a.getStartedFromCheckpoint().equals(idx));
+            if (!cpDone) return false;
+        }
+
+        return !level.isPublished() && !level.needsRecompletionBeforePublish();
+    }
+
     /// Verifies whether a level satisfies the conditions required for publication.
     ///
     /// @param levelId the ID of the level

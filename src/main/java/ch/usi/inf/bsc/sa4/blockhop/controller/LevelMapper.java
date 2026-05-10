@@ -102,7 +102,7 @@ public class LevelMapper {
                 level.getTitle(),
                 resolveCreatorName(level.getCreatorSwitchId()),
                 level.isPublished(),
-                !level.needsRecompletionBeforePublish(),
+                levelService.isCreatorReadyToPublish(level),
                 stats.players(),
                 stats.playersThatCompleted(),
                 stats.ratio(),

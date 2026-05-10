@@ -8,6 +8,7 @@ import ch.usi.inf.bsc.sa4.blockhop.model.Level;
 import ch.usi.inf.bsc.sa4.blockhop.model.ClearCondition;
 import ch.usi.inf.bsc.sa4.blockhop.model.WorldLayer;
 
+import ch.usi.inf.bsc.sa4.blockhop.repository.AttemptRepository;
 import ch.usi.inf.bsc.sa4.blockhop.repository.LevelRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -45,6 +46,10 @@ class ObjectLayerServiceTest {
         /// The level service.
         @MockitoBean
         private LevelService levelService;
+
+        /// The attempt repository.
+        @MockitoBean
+        private AttemptRepository attemptRepository;
 
         /// Sample level ID.
         private static final String LEVEL_ID = "level-1";
