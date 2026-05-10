@@ -19,20 +19,31 @@ import java.util.Optional;
 import org.junit.jupiter.api.Assertions;
 import org.mockito.ArgumentMatchers;
 
-///
 /// Tests for the LevelReactionService class.
-///
 @DisplayName("In the LevelReactionService class")
 class LevelReactionServiceTest {
 
-    /// Sample user ID.
+    /// Sample user ID used as the level creator.
     private static final String USER_ID = "user-123";
 
-    /// Sample other user ID (not the level creator).
+    /// Sample other user ID, not the level creator.
     private static final String OTHER_USER_ID = "user-456";
 
-    /// Sample level ID.
+    /// Sample level ID used in all tests.
     private static final String LEVEL_ID = "level-abc";
+
+    /// Display name shared by all tests asserting a SecurityException
+    /// for unauthorized access to an unpublished level.
+    private static final String SECURITY_EXCEPTION_DISPLAY_NAME =
+            "throws SecurityException when user is not owner and level is not published";
+
+    /// Display name shared by all tests asserting NoSuchElementException
+    /// when the level is missing.
+    private static final String LEVEL_NOT_FOUND_DISPLAY_NAME =
+            "throws NoSuchElementException when level is not found";
+
+    /// Message used when stubbing missing-level exceptions.
+    private static final String LEVEL_NOT_FOUND_MESSAGE = "Level not found";
 
     /// The level reaction repository mock.
     private LevelReactionRepository levelReactionRepository;
@@ -43,34 +54,32 @@ class LevelReactionServiceTest {
     /// The service under test.
     private LevelReactionService levelReactionService;
 
-    /// A published level whose creator is USER_ID.
-    private Level publishedLevel;
-
-    /// An unpublished level whose creator is USER_ID.
-    private Level unpublishedLevel;
-
     @BeforeEach
     void setUp() {
         levelReactionRepository = Mockito.mock(LevelReactionRepository.class);
         levelService = Mockito.mock(LevelService.class);
         levelReactionService = new LevelReactionService(levelReactionRepository, levelService);
 
-        // A published level — any user can react to it.
-        publishedLevel = Mockito.mock(Level.class);
-        Mockito.when(publishedLevel.getCreatorSwitchId()).thenReturn(USER_ID);
-        Mockito.when(publishedLevel.isPublished()).thenReturn(Boolean.TRUE);
-
-        // An unpublished level owned by USER_ID — only USER_ID can react.
-        unpublishedLevel = Mockito.mock(Level.class);
-        Mockito.when(unpublishedLevel.getCreatorSwitchId()).thenReturn(USER_ID);
-        Mockito.when(unpublishedLevel.isPublished()).thenReturn(Boolean.FALSE);
-
-        Mockito.when(levelService.getLevelById(LEVEL_ID)).thenReturn(publishedLevel);
+        Mockito.when(levelService.getLevelById(LEVEL_ID)).thenReturn(publishedLevel());
     }
 
-    ///
+    /// Creates a published level mock owned by USER_ID.
+    private Level publishedLevel() {
+        final Level level = Mockito.mock(Level.class);
+        Mockito.when(level.getCreatorSwitchId()).thenReturn(USER_ID);
+        Mockito.when(level.isPublished()).thenReturn(Boolean.TRUE);
+        return level;
+    }
+
+    /// Creates an unpublished level mock owned by USER_ID.
+    private Level unpublishedLevel() {
+        final Level level = Mockito.mock(Level.class);
+        Mockito.when(level.getCreatorSwitchId()).thenReturn(USER_ID);
+        Mockito.when(level.isPublished()).thenReturn(Boolean.FALSE);
+        return level;
+    }
+
     /// Tests for addReaction() with FAVORITE type.
-    ///
     @Nested
     @DisplayName("addReaction() with FAVORITE")
     class AddFavoriteReactionTests {
@@ -108,28 +117,26 @@ class LevelReactionServiceTest {
         }
 
         @Test
-        @DisplayName("throws SecurityException when user is not owner and level is not published")
+        @DisplayName(SECURITY_EXCEPTION_DISPLAY_NAME)
         void throwsSecurityExceptionWhenUserNotOwnerAndLevelUnpublished() {
-            Mockito.when(levelService.getLevelById(LEVEL_ID)).thenReturn(unpublishedLevel);
+            Mockito.when(levelService.getLevelById(LEVEL_ID)).thenReturn(unpublishedLevel());
 
             Assertions.assertThrows(SecurityException.class,
                     () -> levelReactionService.addReaction(OTHER_USER_ID, LEVEL_ID, ReactionType.FAVORITE));
         }
 
         @Test
-        @DisplayName("throws NoSuchElementException when level is not found")
+        @DisplayName(LEVEL_NOT_FOUND_DISPLAY_NAME)
         void throwsNoSuchElementExceptionWhenLevelNotFound() {
             Mockito.when(levelService.getLevelById(LEVEL_ID))
-                    .thenThrow(new NoSuchElementException("Level not found"));
+                    .thenThrow(new NoSuchElementException(LEVEL_NOT_FOUND_MESSAGE));
 
             Assertions.assertThrows(NoSuchElementException.class,
                     () -> levelReactionService.addReaction(USER_ID, LEVEL_ID, ReactionType.FAVORITE));
         }
     }
 
-    ///
-    /// Tests for addReaction() / addLikeDislikeReaction() with LIKE type.
-    ///
+    /// Tests for addReaction() with LIKE type.
     @Nested
     @DisplayName("addReaction() with LIKE")
     class AddLikeReactionTests {
@@ -191,28 +198,26 @@ class LevelReactionServiceTest {
         }
 
         @Test
-        @DisplayName("throws SecurityException when user is not owner and level is not published")
+        @DisplayName(SECURITY_EXCEPTION_DISPLAY_NAME)
         void throwsSecurityExceptionWhenUserNotOwnerAndLevelUnpublished() {
-            Mockito.when(levelService.getLevelById(LEVEL_ID)).thenReturn(unpublishedLevel);
+            Mockito.when(levelService.getLevelById(LEVEL_ID)).thenReturn(unpublishedLevel());
 
             Assertions.assertThrows(SecurityException.class,
                     () -> levelReactionService.addReaction(OTHER_USER_ID, LEVEL_ID, ReactionType.LIKE));
         }
 
         @Test
-        @DisplayName("throws NoSuchElementException when level is not found")
+        @DisplayName(LEVEL_NOT_FOUND_DISPLAY_NAME)
         void throwsNoSuchElementExceptionWhenLevelNotFound() {
             Mockito.when(levelService.getLevelById(LEVEL_ID))
-                    .thenThrow(new NoSuchElementException("Level not found"));
+                    .thenThrow(new NoSuchElementException(LEVEL_NOT_FOUND_MESSAGE));
 
             Assertions.assertThrows(NoSuchElementException.class,
                     () -> levelReactionService.addReaction(USER_ID, LEVEL_ID, ReactionType.LIKE));
         }
     }
 
-    ///
-    /// Tests for addReaction() / addLikeDislikeReaction() with DISLIKE type.
-    ///
+    /// Tests for addReaction() with DISLIKE type.
     @Nested
     @DisplayName("addReaction() with DISLIKE")
     class AddDislikeReactionTests {
@@ -274,28 +279,26 @@ class LevelReactionServiceTest {
         }
 
         @Test
-        @DisplayName("throws SecurityException when user is not owner and level is not published")
+        @DisplayName(SECURITY_EXCEPTION_DISPLAY_NAME)
         void throwsSecurityExceptionWhenUserNotOwnerAndLevelUnpublished() {
-            Mockito.when(levelService.getLevelById(LEVEL_ID)).thenReturn(unpublishedLevel);
+            Mockito.when(levelService.getLevelById(LEVEL_ID)).thenReturn(unpublishedLevel());
 
             Assertions.assertThrows(SecurityException.class,
                     () -> levelReactionService.addReaction(OTHER_USER_ID, LEVEL_ID, ReactionType.DISLIKE));
         }
 
         @Test
-        @DisplayName("throws NoSuchElementException when level is not found")
+        @DisplayName(LEVEL_NOT_FOUND_DISPLAY_NAME)
         void throwsNoSuchElementExceptionWhenLevelNotFound() {
             Mockito.when(levelService.getLevelById(LEVEL_ID))
-                    .thenThrow(new NoSuchElementException("Level not found"));
+                    .thenThrow(new NoSuchElementException(LEVEL_NOT_FOUND_MESSAGE));
 
             Assertions.assertThrows(NoSuchElementException.class,
                     () -> levelReactionService.addReaction(USER_ID, LEVEL_ID, ReactionType.DISLIKE));
         }
     }
 
-    ///
     /// Tests for removeReaction().
-    ///
     @Nested
     @DisplayName("removeReaction()")
     class RemoveReactionTests {
@@ -324,28 +327,26 @@ class LevelReactionServiceTest {
         }
 
         @Test
-        @DisplayName("throws SecurityException when user is not owner and level is not published")
+        @DisplayName(SECURITY_EXCEPTION_DISPLAY_NAME)
         void throwsSecurityExceptionWhenUserNotOwnerAndLevelUnpublished() {
-            Mockito.when(levelService.getLevelById(LEVEL_ID)).thenReturn(unpublishedLevel);
+            Mockito.when(levelService.getLevelById(LEVEL_ID)).thenReturn(unpublishedLevel());
 
             Assertions.assertThrows(SecurityException.class,
                     () -> levelReactionService.removeReaction(OTHER_USER_ID, LEVEL_ID, ReactionType.LIKE));
         }
 
         @Test
-        @DisplayName("throws NoSuchElementException when level is not found")
+        @DisplayName(LEVEL_NOT_FOUND_DISPLAY_NAME)
         void throwsNoSuchElementExceptionWhenLevelNotFound() {
             Mockito.when(levelService.getLevelById(LEVEL_ID))
-                    .thenThrow(new NoSuchElementException("Level not found"));
+                    .thenThrow(new NoSuchElementException(LEVEL_NOT_FOUND_MESSAGE));
 
             Assertions.assertThrows(NoSuchElementException.class,
                     () -> levelReactionService.removeReaction(USER_ID, LEVEL_ID, ReactionType.LIKE));
         }
     }
 
-    ///
     /// Tests for getReactionsByUserAndType().
-    ///
     @Nested
     @DisplayName("getReactionsByUserAndType()")
     class GetReactionsByUserAndTypeTests {
@@ -375,9 +376,7 @@ class LevelReactionServiceTest {
         }
     }
 
-    ///
     /// Tests for getLikeOrDislikeByUserForLevel().
-    ///
     @Nested
     @DisplayName("getLikeOrDislikeByUserForLevel()")
     class GetLikeOrDislikeByUserForLevelTests {
@@ -428,28 +427,26 @@ class LevelReactionServiceTest {
         }
 
         @Test
-        @DisplayName("throws SecurityException when user is not owner and level is not published")
+        @DisplayName(SECURITY_EXCEPTION_DISPLAY_NAME)
         void throwsSecurityExceptionWhenUserNotOwnerAndLevelUnpublished() {
-            Mockito.when(levelService.getLevelById(LEVEL_ID)).thenReturn(unpublishedLevel);
+            Mockito.when(levelService.getLevelById(LEVEL_ID)).thenReturn(unpublishedLevel());
 
             Assertions.assertThrows(SecurityException.class,
                     () -> levelReactionService.getLikeOrDislikeByUserForLevel(OTHER_USER_ID, LEVEL_ID));
         }
 
         @Test
-        @DisplayName("throws NoSuchElementException when level is not found")
+        @DisplayName(LEVEL_NOT_FOUND_DISPLAY_NAME)
         void throwsNoSuchElementExceptionWhenLevelNotFound() {
             Mockito.when(levelService.getLevelById(LEVEL_ID))
-                    .thenThrow(new NoSuchElementException("Level not found"));
+                    .thenThrow(new NoSuchElementException(LEVEL_NOT_FOUND_MESSAGE));
 
             Assertions.assertThrows(NoSuchElementException.class,
                     () -> levelReactionService.getLikeOrDislikeByUserForLevel(USER_ID, LEVEL_ID));
         }
     }
 
-    ///
     /// Tests for isLevelFavoritedByUser().
-    ///
     @Nested
     @DisplayName("isLevelFavoritedByUser()")
     class IsLevelFavoritedByUserTests {
@@ -474,9 +471,7 @@ class LevelReactionServiceTest {
         }
     }
 
-    ///
     /// Tests for countReactionsByLevelAndType().
-    ///
     @Nested
     @DisplayName("countReactionsByLevelAndType()")
     class CountReactionsByLevelAndTypeTests {

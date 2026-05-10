@@ -16,6 +16,7 @@ import ch.usi.inf.bsc.sa4.blockhop.configuration.SecurityConfiguration;
 import ch.usi.inf.bsc.sa4.blockhop.model.LevelReaction;
 import ch.usi.inf.bsc.sa4.blockhop.model.ReactionType;
 import ch.usi.inf.bsc.sa4.blockhop.service.LevelReactionService;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -28,7 +29,6 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 /// Tests for the LevelReactionController class.
-///
 @WebMvcTest(LevelReactionController.class)
 @DisplayName("LevelReactionController")
 @Import({ SecurityConfiguration.class, MockMvcDefaultsTestConfiguration.class })
@@ -51,10 +51,32 @@ public class LevelReactionControllerTest {
     /// OAuth2 attribute key for the subject (user ID).
     private static final String SUB = "sub";
 
-    /// Base URL template for reaction endpoints.
+    /// URL template for the like endpoint of a level.
     private static final String LIKE_URL = "/levels/" + LEVEL_ID + "/like";
+
+    /// URL template for the dislike endpoint of a level.
     private static final String DISLIKE_URL = "/levels/" + LEVEL_ID + "/dislike";
+
+    /// URL template for the favorite endpoint of a level.
     private static final String FAVORITE_URL = "/levels/" + LEVEL_ID + "/favorite";
+
+    /// Display name shared by all unauthenticated test cases.
+    private static final String UNAUTHENTICATED_DISPLAY_NAME = "returns 401 when not authenticated";
+
+    /// JSON path to the likes count in the response body.
+    private static final String JSON_LIKES = "$.likes";
+
+    /// JSON path to the dislikes count in the response body.
+    private static final String JSON_DISLIKES = "$.dislikes";
+
+    /// JSON path to the favorites count in the response body.
+    private static final String JSON_FAVORITES = "$.favorites";
+
+    /// JSON path to the user's reaction in the response body.
+    private static final String JSON_MY_REACTION = "$.myReaction";
+
+    /// JSON path to the favorited flag in the response body.
+    private static final String JSON_IS_FAVORITED = "$.isFavorited";
 
     @BeforeEach
     void setUp() {
@@ -64,16 +86,17 @@ public class LevelReactionControllerTest {
     }
 
     /// Tests for POST /levels/{levelId}/like.
-    ///
     @Nested
     @DisplayName("POST /levels/{levelId}/like")
     class AddLikeTests {
 
         @Test
-        @DisplayName("returns 401 when not authenticated")
-        void shouldReturn401WhenNotAuthenticated() throws Exception {
-            mockMvc.perform(post(LIKE_URL))
-                    .andExpect(status().isUnauthorized());
+        @DisplayName(UNAUTHENTICATED_DISPLAY_NAME)
+        void shouldReturn401WhenNotAuthenticated() {
+            Assertions.assertDoesNotThrow(() ->
+                    mockMvc.perform(post(LIKE_URL))
+                            .andExpect(status().isUnauthorized())
+            );
         }
 
         @Test
@@ -86,13 +109,13 @@ public class LevelReactionControllerTest {
             when(levelReactionService.isLevelFavoritedByUser(SWITCH_ID, LEVEL_ID)).thenReturn(Boolean.FALSE);
 
             mockMvc.perform(post(LIKE_URL)
-                    .with(oauth2Login().attributes(attrs -> attrs.put(SUB, SWITCH_ID))))
+                            .with(oauth2Login().attributes(attrs -> attrs.put(SUB, SWITCH_ID))))
                     .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.likes").value(3))
-                    .andExpect(jsonPath("$.dislikes").value(1))
-                    .andExpect(jsonPath("$.favorites").value(2))
-                    .andExpect(jsonPath("$.myReaction").value("LIKE"))
-                    .andExpect(jsonPath("$.isFavorited").value(Boolean.FALSE));
+                    .andExpect(jsonPath(JSON_LIKES).value(3))
+                    .andExpect(jsonPath(JSON_DISLIKES).value(1))
+                    .andExpect(jsonPath(JSON_FAVORITES).value(2))
+                    .andExpect(jsonPath(JSON_MY_REACTION).value("LIKE"))
+                    .andExpect(jsonPath(JSON_IS_FAVORITED).value(Boolean.FALSE));
 
             verify(levelReactionService).addReaction(SWITCH_ID, LEVEL_ID, ReactionType.LIKE);
         }
@@ -104,7 +127,7 @@ public class LevelReactionControllerTest {
                     .thenThrow(new NoSuchElementException("Level not found"));
 
             mockMvc.perform(post(LIKE_URL)
-                    .with(oauth2Login().attributes(attrs -> attrs.put(SUB, SWITCH_ID))))
+                            .with(oauth2Login().attributes(attrs -> attrs.put(SUB, SWITCH_ID))))
                     .andExpect(status().isNotFound());
         }
 
@@ -115,34 +138,35 @@ public class LevelReactionControllerTest {
                     .thenThrow(new SecurityException("User is not the owner of this level"));
 
             mockMvc.perform(post(LIKE_URL)
-                    .with(oauth2Login().attributes(attrs -> attrs.put(SUB, SWITCH_ID))))
+                            .with(oauth2Login().attributes(attrs -> attrs.put(SUB, SWITCH_ID))))
                     .andExpect(status().isForbidden());
         }
     }
 
     /// Tests for DELETE /levels/{levelId}/like.
-    ///
     @Nested
     @DisplayName("DELETE /levels/{levelId}/like")
     class RemoveLikeTests {
 
         @Test
-        @DisplayName("returns 401 when not authenticated")
-        void shouldReturn401WhenNotAuthenticated() throws Exception {
-            mockMvc.perform(delete(LIKE_URL))
-                    .andExpect(status().isUnauthorized());
+        @DisplayName(UNAUTHENTICATED_DISPLAY_NAME)
+        void shouldReturn401WhenNotAuthenticated() {
+            Assertions.assertDoesNotThrow(() ->
+                    mockMvc.perform(delete(LIKE_URL))
+                            .andExpect(status().isUnauthorized())
+            );
         }
 
         @Test
         @DisplayName("returns 200 with updated reaction counts after removing like")
         void shouldReturn200WithReactionCountsAfterRemovingLike() throws Exception {
             mockMvc.perform(delete(LIKE_URL)
-                    .with(oauth2Login().attributes(attrs -> attrs.put(SUB, SWITCH_ID))))
+                            .with(oauth2Login().attributes(attrs -> attrs.put(SUB, SWITCH_ID))))
                     .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.likes").value(3))
-                    .andExpect(jsonPath("$.dislikes").value(1))
-                    .andExpect(jsonPath("$.favorites").value(2))
-                    .andExpect(jsonPath("$.myReaction").value("NONE"));
+                    .andExpect(jsonPath(JSON_LIKES).value(3))
+                    .andExpect(jsonPath(JSON_DISLIKES).value(1))
+                    .andExpect(jsonPath(JSON_FAVORITES).value(2))
+                    .andExpect(jsonPath(JSON_MY_REACTION).value("NONE"));
 
             verify(levelReactionService).removeReaction(SWITCH_ID, LEVEL_ID, ReactionType.LIKE);
         }
@@ -154,7 +178,7 @@ public class LevelReactionControllerTest {
                     .when(levelReactionService).removeReaction(SWITCH_ID, LEVEL_ID, ReactionType.DISLIKE);
 
             mockMvc.perform(delete(DISLIKE_URL)
-                    .with(oauth2Login().attributes(attrs -> attrs.put(SUB, SWITCH_ID))))
+                            .with(oauth2Login().attributes(attrs -> attrs.put(SUB, SWITCH_ID))))
                     .andExpect(status().isNotFound());
         }
 
@@ -165,22 +189,23 @@ public class LevelReactionControllerTest {
                     .when(levelReactionService).removeReaction(SWITCH_ID, LEVEL_ID, ReactionType.DISLIKE);
 
             mockMvc.perform(delete(DISLIKE_URL)
-                    .with(oauth2Login().attributes(attrs -> attrs.put(SUB, SWITCH_ID))))
+                            .with(oauth2Login().attributes(attrs -> attrs.put(SUB, SWITCH_ID))))
                     .andExpect(status().isForbidden());
         }
     }
 
     /// Tests for POST /levels/{levelId}/dislike.
-    ///
     @Nested
     @DisplayName("POST /levels/{levelId}/dislike")
     class AddDislikeTests {
 
         @Test
-        @DisplayName("returns 401 when not authenticated")
-        void shouldReturn401WhenNotAuthenticated() throws Exception {
-            mockMvc.perform(post(DISLIKE_URL))
-                    .andExpect(status().isUnauthorized());
+        @DisplayName(UNAUTHENTICATED_DISPLAY_NAME)
+        void shouldReturn401WhenNotAuthenticated() {
+            Assertions.assertDoesNotThrow(() ->
+                    mockMvc.perform(post(DISLIKE_URL))
+                            .andExpect(status().isUnauthorized())
+            );
         }
 
         @Test
@@ -193,57 +218,59 @@ public class LevelReactionControllerTest {
             when(levelReactionService.isLevelFavoritedByUser(SWITCH_ID, LEVEL_ID)).thenReturn(Boolean.FALSE);
 
             mockMvc.perform(post(DISLIKE_URL)
-                    .with(oauth2Login().attributes(attrs -> attrs.put(SUB, SWITCH_ID))))
+                            .with(oauth2Login().attributes(attrs -> attrs.put(SUB, SWITCH_ID))))
                     .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.likes").value(3))
-                    .andExpect(jsonPath("$.dislikes").value(1))
-                    .andExpect(jsonPath("$.favorites").value(2))
-                    .andExpect(jsonPath("$.myReaction").value("DISLIKE"))
-                    .andExpect(jsonPath("$.isFavorited").value(Boolean.FALSE));
+                    .andExpect(jsonPath(JSON_LIKES).value(3))
+                    .andExpect(jsonPath(JSON_DISLIKES).value(1))
+                    .andExpect(jsonPath(JSON_FAVORITES).value(2))
+                    .andExpect(jsonPath(JSON_MY_REACTION).value("DISLIKE"))
+                    .andExpect(jsonPath(JSON_IS_FAVORITED).value(Boolean.FALSE));
 
             verify(levelReactionService).addReaction(SWITCH_ID, LEVEL_ID, ReactionType.DISLIKE);
         }
     }
 
     /// Tests for DELETE /levels/{levelId}/dislike.
-    ///
     @Nested
     @DisplayName("DELETE /levels/{levelId}/dislike")
     class RemoveDislikeTests {
 
         @Test
-        @DisplayName("returns 401 when not authenticated")
-        void shouldReturn401WhenNotAuthenticated() throws Exception {
-            mockMvc.perform(delete(DISLIKE_URL))
-                    .andExpect(status().isUnauthorized());
+        @DisplayName(UNAUTHENTICATED_DISPLAY_NAME)
+        void shouldReturn401WhenNotAuthenticated() {
+            Assertions.assertDoesNotThrow(() ->
+                    mockMvc.perform(delete(DISLIKE_URL))
+                            .andExpect(status().isUnauthorized())
+            );
         }
 
         @Test
         @DisplayName("returns 200 with updated reaction counts after removing dislike")
         void shouldReturn200WithReactionCountsAfterRemovingDislike() throws Exception {
             mockMvc.perform(delete(DISLIKE_URL)
-                    .with(oauth2Login().attributes(attrs -> attrs.put(SUB, SWITCH_ID))))
+                            .with(oauth2Login().attributes(attrs -> attrs.put(SUB, SWITCH_ID))))
                     .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.likes").value(3))
-                    .andExpect(jsonPath("$.dislikes").value(1))
-                    .andExpect(jsonPath("$.favorites").value(2))
-                    .andExpect(jsonPath("$.myReaction").value("NONE"));
+                    .andExpect(jsonPath(JSON_LIKES).value(3))
+                    .andExpect(jsonPath(JSON_DISLIKES).value(1))
+                    .andExpect(jsonPath(JSON_FAVORITES).value(2))
+                    .andExpect(jsonPath(JSON_MY_REACTION).value("NONE"));
 
             verify(levelReactionService).removeReaction(SWITCH_ID, LEVEL_ID, ReactionType.DISLIKE);
         }
     }
 
     /// Tests for POST /levels/{levelId}/favorite.
-    ///
     @Nested
     @DisplayName("POST /levels/{levelId}/favorite")
     class AddFavoriteTests {
 
         @Test
-        @DisplayName("returns 401 when not authenticated")
-        void shouldReturn401WhenNotAuthenticated() throws Exception {
-            mockMvc.perform(post(FAVORITE_URL))
-                    .andExpect(status().isUnauthorized());
+        @DisplayName(UNAUTHENTICATED_DISPLAY_NAME)
+        void shouldReturn401WhenNotAuthenticated() {
+            Assertions.assertDoesNotThrow(() ->
+                    mockMvc.perform(post(FAVORITE_URL))
+                            .andExpect(status().isUnauthorized())
+            );
         }
 
         @Test
@@ -256,42 +283,43 @@ public class LevelReactionControllerTest {
             when(levelReactionService.isLevelFavoritedByUser(SWITCH_ID, LEVEL_ID)).thenReturn(Boolean.TRUE);
 
             mockMvc.perform(post(FAVORITE_URL)
-                    .with(oauth2Login().attributes(attrs -> attrs.put(SUB, SWITCH_ID))))
+                            .with(oauth2Login().attributes(attrs -> attrs.put(SUB, SWITCH_ID))))
                     .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.likes").value(3))
-                    .andExpect(jsonPath("$.dislikes").value(1))
-                    .andExpect(jsonPath("$.favorites").value(2))
-                    .andExpect(jsonPath("$.myReaction").value("FAVORITE"))
-                    .andExpect(jsonPath("$.isFavorited").value(Boolean.TRUE));
+                    .andExpect(jsonPath(JSON_LIKES).value(3))
+                    .andExpect(jsonPath(JSON_DISLIKES).value(1))
+                    .andExpect(jsonPath(JSON_FAVORITES).value(2))
+                    .andExpect(jsonPath(JSON_MY_REACTION).value("FAVORITE"))
+                    .andExpect(jsonPath(JSON_IS_FAVORITED).value(Boolean.TRUE));
 
             verify(levelReactionService).addReaction(SWITCH_ID, LEVEL_ID, ReactionType.FAVORITE);
         }
     }
 
     /// Tests for DELETE /levels/{levelId}/favorite.
-    ///
     @Nested
     @DisplayName("DELETE /levels/{levelId}/favorite")
     class RemoveFavoriteTests {
 
         @Test
-        @DisplayName("returns 401 when not authenticated")
-        void shouldReturn401WhenNotAuthenticated() throws Exception {
-            mockMvc.perform(delete(FAVORITE_URL))
-                    .andExpect(status().isUnauthorized());
+        @DisplayName(UNAUTHENTICATED_DISPLAY_NAME)
+        void shouldReturn401WhenNotAuthenticated() {
+            Assertions.assertDoesNotThrow(() ->
+                    mockMvc.perform(delete(FAVORITE_URL))
+                            .andExpect(status().isUnauthorized())
+            );
         }
 
         @Test
         @DisplayName("returns 200 with isFavorited false after removing favorite")
         void shouldReturn200WithIsFavoritedFalseAfterRemovingFavorite() throws Exception {
             mockMvc.perform(delete(FAVORITE_URL)
-                    .with(oauth2Login().attributes(attrs -> attrs.put(SUB, SWITCH_ID))))
+                            .with(oauth2Login().attributes(attrs -> attrs.put(SUB, SWITCH_ID))))
                     .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.likes").value(3))
-                    .andExpect(jsonPath("$.dislikes").value(1))
-                    .andExpect(jsonPath("$.favorites").value(2))
-                    .andExpect(jsonPath("$.myReaction").value("NONE"))
-                    .andExpect(jsonPath("$.isFavorited").value(Boolean.FALSE));
+                    .andExpect(jsonPath(JSON_LIKES).value(3))
+                    .andExpect(jsonPath(JSON_DISLIKES).value(1))
+                    .andExpect(jsonPath(JSON_FAVORITES).value(2))
+                    .andExpect(jsonPath(JSON_MY_REACTION).value("NONE"))
+                    .andExpect(jsonPath(JSON_IS_FAVORITED).value(Boolean.FALSE));
 
             verify(levelReactionService).removeReaction(SWITCH_ID, LEVEL_ID, ReactionType.FAVORITE);
         }

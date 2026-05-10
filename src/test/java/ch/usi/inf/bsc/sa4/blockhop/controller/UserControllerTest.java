@@ -280,6 +280,7 @@ public class UserControllerTest {
     @DisplayName("GET /me/liked")
     class ListLikedTests {
 
+        /// Endpoint for the authenticated user's liked levels.
         private static final String LIKED = "/me/liked";
 
         @Test
@@ -335,6 +336,7 @@ public class UserControllerTest {
     @DisplayName("GET /me/disliked")
     class ListDislikedTests {
 
+        /// Endpoint for the authenticated user's disliked levels.
         private static final String DISLIKED = "/me/disliked";
 
         @Test

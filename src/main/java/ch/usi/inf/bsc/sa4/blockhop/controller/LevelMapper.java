@@ -120,8 +120,11 @@ public class LevelMapper {
 
         final String levelId = level.getId();
         final Optional<LevelReaction> levelReaction;
-        if (currentUserId.isPresent()) levelReaction = levelReactionService.getLikeOrDislikeByUserForLevel(currentUserId.get(), levelId);
-        else levelReaction = Optional.empty();
+        if (currentUserId.isPresent()) {
+            levelReaction = levelReactionService.getLikeOrDislikeByUserForLevel(currentUserId.get(), levelId);
+        } else {
+            levelReaction = Optional.empty();
+        }
 
         return new LevelDetailsDto(
                 level.getId(),

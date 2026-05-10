@@ -41,7 +41,8 @@ public class LevelReactionController {
         final int dislikes = levelReactionService.countReactionsByLevelAndType(levelId, ReactionType.DISLIKE);
         final int favorites = levelReactionService.countReactionsByLevelAndType(levelId, ReactionType.FAVORITE);
 
-        final boolean isFavorited = reaction.isPresent() ? levelReactionService.isLevelFavoritedByUser(reaction.get().getUserId(), levelId) : false;
+        final boolean isFavorited = reaction.isPresent()
+                && levelReactionService.isLevelFavoritedByUser(reaction.get().getUserId(), levelId);
 
         return ReactionsDto.from(likes, dislikes, favorites, reaction, isFavorited);
     }

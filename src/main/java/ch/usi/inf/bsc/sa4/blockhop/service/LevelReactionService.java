@@ -106,21 +106,19 @@ public class LevelReactionService {
             throw new SecurityException(UNAUTHORIZED_MESSAGE);
         }
 
-        final Optional<LevelReaction> currentReaction;
-        final LevelReaction newReaction;
+        final LevelReaction result;
 
         if (type == ReactionType.FAVORITE) {
-            currentReaction = levelReactionRepository.findByUserIdAndLevelIdAndType(userId, levelId, type);
+            final LevelReaction newReaction = levelReactionRepository
+                    .findByUserIdAndLevelIdAndType(userId, levelId, type)
+                    .orElseGet(() -> new LevelReaction(userId, levelId, type, LocalDateTime.now(ZoneOffset.UTC)));
 
-            if (currentReaction.isEmpty())
-                newReaction = new LevelReaction(userId, levelId, type, LocalDateTime.now(ZoneOffset.UTC));
-            else
-                newReaction = currentReaction.get();
-            return levelReactionRepository.save(newReaction);
+            result = levelReactionRepository.save(newReaction);
+        } else {
+            result = addLikeDislikeReaction(userId, levelId, type);
         }
 
-        return addLikeDislikeReaction(userId, levelId, type);
-
+        return result;
     }
 
     /// Removes a reaction of the given type for a user on a level. If no such
@@ -185,11 +183,6 @@ public class LevelReactionService {
         return reaction;
     }
 
-    /// Retrieves whether a level has been favorited by a user
-    ///
-    /// @spec.requires nothing
-    /// @spec.modifies nothing
-    /// @spec.effects returns whether a level matching the given levelId
     // has been favorited by user with userId and
     /// @param userId the id of the user
     /// @param levelId the type of the level
@@ -200,7 +193,7 @@ public class LevelReactionService {
         final Optional<LevelReaction> reaction = levelReactionRepository.findByUserIdAndLevelIdAndType(userId, levelId,
                 ReactionType.FAVORITE);
         final boolean isFavorited;
-        isFavorited = reaction.isEmpty() ? false : true;
+        isFavorited = reaction.isPresent();
         return isFavorited;
     }
 
