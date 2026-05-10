@@ -5,8 +5,6 @@ import ch.usi.inf.bsc.sa4.blockhop.controller.dto.CreateLevelDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelSearchCriteriaDTO;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.UpdateLevelPropertiesDto;
 import ch.usi.inf.bsc.sa4.blockhop.model.*;
-import ch.usi.inf.bsc.sa4.blockhop.model.ClearCondition;
-import ch.usi.inf.bsc.sa4.blockhop.model.ClearConditionType;
 import ch.usi.inf.bsc.sa4.blockhop.repository.AttemptRepository;
 import ch.usi.inf.bsc.sa4.blockhop.repository.LevelRepository;
 import com.cloudinary.Cloudinary;
@@ -1381,9 +1379,9 @@ class LevelServiceTest {
 
         @BeforeEach
         void setUpSearchLevels() {
-            groundLevel = new Level("Ground Level", USER_ID, "A ground level", new WorldLayer(), new ObjectLayer(), new ClearCondition());
-            snowLevel   = new Level("Snow Level",   USER_ID, "A snow level",   new WorldLayer(), new ObjectLayer(), new ClearCondition());
-            dirtLevel   = new Level("Dirt Level",   USER_ID, "A dirt level",   new WorldLayer(), new ObjectLayer(), new ClearCondition());
+            groundLevel = new Level("Ground Level", USER_ID, "A ground level", new WorldLayer(), new ObjectLayer(), new ClearCondition(), List.of());
+            snowLevel   = new Level("Snow Level",   USER_ID, "A snow level",   new WorldLayer(), new ObjectLayer(), new ClearCondition(),  List.of());
+            dirtLevel   = new Level("Dirt Level",   USER_ID, "A dirt level",   new WorldLayer(), new ObjectLayer(), new ClearCondition(),  List.of());
 
             groundLevel.setTheme("GROUND");
             snowLevel.setTheme("SNOW");
