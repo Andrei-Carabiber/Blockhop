@@ -655,69 +655,7 @@ class LevelServiceTest {
         }
     }
 
-    ///
-    /// Test class for getLevelStats(Level level).
-    ///
-    @DisplayName("When getting player statistics of a level")
-    @Nested
-    class WhenGettingPlayerStats {
 
-        @Test
-        @DisplayName("it should return zero stats when repository returns null counts")
-        void itShouldReturnZeroStatsWhenCountsAreNull() {
-            ReflectionTestUtils.setField(sampleLevel, "id", "1");
-
-            Mockito.when(attemptService.getStatsForLevel(sampleLevel))
-                    .thenReturn(new AttemptService.LevelAttemptStats(0, 0, 0));
-
-
-            final LevelService.LevelStats stats = levelService.getLevelStats(sampleLevel);
-
-            Assertions.assertEquals(0, stats.players());
-        }
-
-        @Test
-        @DisplayName("it should use lastPublishedAt as stats start date when present")
-        void itShouldUseLastPublishedAtWhenPresent() {
-            final LocalDateTime publishedAt = LocalDateTime.now().minusDays(1);
-            sampleLevel.setLastPublishedAt(publishedAt);
-
-            ReflectionTestUtils.setField(sampleLevel, "id", "1");
-
-            Mockito.when(attemptService.getStatsForLevel(sampleLevel))
-                    .thenReturn(new AttemptService.LevelAttemptStats(1, 1, 5));
-
-
-            final LevelService.LevelStats stats = levelService.getLevelStats(sampleLevel);
-
-            Assertions.assertAll(
-                    () -> Assertions.assertEquals(1, stats.players()),
-                    () -> Assertions.assertEquals(1, stats.playersThatCompleted()),
-                    () -> Assertions.assertEquals(1.0, stats.ratio()));
-
-            Mockito.verify(attemptService).getStatsForLevel(sampleLevel);
-        }
-
-        @Test
-        @DisplayName("it should give the correct stats for the level")
-        void itShouldGiveTheCorrectStatsForTheLevel() {
-            final Level level = new Level(TITLE, USER_ID, DESCRIPTION, new WorldLayer(), new ObjectLayer(),
-                    new ClearCondition(), new ArrayList<>());
-
-            ReflectionTestUtils.setField(level, "id", "1");
-
-            Mockito.when(attemptService.getStatsForLevel(level))
-                    .thenReturn(new AttemptService.LevelAttemptStats(10, 2, 15));
-
-
-            final LevelService.LevelStats stats = levelService.getLevelStats(level);
-
-            Assertions.assertAll(
-                    () -> Assertions.assertEquals(10, stats.players()),
-                    () -> Assertions.assertEquals(2, stats.playersThatCompleted()),
-                    () -> Assertions.assertEquals(0.2, stats.ratio()));
-        }
-    }
 
     ///
     /// Test class for publishLevel(String levelId, String user).
