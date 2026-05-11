@@ -7,8 +7,8 @@
           <span class="self-center text-xl font-semibold whitespace-nowrap hidden sm:flex">Blockhop</span>
         </div>
       </RouterLink>
-      <RouterLink class="glass-card text-sm/6 font-semibold rounded px-5 py-2 flex gap-1" to="/dashboard">Dashboard
-      </RouterLink>
+      <RouterLink class="glass-card text-sm/6 font-semibold rounded px-5 py-2 flex gap-1" to="/dashboard">Dashboard</RouterLink>
+      <RouterLink class="glass-card text-sm/6 font-semibold rounded px-5 py-2 flex gap-1" to="/lists">Lists</RouterLink>
 
       <div class="relative">
         <button class="cursor-pointer text-title rounded px-5 py-2 flex items-center gap-2 ease-in duration-200

@@ -23,26 +23,28 @@
 import Phaser from "phaser";
 import { EventBus } from "./EventBus";
 import {
-  CATEGORY_DEFAULT,
-  CATEGORY_SEMISOLID,
-  CATEGORY_ENEMY,
-  CATEGORY_COIN,
-  CATEGORY_DOOR,
-  GRAVITY,
-  JUMP_VY,
-  JUMP_HOLD_FORCE,
-  JUMP_HOLD_MAX_FRAMES,
-  FALL_BOOST,
-  MAX_FALL_VY,
-  WALK_SPEED,
-  RUN_SPEED,
-  H_DECEL,
+    CATEGORY_DEFAULT,
+    CATEGORY_SEMISOLID,
+    CATEGORY_ENEMY,
+    CATEGORY_COIN,
+    CATEGORY_DOOR,
+    GRAVITY,
+    JUMP_VY,
+    JUMP_HOLD_FORCE,
+    JUMP_HOLD_MAX_FRAMES,
+    FALL_BOOST,
+    MAX_FALL_VY,
+    WALK_SPEED,
+    RUN_SPEED,
+    H_DECEL, FALL_BUFFER, BOUNDS_THICKNESS, PLAYER_HITBOX_WIDTH_RATIO, PLAYER_HITBOX_HEIGHT_OFFSET,
+    PLAYER_FEET_SENSOR_WIDTH_RATIO, PLAYER_FEET_SENSOR_HEIGHT, FOOT_SENSOR_Y_OFFSET, GROUND_CHECK_OFFSET,
+    DEFAULT_SPAWN_LOCATION, DOOR_ENTRY_TOLERANCE_RATIO, TILE_SIZE,  MIN_CHARACTER_SPEED, COYOTE_FRAMES,
 } from "./mechanics/constants.js";
-import { createBgRow } from "./mechanics/background.js";
-import { resetGame } from "./mechanics/playerDamage.js";
-import { updateEnemies, updateShells } from "./mechanics/enemyMovement.js";
-import { createObjectHandlers } from "./mechanics/objectHandlers.js";
-import { setupCollisionHandlers } from "./mechanics/collisionHandlers.js";
+import {createBgRow} from "./mechanics/background.js";
+import {resetGame} from "./mechanics/playerDamage.js";
+import {updateEnemies, updateShells} from "./mechanics/enemyMovement.js";
+import {createObjectHandlers} from "./mechanics/objectHandlers.js";
+import {setupCollisionHandlers, setupSemisolidCollisionHandler} from "./mechanics/collisionHandlers.js";
 import { THEMES, DEFAULT_THEME } from "./mechanics/themes.js";
 
 var config = {
@@ -223,20 +225,21 @@ function preload() {
 }
 
 function create() {
-  // reset state on scene (re)start
-  state.isSmall = false;
-  state.isInvincible = false;
-  state.isDying = false;
-  state.isLevelComplete = false;
-  state.doorOpen = false;
-  state.knockbackFrames = 0;
-  state.jumpHoldFrames = 0;
-  state.jumpKeyWasDown = false;
-  state.deathEventFired = false;
-  completeLevel = null;
-  enemies = [];
-  shells = [];
-  doors = [];
+    // reset state on scene (re)start
+    state.isSmall = false;
+    state.isInvincible = false;
+    state.isDying = false;
+    state.isLevelComplete = false;
+    state.doorOpen = false;
+    state.knockbackFrames = 0;
+    state.jumpHoldFrames = 0;
+    state.coyoteFrames = 0;
+    state.jumpKeyWasDown = false;
+    state.deathEventFired = false;
+    completeLevel = null;
+    enemies = [];
+    shells = [];
+    doors = [];
 
 
   map = this.make.tilemap({ key: "map" });
@@ -448,39 +451,38 @@ function create() {
     { isSensor: true, label: "playerSensor" },
   );
 
-  // update semisolid pass-through mask before each physics step
-  this.matter.world.on("beforeupdate", () => {
-    if (state.isDying) {
-      // During the death arc the player must fly through everything.
-      player.body.collisionFilter.mask = 0;
-      footSensor.collisionFilter.mask = 0;
-      return;
-    }
-    // When the player is moving upward, exclude semisolid category so the
-    // body (and foot sensor) pass straight through.  When falling or standing,
-    // include it so the platform acts as solid ground from the top.
-    const mask =
-      player.body.velocity.y < 0
-        ? CATEGORY_DEFAULT
-        : CATEGORY_DEFAULT | CATEGORY_SEMISOLID;
-    // Always collide with enemies (damage + stomp); foot sensor excludes
-    // them so enemies don't register as ground.
-    player.body.collisionFilter.mask =
-      mask | CATEGORY_ENEMY | CATEGORY_COIN | CATEGORY_DOOR;
-    footSensor.collisionFilter.mask = mask;
-  });
+    // update semisolid pass-through mask before each physics step
+    this.matter.world.on("beforeupdate", () => {
+        if (state.isDying) {
+            // During the death arc the player must fly through everything.
+            player.body.collisionFilter.mask = 0;
+            footSensor.collisionFilter.mask = 0;
+            return;
+        }
+        // The semisolid platform behaves either as normal ground or as a pass-through platform.
+        // This gets decided by SemisolidCollisionHandler
+        const mask = CATEGORY_DEFAULT | CATEGORY_SEMISOLID;
+        // Always collide with enemies (damage + stomp); foot sensor excludes
+        // them so enemies don't register as ground.
+        player.body.collisionFilter.mask =
+            mask | CATEGORY_ENEMY | CATEGORY_COIN | CATEGORY_DOOR;
+        footSensor.collisionFilter.mask = mask;
+    });
 
-  setupCollisionHandlers(this, {
-    player,
-    state,
-    destructibles,
-    coinMap,
-    enemies,
-    shells,
-    damageBodies,
-    groundTileset,
-    transformShellToSnail,
-  });
+    setupCollisionHandlers(this, {
+        player,
+        state,
+        destructibles,
+        coinMap,
+        enemies,
+        shells,
+        damageBodies,
+        groundTileset,
+        transformShellToSnail,
+    });
+
+    //Decides semiplatofrm behavior
+    setupSemisolidCollisionHandler(this, player);
 
   // player walk animation
   this.anims.create({
@@ -514,19 +516,21 @@ function create() {
 }
 
 function update(time, delta) {
-  // Query ground contact directly: check whether a point 4 px below the
-  // player's feet overlaps any solid body.  This is frame-accurate and
-  // immune to the event-ordering / sensor-sleep issues that plagued the
-  // old groundContacts counter approach.
-  {
-    const MatterLib = Phaser.Physics.Matter.Matter;
-    const feetY = player.y + player.displayHeight / 2 + 4;
-    const allBodies = MatterLib.Composite.allBodies(
-      this.matter.world.localWorld,
-    ).filter((b) => b !== player.body && b !== footSensor);
-    state.isOnGround =
-      MatterLib.Query.point(allBodies, { x: player.x, y: feetY }).length > 0;
-  }
+    // Query ground contact directly: check whether a point 4 px below the
+    // player's feet overlaps any solid body.  This is frame-accurate and
+    // immune to the event-ordering / sensor-sleep issues that plagued the
+    // old groundContacts counter approach.  Check if either the center or one of the edges touches the ground
+    {
+        const MatterLib = Phaser.Physics.Matter.Matter;
+        const feetY = player.y + player.displayHeight / 2 + GROUND_CHECK_OFFSET;
+        const allBodies = MatterLib.Composite.allBodies(
+            this.matter.world.localWorld,
+        ).filter((b) => b !== player.body && b !== footSensor);
+        state.isOnGround =
+            MatterLib.Query.point(allBodies, {x: player.x, y: feetY}).length > 0 ||
+            MatterLib.Query.point(allBodies, {x: player.body.bounds.min.x, y: feetY}).length > 0 ||
+            MatterLib.Query.point(allBodies, {x: player.body.bounds.max.x, y: feetY}).length > 0
+    }
 
   // Pre-compute the set of solid bodies used for enemy/shell wall queries.
   // Enemies, coins, the player body and foot sensor are excluded so they
@@ -598,27 +602,42 @@ function update(time, delta) {
   player.setAngularVelocity(0);
   player.setAngle(0);
 
-  // ── Horizontal movement ───────────────────────────────────────────────
-  if (state.knockbackFrames > 0) {
-    // During knockback the player cannot steer; velocity decays naturally.
-    state.knockbackFrames--;
-    player.setVelocityX(vx * H_DECEL);
-    player.anims.play("idle", true);
-  } else if (cursors.left.isDown) {
-    player.setVelocityX(-speed);
-    player.anims.play("walk", true);
-    player.flipX = true; // mirror sprite to face left
-  } else if (cursors.right.isDown) {
-    player.setVelocityX(speed);
-    player.anims.play("walk", true);
-    player.flipX = false;
-  } else {
-    // Decelerate instead of stopping instantly.
-    // Multiplying by H_DECEL each frame bleeds speed off quickly but
-    // gives a short, perceptible skid – like Mario on a normal surface.
-    player.setVelocityX(vx * H_DECEL);
-    player.anims.play("idle", true);
-  }
+    // ── Horizontal movement ───────────────────────────────────────────────
+    if (state.knockbackFrames > 0) {
+        // During knockback the player cannot steer; velocity decays naturally.
+        state.knockbackFrames--;
+        player.setVelocityX(vx * H_DECEL);
+        player.anims.play("idle", true);
+    } else if (cursors.left.isDown) {
+        player.setVelocityX(-speed);
+        player.anims.play("walk", true);
+        player.flipX = true; // mirror sprite to face left
+    } else if (cursors.right.isDown) {
+        player.setVelocityX(speed);
+        player.anims.play("walk", true);
+        player.flipX = false;
+    } else {
+        // Decelerate instead of stopping instantly.
+        // Multiplying by H_DECEL each frame bleeds speed off quickly but
+        // gives a short, perceptible skid – like Mario on a normal surface.
+        let newVx = vx * H_DECEL;
+
+        if (Math.abs(newVx) < MIN_CHARACTER_SPEED) {
+            newVx = 0;
+        }
+
+        player.setVelocityX(newVx);
+        player.anims.play("idle", true);
+    }
+
+    // ── Coyote Time ────────────
+    if (state.isOnGround) {
+        // While touching ground, keep the grace period refreshed
+        state.coyoteFrames = COYOTE_FRAMES;
+    } else {
+        // While in the air, count down to zero
+        state.coyoteFrames = Math.max(0, state.coyoteFrames - 1);
+    }
 
   // ── Variable-height jump ──────────────────────────────────────────────
   // Detect a *fresh* key press (edge trigger, not a sustained hold).
@@ -626,25 +645,27 @@ function update(time, delta) {
   var jumpJustPressed = cursors.up.isDown && !state.jumpKeyWasDown;
   state.jumpKeyWasDown = cursors.up.isDown;
 
-  if (jumpJustPressed && state.isOnGround) {
-    // Initial impulse: sets upward velocity immediately on key press.
-    player.setVelocityY(JUMP_VY);
-    state.jumpHoldFrames = 0; // reset the hold counter for this new jump
-  } else if (
-    cursors.up.isDown &&
-    vy < 0 &&
-    state.jumpHoldFrames < JUMP_HOLD_MAX_FRAMES
-  ) {
-    // Jump key held while still rising: apply a small extra upward push
-    // each frame.  This is what creates variable jump height – tap for a
-    // short hop, hold for a full arc (up to JUMP_HOLD_MAX_FRAMES frames).
-    player.setVelocityY(vy + JUMP_HOLD_FORCE);
-    state.jumpHoldFrames++;
-  } else if (!cursors.up.isDown) {
-    // Key released before reaching the hold limit: exhaust the counter so
-    // the hold extension doesn't resume if the player re-presses mid-air.
-    state.jumpHoldFrames = JUMP_HOLD_MAX_FRAMES;
-  }
+    const canJump = state.isOnGround || state.coyoteFrames > 0;
+
+    if (jumpJustPressed && canJump) {  
+        // Initial impulse: sets upward velocity immediately on key press.
+        player.setVelocityY(JUMP_VY);
+        state.jumpHoldFrames = 0; // reset the hold counter for this new jump
+    } else if (
+        cursors.up.isDown &&
+        vy < 0 &&
+        state.jumpHoldFrames < JUMP_HOLD_MAX_FRAMES
+    ) {
+        // Jump key held while still rising: apply a small extra upward push
+        // each frame.  This is what creates variable jump height – tap for a
+        // short hop, hold for a full arc (up to JUMP_HOLD_MAX_FRAMES frames).
+        player.setVelocityY(vy + JUMP_HOLD_FORCE);
+        state.jumpHoldFrames++;
+    } else if (!cursors.up.isDown) {
+        // Key released before reaching the hold limit: exhaust the counter so
+        // the hold extension doesn't resume if the player re-presses mid-air.
+        state.jumpHoldFrames = JUMP_HOLD_MAX_FRAMES;
+    }
 
   // ── Fast fall (asymmetric gravity arc) ────────────────────────────────
   // Re-read vy so we see any velocity set by the jump block above.

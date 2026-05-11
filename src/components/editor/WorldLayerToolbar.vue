@@ -41,10 +41,11 @@ export default {
 
   props: {
     selectedGid: { type: Number, default: 0},
+    hasUnsavedChanges: { type: Boolean, default: false },
     theme: { type: String, default: "GROUND" },
   },
 
-  emits: ["selected-gid"],
+  emits: ["update:selected-gid", "save", "discard"],
 
   computed: {
     //build the full tile list for the current theme
@@ -101,7 +102,11 @@ export default {
 <template>
   <div class="world-layer-toolbar rounded-lg">
     <h3 class="font-semibold"> World Layer Toolbar </h3>
-    <p class="theme-label">Theme: {{ theme }}</p>
+     <p class="theme-label">Theme: {{ theme }}</p>
+    <div class="save-actions">
+      <button type="button" class="btn-save" :disabled="!hasUnsavedChanges" @click="$emit('save')">Save</button>
+      <button type="button" class="btn-discard" :disabled="!hasUnsavedChanges" @click="$emit('discard')">Discard</button>
+    </div>
     <div class="tiles-buttons">
       <div v-for="tile in availableTiles" :key="tile.gid"
         class="tile-btn justify-center rounded-lg ease-in duration-200"
@@ -176,5 +181,37 @@ h3 {
 .tile-name {
   font-size: 0.8rem;
   text-align: center;
+}
+
+.save-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.btn-save,
+.btn-discard {
+  padding: 0.4rem 0.9rem;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  border: 1px solid #aaa;
+}
+
+.btn-save {
+  background: #333;
+  color: #fff;
+  border-color: #333;
+}
+
+.btn-save:disabled,
+.btn-discard:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.btn-discard {
+  background: transparent;
+  color: inherit;
 }
 </style>

@@ -18,6 +18,11 @@ const router = createRouter({
       component: HomeView,
     },
     {
+      path: '/lists',
+      name: 'lists',
+      component: () => import('../views/ListsView.vue')
+    },
+    {
       // Repurposed as level details page
       path: '/about/:id',
       name: 'about',
@@ -50,6 +55,12 @@ const router = createRouter({
       name: 'editor',
       component: () => import('../views/LevelEditorView.vue'),
     },
+    // Level Search Results
+    {
+      path: '/search',
+      name: 'search',
+      component: () => import('../views/SearchResultsView.vue'),
+    }
   ],
 })
 
