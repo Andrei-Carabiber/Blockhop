@@ -42,7 +42,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 /// Verifies HTTP endpoints for creating, retrieving,
 /// updating, publishing, and duplicating levels.
 ///
-@SuppressWarnings("java:S112")
 @WebMvcTest(LevelController.class)
 @DisplayName("The level controller")
 @Import({SecurityConfiguration.class, MockMvcDefaultsTestConfiguration.class, LevelMapper.class})
