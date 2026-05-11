@@ -899,7 +899,7 @@ class LevelServiceTest {
             Mockito.when(levelRepository.findById(ArgumentMatchers.any())).thenReturn(Optional.of(sampleLevel));
             Mockito.when(levelRepository.save(ArgumentMatchers.any(Level.class)))
                     .thenAnswer(invocation -> invocation.getArgument(0));
-            final Level result = levelService.setNeedsRecompletionBeforePublish(sampleLevel,
+            final Level result = levelService.needsRecompletionBeforePublish(sampleLevel,
                     sampleLevel.getCreatorSwitchId());
 
             Assertions.assertAll(
@@ -913,7 +913,7 @@ class LevelServiceTest {
             final String user = sampleLevel.getCreatorSwitchId() + " Not Creator ";
             Mockito.when(levelRepository.findById(ArgumentMatchers.any())).thenReturn(Optional.of(sampleLevel));
             Assertions.assertThrows(SecurityException.class,
-                    () -> levelService.setNeedsRecompletionBeforePublish(sampleLevel, user));
+                    () -> levelService.needsRecompletionBeforePublish(sampleLevel, user));
         }
 
 
@@ -925,7 +925,7 @@ class LevelServiceTest {
         Mockito.when(levelRepository.save(ArgumentMatchers.any(Level.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
-        levelService.setNeedsRecompletionBeforePublish(sampleLevel, sampleLevel.getCreatorSwitchId());
+        levelService.needsRecompletionBeforePublish(sampleLevel, sampleLevel.getCreatorSwitchId());
 
         Mockito.verify(levelReactionRepository).findAllByLevelId(sampleLevel.getId());
         Mockito.verify(levelReactionRepository).deleteAll(List.of());

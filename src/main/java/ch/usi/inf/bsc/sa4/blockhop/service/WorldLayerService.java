@@ -132,7 +132,7 @@ public class WorldLayerService {
             throw new IllegalArgumentException("Only ground tiles allowed in world layer");
         }
 
-        levelService.setNeedsRecompletionBeforePublish(level, userID);
+        levelService.needsRecompletionBeforePublish(level, userID);
         final WorldLayer worldLayer = level.getWorldLayer();
 
         level.setWorldLayer(this.withTileAt(worldLayer,pos, gid));
@@ -220,7 +220,7 @@ public class WorldLayerService {
         final WorldLayer updated = withoutTileAt(current, pos);
 
         level.setWorldLayer(updated);
-        levelService.setNeedsRecompletionBeforePublish(level, userId);
+        levelService.needsRecompletionBeforePublish(level, userId);
 
         levelRepository.save(level);
         return updated;

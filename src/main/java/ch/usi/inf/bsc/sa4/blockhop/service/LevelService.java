@@ -490,12 +490,11 @@ public class LevelService {
     /// @param userId the ID of the user performing the edit
     /// @return the edited level
     /// @throws SecurityException if the user is not the owner of the level
-    public Level setNeedsRecompletionBeforePublish(final Level level, final String userId) {
+    public Level needsRecompletionBeforePublish(final Level level, final String userId) {
         if (!level.getCreatorSwitchId().equals(userId)) {
             throw new SecurityException(USER_NOT_OWNER_MESSAGE);
         }
         level.setNeedsRecompletionBeforePublish(true);
-        System.out.println("TREIU");
         removeReactions(level, userId);
         return levelRepository.save(level);
     }
