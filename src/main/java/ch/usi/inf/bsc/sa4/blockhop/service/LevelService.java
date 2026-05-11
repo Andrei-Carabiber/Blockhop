@@ -7,7 +7,6 @@ import ch.usi.inf.bsc.sa4.blockhop.model.ClearCondition;
 import ch.usi.inf.bsc.sa4.blockhop.model.Level;
 import ch.usi.inf.bsc.sa4.blockhop.model.LevelOrderType;
 import ch.usi.inf.bsc.sa4.blockhop.model.LevelSortType;
-import ch.usi.inf.bsc.sa4.blockhop.model.LevelTheme;
 import ch.usi.inf.bsc.sa4.blockhop.model.ObjectLayer;
 import ch.usi.inf.bsc.sa4.blockhop.model.WorldLayer;
 import ch.usi.inf.bsc.sa4.blockhop.repository.LevelRepository;
@@ -64,16 +63,6 @@ public class LevelService {
 
     }
 
-    /// Sets the theme for a level if the theme is not null.
-    ///
-    /// @param level the level to set the theme for
-    /// @param theme the theme string
-    private void setThemeIfNotNull(final Level level, @Nullable final String theme) {
-        if (theme != null) {
-            levelValidator.validateTheme(theme);
-            level.setTheme(theme);
-        }
-    }
 
     /// Create a new level.
     ///
@@ -105,7 +94,7 @@ public class LevelService {
         final ClearCondition clearCondition = levelValidator.createClearCondition(levelDto.clearCondition().type(), levelDto.clearCondition().targetValue());
         levelValidator.checkpointsAreValid(checkpoints, clearCondition, worldLayer.getWidth(), worldLayer.getHeight());
         final Level level = new Level(levelDto.title(), creatorId, levelDto.description(), worldLayer, objectLayer, clearCondition, checkpoints);
-        setThemeIfNotNull(level, levelDto.theme());
+        levelValidator.validateAndSetTheme(level, levelDto.theme());
         return levelRepository.save(level);
     }
 
@@ -133,7 +122,7 @@ public class LevelService {
                 clearCondition,
                 checkpoints
         );
-        setThemeIfNotNull(level, levelDto.theme());
+        levelValidator.validateAndSetTheme(level, levelDto.theme());
         return levelRepository.save(level);
     }
 
@@ -189,7 +178,7 @@ public class LevelService {
         if (!newCondition.equals(level.getClearCondition())) {
             level.setClearCondition(newCondition);
         }
-        setThemeIfNotNull(level, levelPropertiesDto.theme());
+        levelValidator.validateAndSetTheme(level, levelPropertiesDto.theme());
         levelRepository.save(level);
         return level;
     }
@@ -232,7 +221,7 @@ public class LevelService {
         if (!newCondition.equals(level.getClearCondition())) {
             level.setClearCondition(newCondition);
         }
-        setThemeIfNotNull(level, levelPropertiesDto.theme());
+        levelValidator.validateAndSetTheme(level, levelPropertiesDto.theme());
         levelRepository.save(level);
         return level;
     }
@@ -310,7 +299,7 @@ public class LevelService {
     /// @return list of published levels, sorted by number of attempts
     public List<Level> searchLevels(final LevelSearchCriteriaDTO searchCriteria){
 
-        final List<String> themes = searchCriteria.theme().stream().map(LevelTheme::name).toList();
+        final List<String> themes = searchCriteria.themeNames();
         final double minClearRate = searchCriteria.minClearRate();
         final double maxClearRate = searchCriteria.maxClearRate();
         final long minAttempts = searchCriteria.minAttempts();

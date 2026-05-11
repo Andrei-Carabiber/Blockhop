@@ -54,4 +54,9 @@ public record LevelSearchCriteriaDTO(
         // Defensive copy
         theme = theme != null ? List.copyOf(theme) : List.of();
     }
+
+    /// method to retrieve strings from LevelTheme
+    public List<String> themeNames() {
+        return theme.stream().map(LevelTheme::name).toList();
+    }
 }

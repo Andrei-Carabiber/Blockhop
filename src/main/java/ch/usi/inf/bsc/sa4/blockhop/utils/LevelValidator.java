@@ -1,6 +1,7 @@
 package ch.usi.inf.bsc.sa4.blockhop.utils;
 
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.CreateLevelDto;
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Component;
 
 import ch.usi.inf.bsc.sa4.blockhop.model.Level;
@@ -143,13 +144,16 @@ public final class LevelValidator {
     }
 
     /// Validates that the given theme string matches a known LevelTheme value.
-    /// Centralises validation so callers don't need LevelValidationUtils directly.
     ///
+    /// @param level the level
     /// @param theme the theme string to validate
     /// @throws IllegalArgumentException if the theme is invalid
     ///
-    public void validateTheme(final String theme) {
-        LevelValidationUtils.validateTheme(theme);
+    public void validateAndSetTheme(final Level level, @Nullable final String theme) {
+        if (theme != null) {
+            LevelValidationUtils.validateTheme(theme);
+            level.setTheme(theme);
+        }
     }
 
 
