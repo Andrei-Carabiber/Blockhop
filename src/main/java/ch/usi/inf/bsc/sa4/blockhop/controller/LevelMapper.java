@@ -1,7 +1,5 @@
 package ch.usi.inf.bsc.sa4.blockhop.controller;
 
-
-
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.ClearConditionDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelDetailsDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelPlayDto;
@@ -16,8 +14,9 @@ import org.springframework.stereotype.Component;
 
 import java.util.List;
 
-/// Mapper responsible for converting Level entities and related models into DTOs.
-/// Centralizes all transformation logic to reduce coupling in LevelController.
+/// Mapper responsible for converting Level entities and related models into
+/// DTOs. Centralizes all transformation logic to reduce coupling
+/// in LevelController.
 @Component
 public class LevelMapper {
 
@@ -29,17 +28,16 @@ public class LevelMapper {
 
     /// Constructs a new LevelMapper with required dependencies.
     ///
-    /// @param levelService    the service used for level statistics
-    /// @param userRepository  the repository used for user lookups
+    /// @param levelService   the service used for level statistics
+    /// @param userRepository the repository used for user lookups
     public LevelMapper(final LevelService levelService, final UserRepository userRepository) {
         this.levelService = levelService;
         this.userRepository = userRepository;
     }
 
-    /// Resolves a human-readable display name from a creator's switchId.
-    /// Returns the portion of the username before '@' if it is an email address,
-    /// otherwise returns the full username.
-    /// Falls back to the raw switchId if not found.
+    /// Resolves a human-readable display name from a creator's switchId. Returns
+    /// the portion of the username before '@' if it is an email address, otherwise
+    /// returns the full username. Falls back to the raw switchId if not found.
     ///
     /// @param creatorSwitchId the OAuth subject ID of the creator
     /// @return a display-friendly name
@@ -126,6 +124,7 @@ public class LevelMapper {
                 .toList();
 
         return new LevelPlayDto(
+                level.getId(),
                 level.getWorldLayer(),
                 new ObjectLayerDto(objDtos),
                 toClearConditionDto(level.getClearCondition()),
