@@ -12,7 +12,7 @@ import org.springframework.data.mongodb.core.mapping.MongoId;
 
 /// Represents a player's attempt at completing a level.
 @Document("attempts")
-public class Attempt {
+public final class Attempt {
 
     /// The unique identifier of this attempt.
     @Id
@@ -46,10 +46,15 @@ public class Attempt {
     /// The number of boxes broken during this attempt.
     private int boxesBroken;
 
+    /// The checkpoint index from which the attempt started, or null if from spawn.
+    /// Checkpoint indices are 0-based.
+    private final @Nullable Integer startedFromCheckpoint;
+
 
     /* CONSTRUCTORS */
 
     /// Creates a new Attempt with all fields, including an optional end time.
+    /// 
     /// @spec.requires nothing
     /// @spec.modifies this
     /// @spec.effects creates a new attempt with the provided fields
@@ -58,12 +63,14 @@ public class Attempt {
     /// @param completed whether the attempt has been completed
     /// @param startedAt the time the attempt started
     /// @param endedAt   an Optional containing the end time, or empty
+    /// @param startedFromCheckpoint the checkpoint index from which the attempt started
     /// @throws IllegalArgumentException if userId or levelId is blank,
     ///     if endedAt is present and not strictly after startedAt,
     ///     if completed is true and endedAt is empty,
-    ///     or if completed is false and endedAt is present
+    ///     if completed is false and endedAt is present
+    /// 
     public Attempt(final String userId, final String levelId, final boolean completed,
-                   final LocalDateTime startedAt, final Optional<LocalDateTime> endedAt) {
+                   final LocalDateTime startedAt, final Optional<LocalDateTime> endedAt, final @Nullable Integer startedFromCheckpoint) {
         this.id = null;
         this.userId = validateUserId(userId);
         this.levelId = validateLevelId(levelId);
@@ -74,9 +81,11 @@ public class Attempt {
         this.snailsKilled = 0;
         this.slimesKilled = 0;
         this.boxesBroken = 0;
+        this.startedFromCheckpoint = startedFromCheckpoint;
     }
 
     /// Creates a new Attempt from persisted data (used to rebuild from MongoDB).
+    /// 
     /// @param id             the id of the attempt
     /// @param userId         the id of the user making the attempt
     /// @param levelId        the id of the level being attempted
@@ -87,11 +96,14 @@ public class Attempt {
     /// @param snailsKilled   the number of snails killed
     /// @param slimesKilled   the number of slimes killed
     /// @param boxesBroken    the number of boxes broken
+    /// @param startedFromCheckpoint the checkpoint index 
+    /// from which the attempt started, or null if from spawn
+    /// 
     @PersistenceCreator
     private Attempt(final String id, final String userId, final String levelId, final boolean completed,
                     final LocalDateTime startedAt, final @Nullable LocalDateTime endedAt,
                     final int coinsCollected, final int snailsKilled,
-                    final int slimesKilled, final int boxesBroken) {
+                    final int slimesKilled, final int boxesBroken, final @Nullable Integer startedFromCheckpoint) {
         this.id = id;
         this.userId = userId;
         this.levelId = levelId;
@@ -102,30 +114,35 @@ public class Attempt {
         this.snailsKilled = snailsKilled;
         this.slimesKilled = slimesKilled;
         this.boxesBroken = boxesBroken;
+        this.startedFromCheckpoint = startedFromCheckpoint;
     }
 
     /// Creates a new in-progress Attempt with no end time.
+    /// 
     /// @spec.requires nothing
     /// @spec.modifies this
     /// @spec.effects creates a new attempt with completed=false and no endedAt
     /// @param userId    the id of the user making the attempt, must not be blank
     /// @param levelId   the id of the level being attempted, must not be blank
     /// @param startedAt the time the attempt started
-    /// @throws IllegalArgumentException if userId or levelId is blank
-    public Attempt(final String userId, final String levelId, final LocalDateTime startedAt) {
-        this(userId, levelId, false, startedAt, Optional.empty());
+    /// @throws IllegalArgumentException if userId, levelId is blank
+    /// 
+    public Attempt(final String userId, final String levelId, final LocalDateTime startedAt, final @Nullable Integer startedFromCheckpoint) {
+        this(userId, levelId, false, startedAt, Optional.empty(), startedFromCheckpoint);
     }
 
 
     /* MUTATORS */
 
     /// Marks this attempt as completed at the given end time.
+    /// 
     /// @spec.requires nothing
     /// @spec.modifies this
     /// @spec.effects sets completed to true and endedAt to the given time
     /// @param endedAt        the end time, must be strictly after startedAt
     /// @param reachedEndGate whether the user reached the end gate
     /// @throws IllegalArgumentException if endedAt is not strictly after startedAt
+    /// 
     public void complete(final LocalDateTime endedAt, final boolean reachedEndGate) {
         if (!endedAt.isAfter(this.startedAt)) {
             throw new IllegalArgumentException("endedAt must be strictly after startedAt");
@@ -135,44 +152,52 @@ public class Attempt {
     }
 
     /// Adds a given amount to the number of coins collected in this attempt.
+    /// 
     /// @spec.requires amount >= 0
     /// @spec.modifies this
     /// @spec.effects increases coinsCollected by the given amount
     /// @param amount the number of coins to add
     /// @throws IllegalArgumentException if amount is negative
+    /// 
     public void addCollectedCoins(final int amount) {
         validateAmount(amount);
         this.coinsCollected += amount;
     }
 
     /// Adds a given amount to the number of snails killed in this attempt.
+    /// 
     /// @spec.requires amount >= 0
     /// @spec.modifies this
     /// @spec.effects increases snailsKilled by the given amount
     /// @param amount the number of snails to add
     /// @throws IllegalArgumentException if amount is negative
+    /// 
     public void addKilledSnails(final int amount) {
         validateAmount(amount);
         this.snailsKilled += amount;
     }
 
     /// Adds a given amount to the number of slimes killed in this attempt.
+    /// 
     /// @spec.requires amount >= 0
     /// @spec.modifies this
     /// @spec.effects increases slimesKilled by the given amount
     /// @param amount the number of slimes to add
     /// @throws IllegalArgumentException if amount is negative
+    /// 
     public void addKilledSlimes(final int amount) {
         validateAmount(amount);
         this.slimesKilled += amount;
     }
 
     /// Adds a given amount to the number of boxes broken in this attempt.
+    /// 
     /// @spec.requires amount >= 0
     /// @spec.modifies this
     /// @spec.effects increases boxesBroken by the given amount
     /// @param amount the number of boxes to add
     /// @throws IllegalArgumentException if amount is negative
+    /// 
     public void addBrokenBoxes(final int amount) {
         validateAmount(amount);
         this.boxesBroken += amount;
@@ -182,103 +207,136 @@ public class Attempt {
     /* OBSERVERS */
 
     /// Returns the id of this attempt.
+    /// 
     /// @spec.requires nothing
     /// @spec.modifies nothing
     /// @spec.effects returns the id of this attempt
     /// @return the attempt id, or null if not yet persisted
+    /// 
     public @Nullable String getId() {
         return id;
     }
 
     /// Returns the userId associated with this attempt.
+    /// 
     /// @spec.requires nothing
     /// @spec.modifies nothing
     /// @spec.effects returns the userId of this attempt
     /// @return the user id
+    /// 
     public String getUserId() {
         return userId;
     }
 
     /// Returns the levelId associated with this attempt.
+    /// 
     /// @spec.requires nothing
     /// @spec.modifies nothing
     /// @spec.effects returns the levelId of this attempt
     /// @return the level id
+    /// 
     public String getLevelId() {
         return levelId;
     }
 
     /// Returns whether this attempt has been completed.
+    /// 
     /// @spec.requires nothing
     /// @spec.modifies nothing
     /// @spec.effects returns the completion status of this attempt
     /// @return true if the attempt is completed, false otherwise
+    /// 
     public boolean isCompleted() {
         return completed;
     }
 
     /// Returns the time this attempt was started.
+    /// 
     /// @spec.requires nothing
     /// @spec.modifies nothing
     /// @spec.effects returns the start time of this attempt
     /// @return the startedAt LocalDateTime
+    /// 
     public LocalDateTime getStartedAt() {
         return startedAt;
     }
 
     /// Returns the end time, or empty if still in progress.
+    /// 
     /// @spec.requires nothing
     /// @spec.modifies nothing
     /// @spec.effects returns the end time of this attempt, if present
     /// @return an Optional containing the end time, or empty if in progress
+    /// 
     public Optional<LocalDateTime> getEndedAt() {
         return Optional.ofNullable(endedAt);
     }
 
     /// Returns the number of coins collected by the player.
+    /// 
     /// @spec.requires nothing
     /// @spec.modifies nothing
     /// @spec.effects returns the number of coins collected by the player
     /// @return the number of collected coins
+    /// 
     public int getCoinsCollected() {
         return coinsCollected;
     }
 
     /// Returns the number of snails killed by the player.
+    /// 
     /// @spec.requires nothing
     /// @spec.modifies nothing
     /// @spec.effects returns the number of snails killed by the player
     /// @return the number of killed snails
+    /// 
     public int getSnailsKilled() {
         return snailsKilled;
     }
 
     /// Returns the number of slimes killed by the player.
+    /// 
     /// @spec.requires nothing
     /// @spec.modifies nothing
     /// @spec.effects returns the number of slimes killed by the player
     /// @return the number of killed slimes
+    /// 
     public int getSlimesKilled() {
         return slimesKilled;
     }
 
     /// Returns the number of boxes broken by the player.
+    /// 
     /// @spec.requires nothing
     /// @spec.modifies nothing
     /// @spec.effects returns the number of boxes broken by the player
     /// @return the number of broken boxes
+    /// 
     public int getBoxesBroken() {
         return boxesBroken;
+    }
+
+    /// Returns the checkpoint index from which this attempt started.
+    /// 
+    /// @spec.requires nothing.
+    /// @spec.modifies nothing.
+    /// @spec.effects nothing.
+    /// @return the checkpoint index, or null if started from spawn.
+    /// 
+    public @Nullable Integer getStartedFromCheckpoint() {
+        return startedFromCheckpoint;
     }
 
 
     /* OVERRIDDEN METHODS */
 
     /// Returns a string representation of this Attempt.
+    /// 
     /// @spec.requires nothing
     /// @spec.modifies nothing
     /// @spec.effects returns a String representation of this attempt
     /// @return a string with id, userId, levelId, startedAt, status and counters
+    /// 
     @Override
     public String toString() {
         final String status = completed
@@ -293,7 +351,8 @@ public class Attempt {
                 + ", snailsKilled=" + snailsKilled
                 + ", slimesKilled=" + slimesKilled
                 + ", boxesBroken=" + boxesBroken
-                + ", " + status + "}";
+                + ", startedFromCheckpoint=" + startedFromCheckpoint
+                + ", status=" + status + "}";
     }
 
     /// Compares this Attempt with another object for equality.
@@ -315,7 +374,8 @@ public class Attempt {
                         && coinsCollected == other.coinsCollected
                         && snailsKilled == other.snailsKilled
                         && slimesKilled == other.slimesKilled
-                        && boxesBroken == other.boxesBroken;
+                        && boxesBroken == other.boxesBroken
+                        && Objects.equals(startedFromCheckpoint, other.startedFromCheckpoint);
             }
         } else {
             result = false;
@@ -329,7 +389,7 @@ public class Attempt {
         return id != null
                 ? Objects.hash(id)
                 : Objects.hash(userId, levelId, completed, startedAt, endedAt,
-                coinsCollected, snailsKilled, slimesKilled, boxesBroken);
+                coinsCollected, snailsKilled, slimesKilled, boxesBroken, startedFromCheckpoint);
     }
 
 

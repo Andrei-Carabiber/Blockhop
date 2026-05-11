@@ -19,6 +19,7 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
+import java.util.ArrayList;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
@@ -74,9 +75,6 @@ class UserServiceTest {
 
         /// A sample level ID
         private static final String LEVEL_ID_4 = "level-4";
-
-        /// A sample level ID deleted
-        private static final String LEVEL_ID_DELETED = "deleted-level";
 
         /// A sample username: "jk67".
         ///
@@ -176,24 +174,28 @@ class UserServiceTest {
         @DisplayName("getUserStats")
         class GetUserStatsTests {
 
-                @Test
-                @DisplayName("returns stats when repositories contain values")
-                void returnsStatsWhenValuesExist() {
-                        final Level level1 = new Level(
-                                        "Level1",
-                                        SWITCH_ID_1,
-                                        "",
-                                        new WorldLayer(),
-                                        new ObjectLayer(),
-                                        new ClearCondition());
+        @Test
+        @DisplayName("returns stats when repositories contain values")
+        void returnsStatsWhenValuesExist() {
+            final Level level1 = new Level(
+                    "Level1",
+                    SWITCH_ID_1,
+                    "",
+                    new WorldLayer(),
+                    new ObjectLayer(),
+                    new ClearCondition(),
+                    new ArrayList<>()
+            );
 
-                        final Level level2 = new Level(
-                                        "Level2",
-                                        SWITCH_ID_1,
-                                        "",
-                                        new WorldLayer(),
-                                        new ObjectLayer(),
-                                        new ClearCondition());
+            final Level level2 = new Level(
+                    "Level2",
+                    SWITCH_ID_1,
+                    "",
+                    new WorldLayer(),
+                    new ObjectLayer(),
+                    new ClearCondition(),
+                    new ArrayList<>()
+            );
 
                         Mockito.when(levelRepository.findAllByPublishedTrue())
                                         .thenReturn(List.of(level1, level2));
@@ -285,9 +287,9 @@ class UserServiceTest {
                 @DisplayName("returns favorite levels for a user who has favorites")
                 void returnsFavoriteLevelsWhenUserHasFavorites() {
                         final Level level1 = new Level(LEVEL_ID_1, SWITCH_ID_1, "", new WorldLayer(), new ObjectLayer(),
-                                        new ClearCondition());
+                                        new ClearCondition(), new ArrayList<>());
                         final Level level2 = new Level("level-2", SWITCH_ID_1, "", new WorldLayer(), new ObjectLayer(),
-                                        new ClearCondition());
+                                        new ClearCondition(), new ArrayList<>());
 
                         level1.setPublished(true);
                         level2.setPublished(true);
@@ -337,7 +339,7 @@ class UserServiceTest {
                 @DisplayName("returns liked levels for a user who has liked levels")
                 void returnsLikedLevelsWhenUserHasLikedLevels() {
                         final Level level1 = new Level(LEVEL_ID_3, SWITCH_ID_2, "", new WorldLayer(), new ObjectLayer(),
-                                        new ClearCondition());
+                                        new ClearCondition(), new ArrayList<>());
 
                         level1.setPublished(true);
                         final LevelReaction reaction = new LevelReaction(SWITCH_ID_2, LEVEL_ID_3, ReactionType.LIKE,
@@ -378,7 +380,7 @@ class UserServiceTest {
                 @DisplayName("returns disliked levels for a user who has disliked levels")
                 void returnsDislikedLevelsWhenUserHasDislikedLevels() {
                         final Level level1 = new Level(LEVEL_ID_4, SWITCH_ID_1, "", new WorldLayer(), new ObjectLayer(),
-                                        new ClearCondition());
+                                        new ClearCondition(), new ArrayList<>());
                         level1.setPublished(true);
 
                         final LevelReaction reaction = new LevelReaction(SWITCH_ID_1, LEVEL_ID_4, ReactionType.DISLIKE,

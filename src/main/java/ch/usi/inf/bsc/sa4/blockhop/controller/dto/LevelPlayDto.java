@@ -1,6 +1,9 @@
 package ch.usi.inf.bsc.sa4.blockhop.controller.dto;
 
+import ch.usi.inf.bsc.sa4.blockhop.model.CheckpointPosition;
 import ch.usi.inf.bsc.sa4.blockhop.model.WorldLayer;
+
+import java.util.List;
 
 /// Data Transfer Object containing the data needed to play a level.
 ///
@@ -8,6 +11,7 @@ import ch.usi.inf.bsc.sa4.blockhop.model.WorldLayer;
 /// @param objectLayer    the object layer of the level
 /// @param clearCondition the clear condition of the level
 /// @param theme          the visual theme of the level
+/// @param checkpoints    the checkpoints of the level
 /// @spec.requires nothing
 /// @spec.modifies nothing
 /// @spec.effects provides level play data for API responses
@@ -16,5 +20,6 @@ public record LevelPlayDto(
         WorldLayer worldLayer,
         ObjectLayerDto objectLayer,
         ClearConditionDto clearCondition,
-        String theme
+        String theme,
+        List<CheckpointPosition> checkpoints
 ) {}

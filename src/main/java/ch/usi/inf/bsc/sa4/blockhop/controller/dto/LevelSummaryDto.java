@@ -24,19 +24,20 @@ import ch.usi.inf.bsc.sa4.blockhop.model.ReactionType;
 /// @spec.effects provides summary level details data for API responses
 ///
 public record LevelSummaryDto(
-        String id,
-        String title,
-        String creatorName,
-        boolean published,
-        boolean completedByCreator,
-        int playersPlayed,
-        int playersCompleted,
-        double clearRate,
-        String thumbnailUrl,
-        String theme,
-        boolean isFavorited,
-        int likes,
-        int dislikes,
-        int favorites,
-        ReactionType myReaction) {
-}
+    String id,
+    String title,
+    String creatorName,
+    boolean published,
+    boolean completedByCreator,
+    int playersPlayed,
+    int playersCompleted,
+    double clearRate,
+    String thumbnailUrl,
+    String theme,
+    int checkpointsCount,
+    boolean isFavorited,
+    int likes,
+    int dislikes,
+    int favorites,
+    ReactionType myReaction
+) {}

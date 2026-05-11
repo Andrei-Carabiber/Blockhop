@@ -139,6 +139,7 @@ public class LevelMapper {
                 clearConditionDto,
                 level.getThumbnailUrl(),
                 level.getTheme(),
+                level.getCheckpoints(),
                 isFavorited,
                 levelReactionService.countReactionsByLevelAndType(levelId, ReactionType.LIKE),
                 levelReactionService.countReactionsByLevelAndType(levelId, ReactionType.DISLIKE),
@@ -175,12 +176,13 @@ public class LevelMapper {
                 level.getTitle(),
                 resolveCreatorName(level.getCreatorSwitchId()),
                 level.isPublished(),
-                !level.needsRecompletionBeforePublish(),
+                levelService.isCreatorReadyToPublish(level),
                 stats.players(),
                 stats.playersThatCompleted(),
                 stats.ratio(),
                 level.getThumbnailUrl(),
                 level.getTheme(),
+                level.getCheckpoints().size(),
                 isFavorited,
                 levelReactionService.countReactionsByLevelAndType(levelId, ReactionType.LIKE),
                 levelReactionService.countReactionsByLevelAndType(levelId, ReactionType.DISLIKE),
@@ -205,6 +207,7 @@ public class LevelMapper {
                 level.getWorldLayer(),
                 new ObjectLayerDto(objDtos),
                 toClearConditionDto(level.getClearCondition()),
-                level.getTheme());
+                level.getTheme(),
+                level.getCheckpoints());
     }
 }
