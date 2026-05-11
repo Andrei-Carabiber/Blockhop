@@ -45,6 +45,7 @@ import {resetGame} from "./mechanics/playerDamage.js";
 import {updateEnemies, updateShells} from "./mechanics/enemyMovement.js";
 import {createObjectHandlers} from "./mechanics/objectHandlers.js";
 import {setupCollisionHandlers} from "./mechanics/collisionHandlers.js";
+import {createCheckpointState} from "./mechanics/checkpoints.js";
 
 var config = {
     type: Phaser.AUTO,
@@ -78,6 +79,9 @@ var doors = []; // door image pairs { bottom, top, x, y, tileSize }
 var damageBodies; // Set of body.id values that deal damage to the player
 var isThumbnailMode = false;
 
+var checkpointState = createCheckpointState();
+var levelCheckpoints = [];
+
 // All mutable boolean / numeric game-state flags live here so they can be
 // passed by reference to extracted mechanics functions.
 const state = {
@@ -95,6 +99,9 @@ const state = {
     jumpHoldFrames: 0,
     jumpKeyWasDown: false,
     deathEventFired: false,
+    // Spawn coordinates for checkpoint respawning
+    spawnX: 0,
+    spawnY: 0,
 };
 
 var mapDataObj = null;
@@ -211,6 +218,7 @@ function create() {
     // Objects whose type is not listed here are silently skipped.
     const destructibles = new Map(); // body.id → { img, body }
     const coinMap = new Map(); // body.id → coin sprite
+    const checkpointSprites = new Map(); // body.id → { sprite, idx }
     damageBodies = new Set(); // body.id for damage-dealing objects (module-level)
 
     // Spawn position – overridden by the Start_Flag handler if one exists.
@@ -225,13 +233,15 @@ function create() {
         doors,
         damageBodies,
         spawn,
+        checkpointState,
+        checkpointSprites,
     });
     const transformShellToSnail = OBJECT_HANDLERS._transformShellToSnail;
     map.objects.forEach((objLayer) => {
         objLayer.objects.forEach((obj) => {
             if (obj.gid === undefined) return;
             const frame = obj.gid - groundTileset.firstgid;
-            const type = groundTileset.tileData[frame]?.type;
+            const type = obj.type || groundTileset.tileData[frame]?.type;
             const handler = OBJECT_HANDLERS[type];
             if (!handler) return;
             const x = obj.x + obj.width / 2;
@@ -240,6 +250,12 @@ function create() {
         });
     });
 
+    const respawn = checkpointState.getActivePosition({x: spawn.x, y: spawn.y});
+    spawn.x = respawn.x;
+    spawn.y = respawn.y;
+    state.spawnX = respawn.x;
+    state.spawnY = respawn.y;
+
     completeLevel = () => {
         if (state.isLevelComplete) return;
         state.isLevelComplete = true;
@@ -247,6 +263,9 @@ function create() {
         // Notify Vue immediately so the attempt is recorded even if the user
         // navigates away before the door animation finishes.
         EventBus.emit("LevelCompleted");
+
+        // Reset checkpoint state so next playthrough starts fresh
+        checkpointState.reset();
 
         // Freeze enemies and shells.
         for (const e of enemies) e.setVelocity(0, 0);
@@ -412,6 +431,8 @@ function create() {
         damageBodies,
         groundTileset,
         transformShellToSnail,
+        checkpointState,
+        checkpointSprites,
     });
 
     // player walk animation
@@ -442,7 +463,9 @@ function create() {
     // make the camera follow the player
     this.cameras.main.startFollow(player);
 
-    EventBus.emit("LevelStarted");
+    EventBus.emit("LevelStarted", {
+        startedFromCheckpoint: checkpointState.activeIndex,
+    });
 }
 
 function update(time, delta) {
@@ -596,13 +619,17 @@ function update(time, delta) {
             EventBus.emit("Death")
         }
 
-        resetGame(this, player, state, true); // fell off – skip death animation
+        resetGame(this, player, state, true, checkpointState); // fell off – skip death animation
     }
 }
 
 const StartGame = (parent, width, height, mapData, isThumbnail) => {
-    if (mapData) mapDataObj = mapData;
+    if (mapData) {
+        mapDataObj = mapData;
+        levelCheckpoints = Array.isArray(mapData.checkpoints) ? mapData.checkpoints : [];
+    }
     isThumbnailMode = isThumbnail;
+    checkpointState = createCheckpointState({checkpoints: levelCheckpoints});
     return new Phaser.Game({...config, parent, width, height});
 };
 
