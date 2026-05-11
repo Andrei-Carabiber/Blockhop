@@ -1,7 +1,11 @@
 package ch.usi.inf.bsc.sa4.blockhop.service;
 
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.CompleteAttemptDto;
-import ch.usi.inf.bsc.sa4.blockhop.model.*;
+import ch.usi.inf.bsc.sa4.blockhop.model.Level;
+import ch.usi.inf.bsc.sa4.blockhop.model.Attempt;
+import ch.usi.inf.bsc.sa4.blockhop.model.ClearCondition;
+import ch.usi.inf.bsc.sa4.blockhop.model.CheckpointPosition;
+import ch.usi.inf.bsc.sa4.blockhop.model.ClearConditionType;
 import ch.usi.inf.bsc.sa4.blockhop.repository.AttemptRepository;
 import ch.usi.inf.bsc.sa4.blockhop.repository.LevelRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -13,7 +17,6 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.Mockito;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
@@ -22,7 +25,6 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.Assertions;
 import org.mockito.ArgumentMatchers;
 import org.jspecify.annotations.Nullable;
-import org.springframework.test.util.ReflectionTestUtils;
 
 ///
 /// Tests for the AttemptService class.
@@ -679,6 +681,7 @@ class AttemptServiceTest {
         }
     }
 
+    /// test class for isCreatorReadyToPublish()
     @Nested
     @DisplayName("isCreatorReadyToPublish()")
     class IsCreatorReadyToPublish {
@@ -686,7 +689,7 @@ class AttemptServiceTest {
         /// Builds a completed attempt for the creator of publishedLevel.
         private Attempt completedAttempt(final @Nullable Integer checkpointIdx) {
             final Attempt attempt = new Attempt(CREATOR_ID, LEVEL_ID, START, checkpointIdx);
-            attempt.complete(END, Boolean.TRUE);
+            attempt.complete(END, true);
             return attempt;
         }
 

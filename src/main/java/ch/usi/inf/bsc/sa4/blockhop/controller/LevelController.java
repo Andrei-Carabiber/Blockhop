@@ -53,7 +53,7 @@ public class LevelController {
     /// @param levelService the service used for level operations
     /// @param levelMapper the repository used for user lookups
     @Autowired
-    public LevelController(final LevelService levelService, final LevelMapper levelMapper, LevelSearchService levelSearchService) {
+    public LevelController(final LevelService levelService, final LevelMapper levelMapper, final LevelSearchService levelSearchService) {
         this.levelService = levelService;
         this.levelMapper = levelMapper;
         this.levelSearchService = levelSearchService;

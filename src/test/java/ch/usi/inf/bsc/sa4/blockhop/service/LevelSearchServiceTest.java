@@ -1,9 +1,17 @@
 package ch.usi.inf.bsc.sa4.blockhop.service;
 
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelSearchCriteriaDTO;
-import ch.usi.inf.bsc.sa4.blockhop.model.*;
+import ch.usi.inf.bsc.sa4.blockhop.model.Level;
+import ch.usi.inf.bsc.sa4.blockhop.model.WorldLayer;
+import ch.usi.inf.bsc.sa4.blockhop.model.ObjectLayer;
+import ch.usi.inf.bsc.sa4.blockhop.model.ClearCondition;
+import ch.usi.inf.bsc.sa4.blockhop.model.LevelTheme;
 import ch.usi.inf.bsc.sa4.blockhop.repository.LevelRepository;
-import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Assertions;
 import org.mockito.ArgumentMatchers;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -45,9 +53,17 @@ public class LevelSearchServiceTest {
     /// level with theme dirt
     private Level dirtLevel;
 
+
+    @Test
+    @DisplayName("Mock test to prevent 0 tests warning when class only has nested tests")
+    void mockTest() {
+        Assertions.assertNotNull(levelSearchService);
+    }
+
+
     // Mock Database
     @BeforeEach
-    void setUp() {
+    /* default */ void setUp() {
         groundLevel = new Level("Ground Level", USER_ID, "A ground level", new WorldLayer(), new ObjectLayer(), new ClearCondition(), List.of());
         snowLevel   = new Level("Snow Level",   USER_ID, "A snow level",   new WorldLayer(), new ObjectLayer(), new ClearCondition(),  List.of());
         dirtLevel   = new Level("Dirt Level",   USER_ID, "A dirt level",   new WorldLayer(), new ObjectLayer(), new ClearCondition(),  List.of());
@@ -63,14 +79,14 @@ public class LevelSearchServiceTest {
     ///
     @Nested
     @DisplayName("When searching levels")
-    class WhenSearchingLevels {
+            /* default */class WhenSearchingLevels {
 
 
 
 
         @Test
         @DisplayName("it should return all levels when no filter is active")
-        void itShouldReturnAllLevelsWithDefaultCriteria() {
+            /* default */ void itShouldReturnAllLevelsWithDefaultCriteria() {
             Mockito.when(levelRepository.getLevelsBySearchCriteria(
                             ArgumentMatchers.anyDouble(),
                             ArgumentMatchers.anyDouble(),
@@ -92,7 +108,7 @@ public class LevelSearchServiceTest {
 
         @Test
         @DisplayName("it should filter levels by theme")
-        void itShouldFilterByTheme() {
+            /* default */ void itShouldFilterByTheme() {
             Mockito.when(levelRepository.getLevelsBySearchCriteria(
                             ArgumentMatchers.anyDouble(),
                             ArgumentMatchers.anyDouble(),
@@ -116,7 +132,7 @@ public class LevelSearchServiceTest {
 
         @Test
         @DisplayName("it should return empty list when no levels match the theme")
-        void itShouldReturnEmptyWhenNoThemeMatches() {
+            /* default */void itShouldReturnEmptyWhenNoThemeMatches() {
             Mockito.when(levelRepository.getLevelsBySearchCriteria(
                             ArgumentMatchers.anyDouble(),
                             ArgumentMatchers.anyDouble(),
@@ -138,7 +154,7 @@ public class LevelSearchServiceTest {
 
         @Test
         @DisplayName("it should use '.*' regex when query is blank")
-        void itShouldUseMatchAllRegexWhenQueryIsBlank() {
+            /* default */void itShouldUseMatchAllRegexWhenQueryIsBlank() {
             Mockito.when(levelRepository.getLevelsBySearchCriteria(
                             ArgumentMatchers.anyDouble(),
                             ArgumentMatchers.anyDouble(),
@@ -167,7 +183,7 @@ public class LevelSearchServiceTest {
 
         @Test
         @DisplayName("it should pass query string to repository when not blank")
-        void itShouldPassQueryToRepositoryWhenNotBlank() {
+            /* default */void itShouldPassQueryToRepositoryWhenNotBlank() {
             Mockito.when(levelRepository.getLevelsBySearchCriteria(
                             ArgumentMatchers.anyDouble(),
                             ArgumentMatchers.anyDouble(),
@@ -196,7 +212,7 @@ public class LevelSearchServiceTest {
 
         @Test
         @DisplayName("it should return empty list when repository returns empty")
-        void itShouldReturnEmptyWhenRepositoryReturnsEmpty() {
+            /* default */void itShouldReturnEmptyWhenRepositoryReturnsEmpty() {
             Mockito.when(levelRepository.getLevelsBySearchCriteria(
                             ArgumentMatchers.anyDouble(),
                             ArgumentMatchers.anyDouble(),
@@ -218,7 +234,7 @@ public class LevelSearchServiceTest {
 
         @Test
         @DisplayName("it should respect maxResult parameter")
-        void itShouldRespectMaxResult() {
+            /* default */void itShouldRespectMaxResult() {
             Mockito.when(levelRepository.getLevelsBySearchCriteria(
                             ArgumentMatchers.anyDouble(),
                             ArgumentMatchers.anyDouble(),
@@ -246,7 +262,7 @@ public class LevelSearchServiceTest {
 
         @Test
         @DisplayName("it should throw when minClearRate is negative")
-        void itShouldThrowWhenMinClearRateIsNegative() {
+            /* default */void itShouldThrowWhenMinClearRateIsNegative() {
             Assertions.assertThrows(IllegalArgumentException.class, () ->
                     levelSearchService.searchLevels(new LevelSearchCriteriaDTO(
                             -0.1, 1.0, 0, Long.MAX_VALUE,
@@ -255,7 +271,7 @@ public class LevelSearchServiceTest {
 
         @Test
         @DisplayName("it should throw when maxClearRate is greater than 1")
-        void itShouldThrowWhenMaxClearRateIsGreaterThanOne() {
+            /* default */void itShouldThrowWhenMaxClearRateIsGreaterThanOne() {
             Assertions.assertThrows(IllegalArgumentException.class, () ->
                     levelSearchService.searchLevels(new LevelSearchCriteriaDTO(
                             0.0, 1.1, 0, Long.MAX_VALUE,
@@ -264,7 +280,7 @@ public class LevelSearchServiceTest {
 
         @Test
         @DisplayName("it should throw when minAttempts is negative")
-        void itShouldThrowWhenMinAttemptsIsNegative() {
+            /* default */void itShouldThrowWhenMinAttemptsIsNegative() {
             Assertions.assertThrows(IllegalArgumentException.class, () ->
                     levelSearchService.searchLevels(new LevelSearchCriteriaDTO(
                             0.0, 1.0, -1, Long.MAX_VALUE,
@@ -273,7 +289,7 @@ public class LevelSearchServiceTest {
 
         @Test
         @DisplayName("it should throw when maxResult is less than or equal to 0")
-        void itShouldThrowWhenMaxResultIsNotPositive() {
+            /* default */void itShouldThrowWhenMaxResultIsNotPositive() {
             Assertions.assertThrows(IllegalArgumentException.class, () ->
                     levelSearchService.searchLevels(new LevelSearchCriteriaDTO(
                             0.0, 1.0, 0, Long.MAX_VALUE,
@@ -284,7 +300,7 @@ public class LevelSearchServiceTest {
 
         @Test
         @DisplayName("it should return empty when no levels match")
-        void itShouldReturnEmptyOptionalWhenNoMatch() {
+            /* default */void itShouldReturnEmptyOptionalWhenNoMatch() {
             Mockito.when(levelRepository.getLevelsBySearchCriteria(
                             ArgumentMatchers.anyDouble(),
                             ArgumentMatchers.anyDouble(),
@@ -306,7 +322,7 @@ public class LevelSearchServiceTest {
 
         @Test
         @DisplayName("it should return a level when matches exist")
-        void itShouldReturnLevelWhenMatchesExist() {
+            /* default */void itShouldReturnLevelWhenMatchesExist() {
             Mockito.when(levelRepository.getLevelsBySearchCriteria(
                             ArgumentMatchers.anyDouble(),
                             ArgumentMatchers.anyDouble(),
@@ -328,7 +344,7 @@ public class LevelSearchServiceTest {
 
         @Test
         @DisplayName("it should return the same level for the same seed")
-        void itShouldReturnSameLevelForSameSeed() {
+            /* default */void itShouldReturnSameLevelForSameSeed() {
             Mockito.when(levelRepository.getLevelsBySearchCriteria(
                             ArgumentMatchers.anyDouble(),
                             ArgumentMatchers.anyDouble(),
@@ -354,7 +370,7 @@ public class LevelSearchServiceTest {
 
         @Test
         @DisplayName("it should return a level that belongs to the result list")
-        void itShouldReturnLevelFromResultList() {
+            /* default */void itShouldReturnLevelFromResultList() {
             Mockito.when(levelRepository.getLevelsBySearchCriteria(
                             ArgumentMatchers.anyDouble(),
                             ArgumentMatchers.anyDouble(),
@@ -378,7 +394,7 @@ public class LevelSearchServiceTest {
 
         @Test
         @DisplayName("it should return the only level when list has one element")
-        void itShouldReturnOnlyLevelWhenListHasOneElement() {
+            /* default */ void itShouldReturnOnlyLevelWhenListHasOneElement() {
             Mockito.when(levelRepository.getLevelsBySearchCriteria(
                             ArgumentMatchers.anyDouble(),
                             ArgumentMatchers.anyDouble(),
