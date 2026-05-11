@@ -690,13 +690,15 @@ class LevelControllerTest {
                 Assertions.assertEquals(200, result.getResponse().getStatus());
             });
 
-            verify(levelService).searchLevels(argThat(dto ->
-                    dto.minClearRate() == 0.5 &&
-                            dto.maxClearRate() == 1.0 &&
-                            dto.minAttempts() == 10L &&
-                            dto.maxAttempts() == 50L &&
-                            "test".equals(dto.q()) &&
-                            dto.maxResult() == 5
+            verify(levelService).searchLevels(argThat(dto -> {
+                        final double epsilon = 1e-9;
+                        return  Math.abs(dto.minClearRate() - 0.5) < epsilon &&
+                                Math.abs(dto.maxClearRate() - 1.0) < epsilon &&
+                                dto.minAttempts() == 10L &&
+                                dto.maxAttempts() == 50L &&
+                                "test".equals(dto.q()) &&
+                                dto.maxResult() == 5;
+                    }
             ));
         }
     }
@@ -797,13 +799,15 @@ class LevelControllerTest {
                 Assertions.assertEquals(404, result.getResponse().getStatus());
             });
 
-            verify(levelService).pickRandomMatch(argThat(dto ->
-                    dto.minClearRate() == 0.3 &&
-                            dto.maxClearRate() == 0.7 &&
+            verify(levelService).pickRandomMatch(argThat(dto ->{
+                    final double epsilon = 1e-9;
+                    return Math.abs(dto.minClearRate() - 0.3) < epsilon &&
+                            Math.abs(dto.maxClearRate() - 0.7) < epsilon &&
                             dto.minAttempts() == 2L &&
                             dto.maxAttempts() == 20L &&
                             "snow".equals(dto.q()) &&
-                            dto.maxResult() == 3
+                            dto.maxResult() == 3;
+            }
             ), anyLong());
         }
     }

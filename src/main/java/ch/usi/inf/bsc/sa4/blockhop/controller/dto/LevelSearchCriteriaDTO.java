@@ -50,5 +50,8 @@ public record LevelSearchCriteriaDTO(
         if (maxResult > MAX_RESULTS){
             maxResult = MAX_RESULTS;
         }
+
+        // Defensive copy
+        theme = theme != null ? List.copyOf(theme) : List.of();
     }
 }

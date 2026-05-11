@@ -8,7 +8,6 @@ import ch.usi.inf.bsc.sa4.blockhop.model.ClearCondition;
 import ch.usi.inf.bsc.sa4.blockhop.model.ClearConditionType;
 import ch.usi.inf.bsc.sa4.blockhop.model.MapDimensions;
 import ch.usi.inf.bsc.sa4.blockhop.model.CheckpointPosition;
-import ch.usi.inf.bsc.sa4.blockhop.service.LevelService;
 
 import java.util.Collection;
 

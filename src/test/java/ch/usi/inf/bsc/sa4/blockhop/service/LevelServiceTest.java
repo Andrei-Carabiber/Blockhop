@@ -1162,7 +1162,7 @@ class LevelServiceTest {
         @DisplayName("should delete thumbnail when unpublishing")
         void unpublishDeletesThumbnail() {
             sampleLevel.setPublished(true);
-            sampleLevel.setThumbnailPublicId(WhenUploadingThumbnail.ABC);
+            sampleLevel.setThumbnailPublicId(ABC);
             sampleLevel.setThumbnailUrl("url");
             Mockito.when(levelRepository.findById(sampleLevel.getId()))
                     .thenReturn(Optional.of(sampleLevel));
@@ -1176,7 +1176,7 @@ class LevelServiceTest {
         @DisplayName("it should throw ServerErrorException when thumbnail deletion fails during unpublish")
         void unpublishThumbnailDeleteFails() {
             sampleLevel.setPublished(true);
-            sampleLevel.setThumbnailPublicId(WhenUploadingThumbnail.ABC);
+            sampleLevel.setThumbnailPublicId(ABC);
             Mockito.when(levelRepository.findById(sampleLevel.getId()))
                     .thenReturn(Optional.of(sampleLevel));
 
