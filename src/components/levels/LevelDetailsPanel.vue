@@ -11,9 +11,24 @@
     <p class="text-lg">{{ level.description }}</p>
 
     <div class="flex justify-between items-center">
-      <div class="glass-div-lite p-2 rounded-lg"><b>Level Type:</b> {{ level.clearCondition.type }}</div>
-      <div class="glass-div-lite p-2 rounded-lg"><b>Players Played:</b> {{ level.playersPlayed || 0 }}</div>
-      <div class="glass-div-lite p-2 rounded-lg"><b>Clear Rate:</b> {{ (level.clearRate * 100).toFixed(1) }}</div>
+      <div class="glass-div-lite p-2 rounded-xl"><b>Level Type:</b> {{ level.clearCondition.type }}</div>
+      <div class="glass-div-lite p-2 rounded-xl"><b>Players Played:</b> {{ level.playersPlayed || 0 }}</div>
+      <div class="glass-div-lite p-2 rounded-xl"><b>Clear Rate:</b> {{ (level.clearRate * 100).toFixed(1) }}</div>
+    </div>
+
+    <div class="flex justify-between items-center">
+      <button @click="handleLike" class="cursor-pointer flex gap-1 items-center glass-div-lite p-2 rounded-lg">
+        <HandThumbUpIcon class="size-5"></HandThumbUpIcon>
+        {{ level.likes }}
+      </button>
+      <button @click="handleDislike" class="cursor-pointer flex gap-1 items-center  glass-div-lite p-2 rounded-lg">
+        <HandThumbDownIcon class="size-5"></HandThumbDownIcon>
+        {{ level.dislikes }}
+      </button>
+      <button @click="handleFavorite" class="cursor-pointer flex gap-1 items-center glass-div-lite p-2 rounded-lg">
+        <HeartIcon class="size-5"></HeartIcon>
+        {{ level.favorites }}
+      </button>
     </div>
 
     <div class="flex-col gap-y-4">
@@ -27,8 +42,9 @@
 </template>
 
 <script>
-import { PlayIcon, DocumentDuplicateIcon } from '@heroicons/vue/24/solid'
+import { DocumentDuplicateIcon, HandThumbUpIcon, HandThumbDownIcon, HeartIcon, PlayIcon } from '@heroicons/vue/24/solid'
 import creatorLevelsApi from '@/services/creatorLevelsApi';
+import userApi from "@/services/userApi";
 
 export default {
   name: 'LevelDetailsPanel',
@@ -39,18 +55,58 @@ export default {
     }
   },
   components: {
-    PlayIcon, DocumentDuplicateIcon
+    DocumentDuplicateIcon, HandThumbUpIcon, HandThumbDownIcon, HeartIcon, PlayIcon
   },
   methods: {
     async handleDuplicate() {
-      this.actionError = ''
+      this.actionError = '';
       try {
-        await creatorLevelsApi.duplicateLevel(this.level.id)
-        this.$router.push({ name: 'dashboard'});
+        await creatorLevelsApi.duplicateLevel(this.level.id);
+        this.$router.push({ name: 'dashboard' });
       } catch {
         this.actionError = 'Failed to duplicate level.'
       }
     },
+
+    async handleLike() {
+      this.actionError = '';
+      try {
+        const updated = this.level.myReaction === "LIKE"
+          ? await userApi.removeLike(this.level.id)
+          : await userApi.addLike(this.level.id);
+
+        this.$emit('reaction-updated', updated);
+      } catch {
+        this.actionError = 'Failed to like level.'
+      }
+    },
+
+    async handleDislike() {
+      this.actionError = '';
+      try {
+        const updated = this.level.myReaction === "DISLIKE"
+          ? await userApi.removeDislike(this.level.id)
+          : await userApi.addDislike(this.level.id);
+
+        this.$emit('reaction-updated', updated);
+      } catch {
+        this.actionError = 'Failed to dislike level.'
+      }
+    },
+
+    async handleFavorite() {
+      this.actionError = '';
+      try {
+        const updated = this.level.isFavorited
+          ? await userApi.removeFavorite(this.level.id)
+          : await userApi.addFavorite(this.level.id);
+
+        this.$emit('reaction-updated', updated);
+      } catch {
+        this.actionError = 'Failed to favorite level.'
+      }
+    },
+
   }
 }
 </script>

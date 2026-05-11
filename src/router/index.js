@@ -18,6 +18,11 @@ const router = createRouter({
       component: HomeView,
     },
     {
+      path: '/lists',
+      name: 'lists',
+      component: () => import('../views/ListsView.vue')
+    },
+    {
       // Repurposed as level details page
       path: '/about/:id',
       name: 'about',
