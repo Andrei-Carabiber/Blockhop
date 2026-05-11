@@ -49,6 +49,10 @@ class WorldLayerServiceTest {
     /// The service used to manage world layer operations.
     @Autowired
     private WorldLayerService service;
+    
+    /// The service used to manage level operations.
+    @MockitoBean
+    private LevelService levelService;
 
     ///
     /// Mock for LevelRepository.

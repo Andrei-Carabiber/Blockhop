@@ -46,4 +46,15 @@ public interface LevelReactionRepository extends MongoRepository<LevelReaction, 
     /// @return a list of reactions by the user of the given type
     ///
     Optional<LevelReaction> findByUserIdAndLevelIdAndType(String userId, String levelId, ReactionType type);
+
+
+    /// Retrieves all reactions for a specific level.
+    ///
+    /// @spec.requires nothing
+    /// @spec.modifies nothing
+    /// @spec.effects returns all reactions matching the given levelId
+    /// @param levelId the id of the level
+    /// @return a list of all reactions for the level
+    ///
+    List<LevelReaction> findAllByLevelId(String levelId);
 }

@@ -12,6 +12,7 @@ import ch.usi.inf.bsc.sa4.blockhop.model.ClearConditionType;
 import ch.usi.inf.bsc.sa4.blockhop.model.LevelOrderType;
 
 import ch.usi.inf.bsc.sa4.blockhop.repository.AttemptRepository;
+import ch.usi.inf.bsc.sa4.blockhop.repository.LevelReactionRepository;
 import ch.usi.inf.bsc.sa4.blockhop.repository.LevelRepository;
 import ch.usi.inf.bsc.sa4.blockhop.utils.LevelValidator;
 
@@ -51,6 +52,8 @@ public class LevelService {
     private final LevelRepository levelRepository;
     /// repository for operations on attempt
     private final AttemptRepository attemptRepository;
+     /// repository for operations on attempt
+    private final LevelReactionRepository levelReactionRepository;
     /// cloudinary object for media
     private final Cloudinary cloudinary;
 
@@ -64,9 +67,10 @@ public class LevelService {
     /// @param levelRepository the repository for level data
     /// @param attemptRepository the repository for attempt data
     @Autowired
-    public LevelService(final Cloudinary cloudinary, final LevelRepository levelRepository, final AttemptRepository attemptRepository) {
+    public LevelService(final Cloudinary cloudinary, final LevelRepository levelRepository, final LevelReactionRepository levelReactionRepository, final AttemptRepository attemptRepository) {
         this.cloudinary = cloudinary;
         this.levelRepository = levelRepository;
+        this.levelReactionRepository = levelReactionRepository;
         this.attemptRepository = attemptRepository;
     }
 
@@ -217,10 +221,12 @@ public class LevelService {
         level.setDescription(levelPropertiesDto.newDescription());
         if (!newCondition.equals(level.getClearCondition())) {
             level.setClearCondition(newCondition);
+            removeReactions(level, userId);
         }
         if (levelPropertiesDto.theme() != null) {
             validateTheme(levelPropertiesDto.theme());
             level.setTheme(levelPropertiesDto.theme());
+            removeReactions(level, userId);
         }
         levelRepository.save(level);
         return level;
@@ -253,10 +259,12 @@ public class LevelService {
         final ClearCondition newCondition = clearConditionFromParams(levelPropertiesDto.newCondition().type(), levelPropertiesDto.newCondition().targetValue());
         if (!newCondition.equals(level.getClearCondition())) {
             level.setClearCondition(newCondition);
+            removeReactions(level, userId);
         }
         if (levelPropertiesDto.theme() != null) {
             validateTheme(levelPropertiesDto.theme());
             level.setTheme(levelPropertiesDto.theme());
+            removeReactions(level, userId);
         }
         levelRepository.save(level);
         return level;
@@ -297,6 +305,8 @@ public class LevelService {
         if (!level.getCreatorSwitchId().equals(userId)) {
             throw new SecurityException(USER_NOT_OWNER_MESSAGE);
         }
+
+        removeReactions(level, userId);
 
         if (!level.getThumbnailPublicId().isEmpty()) {
             try {
@@ -458,6 +468,19 @@ public class LevelService {
         return level;
     }
 
+    /// Removes all reactions associated with a level.
+    ///
+    /// Only the level creator can perform this action.
+    /// 
+    /// @param level the level to remove reactions from
+    /// @param userId the ID of the user attempting to remove the reactions
+    /// @throws SecurityException if the user is not the owner of the level
+    public void removeReactions(final Level level, final String userId) {
+        if (!level.getCreatorSwitchId().equals(userId)) {
+            throw new SecurityException(USER_NOT_OWNER_MESSAGE);
+        }
+        levelReactionRepository.deleteAll(levelReactionRepository.findAllByLevelId(level.getId()));
+    }
 
     /// Marks a level as edited, invalidating previous creator completions.
     ///
@@ -467,11 +490,13 @@ public class LevelService {
     /// @param userId the ID of the user performing the edit
     /// @return the edited level
     /// @throws SecurityException if the user is not the owner of the level
-    public Level markLevelAsEditedAfterCompletion(final Level level, final String userId) {
+    public Level setNeedsRecompletionBeforePublish(final Level level, final String userId) {
         if (!level.getCreatorSwitchId().equals(userId)) {
             throw new SecurityException(USER_NOT_OWNER_MESSAGE);
         }
         level.setNeedsRecompletionBeforePublish(true);
+        System.out.println("TREIU");
+        removeReactions(level, userId);
         return levelRepository.save(level);
     }
 

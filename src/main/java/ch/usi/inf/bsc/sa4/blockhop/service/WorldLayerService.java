@@ -46,6 +46,9 @@ public class WorldLayerService {
     /// Repository used to access and persist Level entities.
     private final LevelRepository levelRepository;
 
+    /// Repository used to perform operations on Levels.
+    private final LevelService levelService;
+
     /// Error message constant for when a level is not found in the repository.
     private static final String ERR_LEVEL_NOT_FOUND = "Level not found";
 
@@ -60,8 +63,9 @@ public class WorldLayerService {
     ///
     /// @param levelRepository repository used to access levels
     @Autowired
-    public WorldLayerService(final LevelRepository levelRepository) {
+    public WorldLayerService(final LevelRepository levelRepository, final LevelService levelService) {
         this.levelRepository = levelRepository;
+        this.levelService = levelService;
     }
 
 
@@ -128,7 +132,7 @@ public class WorldLayerService {
             throw new IllegalArgumentException("Only ground tiles allowed in world layer");
         }
 
-        level.setNeedsRecompletionBeforePublish(true);
+        levelService.setNeedsRecompletionBeforePublish(level, userID);
         final WorldLayer worldLayer = level.getWorldLayer();
 
         level.setWorldLayer(this.withTileAt(worldLayer,pos, gid));
@@ -216,7 +220,7 @@ public class WorldLayerService {
         final WorldLayer updated = withoutTileAt(current, pos);
 
         level.setWorldLayer(updated);
-        level.setNeedsRecompletionBeforePublish(true);
+        levelService.setNeedsRecompletionBeforePublish(level, userId);
 
         levelRepository.save(level);
         return updated;

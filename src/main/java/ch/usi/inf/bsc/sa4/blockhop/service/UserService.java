@@ -119,7 +119,6 @@ public class UserService {
     }
 
     /// Returns the list of levels favorited by the given user, most-recent first.
-    /// Levels that have been deleted are silently skipped.
     ///
     /// @spec.requires switchId must not be null
     /// @spec.modifies nothing
@@ -135,11 +134,11 @@ public class UserService {
                 .map(levelRepository::findById)
                 .filter(Optional::isPresent)
                 .map(Optional::get)
+                .filter(Level::isPublished)
                 .toList();
     }
 
     /// Returns the list of levels liked by the given user, most-recent first.
-    /// Levels that have been deleted are silently skipped.
     ///
     /// @spec.requires switchId must not be null
     /// @spec.modifies nothing
@@ -155,11 +154,11 @@ public class UserService {
                 .map(levelRepository::findById)
                 .filter(Optional::isPresent)
                 .map(Optional::get)
+                .filter(Level::isPublished)
                 .toList();
     }
 
     /// Returns the list of levels disliked by the given user, most-recent first.
-    /// Levels that have been deleted are silently skipped.
     ///
     /// @spec.requires switchId must not be null
     /// @spec.modifies nothing
@@ -175,6 +174,7 @@ public class UserService {
                 .map(levelRepository::findById)
                 .filter(Optional::isPresent)
                 .map(Optional::get)
+                .filter(Level::isPublished)
                 .toList();
     }
 }
