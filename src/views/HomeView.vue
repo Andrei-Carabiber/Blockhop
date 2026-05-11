@@ -15,8 +15,17 @@
       <p v-if="hasInvalidRanges" class="form-error">
         Minimum values cannot be greater than maximum values.
       </p>
+      <p v-else-if="randomError" class="form-error">
+        {{ randomError }}
+      </p>
 
-      <LevelSearchForm v-model:criteria="criteria" @search="search" @search-random="playRandom" @reset="resetSearch" />
+      <LevelSearchForm
+        v-model:criteria="criteria"
+        :invalid-ranges="hasInvalidRanges"
+        @search="search"
+        @search-random="playRandom"
+        @reset="resetSearch"
+      />
     </aside>
 
     <div class="home-content">
@@ -48,6 +57,7 @@ export default {
   data() {
     return {
       isSearchOpen: false,
+      randomError: '',
     };
   },
 
@@ -85,6 +95,8 @@ export default {
     },
 
     search() {
+      this.randomError = '';
+
       if (this.hasInvalidRanges) {
         return;
       }
@@ -96,21 +108,28 @@ export default {
     },
 
     async playRandom() {
+      this.randomError = '';
+
       if (this.hasInvalidRanges) {
         return;
       }
 
       const level = await this.searchStore.randomMatch();
+      const levelId = level?.id;
 
-      if (level?.id) {
+      if (levelId) {
         this.$router.push({
           name: 'play',
-          params: { id: level.id },
+          params: { id: levelId },
         });
+        return;
       }
+
+      this.randomError = this.searchStore.error || 'No matching level found.';
     },
 
     resetSearch() {
+      this.randomError = '';
       this.searchStore.resetCriteria();
     },
   },

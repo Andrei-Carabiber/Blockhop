@@ -50,8 +50,8 @@
     </div>
 
     <div class="form-actions">
-      <button type="submit">Search</button>
-      <button type="button" @click="$emit('search-random')">Random</button>
+      <button type="submit" :disabled="invalidRanges">Search</button>
+      <button type="button" :disabled="invalidRanges" @click="$emit('search-random')">Play random</button>
       <button type="button" @click="$emit('reset')">Reset</button>
     </div>
 
@@ -83,6 +83,10 @@ export default {
         theme: undefined,
         maxResults: undefined,
       }),
+    },
+    invalidRanges: {
+      type: Boolean,
+      default: false,
     },
   },
 
@@ -160,5 +164,10 @@ export default {
 .form-actions button[type="submit"] {
   background: var(--color-text);
   color: var(--color-background);
+}
+
+.form-actions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
 }
 </style>

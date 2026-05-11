@@ -24,7 +24,7 @@ function encodeQueryParams(criteria = {}) {
 
   Object.entries(criteria).forEach(([key, value]) => {
     if (value !== undefined && value !== null && value !== "") {
-      params.append(key, value);
+      params.append(key === "theme" ? "themes" : key, value);
     }
   });
 
