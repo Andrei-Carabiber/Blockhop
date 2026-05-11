@@ -21,6 +21,16 @@ const fetchOpts = {
   headers: { "Content-Type": "application/json" },
 };
 
+function encodeQueryParams(criteria) {
+  const params = new URLSearchParams();
+  Object.entries(criteria).forEach(([key, value]) => {
+    if (value !== undefined && value !== null) {
+      params.append(key, value);
+    }
+  });
+  return params;
+}
+
 export default {
   /**
    * Fetches all levels created by the authenticated user.
@@ -179,4 +189,52 @@ export default {
     );
     return parseResponse(response, "Failed to fetch user stats");
   },
+
+
+
+  /**
+ * Searches for published levels matching the given criteria.
+ * Undefined values are omitted from the query string.
+ *
+ * @param {Object} criteria - the search criteria
+ * @param {number} [criteria.minClearRate]
+ * @param {number} [criteria.maxClearRate]
+ * @param {number} [criteria.minAttempts]
+ * @param {number} [criteria.maxAttempts]
+ * @param {string} [criteria.themes] - comma-separated theme names
+ * @param {string} [criteria.q] - free-text query
+ * @param {number} [criteria.maxResults]
+ * @returns {Promise<Array>} list of matching levels
+ */
+async searchLevels(criteria = {}) {
+  
+  const params = encodeQueryParams(criteria);
+  const response = await fetch(
+    `${BACKEND_URL}/levels/search?${params}`,
+    { credentials: "include" }
+  );
+  return parseResponse(response, "Failed to search levels");
+},
+
+
+/**
+ * Returns a random published level matching the given criteria.
+ * Undefined values are omitted from the query string.
+ *
+ * @param {Object} criteria - the search criteria (same fields as searchLevels)
+ * @returns {Promise<Object>} a random matching level
+ */
+async randomMatch(criteria = {}) {
+  const params = encodeQueryParams(criteria);
+  const response = await fetch(
+    `${BACKEND_URL}/levels/search/random?${params}`,
+    { credentials: "include" }
+  );
+  return parseResponse(response, "Failed to fetch random level");
+},
+
+
+  
+
+
 };
