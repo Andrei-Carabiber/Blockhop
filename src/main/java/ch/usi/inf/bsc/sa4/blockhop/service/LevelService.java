@@ -16,8 +16,6 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
@@ -146,22 +144,12 @@ public class LevelService {
     ///
     /// @return list of published levels, sorted by number of attempts
     public List<Level> getPublishedLevels(final LevelSortType sortBy, final LevelOrderType order) {
-        final List<Level> levels;
-
-        if(sortBy == LevelSortType.RATIO){
-            levels = levelRepository.getLevelsSortedByRatio();
-        }else{
-            levels = levelRepository.getLevelsSortedByAttempts();
-        }
+        final List<Level> levels = sortBy == LevelSortType.RATIO
+                ? levelRepository.getLevelsSortedByRatio()
+                : levelRepository.getLevelsSortedByAttempts();
 
 
-        final List<Level> mutableLevels = new ArrayList<>(levels);
-
-        if (order == LevelOrderType.ASC) {
-            Collections.reverse(mutableLevels);
-        }
-
-        return mutableLevels;
+        return order == LevelOrderType.ASC ?  levels.reversed() : levels;
     }
 
 
