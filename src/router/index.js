@@ -50,6 +50,12 @@ const router = createRouter({
       name: 'editor',
       component: () => import('../views/LevelEditorView.vue'),
     },
+    // Level Search Results
+    {
+      path: '/search',
+      name: 'search',
+      component: () => import('../views/SearchResultsView.vue'),
+    }
   ],
 })
 

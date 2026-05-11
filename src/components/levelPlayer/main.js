@@ -38,13 +38,14 @@ import {
     RUN_SPEED,
     H_DECEL, FALL_BUFFER, BOUNDS_THICKNESS, PLAYER_HITBOX_WIDTH_RATIO, PLAYER_HITBOX_HEIGHT_OFFSET,
     PLAYER_FEET_SENSOR_WIDTH_RATIO, PLAYER_FEET_SENSOR_HEIGHT, FOOT_SENSOR_Y_OFFSET, GROUND_CHECK_OFFSET,
-    DEFAULT_SPAWN_LOCATION, DOOR_ENTRY_TOLERANCE_RATIO, TILE_SIZE,
+    DEFAULT_SPAWN_LOCATION, DOOR_ENTRY_TOLERANCE_RATIO, TILE_SIZE, MIN_CHARACTER_SPEED, COYOTE_FRAMES,
 } from "./mechanics/constants.js";
 import {createBgRow} from "./mechanics/background.js";
 import {resetGame} from "./mechanics/playerDamage.js";
 import {updateEnemies, updateShells} from "./mechanics/enemyMovement.js";
 import {createObjectHandlers} from "./mechanics/objectHandlers.js";
 import {setupCollisionHandlers} from "./mechanics/collisionHandlers.js";
+import {setupCollisionHandlers, setupSemisolidCollisionHandler} from "./mechanics/collisionHandlers.js";
 import {createCheckpointState} from "./mechanics/checkpoints.js";
 
 var config = {
@@ -173,6 +174,7 @@ function create() {
     state.doorOpen = false;
     state.knockbackFrames = 0;
     state.jumpHoldFrames = 0;
+    state.coyoteFrames = 0;
     state.jumpKeyWasDown = false;
     state.deathEventFired = false;
     completeLevel = null;
@@ -407,13 +409,10 @@ function create() {
             footSensor.collisionFilter.mask = 0;
             return;
         }
-        // When the player is moving upward, exclude semisolid category so the
-        // body (and foot sensor) pass straight through.  When falling or standing,
-        // include it so the platform acts as solid ground from the top.
-        const mask =
-            player.body.velocity.y < 0
-                ? CATEGORY_DEFAULT
-                : CATEGORY_DEFAULT | CATEGORY_SEMISOLID;
+        // The semisolid platform behaves either as normal ground or as a pass-through platform.
+        // This gets decided by SemisolidCollisionHandler
+        const mask = CATEGORY_DEFAULT | CATEGORY_SEMISOLID;
+
         // Always collide with enemies (damage + stomp); foot sensor excludes
         // them so enemies don't register as ground.
         player.body.collisionFilter.mask =
@@ -434,6 +433,9 @@ function create() {
         checkpointState,
         checkpointSprites,
     });
+
+    //Decides semiplatofrm behavior
+    setupSemisolidCollisionHandler(this, player);
 
     // player walk animation
     this.anims.create({
@@ -472,7 +474,7 @@ function update(time, delta) {
     // Query ground contact directly: check whether a point 4 px below the
     // player's feet overlaps any solid body.  This is frame-accurate and
     // immune to the event-ordering / sensor-sleep issues that plagued the
-    // old groundContacts counter approach.
+    // old groundContacts counter approach. Check if either the center or one of the edges touches the ground
     {
         const MatterLib = Phaser.Physics.Matter.Matter;
         const feetY = player.y + player.displayHeight / 2 + GROUND_CHECK_OFFSET;
@@ -480,7 +482,9 @@ function update(time, delta) {
             this.matter.world.localWorld,
         ).filter((b) => b !== player.body && b !== footSensor);
         state.isOnGround =
-            MatterLib.Query.point(allBodies, {x: player.x, y: feetY}).length > 0;
+            MatterLib.Query.point(allBodies, {x: player.x, y: feetY}).length > 0 ||
+            MatterLib.Query.point(allBodies, {x: player.body.bounds.min.x, y: feetY}).length > 0 ||
+            MatterLib.Query.point(allBodies, {x: player.body.bounds.max.x, y: feetY}).length > 0
     }
 
     // Pre-compute the set of solid bodies used for enemy/shell wall queries.
@@ -571,8 +575,23 @@ function update(time, delta) {
         // Decelerate instead of stopping instantly.
         // Multiplying by H_DECEL each frame bleeds speed off quickly but
         // gives a short, perceptible skid – like Mario on a normal surface.
-        player.setVelocityX(vx * H_DECEL);
+        let newVx = vx * H_DECEL;
+
+        if (Math.abs(newVx) < MIN_CHARACTER_SPEED) {
+            newVx = 0;
+        }
+
+        player.setVelocityX(newVx);
         player.anims.play("idle", true);
+    }
+
+    // ── Coyote Time ────────────
+    if (state.isOnGround) {
+        // While touching ground, keep the grace period refreshed
+        state.coyoteFrames = COYOTE_FRAMES;
+    } else {
+        // While in the air, count down to zero
+        state.coyoteFrames = Math.max(0, state.coyoteFrames - 1);
     }
 
     // ── Variable-height jump ──────────────────────────────────────────────
@@ -581,10 +600,13 @@ function update(time, delta) {
     var jumpJustPressed = cursors.up.isDown && !state.jumpKeyWasDown;
     state.jumpKeyWasDown = cursors.up.isDown;
 
-    if (jumpJustPressed && state.isOnGround) {
+    const canJump = state.isOnGround || state.coyoteFrames > 0;
+
+    if (jumpJustPressed && canJump) {
         // Initial impulse: sets upward velocity immediately on key press.
         player.setVelocityY(JUMP_VY);
         state.jumpHoldFrames = 0; // reset the hold counter for this new jump
+        state.coyoteFrames = 0;
     } else if (
         cursors.up.isDown &&
         vy < 0 &&
