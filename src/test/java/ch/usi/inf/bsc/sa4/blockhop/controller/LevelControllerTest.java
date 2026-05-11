@@ -10,6 +10,7 @@ import ch.usi.inf.bsc.sa4.blockhop.model.ObjectLayer;
 import ch.usi.inf.bsc.sa4.blockhop.model.LevelSortType;
 import ch.usi.inf.bsc.sa4.blockhop.model.LevelOrderType;
 import ch.usi.inf.bsc.sa4.blockhop.repository.UserRepository;
+import ch.usi.inf.bsc.sa4.blockhop.service.LevelSearchService;
 import ch.usi.inf.bsc.sa4.blockhop.service.LevelService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.BeforeEach;
@@ -116,6 +117,10 @@ class LevelControllerTest {
     /// The mocked LevelService used to stub level-related operations.
     @MockitoBean
     private LevelService levelService;
+
+    /// The mocked LevelSearchService used to stub level-related operations.
+    @MockitoBean
+    private LevelSearchService levelSearchService;
 
     /// The mocked UserRepository used to stub user lookups.
     @MockitoBean
@@ -597,7 +602,7 @@ class LevelControllerTest {
         @Test
         @DisplayName("GET /levels/search should return 200 OK with default parameters")
             /* default */ void testGetSearchedLevels200WithDefaults() {
-            when(levelService.searchLevels(any()))
+            when(levelSearchService.searchLevels(any()))
                     .thenReturn(List.of(createTestLevel(LEVEL1), createTestLevel(LEVEL2)));
 
             mvc(() -> {
@@ -614,7 +619,7 @@ class LevelControllerTest {
         @Test
         @DisplayName("GET /levels/search should return 200 OK with all parameters specified")
             /* default */ void testGetSearchedLevels200WithAllParams() {
-            when(levelService.searchLevels(any()))
+            when(levelSearchService.searchLevels(any()))
                     .thenReturn(List.of(createTestLevel(LEVEL1)));
 
             mvc(() -> {
@@ -637,7 +642,7 @@ class LevelControllerTest {
         @Test
         @DisplayName("GET /levels/search should return 200 OK with empty list when no levels match")
             /* default */ void testGetSearchedLevels200Empty() {
-            when(levelService.searchLevels(any()))
+            when(levelSearchService.searchLevels(any()))
                     .thenReturn(List.of());
 
             mvc(() -> {
@@ -654,7 +659,7 @@ class LevelControllerTest {
         @Test
         @DisplayName("GET /levels/search should return 400 BAD REQUEST when criteria are invalid")
             /* default */ void testGetSearchedLevels400() {
-            when(levelService.searchLevels(any()))
+            when(levelSearchService.searchLevels(any()))
                     .thenThrow(new IllegalArgumentException("Invalid criteria"));
 
             mvc(() -> {
@@ -671,7 +676,7 @@ class LevelControllerTest {
         @Test
         @DisplayName("GET /levels/search should pass correct criteria to service")
             /* default */ void testGetSearchedLevelsCriteriaPassedCorrectly() {
-            when(levelService.searchLevels(any()))
+            when(levelSearchService.searchLevels(any()))
                     .thenReturn(List.of());
 
             mvc(() -> {
@@ -690,7 +695,7 @@ class LevelControllerTest {
                 Assertions.assertEquals(200, result.getResponse().getStatus());
             });
 
-            verify(levelService).searchLevels(argThat(dto -> {
+            verify(levelSearchService).searchLevels(argThat(dto -> {
                         final double epsilon = 1e-9;
                         return  Math.abs(dto.minClearRate() - 0.5) < epsilon &&
                                 Math.abs(dto.maxClearRate() - 1.0) < epsilon &&
@@ -711,7 +716,7 @@ class LevelControllerTest {
         @Test
         @DisplayName("GET /levels/search/random should return 200 OK when a level is found")
             /* default */ void testGetRandomSearchedLevel200() {
-            when(levelService.pickRandomMatch(any(), anyLong()))
+            when(levelSearchService.pickRandomMatch(any(), anyLong()))
                     .thenReturn(Optional.of(createTestLevel(LEVEL1)));
 
             mvc(() -> {
@@ -727,7 +732,7 @@ class LevelControllerTest {
         @Test
         @DisplayName("GET /levels/search/random should return 404 NOT FOUND when no level matches")
             /* default */ void testGetRandomSearchedLevel404() {
-            when(levelService.pickRandomMatch(any(), anyLong()))
+            when(levelSearchService.pickRandomMatch(any(), anyLong()))
                     .thenReturn(Optional.empty());
 
             mvc(() -> {
@@ -742,7 +747,7 @@ class LevelControllerTest {
         @Test
         @DisplayName("GET /levels/search/random should return 200 OK with all parameters specified")
             /* default */ void testGetRandomSearchedLevel200WithAllParams() {
-            when(levelService.pickRandomMatch(any(), anyLong()))
+            when(levelSearchService.pickRandomMatch(any(), anyLong()))
                     .thenReturn(Optional.of(createTestLevel(LEVEL1)));
 
             mvc(() -> {
@@ -764,7 +769,7 @@ class LevelControllerTest {
         @Test
         @DisplayName("GET /levels/search/random should return 400 BAD REQUEST when criteria are invalid")
             /* default */ void testGetRandomSearchedLevel400() {
-            when(levelService.pickRandomMatch(any(), anyLong()))
+            when(levelSearchService.pickRandomMatch(any(), anyLong()))
                     .thenThrow(new IllegalArgumentException("Invalid criteria"));
 
             mvc(() -> {
@@ -781,7 +786,7 @@ class LevelControllerTest {
         @Test
         @DisplayName("GET /levels/search/random should pass correct criteria to service")
             /* default */ void testGetRandomSearchedLevelCriteriaPassedCorrectly() {
-            when(levelService.pickRandomMatch(any(), anyLong()))
+            when(levelSearchService.pickRandomMatch(any(), anyLong()))
                     .thenReturn(Optional.empty());
 
             mvc(() -> {
@@ -799,7 +804,7 @@ class LevelControllerTest {
                 Assertions.assertEquals(404, result.getResponse().getStatus());
             });
 
-            verify(levelService).pickRandomMatch(argThat(dto ->{
+            verify(levelSearchService).pickRandomMatch(argThat(dto ->{
                     final double epsilon = 1e-9;
                     return Math.abs(dto.minClearRate() - 0.3) < epsilon &&
                             Math.abs(dto.maxClearRate() - 0.7) < epsilon &&

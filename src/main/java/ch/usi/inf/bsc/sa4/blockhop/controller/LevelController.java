@@ -12,6 +12,7 @@ import ch.usi.inf.bsc.sa4.blockhop.model.Level;
 import ch.usi.inf.bsc.sa4.blockhop.model.LevelOrderType;
 import ch.usi.inf.bsc.sa4.blockhop.model.LevelSortType;
 import ch.usi.inf.bsc.sa4.blockhop.model.LevelTheme;
+import ch.usi.inf.bsc.sa4.blockhop.service.LevelSearchService;
 import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -44,14 +45,18 @@ public class LevelController {
     /// Mapper responsible for converting Level entities to DTOs.
     private final LevelMapper levelMapper;
 
+    /// Service handling the business logic for search
+    private final LevelSearchService levelSearchService;
+
     /// Constructs a new LevelController with required dependencies.
     ///
     /// @param levelService the service used for level operations
     /// @param levelMapper the repository used for user lookups
     @Autowired
-    public LevelController(final LevelService levelService, final LevelMapper levelMapper) {
+    public LevelController(final LevelService levelService, final LevelMapper levelMapper, LevelSearchService levelSearchService) {
         this.levelService = levelService;
         this.levelMapper = levelMapper;
+        this.levelSearchService = levelSearchService;
     }
 
     /// Creates a new level based on the provided details.
@@ -303,7 +308,7 @@ public class LevelController {
         final List<LevelTheme> themesEnum = LevelTheme.fromCommaSeparated(themes);
 
         final LevelSearchCriteriaDTO searchCriteriaDTO = new LevelSearchCriteriaDTO(minClearRate, maxClearRate, minAttempts, maxAttempts, themesEnum, q, maxResults);
-        final List<Level> filteredLevels = levelService.searchLevels(searchCriteriaDTO);
+        final List<Level> filteredLevels = levelSearchService.searchLevels(searchCriteriaDTO);
 
         return ResponseEntity.ok(filteredLevels.stream()
                 .map(levelMapper::toSummary)
@@ -338,7 +343,7 @@ public class LevelController {
         final List<LevelTheme> themesEnum = LevelTheme.fromCommaSeparated(themes);
 
         final LevelSearchCriteriaDTO searchCriteriaDTO = new LevelSearchCriteriaDTO(minClearRate, maxClearRate, minAttempts, maxAttempts, themesEnum, q, maxResults);
-        final Optional<Level> randomLevel = levelService.pickRandomMatch(searchCriteriaDTO, System.currentTimeMillis());
+        final Optional<Level> randomLevel = levelSearchService.pickRandomMatch(searchCriteriaDTO, System.currentTimeMillis());
 
         return randomLevel
                 .map(level -> ResponseEntity.ok(levelMapper.toPlay(level)))
