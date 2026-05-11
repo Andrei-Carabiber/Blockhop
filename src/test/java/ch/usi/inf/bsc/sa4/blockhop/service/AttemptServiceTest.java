@@ -50,7 +50,6 @@ class AttemptServiceTest {
 
     /// Sample attempt ID.
     private static final String ATTEMPT_1 = "attempt-1";
-    
 
 
     /// The attempt repository mock.
@@ -679,4 +678,84 @@ class AttemptServiceTest {
                     Mockito.eq(LEVEL_ID), Mockito.eq(defaultStart), Mockito.any());
         }
     }
+
+    @Nested
+    @DisplayName("isCreatorReadyToPublish()")
+    class IsCreatorReadyToPublish {
+
+        /// Builds a completed attempt for the creator of publishedLevel.
+        private Attempt completedAttempt(final @Nullable Integer checkpointIdx) {
+            final Attempt attempt = new Attempt(CREATOR_ID, LEVEL_ID, START, checkpointIdx);
+            attempt.complete(END, Boolean.TRUE);
+            return attempt;
+        }
+
+        @Test
+        @DisplayName("returns true when spawn is completed and there are no checkpoints")
+        void returnsTrueWhenSpawnCompletedAndNoCheckpoints() {
+            Mockito.when(publishedLevel.getCheckpoints()).thenReturn(List.of());
+            Mockito.when(attemptRepository.findAllByUserIdAndLevelId(CREATOR_ID, LEVEL_ID))
+                    .thenReturn(List.of(completedAttempt(null)));
+
+            Assertions.assertTrue(attemptService.isCreatorReadyToPublish(publishedLevel));
+        }
+
+        @Test
+        @DisplayName("returns true when spawn and all checkpoints are completed")
+        void returnsTrueWhenAllPathsCompleted() {
+            Mockito.when(publishedLevel.getCheckpoints()).thenReturn(List.of(
+                    new CheckpointPosition(1, 1),
+                    new CheckpointPosition(2, 2)));
+            Mockito.when(attemptRepository.findAllByUserIdAndLevelId(CREATOR_ID, LEVEL_ID))
+                    .thenReturn(List.of(completedAttempt(null), completedAttempt(0), completedAttempt(1)));
+
+            Assertions.assertTrue(attemptService.isCreatorReadyToPublish(publishedLevel));
+        }
+
+        @Test
+        @DisplayName("returns false when attempt list is empty")
+        void returnsFalseWhenNoAttempts() {
+            Mockito.when(publishedLevel.getCheckpoints()).thenReturn(List.of());
+            Mockito.when(attemptRepository.findAllByUserIdAndLevelId(CREATOR_ID, LEVEL_ID))
+                    .thenReturn(List.of());
+
+            Assertions.assertFalse(attemptService.isCreatorReadyToPublish(publishedLevel));
+        }
+
+        @Test
+        @DisplayName("returns false when a checkpoint completion is missing")
+        void returnsFalseWhenCheckpointMissing() {
+            Mockito.when(publishedLevel.getCheckpoints()).thenReturn(List.of(
+                    new CheckpointPosition(1, 1),
+                    new CheckpointPosition(2, 2)));
+            // spawn + checkpoint 0 only; checkpoint 1 missing
+            Mockito.when(attemptRepository.findAllByUserIdAndLevelId(CREATOR_ID, LEVEL_ID))
+                    .thenReturn(List.of(completedAttempt(null), completedAttempt(0)));
+
+            Assertions.assertFalse(attemptService.isCreatorReadyToPublish(publishedLevel));
+        }
+
+        @Test
+        @DisplayName("returns false when only checkpoint attempts exist but no spawn")
+        void returnsFalseWhenOnlyCheckpointAttemptsExist() {
+            Mockito.when(publishedLevel.getCheckpoints()).thenReturn(List.of(
+                    new CheckpointPosition(1, 1)));
+            Mockito.when(attemptRepository.findAllByUserIdAndLevelId(CREATOR_ID, LEVEL_ID))
+                    .thenReturn(List.of(completedAttempt(0)));
+
+            Assertions.assertFalse(attemptService.isCreatorReadyToPublish(publishedLevel));
+        }
+
+        @Test
+        @DisplayName("ignores in-progress attempts when evaluating readiness")
+        void ignoresInProgressAttempts() {
+            Mockito.when(publishedLevel.getCheckpoints()).thenReturn(List.of());
+            final Attempt inProgress = new Attempt(CREATOR_ID, LEVEL_ID, START, null);
+            Mockito.when(attemptRepository.findAllByUserIdAndLevelId(CREATOR_ID, LEVEL_ID))
+                    .thenReturn(List.of(inProgress));
+
+            Assertions.assertFalse(attemptService.isCreatorReadyToPublish(publishedLevel));
+        }
+    }
+
 }
