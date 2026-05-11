@@ -919,7 +919,7 @@ class LevelServiceTest {
             attempt.complete(endTime, true);
 
             Mockito.when(attemptService.getCreatorAttempts(sampleLevel))
-                    .thenReturn(List.of(attempt));;
+                    .thenReturn(List.of(attempt));
 
             Assertions.assertTrue(levelService.isLevelPublishable(sampleLevel.getId()));
         }
@@ -1193,7 +1193,7 @@ class LevelServiceTest {
             sampleLevel.setPublished(false);
             sampleLevel.setNeedsRecompletionBeforePublish(false);
 
-            Mockito.when(attemptService.isCreatorReadyToPublish(sampleLevel)).thenReturn(true);
+
 
             Assertions.assertTrue(levelService.isCreatorReadyToPublish(sampleLevel));
         }
@@ -1205,9 +1205,6 @@ class LevelServiceTest {
             sampleLevel.setCheckpoints(new ArrayList<>());
             sampleLevel.setPublished(false);
             sampleLevel.setNeedsRecompletionBeforePublish(false);
-
-            Mockito.when(attemptService.isCreatorReadyToPublish(sampleLevel)).thenReturn(true);
-
 
 
             Assertions.assertTrue(levelService.isCreatorReadyToPublish(sampleLevel));
@@ -1221,7 +1218,6 @@ class LevelServiceTest {
             sampleLevel.setPublished(false);
             sampleLevel.setNeedsRecompletionBeforePublish(false);
 
-            Mockito.when(attemptService.isCreatorReadyToPublish(sampleLevel)).thenReturn(false);
 
             Assertions.assertFalse(levelService.isCreatorReadyToPublish(sampleLevel));
         }
@@ -1234,8 +1230,6 @@ class LevelServiceTest {
             sampleLevel.setPublished(false);
             sampleLevel.setNeedsRecompletionBeforePublish(false);
 
-            // Only spawn + checkpoint 0 are completed; checkpoint 1 is missing.
-            Mockito.when(attemptService.isCreatorReadyToPublish(sampleLevel)).thenReturn(false);
 
             Assertions.assertFalse(levelService.isCreatorReadyToPublish(sampleLevel));
         }
@@ -1272,7 +1266,6 @@ class LevelServiceTest {
             sampleLevel.setPublished(false);
             sampleLevel.setNeedsRecompletionBeforePublish(false);
 
-            Mockito.when(attemptService.isCreatorReadyToPublish(sampleLevel)).thenReturn(false);
 
             Assertions.assertFalse(levelService.isCreatorReadyToPublish(sampleLevel));
         }

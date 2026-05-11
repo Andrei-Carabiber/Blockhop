@@ -305,7 +305,6 @@ public class AttemptService {
                 .filter(Attempt::isCompleted)
                 .anyMatch(a -> a.getStartedFromCheckpoint() == null);
 
-        ;
         boolean allCheckpointsComplete = true;
         if (spawnComplete) {
             final List<CheckpointPosition> checkpoints = level.getCheckpoints();
