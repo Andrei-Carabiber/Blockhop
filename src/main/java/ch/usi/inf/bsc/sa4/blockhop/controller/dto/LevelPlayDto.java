@@ -7,6 +7,7 @@ import java.util.List;
 
 /// Data Transfer Object containing the data needed to play a level.
 ///
+/// @param id             the level id
 /// @param worldLayer     the world layer of the level
 /// @param objectLayer    the object layer of the level
 /// @param clearCondition the clear condition of the level
@@ -17,6 +18,7 @@ import java.util.List;
 /// @spec.effects provides level play data for API responses
 ///
 public record LevelPlayDto(
+        String id,
         WorldLayer worldLayer,
         ObjectLayerDto objectLayer,
         ClearConditionDto clearCondition,
