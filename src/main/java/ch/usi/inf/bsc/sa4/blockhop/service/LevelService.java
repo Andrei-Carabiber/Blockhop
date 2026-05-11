@@ -2,7 +2,6 @@ package ch.usi.inf.bsc.sa4.blockhop.service;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.CreateLevelDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelSearchCriteriaDTO;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.UpdateLevelPropertiesDto;
-import ch.usi.inf.bsc.sa4.blockhop.model.Attempt;
 import ch.usi.inf.bsc.sa4.blockhop.model.CheckpointPosition;
 import ch.usi.inf.bsc.sa4.blockhop.model.ClearCondition;
 import ch.usi.inf.bsc.sa4.blockhop.model.Level;
@@ -11,14 +10,12 @@ import ch.usi.inf.bsc.sa4.blockhop.model.LevelSortType;
 import ch.usi.inf.bsc.sa4.blockhop.model.LevelTheme;
 import ch.usi.inf.bsc.sa4.blockhop.model.ObjectLayer;
 import ch.usi.inf.bsc.sa4.blockhop.model.WorldLayer;
-import ch.usi.inf.bsc.sa4.blockhop.repository.AttemptRepository;
 import ch.usi.inf.bsc.sa4.blockhop.repository.LevelRepository;
 import ch.usi.inf.bsc.sa4.blockhop.utils.LevelValidator;
 import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -44,8 +41,7 @@ public class LevelService {
 
     /// repository for operations on level
     private final LevelRepository levelRepository;
-    /// repository for operations on attempt
-    private final AttemptRepository attemptRepository;
+
     /// validator for level
     @Autowired
     private LevelValidator levelValidator;
@@ -53,16 +49,21 @@ public class LevelService {
     @Autowired
     private ThumbnailService thumbnailService;
 
+    /// service for attempt operations
+    @Autowired
+    private AttemptService attemptService;
+
     /// random object for random pick
     private final Random random = new Random();
+
 
     /// Constructs an LevelService with the required dependencies.
     ///
     /// @param levelRepository the repository for level data
-    /// @param attemptRepository the repository for attempt data
-    public LevelService(final LevelRepository levelRepository, final AttemptRepository attemptRepository) {
+
+    public LevelService(final LevelRepository levelRepository) {
         this.levelRepository = levelRepository;
-        this.attemptRepository = attemptRepository;
+
     }
 
     /// Sets the theme for a level if the theme is not null.
@@ -121,10 +122,10 @@ public class LevelService {
     /// @return the newly created Level
     /// @throws IllegalArgumentException when clearConditionType is not valid
     public Level createLevel(final String creatorId, final CreateLevelDto levelDto) {
-        final List<CheckpointPosition> checkpoints = levelDto.checkpoints() != null ? levelDto.checkpoints() : new ArrayList<>();
         final ClearCondition clearCondition = levelValidator.createClearCondition(
                 levelDto.clearCondition().type(), levelDto.clearCondition().targetValue());
-        levelValidator.checkpointsAreValid(checkpoints, clearCondition, WorldLayer.WIDTH, WorldLayer.HEIGHT);
+        final List<CheckpointPosition> checkpoints = levelValidator.extractAndValidateCheckpoints(
+                levelDto, WorldLayer.WIDTH, WorldLayer.HEIGHT);
         final Level level = new Level(
                 levelDto.title(),
                 creatorId,
@@ -229,7 +230,7 @@ public class LevelService {
 
         // Delete all creator attempts when level
         // is modified - they are no longer valid
-        attemptRepository.deleteByUserIdAndLevelId(userId, id);
+        attemptService.deleteAttemptsByUserAndLevel(userId, id);
 
         // Set checkpoints first (if provided) to
         // avoid validation conflicts
@@ -302,18 +303,11 @@ public class LevelService {
     /// @param level the level for which you want to get the statistics
     /// @return an object that has these 3 statistics
     public LevelStats getLevelStats(final Level level) {
-        final LocalDateTime startOfTime = level.getLastPublishedAt() != null
-                ? level.getLastPublishedAt()
-                : LocalDateTime.of(2000, 1, 1, 0, 0);
-        final LocalDateTime endOfTime = LocalDateTime.now(java.time.ZoneOffset.UTC);
-
-        final Integer players = attemptRepository.countDistinctPlayersByLevelInPeriod(level.getId(), startOfTime, endOfTime);
-        final Integer playersThatCompleted = attemptRepository.countDistinctPlayersCompletedByLevelInPeriod(level.getId(), startOfTime, endOfTime);
-        final long totalAttempts = attemptRepository.countAttemptsByLevelInPeriod(level.getId(), startOfTime, endOfTime);
-        final int playersCount = players != null ? players : 0;
-        final int completedCount = playersThatCompleted != null ? playersThatCompleted : 0;
-
-        return playersCount == 0 ? new LevelStats(0, 0, 0, 0) : new LevelStats(playersCount, completedCount, (double) completedCount / playersCount, totalAttempts);
+        final AttemptService.LevelAttemptStats stats = attemptService.getStatsForLevel(level);
+        return stats.players() == 0
+                ? new LevelStats(0, 0, 0, 0)
+                : new LevelStats(stats.players(), stats.completed(),
+                (double) stats.completed() / stats.players(), stats.totalAttempts());
     }
 
     public record LevelStats(int players, int playersThatCompleted, double ratio, long totalAttempts) {
@@ -390,8 +384,7 @@ public class LevelService {
             throw new IllegalStateException("Level is not publishable.");
         }
 
-        level.setPublished(true);
-        level.setLastPublishedAt(LocalDateTime.now(java.time.ZoneOffset.UTC));
+        level.publish();
         levelRepository.save(level);
         return level;
     }
@@ -429,31 +422,7 @@ public class LevelService {
     /// @param level the level to check
     /// @return true if the creator has completed all required paths
     public boolean isCreatorReadyToPublish(final Level level) {
-        final List<Attempt> attempts = attemptRepository.findAllByUserIdAndLevelId(
-                level.getCreatorSwitchId(), level.getId());
-
-        final boolean spawnComplete = attempts.stream()
-                .filter(Attempt::isCompleted)
-                .anyMatch(a -> a.getStartedFromCheckpoint() == null);
-
-        boolean allCheckpointsComplete = true;
-        if (spawnComplete) {
-            final List<CheckpointPosition> checkpoints = level.getCheckpoints();
-            for (int i = 0; i < checkpoints.size(); i++) {
-                final int idx = i;
-                final boolean cpDone = attempts.stream()
-                        .filter(Attempt::isCompleted)
-                        .anyMatch(a -> a.getStartedFromCheckpoint() != null
-                                && a.getStartedFromCheckpoint().equals(idx));
-                if (!cpDone) {
-                    allCheckpointsComplete = false;
-                    break;
-                }
-            }
-        }
-
-        return spawnComplete
-                && allCheckpointsComplete
+        return attemptService.isCreatorReadyToPublish(level)
                 && !level.isPublished()
                 && !level.needsRecompletionBeforePublish();
     }
@@ -465,9 +434,8 @@ public class LevelService {
     public boolean isLevelPublishable(final String levelId) {
         final Level level = getLevelById(levelId);
 
-        final List<Attempt> attempts = attemptRepository.findAllByUserIdAndLevelId(level.getCreatorSwitchId(), levelId);
+        return level.canPublish(attemptService.getCreatorAttempts(level));
 
-        return level.canPublish(attempts);
     }
 
     /// Uploads a thumbnail for a given level.

@@ -1,5 +1,6 @@
 package ch.usi.inf.bsc.sa4.blockhop.utils;
 
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.CreateLevelDto;
 import org.springframework.stereotype.Component;
 
 import ch.usi.inf.bsc.sa4.blockhop.model.Level;
@@ -8,7 +9,9 @@ import ch.usi.inf.bsc.sa4.blockhop.model.ClearCondition;
 import ch.usi.inf.bsc.sa4.blockhop.model.ClearConditionType;
 import ch.usi.inf.bsc.sa4.blockhop.model.MapDimensions;
 import ch.usi.inf.bsc.sa4.blockhop.model.CheckpointPosition;
+import java.util.List;
 
+import java.util.ArrayList;
 import java.util.Collection;
 
 /// Validator to check ownership and publishability of level, 
@@ -147,5 +150,29 @@ public final class LevelValidator {
     ///
     public void validateTheme(final String theme) {
         LevelValidationUtils.validateTheme(theme);
+    }
+
+
+    /// Extracts and validates checkpoints from a CreateLevelDto.
+    /// Returns the checkpoints list, defaulting to empty if null.
+    ///
+    /// @param levelDto the dto to extract checkpoints from
+    /// @param width    the map width
+    /// @param height   the map height
+    /// @return the validated list of checkpoints
+    /// @throws IllegalArgumentException if checkpoints are invalid
+    /// @throws IllegalStateException    if checkpoints conflict with clear condition
+    public List<CheckpointPosition> extractAndValidateCheckpoints(
+            final CreateLevelDto levelDto,
+            final int width,
+            final int height) {
+        final List<CheckpointPosition> checkpoints = levelDto.checkpoints() != null
+                ? levelDto.checkpoints()
+                : new ArrayList<>();
+        final ClearCondition clearCondition = createClearCondition(
+                levelDto.clearCondition().type(),
+                levelDto.clearCondition().targetValue());
+        checkpointsAreValid(checkpoints, clearCondition, width, height);
+        return checkpoints;
     }
 }

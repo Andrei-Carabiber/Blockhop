@@ -9,7 +9,7 @@ import ch.usi.inf.bsc.sa4.blockhop.repository.AttemptRepository;
 import ch.usi.inf.bsc.sa4.blockhop.repository.LevelRepository;
 import org.springframework.stereotype.Service;
 import org.jspecify.annotations.Nullable;
-
+import ch.usi.inf.bsc.sa4.blockhop.model.CheckpointPosition;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
@@ -243,4 +243,92 @@ public class AttemptService {
     public int getLevelsCompletedByUserId(final String userId) {
         return attemptRepository.countDistinctLevelsByUserIdAndCompletedTrue(userId).orElse(0);
     }
+
+
+
+    /// Retrieves all attempts for a level by its creator.
+    ///
+    /// @param level the level
+    /// @return list of attempts by the creator on the level
+    public List<Attempt> getCreatorAttempts(final Level level) {
+        return attemptRepository.findAllByUserIdAndLevelId(
+                level.getCreatorSwitchId(), level.getId());
+    }
+
+
+    /// Deletes all attempts by a user on a level.
+    ///
+    /// @param userId  the id of the user
+    /// @param levelId the id of the level
+    public void deleteAttemptsByUserAndLevel(final String userId, final String levelId) {
+        attemptRepository.deleteByUserIdAndLevelId(userId, levelId);
+    }
+
+
+
+
+    /// Counts distinct players, completions and total attempts for a level
+    /// since it was last published.
+    ///
+    /// @param level the level
+    /// @return a record with players, completions and total attempts
+    public LevelAttemptStats getStatsForLevel(final Level level) {
+        final LocalDateTime startOfTime = level.getLastPublishedAt() != null
+                ? level.getLastPublishedAt()
+                : LocalDateTime.of(2000, 1, 1, 0, 0);
+        final LocalDateTime endOfTime = LocalDateTime.now(ZoneOffset.UTC);
+
+        final Integer players = attemptRepository.countDistinctPlayersByLevelInPeriod(
+                level.getId(), startOfTime, endOfTime);
+        final Integer completed = attemptRepository.countDistinctPlayersCompletedByLevelInPeriod(
+                level.getId(), startOfTime, endOfTime);
+        final long total = attemptRepository.countAttemptsByLevelInPeriod(
+                level.getId(), startOfTime, endOfTime);
+
+        return new LevelAttemptStats(
+                players != null ? players : 0,
+                completed != null ? completed : 0,
+                total);
+    }
+
+    public record LevelAttemptStats(int players, int completed, long totalAttempts) {}
+
+    /// Returns whether the creator has completed all required paths
+    /// (spawn + every checkpoint) for the given level.
+    ///
+    /// @param level the level to check
+    /// @return true if all paths are completed
+    public boolean isCreatorReadyToPublish(final Level level) {
+        final List<Attempt> attempts = getCreatorAttempts(level);
+
+        final boolean spawnComplete = attempts.stream()
+                .filter(Attempt::isCompleted)
+                .anyMatch(a -> a.getStartedFromCheckpoint() == null);
+
+        ;
+        boolean allCheckpointsComplete = true;
+        if (spawnComplete) {
+            final List<CheckpointPosition> checkpoints = level.getCheckpoints();
+            for (int i = 0; i < checkpoints.size(); i++) {
+                final int idx = i;
+                final boolean cpDone = attempts.stream()
+                        .filter(Attempt::isCompleted)
+                        .anyMatch(a -> a.getStartedFromCheckpoint() != null
+                                && a.getStartedFromCheckpoint().equals(idx));
+                if (!cpDone) {
+                    allCheckpointsComplete = false;
+                    break;
+                }
+            }
+        }
+        return spawnComplete
+                && allCheckpointsComplete;
+    }
+
+
+
+
+
+
+
 }
