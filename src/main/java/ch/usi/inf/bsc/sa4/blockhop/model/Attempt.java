@@ -134,21 +134,22 @@ public final class Attempt {
 
     /* MUTATORS */
 
-    /// Marks this attempt as completed at the given end time.
-    /// 
+    /// Finalises this attempt at the given end time.
+    ///
     /// @spec.requires nothing
     /// @spec.modifies this
-    /// @spec.effects sets completed to true and endedAt to the given time
+    /// @spec.effects sets endedAt to the given time; sets completed to reachedEndGate
+    ///               (so death finalises the attempt but leaves completed=false).
     /// @param endedAt        the end time, must be strictly after startedAt
     /// @param reachedEndGate whether the user reached the end gate
     /// @throws IllegalArgumentException if endedAt is not strictly after startedAt
-    /// 
+    ///
     public void complete(final LocalDateTime endedAt, final boolean reachedEndGate) {
         if (!endedAt.isAfter(this.startedAt)) {
             throw new IllegalArgumentException("endedAt must be strictly after startedAt");
         }
         this.endedAt = endedAt;
-        this.completed = true;
+        this.completed = reachedEndGate;
     }
 
     /// Adds a given amount to the number of coins collected in this attempt.

@@ -226,9 +226,10 @@ class AttemptServiceTest {
                     () -> attemptService.completeAttempt("missing", publishedLevel, completeAttemptDto));
         }
 
-        /// Verifies that completeAttempt() succeeds when the gate has not been reached.
+        /// Verifies that completeAttempt() does NOT mark the attempt as completed
+        /// when the user has not reached the end gate (e.g. they died).
         @Test
-        @DisplayName("completes attempt even when gate has not been reached")
+        @DisplayName("does not mark attempt as completed when gate has not been reached")
         void testCompleteAttemptNotReachedEndGate() {
             final Attempt attempt = new Attempt(USER_ID, LEVEL_ID, START, STARTED_FROM_CHECKPOINT);
             Mockito.when(attemptRepository.findById(ATTEMPT_1)).thenReturn(Optional.of(attempt));
@@ -236,7 +237,7 @@ class AttemptServiceTest {
 
             final CompleteAttemptDto completeAttemptDto = new CompleteAttemptDto(ATTEMPT_1, END, false, 0, 0, 0, 0);
             final Attempt result = attemptService.completeAttempt(ATTEMPT_1, publishedLevel, completeAttemptDto);
-            Assertions.assertTrue(result.isCompleted());
+            Assertions.assertFalse(result.isCompleted());
         }
 
         @Test
