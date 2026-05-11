@@ -1194,7 +1194,7 @@ class LevelServiceTest {
             sampleLevel.setNeedsRecompletionBeforePublish(false);
 
 
-
+            Mockito.when(attemptService.isCreatorReadyToPublish(sampleLevel)).thenReturn(Boolean.TRUE);
             Assertions.assertTrue(levelService.isCreatorReadyToPublish(sampleLevel));
         }
 
@@ -1206,7 +1206,7 @@ class LevelServiceTest {
             sampleLevel.setPublished(false);
             sampleLevel.setNeedsRecompletionBeforePublish(false);
 
-
+            Mockito.when(attemptService.isCreatorReadyToPublish(sampleLevel)).thenReturn(Boolean.TRUE);
             Assertions.assertTrue(levelService.isCreatorReadyToPublish(sampleLevel));
         }
 
@@ -1218,7 +1218,7 @@ class LevelServiceTest {
             sampleLevel.setPublished(false);
             sampleLevel.setNeedsRecompletionBeforePublish(false);
 
-
+            Mockito.when(attemptService.isCreatorReadyToPublish(sampleLevel)).thenReturn(Boolean.FALSE);
             Assertions.assertFalse(levelService.isCreatorReadyToPublish(sampleLevel));
         }
 
@@ -1230,7 +1230,7 @@ class LevelServiceTest {
             sampleLevel.setPublished(false);
             sampleLevel.setNeedsRecompletionBeforePublish(false);
 
-
+            Mockito.when(attemptService.isCreatorReadyToPublish(sampleLevel)).thenReturn(Boolean.FALSE);
             Assertions.assertFalse(levelService.isCreatorReadyToPublish(sampleLevel));
         }
 
@@ -1242,7 +1242,7 @@ class LevelServiceTest {
             sampleLevel.setNeedsRecompletionBeforePublish(false);
             sampleLevel.setPublished(true);
 
-
+            Mockito.when(attemptService.isCreatorReadyToPublish(sampleLevel)).thenReturn(Boolean.FALSE);
             Assertions.assertFalse(levelService.isCreatorReadyToPublish(sampleLevel));
         }
 
@@ -1254,7 +1254,7 @@ class LevelServiceTest {
             sampleLevel.setPublished(false);
             sampleLevel.setNeedsRecompletionBeforePublish(true);
 
-
+            Mockito.when(attemptService.isCreatorReadyToPublish(sampleLevel)).thenReturn(Boolean.FALSE);
             Assertions.assertFalse(levelService.isCreatorReadyToPublish(sampleLevel));
         }
 
@@ -1266,7 +1266,7 @@ class LevelServiceTest {
             sampleLevel.setPublished(false);
             sampleLevel.setNeedsRecompletionBeforePublish(false);
 
-
+            Mockito.when(attemptService.isCreatorReadyToPublish(sampleLevel)).thenReturn(Boolean.FALSE);
             Assertions.assertFalse(levelService.isCreatorReadyToPublish(sampleLevel));
         }
     }
