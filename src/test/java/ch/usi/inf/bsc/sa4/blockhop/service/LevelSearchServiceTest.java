@@ -27,7 +27,7 @@ import java.util.Optional;
 ///
 @SpringBootTest
 @DisplayName("In the Level Service class")
-public class LevelSearchServiceTest {
+class LevelSearchServiceTest {
 
 
     ///
