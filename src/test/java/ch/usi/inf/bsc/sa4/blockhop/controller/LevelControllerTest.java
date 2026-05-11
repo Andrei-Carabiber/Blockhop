@@ -1,10 +1,8 @@
 package ch.usi.inf.bsc.sa4.blockhop.controller;
-
 import ch.usi.inf.bsc.sa4.blockhop.configuration.SecurityConfiguration;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.ClearConditionDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.CreateLevelDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.UpdateLevelPropertiesDto;
-
 import ch.usi.inf.bsc.sa4.blockhop.model.ClearCondition;
 import ch.usi.inf.bsc.sa4.blockhop.model.Level;
 import ch.usi.inf.bsc.sa4.blockhop.model.WorldLayer;
@@ -13,7 +11,12 @@ import ch.usi.inf.bsc.sa4.blockhop.model.LevelSortType;
 import ch.usi.inf.bsc.sa4.blockhop.model.LevelOrderType;
 import ch.usi.inf.bsc.sa4.blockhop.repository.UserRepository;
 import ch.usi.inf.bsc.sa4.blockhop.service.LevelService;
-import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Assertions;
+import org.springframework.test.web.servlet.MvcResult;
 import tools.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -21,12 +24,10 @@ import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
-
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -601,7 +602,7 @@ class LevelControllerTest {
                     .thenReturn(List.of(createTestLevel(LEVEL1), createTestLevel(LEVEL2)));
 
             mvc(() -> {
-                final var result = mockMvc.perform(get(SEARCH_PATH)
+                final MvcResult result = mockMvc.perform(get(SEARCH_PATH)
                                 .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER1))))
                         .andExpect(status().isOk())
                         .andExpect(jsonPath("$[0].title").value(LEVEL1))
@@ -618,7 +619,7 @@ class LevelControllerTest {
                     .thenReturn(List.of(createTestLevel(LEVEL1)));
 
             mvc(() -> {
-                final var result = mockMvc.perform(get(SEARCH_PATH)
+                final MvcResult result = mockMvc.perform(get(SEARCH_PATH)
                                 .param(MIN_CLEAR_RATE, "0.2")
                                 .param(MAX_CLEAR_RATE, "0.8")
                                 .param(MIN_ATTEMPTS, "5")
@@ -641,7 +642,7 @@ class LevelControllerTest {
                     .thenReturn(List.of());
 
             mvc(() -> {
-                final var result = mockMvc.perform(get(SEARCH_PATH)
+                final MvcResult result = mockMvc.perform(get(SEARCH_PATH)
                                 .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER1))))
                         .andExpect(status().isOk())
                         .andExpect(jsonPath("$").isArray())
@@ -658,7 +659,7 @@ class LevelControllerTest {
                     .thenThrow(new IllegalArgumentException("Invalid criteria"));
 
             mvc(() -> {
-                final var result = mockMvc.perform(get(SEARCH_PATH)
+                final MvcResult result = mockMvc.perform(get(SEARCH_PATH)
                                 .param(MIN_CLEAR_RATE, "0.9")
                                 .param(MAX_CLEAR_RATE, "0.1")
                                 .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER1))))
@@ -675,7 +676,7 @@ class LevelControllerTest {
                     .thenReturn(List.of());
 
             mvc(() -> {
-                final var result = mockMvc.perform(get(SEARCH_PATH)
+                final MvcResult result = mockMvc.perform(get(SEARCH_PATH)
                                 .param(MIN_CLEAR_RATE, "0.5")
                                 .param(MAX_CLEAR_RATE, "1.0")
                                 .param(MIN_ATTEMPTS, "10")
@@ -710,10 +711,10 @@ class LevelControllerTest {
         @DisplayName("GET /levels/search/random should return 200 OK when a level is found")
             /* default */ void testGetRandomSearchedLevel200() {
             when(levelService.pickRandomMatch(any(), anyLong()))
-                    .thenReturn(java.util.Optional.of(createTestLevel(LEVEL1)));
+                    .thenReturn(Optional.of(createTestLevel(LEVEL1)));
 
             mvc(() -> {
-                final var result = mockMvc.perform(get(LEVELS_SEARCH_RANDOM)
+                final MvcResult result = mockMvc.perform(get(LEVELS_SEARCH_RANDOM)
                                 .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER1))))
                         .andExpect(status().isOk())
                         .andExpect(jsonPath("$.clearCondition.type").value(NONE))
@@ -726,10 +727,10 @@ class LevelControllerTest {
         @DisplayName("GET /levels/search/random should return 404 NOT FOUND when no level matches")
             /* default */ void testGetRandomSearchedLevel404() {
             when(levelService.pickRandomMatch(any(), anyLong()))
-                    .thenReturn(java.util.Optional.empty());
+                    .thenReturn(Optional.empty());
 
             mvc(() -> {
-                final var result = mockMvc.perform(get(LEVELS_SEARCH_RANDOM)
+                final MvcResult result = mockMvc.perform(get(LEVELS_SEARCH_RANDOM)
                                 .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER1))))
                         .andExpect(status().isNotFound())
                         .andReturn();
@@ -744,7 +745,7 @@ class LevelControllerTest {
                     .thenReturn(Optional.of(createTestLevel(LEVEL1)));
 
             mvc(() -> {
-                final var result = mockMvc.perform(get(LEVELS_SEARCH_RANDOM)
+                final MvcResult result = mockMvc.perform(get(LEVELS_SEARCH_RANDOM)
                                 .param(MIN_CLEAR_RATE, "0.2")
                                 .param(MAX_CLEAR_RATE, "0.8")
                                 .param(MIN_ATTEMPTS, "5")
@@ -766,7 +767,7 @@ class LevelControllerTest {
                     .thenThrow(new IllegalArgumentException("Invalid criteria"));
 
             mvc(() -> {
-                final var result = mockMvc.perform(get(LEVELS_SEARCH_RANDOM)
+                final MvcResult result = mockMvc.perform(get(LEVELS_SEARCH_RANDOM)
                                 .param(MIN_CLEAR_RATE, "0.9")
                                 .param(MAX_CLEAR_RATE, "0.1")
                                 .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER1))))
@@ -780,10 +781,10 @@ class LevelControllerTest {
         @DisplayName("GET /levels/search/random should pass correct criteria to service")
             /* default */ void testGetRandomSearchedLevelCriteriaPassedCorrectly() {
             when(levelService.pickRandomMatch(any(), anyLong()))
-                    .thenReturn(java.util.Optional.empty());
+                    .thenReturn(Optional.empty());
 
             mvc(() -> {
-                final var result = mockMvc.perform(get(LEVELS_SEARCH_RANDOM)
+                final MvcResult result = mockMvc.perform(get(LEVELS_SEARCH_RANDOM)
                                 .param(MIN_CLEAR_RATE, "0.3")
                                 .param(MAX_CLEAR_RATE, "0.7")
                                 .param(MIN_ATTEMPTS, "2")

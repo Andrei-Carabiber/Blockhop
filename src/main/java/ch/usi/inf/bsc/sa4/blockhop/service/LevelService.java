@@ -15,7 +15,8 @@ import ch.usi.inf.bsc.sa4.blockhop.model.Attempt;
 
 import ch.usi.inf.bsc.sa4.blockhop.repository.AttemptRepository;
 import ch.usi.inf.bsc.sa4.blockhop.repository.LevelRepository;
-import ch.usi.inf.bsc.sa4.blockhop.utils.*;
+import ch.usi.inf.bsc.sa4.blockhop.utils.LevelValidationUtils;
+import ch.usi.inf.bsc.sa4.blockhop.utils.LevelValidator;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
