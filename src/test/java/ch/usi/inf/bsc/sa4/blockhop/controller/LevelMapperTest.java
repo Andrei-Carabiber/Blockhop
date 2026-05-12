@@ -78,8 +78,8 @@ class LevelMapperTest {
         mockLevel = new Level("Test Level", CREATOR_ID, "description",
                 new WorldLayer(), new ObjectLayer(), mockClearCondition, new ArrayList<>());
         when(levelService.getLevelStats(any(Level.class)))
-                .thenReturn(new LevelService.LevelStats(10, 5, 0.5));
-
+                .thenReturn(new LevelService.LevelStats(10, 5, 0.5, 20));
+        
         when(levelReactionService.getLikeOrDislikeByUserForLevel(any(), any()))
                 .thenReturn(Optional.empty());
         when(levelReactionService.countReactionsByLevelAndType(any(), any()))

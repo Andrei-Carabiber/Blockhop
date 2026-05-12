@@ -1,6 +1,7 @@
 package ch.usi.inf.bsc.sa4.blockhop.model;
 
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.Objects;
 
 import org.jspecify.annotations.Nullable;
@@ -478,6 +479,14 @@ public final class Level {
 
         return spawnComplete && cpsComplete && isPublishable();
     }
+
+
+    /// publish the level
+    public void publish() {
+        this.published = true;
+        this.lastPublishedAt = LocalDateTime.now(ZoneOffset.UTC);
+    }
+
 
     /// Returns a string representation of the level.
     ///

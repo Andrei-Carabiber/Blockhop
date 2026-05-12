@@ -238,9 +238,9 @@ public class UserControllerTest {
                     new WorldLayer(), new ObjectLayer(), new ClearCondition(), new ArrayList<>());
 
             final LevelSummaryDto dto1 = new LevelSummaryDto(LEVEL_ID_1, "", SWITCH_ID_1,
-                    false, false, 0, 0, 0.0, "", "", 0, true, 0, 0, 0, ReactionType.FAVORITE);
+                    false, false, 0, 0, 0.0, 0, "", "", 0, true, 0, 0, 0, ReactionType.FAVORITE);
             final LevelSummaryDto dto2 = new LevelSummaryDto(LEVEL_ID_2, "", SWITCH_ID_1,
-                    false, false, 0, 0, 0.0, "", "", 0, true, 0, 0, 0, ReactionType.FAVORITE);
+                    false, false, 0, 0, 0.0, 0, "", "", 0, true, 0, 0, 0, ReactionType.FAVORITE);
 
             when(userService.listFavorites(SWITCH_ID_1)).thenReturn(List.of(level1, level2));
             when(levelMapper.toSummaryForUser(level1, SWITCH_ID_1)).thenReturn(dto1);
@@ -298,7 +298,7 @@ public class UserControllerTest {
                     new WorldLayer(), new ObjectLayer(), new ClearCondition(), new ArrayList<>());
 
             final LevelSummaryDto dto = new LevelSummaryDto(LEVEL_ID_1, "", SWITCH_ID_1,
-                    false, false, 0, 0, 0.0, "", "", 0, true, 0, 0, 0, ReactionType.LIKE);
+                    false, false, 0, 0, 0.0, 0, "", "", 0, true, 0, 0, 0, ReactionType.LIKE);
 
             when(userService.listLiked(SWITCH_ID_1)).thenReturn(List.of(level));
             when(levelMapper.toSummaryForUser(level, SWITCH_ID_1)).thenReturn(dto);
@@ -354,7 +354,7 @@ public class UserControllerTest {
                     new WorldLayer(), new ObjectLayer(), new ClearCondition(), new ArrayList<>());
 
             final LevelSummaryDto dto = new LevelSummaryDto(LEVEL_ID_1, "", SWITCH_ID_1,
-                    false, false, 0, 0, 0.0, "", "", 0, true, 0, 0, 0, ReactionType.DISLIKE);
+                    false, false, 0, 0, 0.0, 0, "", "", 0, true, 0, 0, 0, ReactionType.DISLIKE);
 
             when(userService.listDisliked(SWITCH_ID_1)).thenReturn(List.of(level));
             when(levelMapper.toSummaryForUser(level, SWITCH_ID_1)).thenReturn(dto);

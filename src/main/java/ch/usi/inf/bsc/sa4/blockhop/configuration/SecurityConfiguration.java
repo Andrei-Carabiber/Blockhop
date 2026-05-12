@@ -56,7 +56,6 @@ public class SecurityConfiguration {
     /// Configures CORS settings.
     ///
     /// @return the configured CorsConfigurationSource
-    ///
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         final CorsConfiguration configuration = new CorsConfiguration();

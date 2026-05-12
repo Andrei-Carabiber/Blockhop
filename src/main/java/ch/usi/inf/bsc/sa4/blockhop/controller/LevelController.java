@@ -1,33 +1,32 @@
 package ch.usi.inf.bsc.sa4.blockhop.controller;
-
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
-
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.CreateLevelDto;
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelDetailsDto;
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelPlayDto;
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelSearchCriteriaDTO;
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.UpdateLevelPropertiesDto;
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelSummaryDto;
 import ch.usi.inf.bsc.sa4.blockhop.model.Level;
 import ch.usi.inf.bsc.sa4.blockhop.model.LevelOrderType;
 import ch.usi.inf.bsc.sa4.blockhop.model.LevelSortType;
-
+import ch.usi.inf.bsc.sa4.blockhop.model.LevelTheme;
+import ch.usi.inf.bsc.sa4.blockhop.service.LevelSearchService;
 import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-
-import ch.usi.inf.bsc.sa4.blockhop.controller.dto.CreateLevelDto;
-import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelDetailsDto;
-import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelPlayDto;
-import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelSummaryDto;
-import ch.usi.inf.bsc.sa4.blockhop.controller.dto.UpdateLevelPropertiesDto;
 import ch.usi.inf.bsc.sa4.blockhop.service.LevelService;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.multipart.MultipartFile;
 
 /// REST Controller for managing game levels.
@@ -37,20 +36,27 @@ import org.springframework.web.multipart.MultipartFile;
 @RequestMapping("/levels")
 public class LevelController {
 
+    /// Constant for max long value
+    private static final long MAXVALUE = Long.MAX_VALUE;
+
     /// Service handling the business logic for levels
     private final LevelService levelService;
 
     /// Mapper responsible for converting Level entities to DTOs.
     private final LevelMapper levelMapper;
 
+    /// Service handling the business logic for search
+    private final LevelSearchService levelSearchService;
+
     /// Constructs a new LevelController with required dependencies.
     ///
     /// @param levelService the service used for level operations
     /// @param levelMapper the repository used for user lookups
     @Autowired
-    public LevelController(final LevelService levelService, final LevelMapper levelMapper) {
+    public LevelController(final LevelService levelService, final LevelMapper levelMapper, final LevelSearchService levelSearchService) {
         this.levelService = levelService;
         this.levelMapper = levelMapper;
+        this.levelSearchService = levelSearchService;
     }
 
     /// Creates a new level based on the provided details.
@@ -271,5 +277,77 @@ public class LevelController {
         final String userId = authentication.getPrincipal().getName();
         final Level level = levelService.getLevelForPlay(levelId, userId);
         return ResponseEntity.ok(levelMapper.toPlay(level));
+    }
+
+
+
+    /// Returns the summary data for levels meeting the search criteria
+    /// Each level returned is published and if no criteria are specified
+    /// it just returns the published levels
+    ///
+    /// @param minClearRate   the minimum of the ratio of completions to attempts
+    /// @param maxClearRate   the maximum of the ratio of completions to attempts
+    /// @param minAttempts    the minimum attempts
+    /// @param maxAttempts    the maximum attempts
+    /// @param themes         the level themes encoded as a comma separated string
+    /// @param q              the free text query to match the description
+    /// @param maxResults     the maximum number of results
+    /// @return ResponseEntity with:
+    /// - 200 OK and a list of LevelSummaryDto containing the filtered levels
+    /// - 400 Bad request if the level criteria are not valid
+    @GetMapping("/search")
+    public ResponseEntity<List<LevelSummaryDto>> getSearchedLevels(
+            @RequestParam(defaultValue = "0", required = false) final double minClearRate,
+            @RequestParam(defaultValue = "1", required = false) final double maxClearRate,
+            @RequestParam(defaultValue = "0", required = false) final long minAttempts,
+            @RequestParam(defaultValue = MAXVALUE+"", required = false) final long maxAttempts,
+            @RequestParam(defaultValue = "GROUND,DIRT,SNOW,STONE,CASTLE,SAND",required = false) final String themes,
+            @RequestParam(defaultValue = "",required = false) final String q,
+            @RequestParam(defaultValue = "200", required = false) final int maxResults
+    ){
+
+        final List<LevelTheme> themesEnum = LevelTheme.fromCommaSeparated(themes);
+
+        final LevelSearchCriteriaDTO searchCriteriaDTO = new LevelSearchCriteriaDTO(minClearRate, maxClearRate, minAttempts, maxAttempts, themesEnum, q, maxResults);
+        final List<Level> filteredLevels = levelSearchService.searchLevels(searchCriteriaDTO);
+
+        return ResponseEntity.ok(filteredLevels.stream()
+                .map(levelMapper::toSummary)
+                .collect(Collectors.toList()));
+    }
+
+
+    /// Returns a random level meeting the search criteria
+    ///
+    ///
+    /// @param minClearRate   the minimum of the ratio of completions to attempts
+    /// @param maxClearRate   the maximum of the ratio of completions to attempts
+    /// @param minAttempts    the minimum attempts
+    /// @param maxAttempts    the maximum attempts
+    /// @param themes         the level themes encoded as a comma separated string
+    /// @param q              the free text query to match the description
+    /// @param maxResults     the maximum number of results
+    /// @return ResponseEntity with:
+    /// - 200 OK and a LevelPlayDTO containing the playable level
+    /// - 400 Bad request if the level criteria are not valid
+    @GetMapping("/search/random")
+    public ResponseEntity<LevelPlayDto> getRandomSearchedLevel(
+            @RequestParam(defaultValue = "0", required = false) final double minClearRate,
+            @RequestParam(defaultValue = "1", required = false) final double maxClearRate,
+            @RequestParam(defaultValue = "0", required = false) final long minAttempts,
+            @RequestParam(defaultValue = MAXVALUE+"", required = false) final long maxAttempts,
+            @RequestParam(defaultValue = "GROUND,DIRT,SNOW,STONE,CASTLE,SAND",required = false) final String themes,
+            @RequestParam(defaultValue = "",required = false) final String q,
+            @RequestParam(defaultValue = "200", required = false) final int maxResults
+    ){
+
+        final List<LevelTheme> themesEnum = LevelTheme.fromCommaSeparated(themes);
+
+        final LevelSearchCriteriaDTO searchCriteriaDTO = new LevelSearchCriteriaDTO(minClearRate, maxClearRate, minAttempts, maxAttempts, themesEnum, q, maxResults);
+        final Optional<Level> randomLevel = levelSearchService.pickRandomMatch(searchCriteriaDTO, System.currentTimeMillis());
+
+        return randomLevel
+                .map(level -> ResponseEntity.ok(levelMapper.toPlay(level)))
+                .orElseGet(() -> ResponseEntity.notFound().build());
     }
 }

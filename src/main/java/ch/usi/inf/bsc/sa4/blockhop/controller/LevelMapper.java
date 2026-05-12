@@ -35,11 +35,10 @@ public class LevelMapper {
 
     /// Constructs a new LevelMapper with required dependencies.
     ///
-    /// @param levelService         the service used for level statistics
+    /// @param levelService    the service used for level statistics
     /// @param levelReactionService the service used for level statistics
-    /// @param userRepository       the repository used for user lookups
-    public LevelMapper(final LevelService levelService, final LevelReactionService levelReactionService,
-            final UserRepository userRepository) {
+    /// @param userRepository  the repository used for user lookups
+    public LevelMapper(final LevelService levelService,  final LevelReactionService levelReactionService, final UserRepository userRepository) {
         this.levelService = levelService;
         this.levelReactionService = levelReactionService;
         this.userRepository = userRepository;
@@ -56,10 +55,9 @@ public class LevelMapper {
     }
 
 
-    /// Resolves a human-readable display name from a creator's switchId.
-    /// Returns the portion of the username before '@' if it is an email address,
-    /// otherwise returns the full username.
-    /// Falls back to the raw switchId if not found.
+    /// Resolves a human-readable display name from a creator's switchId. Returns
+    /// the portion of the username before '@' if it is an email address, otherwise
+    /// returns the full username. Falls back to the raw switchId if not found.
     ///
     /// @param creatorSwitchId the OAuth subject ID of the creator
     /// @return a display-friendly name
@@ -180,6 +178,7 @@ public class LevelMapper {
                 stats.players(),
                 stats.playersThatCompleted(),
                 stats.ratio(),
+                stats.totalAttempts(),
                 level.getThumbnailUrl(),
                 level.getTheme(),
                 level.getCheckpoints().size(),
@@ -204,6 +203,7 @@ public class LevelMapper {
                 .toList();
 
         return new LevelPlayDto(
+                level.getId(),
                 level.getWorldLayer(),
                 new ObjectLayerDto(objDtos),
                 toClearConditionDto(level.getClearCondition()),

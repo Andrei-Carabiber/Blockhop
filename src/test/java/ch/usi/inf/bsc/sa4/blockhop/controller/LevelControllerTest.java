@@ -1,10 +1,8 @@
 package ch.usi.inf.bsc.sa4.blockhop.controller;
-
 import ch.usi.inf.bsc.sa4.blockhop.configuration.SecurityConfiguration;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.ClearConditionDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.CreateLevelDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.UpdateLevelPropertiesDto;
-
 import ch.usi.inf.bsc.sa4.blockhop.model.ClearCondition;
 import ch.usi.inf.bsc.sa4.blockhop.model.Level;
 import ch.usi.inf.bsc.sa4.blockhop.model.WorldLayer;
@@ -12,20 +10,22 @@ import ch.usi.inf.bsc.sa4.blockhop.model.ObjectLayer;
 import ch.usi.inf.bsc.sa4.blockhop.model.LevelSortType;
 import ch.usi.inf.bsc.sa4.blockhop.model.LevelOrderType;
 import ch.usi.inf.bsc.sa4.blockhop.repository.UserRepository;
+import ch.usi.inf.bsc.sa4.blockhop.service.LevelSearchService;
 import ch.usi.inf.bsc.sa4.blockhop.service.LevelReactionService;
 import ch.usi.inf.bsc.sa4.blockhop.service.LevelService;
-import tools.jackson.databind.ObjectMapper;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Assertions;
+import org.springframework.test.web.servlet.MvcResult;
+import tools.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
@@ -87,6 +87,26 @@ class LevelControllerTest {
     /// The string representation of the default clear condition type.
     private static final String NONE = "NONE";
 
+    /// string for search path
+    public static final String SEARCH_PATH = "/levels/search";
+    /// string for search/random path
+    public static final String LEVELS_SEARCH_RANDOM = "/levels/search/random";
+    /// string for min clear rate
+    public static final String MIN_CLEAR_RATE = "minClearRate";
+    /// string for max clear rate
+    public static final String MAX_CLEAR_RATE = "maxClearRate";
+    /// string for min attempts
+    public static final String MIN_ATTEMPTS = "minAttempts";
+    /// string for max attempts
+    public static final String MAX_ATTEMPTS = "maxAttempts";
+    /// string for themes
+    public static final String THEMES = "themes";
+    /// string for query
+    public static final String Q = "q";
+    /// string for max results
+    public static final String MAX_RESULTS = "maxResults";
+
+
 
     /// The MockMvc instance used to perform HTTP requests.
     @Autowired
@@ -100,19 +120,26 @@ class LevelControllerTest {
     @MockitoBean
     private LevelService levelService;
 
+    /// The mocked LevelSearchService used to stub level-related operations.
+    @MockitoBean
+    private LevelSearchService levelSearchService;
+
     /// The mocked UserRepository used to stub user lookups.
     @MockitoBean
     private UserRepository userRepository;
-
+    
     /// The mocked levelReactionService used to stub level reactions.
     @MockitoBean
     private LevelReactionService levelReactionService;
-
+    
+    private static void mvc(final org.junit.jupiter.api.function.Executable action) {
+        Assertions.assertDoesNotThrow(action);
+    }
 
     @BeforeEach
     void setUp() {
         when(levelService.getLevelStats(any(Level.class)))
-                .thenReturn(new LevelService.LevelStats(10, 5, 0.5));
+                .thenReturn(new LevelService.LevelStats(10, 5, 0.5, 20));
 
         when(levelReactionService.getLikeOrDislikeByUserForLevel(any(), any()))
             .thenReturn(Optional.empty());
@@ -574,5 +601,233 @@ class LevelControllerTest {
             verify(levelService).uploadThumbnail(eq(TESTLEVEL), eq(USER1), any());
         }
     }
+
+
+    /// Tests for searching levels.
+    @Nested
+    @DisplayName("When searching levels")
+            /* default */ class WhenSearchingLevels {
+
+        @Test
+        @DisplayName("GET /levels/search should return 200 OK with default parameters")
+            /* default */ void testGetSearchedLevels200WithDefaults() {
+            when(levelSearchService.searchLevels(any()))
+                    .thenReturn(List.of(createTestLevel(LEVEL1), createTestLevel(LEVEL2)));
+
+            mvc(() -> {
+                final MvcResult result = mockMvc.perform(get(SEARCH_PATH)
+                                .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER1))))
+                        .andExpect(status().isOk())
+                        .andExpect(jsonPath("$[0].title").value(LEVEL1))
+                        .andExpect(jsonPath("$[1].title").value(LEVEL2))
+                        .andReturn();
+                Assertions.assertEquals(200, result.getResponse().getStatus());
+            });
+        }
+
+        @Test
+        @DisplayName("GET /levels/search should return 200 OK with all parameters specified")
+            /* default */ void testGetSearchedLevels200WithAllParams() {
+            when(levelSearchService.searchLevels(any()))
+                    .thenReturn(List.of(createTestLevel(LEVEL1)));
+
+            mvc(() -> {
+                final MvcResult result = mockMvc.perform(get(SEARCH_PATH)
+                                .param(MIN_CLEAR_RATE, "0.2")
+                                .param(MAX_CLEAR_RATE, "0.8")
+                                .param(MIN_ATTEMPTS, "5")
+                                .param(MAX_ATTEMPTS, "100")
+                                .param(THEMES, "GROUND,SNOW")
+                                .param(Q, "jungle")
+                                .param(MAX_RESULTS, "10")
+                                .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER1))))
+                        .andExpect(status().isOk())
+                        .andExpect(jsonPath("$[0].title").value(LEVEL1))
+                        .andReturn();
+                Assertions.assertEquals(200, result.getResponse().getStatus());
+            });
+        }
+
+        @Test
+        @DisplayName("GET /levels/search should return 200 OK with empty list when no levels match")
+            /* default */ void testGetSearchedLevels200Empty() {
+            when(levelSearchService.searchLevels(any()))
+                    .thenReturn(List.of());
+
+            mvc(() -> {
+                final MvcResult result = mockMvc.perform(get(SEARCH_PATH)
+                                .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER1))))
+                        .andExpect(status().isOk())
+                        .andExpect(jsonPath("$").isArray())
+                        .andExpect(jsonPath("$").isEmpty())
+                        .andReturn();
+                Assertions.assertEquals(200, result.getResponse().getStatus());
+            });
+        }
+
+        @Test
+        @DisplayName("GET /levels/search should return 400 BAD REQUEST when criteria are invalid")
+            /* default */ void testGetSearchedLevels400() {
+            when(levelSearchService.searchLevels(any()))
+                    .thenThrow(new IllegalArgumentException("Invalid criteria"));
+
+            mvc(() -> {
+                final MvcResult result = mockMvc.perform(get(SEARCH_PATH)
+                                .param(MIN_CLEAR_RATE, "0.9")
+                                .param(MAX_CLEAR_RATE, "0.1")
+                                .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER1))))
+                        .andExpect(status().isBadRequest())
+                        .andReturn();
+                Assertions.assertEquals(400, result.getResponse().getStatus());
+            });
+        }
+
+        @Test
+        @DisplayName("GET /levels/search should pass correct criteria to service")
+            /* default */ void testGetSearchedLevelsCriteriaPassedCorrectly() {
+            when(levelSearchService.searchLevels(any()))
+                    .thenReturn(List.of());
+
+            mvc(() -> {
+                final MvcResult result = mockMvc.perform(get(SEARCH_PATH)
+                                .param(MIN_CLEAR_RATE, "0.5")
+                                .param(MAX_CLEAR_RATE, "1.0")
+                                .param(MIN_ATTEMPTS, "10")
+                                .param(MAX_ATTEMPTS, "50")
+                                .param(THEMES, "GROUND")
+                                .param(Q, "test")
+                                .param(MAX_RESULTS, "5")
+                                .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER1))))
+                        .andExpect(status().isOk())
+                        .andExpect(jsonPath("$").isArray())
+                        .andReturn();
+                Assertions.assertEquals(200, result.getResponse().getStatus());
+            });
+
+            verify(levelSearchService).searchLevels(argThat(dto -> {
+                        final double epsilon = 1e-9;
+                        return  Math.abs(dto.minClearRate() - 0.5) < epsilon &&
+                                Math.abs(dto.maxClearRate() - 1.0) < epsilon &&
+                                dto.minAttempts() == 10L &&
+                                dto.maxAttempts() == 50L &&
+                                "test".equals(dto.q()) &&
+                                dto.maxResult() == 5;
+                    }
+            ));
+        }
+    }
+
+    /// Tests for getting a random level.
+    @Nested
+    @DisplayName("When getting a random searched level")
+            /* default */ class WhenGettingRandomSearchedLevel {
+
+        @Test
+        @DisplayName("GET /levels/search/random should return 200 OK when a level is found")
+            /* default */ void testGetRandomSearchedLevel200() {
+            when(levelSearchService.pickRandomMatch(any(), anyLong()))
+                    .thenReturn(Optional.of(createTestLevel(LEVEL1)));
+
+            mvc(() -> {
+                final MvcResult result = mockMvc.perform(get(LEVELS_SEARCH_RANDOM)
+                                .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER1))))
+                        .andExpect(status().isOk())
+                        .andExpect(jsonPath("$.clearCondition.type").value(NONE))
+                        .andReturn();
+                Assertions.assertEquals(200, result.getResponse().getStatus());
+            });
+        }
+
+        @Test
+        @DisplayName("GET /levels/search/random should return 404 NOT FOUND when no level matches")
+            /* default */ void testGetRandomSearchedLevel404() {
+            when(levelSearchService.pickRandomMatch(any(), anyLong()))
+                    .thenReturn(Optional.empty());
+
+            mvc(() -> {
+                final MvcResult result = mockMvc.perform(get(LEVELS_SEARCH_RANDOM)
+                                .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER1))))
+                        .andExpect(status().isNotFound())
+                        .andReturn();
+                Assertions.assertEquals(404, result.getResponse().getStatus());
+            });
+        }
+
+        @Test
+        @DisplayName("GET /levels/search/random should return 200 OK with all parameters specified")
+            /* default */ void testGetRandomSearchedLevel200WithAllParams() {
+            when(levelSearchService.pickRandomMatch(any(), anyLong()))
+                    .thenReturn(Optional.of(createTestLevel(LEVEL1)));
+
+            mvc(() -> {
+                final MvcResult result = mockMvc.perform(get(LEVELS_SEARCH_RANDOM)
+                                .param(MIN_CLEAR_RATE, "0.2")
+                                .param(MAX_CLEAR_RATE, "0.8")
+                                .param(MIN_ATTEMPTS, "5")
+                                .param(MAX_ATTEMPTS, "100")
+                                .param(THEMES, "GROUND,SNOW")
+                                .param(Q, "jungle")
+                                .param(MAX_RESULTS, "10")
+                                .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER1))))
+                        .andExpect(status().isOk())
+                        .andReturn();
+                Assertions.assertEquals(200, result.getResponse().getStatus());
+            });
+        }
+
+        @Test
+        @DisplayName("GET /levels/search/random should return 400 BAD REQUEST when criteria are invalid")
+            /* default */ void testGetRandomSearchedLevel400() {
+            when(levelSearchService.pickRandomMatch(any(), anyLong()))
+                    .thenThrow(new IllegalArgumentException("Invalid criteria"));
+
+            mvc(() -> {
+                final MvcResult result = mockMvc.perform(get(LEVELS_SEARCH_RANDOM)
+                                .param(MIN_CLEAR_RATE, "0.9")
+                                .param(MAX_CLEAR_RATE, "0.1")
+                                .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER1))))
+                        .andExpect(status().isBadRequest())
+                        .andReturn();
+                Assertions.assertEquals(400, result.getResponse().getStatus());
+            });
+        }
+
+        @Test
+        @DisplayName("GET /levels/search/random should pass correct criteria to service")
+            /* default */ void testGetRandomSearchedLevelCriteriaPassedCorrectly() {
+            when(levelSearchService.pickRandomMatch(any(), anyLong()))
+                    .thenReturn(Optional.empty());
+
+            mvc(() -> {
+                final MvcResult result = mockMvc.perform(get(LEVELS_SEARCH_RANDOM)
+                                .param(MIN_CLEAR_RATE, "0.3")
+                                .param(MAX_CLEAR_RATE, "0.7")
+                                .param(MIN_ATTEMPTS, "2")
+                                .param(MAX_ATTEMPTS, "20")
+                                .param(THEMES, "SNOW")
+                                .param(Q, "snow")
+                                .param(MAX_RESULTS, "3")
+                                .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER1))))
+                        .andExpect(status().isNotFound())
+                        .andReturn();
+                Assertions.assertEquals(404, result.getResponse().getStatus());
+            });
+
+            verify(levelSearchService).pickRandomMatch(argThat(dto ->{
+                    final double epsilon = 1e-9;
+                    return Math.abs(dto.minClearRate() - 0.3) < epsilon &&
+                            Math.abs(dto.maxClearRate() - 0.7) < epsilon &&
+                            dto.minAttempts() == 2L &&
+                            dto.maxAttempts() == 20L &&
+                            "snow".equals(dto.q()) &&
+                            dto.maxResult() == 3;
+            }
+            ), anyLong());
+        }
+    }
+
+
+
+
 
 }

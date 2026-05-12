@@ -32,6 +32,7 @@ public record LevelSummaryDto(
     int playersPlayed,
     int playersCompleted,
     double clearRate,
+    long totalAttempts,
     String thumbnailUrl,
     String theme,
     int checkpointsCount,

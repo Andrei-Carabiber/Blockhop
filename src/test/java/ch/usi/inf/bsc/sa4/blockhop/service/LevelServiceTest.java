@@ -4,18 +4,16 @@ import ch.usi.inf.bsc.sa4.blockhop.controller.dto.ClearConditionDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.CreateLevelDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.UpdateLevelPropertiesDto;
 import ch.usi.inf.bsc.sa4.blockhop.model.Level;
-import ch.usi.inf.bsc.sa4.blockhop.model.LevelOrderType;
-import ch.usi.inf.bsc.sa4.blockhop.model.LevelSortType;
 import ch.usi.inf.bsc.sa4.blockhop.model.WorldLayer;
 import ch.usi.inf.bsc.sa4.blockhop.model.ObjectLayer;
-import ch.usi.inf.bsc.sa4.blockhop.model.CheckpointPosition;
 import ch.usi.inf.bsc.sa4.blockhop.model.ClearCondition;
 import ch.usi.inf.bsc.sa4.blockhop.model.ClearConditionType;
-import ch.usi.inf.bsc.sa4.blockhop.repository.AttemptRepository;
+import ch.usi.inf.bsc.sa4.blockhop.model.LevelSortType;
+import ch.usi.inf.bsc.sa4.blockhop.model.LevelOrderType;
+import ch.usi.inf.bsc.sa4.blockhop.model.Attempt;
+import ch.usi.inf.bsc.sa4.blockhop.model.CheckpointPosition;
 import ch.usi.inf.bsc.sa4.blockhop.repository.LevelReactionRepository;
 import ch.usi.inf.bsc.sa4.blockhop.repository.LevelRepository;
-import com.cloudinary.Cloudinary;
-import com.cloudinary.Uploader;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -25,12 +23,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.util.ReflectionTestUtils;
-import ch.usi.inf.bsc.sa4.blockhop.model.Attempt;
 
-import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.*;
-import java.util.concurrent.ConcurrentHashMap;
 
 import org.junit.jupiter.api.Assertions;
 import org.mockito.ArgumentMatchers;
@@ -62,11 +57,10 @@ class LevelServiceTest {
     @Autowired
     private LevelService levelService;
 
-    ///
-    /// The Cloudinary instance.
-    ///
+
+    /// the thumbnail service instance
     @MockitoBean
-    private Cloudinary cloudinary;
+    private ThumbnailService thumbnailService;
 
     ///
     /// The LevelRepository instance.
@@ -75,10 +69,10 @@ class LevelServiceTest {
     private LevelRepository levelRepository;
 
     ///
-    /// The AttemptRepository instance
+    /// The attempt service instance
     ///
     @MockitoBean
-    private AttemptRepository attemptRepository;
+    private AttemptService attemptService;
 
     /// The LevelReactionRepository instance
     @MockitoBean
@@ -117,8 +111,8 @@ class LevelServiceTest {
 
     /// Sample checkpoints used throughout the test suites.
     private static final List<CheckpointPosition> CHECKPOINTS = List.of(
-        new CheckpointPosition(0, 0), 
-        new CheckpointPosition(1, 1), 
+        new CheckpointPosition(0, 0),
+        new CheckpointPosition(1, 1),
         new CheckpointPosition(2, 2));
 
     // Mock Database
@@ -333,7 +327,7 @@ class LevelServiceTest {
         }
     }
 
-    /// 
+    ///
     /// Test class for level publishability
     ///
     @DisplayName("When checking level publishability")
@@ -357,7 +351,7 @@ class LevelServiceTest {
             final Attempt checkpoint1 = new Attempt(USER_ID, LEVEL, true, LocalDateTime.now(), Optional.of(LocalDateTime.now().plusMinutes(1)), 1);
 
             Mockito.when(levelRepository.findById(LEVEL)).thenReturn(Optional.of(publishableLevel));
-            Mockito.when(attemptRepository.findAllByUserIdAndLevelId(USER_ID, LEVEL))
+            Mockito.when(attemptService.getCreatorAttempts(publishableLevel))
                     .thenReturn(List.of(spawnAttempt, checkpoint0, checkpoint1));
 
             Assertions.assertTrue(levelService.isLevelPublishable(LEVEL));
@@ -379,7 +373,7 @@ class LevelServiceTest {
             final Attempt checkpoint0 = new Attempt(USER_ID, LEVEL, true, LocalDateTime.now(), Optional.of(LocalDateTime.now().plusMinutes(1)), 0);
 
             Mockito.when(levelRepository.findById(LEVEL)).thenReturn(Optional.of(publishableLevel));
-            Mockito.when(attemptRepository.findAllByUserIdAndLevelId(USER_ID, LEVEL))
+            Mockito.when(attemptService.getAttemptsForUserAndLevel(USER_ID, LEVEL))
                     .thenReturn(List.of(spawnAttempt, checkpoint0));
 
             Assertions.assertFalse(levelService.isLevelPublishable(LEVEL));
@@ -694,88 +688,7 @@ class LevelServiceTest {
         }
     }
 
-    ///
-    /// Test class for getLevelStats(Level level).
-    ///
-    @DisplayName("When getting player statistics of a level")
-    @Nested
-    class WhenGettingPlayerStats {
 
-        @Test
-        @DisplayName("it should return zero stats when repository returns null counts")
-        void itShouldReturnZeroStatsWhenCountsAreNull() {
-            ReflectionTestUtils.setField(sampleLevel, "id", "1");
-
-            Mockito.when(attemptRepository.countDistinctPlayersByLevelInPeriod(
-                    Mockito.eq("1"), Mockito.any(), Mockito.any()))
-                    .thenReturn(null);
-
-            Mockito.when(attemptRepository.countDistinctPlayersCompletedByLevelInPeriod(
-                    Mockito.eq("1"), Mockito.any(), Mockito.any()))
-                    .thenReturn(null);
-
-            final LevelService.LevelStats stats = levelService.getLevelStats(sampleLevel);
-
-            Assertions.assertEquals(0, stats.players());
-        }
-
-        @Test
-        @DisplayName("it should use lastPublishedAt as stats start date when present")
-        void itShouldUseLastPublishedAtWhenPresent() {
-            final LocalDateTime publishedAt = LocalDateTime.now().minusDays(1);
-            sampleLevel.setLastPublishedAt(publishedAt);
-
-            ReflectionTestUtils.setField(sampleLevel, "id", "1");
-
-            Mockito.when(attemptRepository.countDistinctPlayersByLevelInPeriod(
-                    Mockito.eq("1"), Mockito.any(), Mockito.any()))
-                    .thenReturn(1);
-
-            Mockito.when(attemptRepository.countDistinctPlayersCompletedByLevelInPeriod(
-                    Mockito.eq("1"), Mockito.any(), Mockito.any()))
-                    .thenReturn(1);
-
-            final LevelService.LevelStats stats = levelService.getLevelStats(sampleLevel);
-
-            Assertions.assertAll(
-                    () -> Assertions.assertEquals(1, stats.players()),
-                    () -> Assertions.assertEquals(1, stats.playersThatCompleted()),
-                    () -> Assertions.assertEquals(1.0, stats.ratio()));
-
-            Mockito.verify(attemptRepository)
-                    .countDistinctPlayersByLevelInPeriod(
-                            Mockito.eq("1"),
-                            Mockito.eq(publishedAt),
-                            Mockito.any());
-
-            Mockito.verify(attemptRepository)
-                    .countDistinctPlayersCompletedByLevelInPeriod(
-                            Mockito.eq("1"),
-                            Mockito.eq(publishedAt),
-                            Mockito.any());
-        }
-
-        @Test
-        @DisplayName("it should give the correct stats for the level")
-        void itShouldGiveTheCorrectStatsForTheLevel() {
-            final Level level = new Level(TITLE, USER_ID, DESCRIPTION, new WorldLayer(), new ObjectLayer(),
-                    new ClearCondition(), new ArrayList<>());
-
-            ReflectionTestUtils.setField(level, "id", "1");
-
-            Mockito.when(attemptRepository.countDistinctPlayersByLevelInPeriod(Mockito.eq(level.getId()),
-                    ArgumentMatchers.any(), ArgumentMatchers.any())).thenReturn(10);
-            Mockito.when(attemptRepository.countDistinctPlayersCompletedByLevelInPeriod(Mockito.eq(level.getId()),
-                    ArgumentMatchers.any(), ArgumentMatchers.any())).thenReturn(2);
-
-            final LevelService.LevelStats stats = levelService.getLevelStats(level);
-
-            Assertions.assertAll(
-                    () -> Assertions.assertEquals(10, stats.players()),
-                    () -> Assertions.assertEquals(2, stats.playersThatCompleted()),
-                    () -> Assertions.assertEquals(0.2, stats.ratio()));
-        }
-    }
 
     ///
     /// Test class for publishLevel(String levelId, String user).
@@ -825,10 +738,8 @@ class LevelServiceTest {
 
             attempt.complete(endTime, true);
 
-            Mockito.when(attemptRepository.findAllByUserIdAndLevelId(
-                ArgumentMatchers.any(), 
-                ArgumentMatchers.any()
-            )).thenReturn(List.of(attempt));
+            Mockito.when(attemptService.getCreatorAttempts(ArgumentMatchers.any()))
+                    .thenReturn(List.of(attempt));
 
             Assertions.assertAll(
                     () -> Assertions.assertFalse(sampleLevel.isPublished()),
@@ -965,7 +876,7 @@ class LevelServiceTest {
             sampleLevel.setPublished(false);
 
             Mockito.when(levelRepository.findById(ArgumentMatchers.any())).thenReturn(Optional.of(sampleLevel));
-        
+
             final LocalDateTime startTime = LocalDateTime.now().minusMinutes(5);
             final LocalDateTime endTime = LocalDateTime.now();
 
@@ -978,10 +889,8 @@ class LevelServiceTest {
 
             attempt.complete(endTime, true);
 
-            Mockito.when(attemptRepository.findAllByUserIdAndLevelId(
-                ArgumentMatchers.any(), 
-                ArgumentMatchers.any()
-            )).thenReturn(List.of(attempt));
+            Mockito.when(attemptService.getCreatorAttempts(sampleLevel))
+                    .thenReturn(List.of(attempt));
 
             Assertions.assertTrue(levelService.isLevelPublishable(sampleLevel.getId()));
         }
@@ -1001,6 +910,7 @@ class LevelServiceTest {
             sampleLevel.setNeedsRecompletionBeforePublish(false);
             sampleLevel.setPublished(true);
             Mockito.when(levelRepository.findById(ArgumentMatchers.any())).thenReturn(Optional.of(sampleLevel));
+            Mockito.when(attemptService.getCreatorAttempts(sampleLevel)).thenReturn(List.of());
             Assertions.assertFalse(levelService.isLevelPublishable(sampleLevel.getId()));
         }
 
@@ -1162,30 +1072,21 @@ class LevelServiceTest {
 
         @Test
         @DisplayName("it should upload a thumbnail when owner uploads to unpublished level")
-        void uploadThumbnailWorks() throws Exception {
-            final Uploader uploader = Mockito.mock(Uploader.class);
-            Mockito.when(cloudinary.uploader()).thenReturn(uploader);
-
+        void uploadThumbnailWorks() {
             sampleLevel.setPublished(false);
-
             Mockito.when(levelRepository.findById(sampleLevel.getId()))
                     .thenReturn(Optional.of(sampleLevel));
 
-            final Map<String, Object> result = new ConcurrentHashMap<>();
-            result.put("public_id", ABC_123);
-            result.put("secure_url", "https://img.com/x.jpg");
-
-            Mockito.when(uploader.upload(
-                    ArgumentMatchers.any(byte[].class),
-                    ArgumentMatchers.anyMap()))
-                    .thenReturn(result);
+            // Simulate what ThumbnailService.uploadThumbnail does to the level
+            Mockito.doAnswer(invocation -> {
+                final Level level = invocation.getArgument(0);
+                level.setThumbnailPublicId(ABC_123);
+                level.setThumbnailUrl("https://img.com/x.jpg");
+                return null;
+            }).when(thumbnailService).uploadThumbnail(ArgumentMatchers.any(Level.class), ArgumentMatchers.any());
 
             final MultipartFile file = Mockito.mock(MultipartFile.class);
-            Mockito.when(file.getBytes()).thenReturn(new byte[] { 1, 2 });
-
-            levelService.uploadThumbnail(sampleLevel.getId(),
-                    sampleLevel.getCreatorSwitchId(),
-                    file);
+            levelService.uploadThumbnail(sampleLevel.getId(), sampleLevel.getCreatorSwitchId(), file);
 
             Assertions.assertAll(
                     () -> Assertions.assertEquals(ABC_123, sampleLevel.getThumbnailPublicId()),
@@ -1194,98 +1095,59 @@ class LevelServiceTest {
 
         @Test
         @DisplayName("should delete old thumbnail when uploading new one")
-        void uploadThumbnailDeletesOldOne() throws Exception {
-            final Uploader uploader = Mockito.mock(Uploader.class);
-            Mockito.when(cloudinary.uploader()).thenReturn(uploader);
-
+        void uploadThumbnailDeletesOldOne() {
             sampleLevel.setThumbnailPublicId("old");
             sampleLevel.setThumbnailUrl("oldurl");
-
             Mockito.when(levelRepository.findById(sampleLevel.getId()))
                     .thenReturn(Optional.of(sampleLevel));
 
-            final Map<String, Object> result = new ConcurrentHashMap<>();
-            result.put("public_id", "new");
-            result.put("secure_url", "newurl");
-
-            Mockito.when(uploader.upload(
-                    ArgumentMatchers.any(),
-                    ArgumentMatchers.anyMap()))
-                    .thenReturn(result);
-
             final MultipartFile file = Mockito.mock(MultipartFile.class);
-            Mockito.when(file.getBytes()).thenReturn(new byte[] { 1 });
+            levelService.uploadThumbnail(sampleLevel.getId(), sampleLevel.getCreatorSwitchId(), file);
 
-            levelService.uploadThumbnail(sampleLevel.getId(),
-                    sampleLevel.getCreatorSwitchId(),
-                    file);
-
-            Mockito.verify(uploader).destroy(
-                    Mockito.eq("old"),
-                    ArgumentMatchers.anyMap());
+            Mockito.verify(thumbnailService).uploadThumbnail(sampleLevel, file);
         }
 
         @Test
         @DisplayName("it should throw ServerErrorException when Cloudinary upload fails")
-        void uploadThumbnailThrowsServerError() throws Exception {
-            final Uploader uploader = Mockito.mock(Uploader.class);
-            Mockito.when(cloudinary.uploader()).thenReturn(uploader);
-
+        void uploadThumbnailThrowsServerError() {
             Mockito.when(levelRepository.findById(sampleLevel.getId()))
                     .thenReturn(Optional.of(sampleLevel));
 
-            final MultipartFile file = Mockito.mock(MultipartFile.class);
-            Mockito.when(file.getBytes()).thenThrow(new IOException());
+            Mockito.doThrow(new ServerErrorException("Failed", new RuntimeException()))
+                    .when(thumbnailService).uploadThumbnail(ArgumentMatchers.any(Level.class), ArgumentMatchers.any());
 
+            final MultipartFile file = Mockito.mock(MultipartFile.class);
             Assertions.assertThrows(ServerErrorException.class, () -> levelService.uploadThumbnail(
-                    sampleLevel.getId(),
-                    sampleLevel.getCreatorSwitchId(),
-                    file));
+                    sampleLevel.getId(), sampleLevel.getCreatorSwitchId(), file));
         }
 
         @Test
         @DisplayName("should delete thumbnail when unpublishing")
-        void unpublishDeletesThumbnail() throws Exception {
-            final Uploader uploader = Mockito.mock(Uploader.class);
-            Mockito.when(cloudinary.uploader()).thenReturn(uploader);
-
+        void unpublishDeletesThumbnail() {
             sampleLevel.setPublished(true);
             sampleLevel.setThumbnailPublicId(ABC);
             sampleLevel.setThumbnailUrl("url");
-
             Mockito.when(levelRepository.findById(sampleLevel.getId()))
                     .thenReturn(Optional.of(sampleLevel));
 
-            levelService.unpublishLevel(
-                    sampleLevel.getId(),
-                    sampleLevel.getCreatorSwitchId());
+            levelService.unpublishLevel(sampleLevel.getId(), sampleLevel.getCreatorSwitchId());
 
-            Mockito.verify(uploader).destroy(
-                    Mockito.eq(ABC),
-                    ArgumentMatchers.anyMap());
-
-            Assertions.assertEquals("", sampleLevel.getThumbnailPublicId());
+            Mockito.verify(thumbnailService).deleteThumbnailIfExists(sampleLevel);
         }
 
         @Test
         @DisplayName("it should throw ServerErrorException when thumbnail deletion fails during unpublish")
-        void unpublishThumbnailDeleteFails() throws Exception {
-            final Uploader uploader = Mockito.mock(Uploader.class);
-            Mockito.when(cloudinary.uploader()).thenReturn(uploader);
-
+        void unpublishThumbnailDeleteFails() {
             sampleLevel.setPublished(true);
             sampleLevel.setThumbnailPublicId(ABC);
-
             Mockito.when(levelRepository.findById(sampleLevel.getId()))
                     .thenReturn(Optional.of(sampleLevel));
 
-            Mockito.doThrow(new IOException())
-                    .when(uploader)
-                    .destroy(Mockito.eq(ABC), ArgumentMatchers.anyMap());
+            Mockito.doThrow(new ServerErrorException("Failed", new RuntimeException()))
+                    .when(thumbnailService).deleteThumbnailIfExists(sampleLevel);
 
             Assertions.assertThrows(ServerErrorException.class, () -> levelService.unpublishLevel(
-                    sampleLevel.getId(),
-                    sampleLevel.getCreatorSwitchId()));
+                    sampleLevel.getId(), sampleLevel.getCreatorSwitchId()));
         }
     }
 
@@ -1317,12 +1179,8 @@ class LevelServiceTest {
             sampleLevel.setPublished(false);
             sampleLevel.setNeedsRecompletionBeforePublish(false);
 
-            Mockito.when(attemptRepository.findAllByUserIdAndLevelId(USER_ID, LEVEL))
-                    .thenReturn(List.of(
-                            completedAttempt(null),
-                            completedAttempt(0),
-                            completedAttempt(1)));
 
+            Mockito.when(attemptService.isCreatorReadyToPublish(sampleLevel)).thenReturn(Boolean.TRUE);
             Assertions.assertTrue(levelService.isCreatorReadyToPublish(sampleLevel));
         }
 
@@ -1334,9 +1192,7 @@ class LevelServiceTest {
             sampleLevel.setPublished(false);
             sampleLevel.setNeedsRecompletionBeforePublish(false);
 
-            Mockito.when(attemptRepository.findAllByUserIdAndLevelId(USER_ID, LEVEL))
-                    .thenReturn(List.of(completedAttempt(null)));
-
+            Mockito.when(attemptService.isCreatorReadyToPublish(sampleLevel)).thenReturn(Boolean.TRUE);
             Assertions.assertTrue(levelService.isCreatorReadyToPublish(sampleLevel));
         }
 
@@ -1348,9 +1204,7 @@ class LevelServiceTest {
             sampleLevel.setPublished(false);
             sampleLevel.setNeedsRecompletionBeforePublish(false);
 
-            Mockito.when(attemptRepository.findAllByUserIdAndLevelId(USER_ID, LEVEL))
-                    .thenReturn(List.of(completedAttempt(0)));
-
+            Mockito.when(attemptService.isCreatorReadyToPublish(sampleLevel)).thenReturn(Boolean.FALSE);
             Assertions.assertFalse(levelService.isCreatorReadyToPublish(sampleLevel));
         }
 
@@ -1362,10 +1216,7 @@ class LevelServiceTest {
             sampleLevel.setPublished(false);
             sampleLevel.setNeedsRecompletionBeforePublish(false);
 
-            // Only spawn + checkpoint 0 are completed; checkpoint 1 is missing.
-            Mockito.when(attemptRepository.findAllByUserIdAndLevelId(USER_ID, LEVEL))
-                    .thenReturn(List.of(completedAttempt(null), completedAttempt(0)));
-
+            Mockito.when(attemptService.isCreatorReadyToPublish(sampleLevel)).thenReturn(Boolean.FALSE);
             Assertions.assertFalse(levelService.isCreatorReadyToPublish(sampleLevel));
         }
 
@@ -1377,9 +1228,7 @@ class LevelServiceTest {
             sampleLevel.setNeedsRecompletionBeforePublish(false);
             sampleLevel.setPublished(true);
 
-            Mockito.when(attemptRepository.findAllByUserIdAndLevelId(USER_ID, LEVEL))
-                    .thenReturn(List.of(completedAttempt(null)));
-
+            Mockito.when(attemptService.isCreatorReadyToPublish(sampleLevel)).thenReturn(Boolean.FALSE);
             Assertions.assertFalse(levelService.isCreatorReadyToPublish(sampleLevel));
         }
 
@@ -1391,9 +1240,7 @@ class LevelServiceTest {
             sampleLevel.setPublished(false);
             sampleLevel.setNeedsRecompletionBeforePublish(true);
 
-            Mockito.when(attemptRepository.findAllByUserIdAndLevelId(USER_ID, LEVEL))
-                    .thenReturn(List.of(completedAttempt(null)));
-
+            Mockito.when(attemptService.isCreatorReadyToPublish(sampleLevel)).thenReturn(Boolean.FALSE);
             Assertions.assertFalse(levelService.isCreatorReadyToPublish(sampleLevel));
         }
 
@@ -1405,16 +1252,15 @@ class LevelServiceTest {
             sampleLevel.setPublished(false);
             sampleLevel.setNeedsRecompletionBeforePublish(false);
 
-            final Attempt inProgress = new Attempt(
-                    sampleLevel.getCreatorSwitchId(),
-                    sampleLevel.getId(),
-                    LocalDateTime.now(),
-                    null);
-
-            Mockito.when(attemptRepository.findAllByUserIdAndLevelId(USER_ID, LEVEL))
-                    .thenReturn(List.of(inProgress));
-
+            Mockito.when(attemptService.isCreatorReadyToPublish(sampleLevel)).thenReturn(Boolean.FALSE);
             Assertions.assertFalse(levelService.isCreatorReadyToPublish(sampleLevel));
         }
     }
+
+
+
+
+
+
+
 }

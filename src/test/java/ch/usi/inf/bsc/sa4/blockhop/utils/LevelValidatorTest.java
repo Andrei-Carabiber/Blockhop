@@ -35,7 +35,7 @@ class LevelValidatorTest {
         Assertions.assertDoesNotThrow(() -> validator.checkpointsAreValid(
                 checkpoints,
                 new ClearCondition(ClearConditionType.NONE, 0),
-                new MapDimensions(10, 10)));
+                10, 10));
     }
 
     @Test
@@ -51,7 +51,7 @@ class LevelValidatorTest {
         Assertions.assertThrows(IllegalArgumentException.class, () -> validator.checkpointsAreValid(
                 checkpoints,
                 new ClearCondition(ClearConditionType.NONE, 0),
-                new MapDimensions(10, 10)));
+                10, 10));
     }
 
     @Test
@@ -62,7 +62,7 @@ class LevelValidatorTest {
         Assertions.assertThrows(IllegalStateException.class, () -> validator.checkpointsAreValid(
                 checkpoints,
                 new ClearCondition(ClearConditionType.KILL_ENEMIES, 1),
-                new MapDimensions(10, 10)));
+                10, 10));
     }
 
     @Test
@@ -73,7 +73,7 @@ class LevelValidatorTest {
         Assertions.assertThrows(IllegalArgumentException.class, () -> validator.checkpointsAreValid(
                 checkpoints,
                 new ClearCondition(ClearConditionType.NONE, 0),
-                new MapDimensions(5, 5)));
+                5, 5));
     }
 
     @Test
@@ -84,6 +84,6 @@ class LevelValidatorTest {
         Assertions.assertThrows(IllegalArgumentException.class, () -> validator.checkpointsAreValid(
                 checkpoints,
                 new ClearCondition(ClearConditionType.NONE, 0),
-                new MapDimensions(5, 5)));
+                5, 5));
     }
 }
