@@ -8,6 +8,8 @@ import ch.usi.inf.bsc.sa4.blockhop.model.LevelOrderType;
 import ch.usi.inf.bsc.sa4.blockhop.model.LevelSortType;
 import ch.usi.inf.bsc.sa4.blockhop.model.ObjectLayer;
 import ch.usi.inf.bsc.sa4.blockhop.model.WorldLayer;
+import ch.usi.inf.bsc.sa4.blockhop.repository.AttemptRepository;
+import ch.usi.inf.bsc.sa4.blockhop.repository.LevelReactionRepository;
 import ch.usi.inf.bsc.sa4.blockhop.repository.LevelRepository;
 import ch.usi.inf.bsc.sa4.blockhop.utils.LevelValidator;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -35,7 +37,8 @@ public class LevelService {
 
     /// repository for operations on level
     private final LevelRepository levelRepository;
-
+    /// repository for operations on attempt
+    private final LevelReactionRepository levelReactionRepository;
     /// validator for level
     @Autowired
     private LevelValidator levelValidator;
@@ -51,10 +54,10 @@ public class LevelService {
     /// Constructs an LevelService with the required dependencies.
     ///
     /// @param levelRepository the repository for level data
-
-    public LevelService(final LevelRepository levelRepository) {
+    /// @param levelReactionRepository the repository for the level reactions
+    public LevelService(final LevelRepository levelRepository, final LevelReactionRepository levelReactionRepository) {
         this.levelRepository = levelRepository;
-
+        this.levelReactionRepository = levelReactionRepository;
     }
 
 
@@ -173,6 +176,7 @@ public class LevelService {
             level.setClearCondition(newCondition);
         }
         levelValidator.validateAndSetTheme(level, levelPropertiesDto.theme());
+        removeReactions(level, userId);
         levelRepository.save(level);
         return level;
     }
@@ -216,6 +220,7 @@ public class LevelService {
             level.setClearCondition(newCondition);
         }
         levelValidator.validateAndSetTheme(level, levelPropertiesDto.theme());
+        removeReactions(level, userId);
         levelRepository.save(level);
         return level;
     }
@@ -261,8 +266,9 @@ public class LevelService {
         final Level level = levelRepository.findById(levelId)
                 .orElseThrow(() -> new NoSuchElementException(LEVEL_WITH_ID + levelId + DOES_NOT_EXIST));
         levelValidator.validateOwnership(level, userId);
-        thumbnailService.deleteThumbnailIfExists(level);
+        removeReactions(level, userId);
 
+        thumbnailService.deleteThumbnailIfExists(level);
         levelRepository.delete(level);
     }
 
@@ -385,6 +391,19 @@ public class LevelService {
         return level;
     }
 
+    /// Removes all reactions associated with a level.
+    ///
+    /// Only the level creator can perform this action.
+    /// 
+    /// @param level the level to remove reactions from
+    /// @param userId the ID of the user attempting to remove the reactions
+    /// @throws SecurityException if the user is not the owner of the level
+    public void removeReactions(final Level level, final String userId) {
+        if (!level.getCreatorSwitchId().equals(userId)) {
+            throw new SecurityException(USER_NOT_OWNER_MESSAGE);
+        }
+        levelReactionRepository.deleteAll(levelReactionRepository.findAllByLevelId(level.getId()));
+    }
 
     /// Marks a level as edited, invalidating previous creator completions.
     ///
@@ -394,9 +413,10 @@ public class LevelService {
     /// @param userId the ID of the user performing the edit
     /// @return the edited level
     /// @throws SecurityException if the user is not the owner of the level
-    public Level markLevelAsEditedAfterCompletion(final Level level, final String userId) {
+    public Level needsRecompletionBeforePublish(final Level level, final String userId) {
         levelValidator.validateOwnership(level, userId);
         level.setNeedsRecompletionBeforePublish(true);
+        removeReactions(level, userId);
         return levelRepository.save(level);
     }
 

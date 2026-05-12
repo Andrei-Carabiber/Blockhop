@@ -47,9 +47,11 @@ public class WorldLayerService {
 
     /// Repository used to access and persist Level entities.
     private final LevelRepository levelRepository;
-
     /// Repository used to access and persist Attempt entities.
     private final AttemptRepository attemptRepository;
+
+    /// Repository used to perform operations on Levels.
+    private final LevelService levelService;
 
     /// Error message constant for when a level is not found in the repository.
     private static final String ERR_LEVEL_NOT_FOUND = "Level not found";
@@ -66,9 +68,10 @@ public class WorldLayerService {
     /// @param levelRepository repository used to access levels
     /// @param attemptRepository repository used to access attempts
     @Autowired
-    public WorldLayerService(final LevelRepository levelRepository, final AttemptRepository attemptRepository) {
+    public WorldLayerService(final LevelRepository levelRepository, final AttemptRepository attemptRepository, final LevelService levelService) {
         this.levelRepository = levelRepository;
         this.attemptRepository = attemptRepository;
+        this.levelService = levelService;
     }
 
 
@@ -138,7 +141,7 @@ public class WorldLayerService {
         // Delete all creator attempts when level is modified - they are no longer valid
         attemptRepository.deleteByUserIdAndLevelId(userID, levelID);
 
-        level.setNeedsRecompletionBeforePublish(true);
+        levelService.needsRecompletionBeforePublish(level, userID);
         final WorldLayer worldLayer = level.getWorldLayer();
 
         level.setWorldLayer(this.withTileAt(worldLayer,pos, gid));
@@ -229,7 +232,7 @@ public class WorldLayerService {
         attemptRepository.deleteByUserIdAndLevelId(userId, levelId);
 
         level.setWorldLayer(updated);
-        level.setNeedsRecompletionBeforePublish(true);
+        levelService.needsRecompletionBeforePublish(level, userId);
 
         levelRepository.save(level);
         return updated;

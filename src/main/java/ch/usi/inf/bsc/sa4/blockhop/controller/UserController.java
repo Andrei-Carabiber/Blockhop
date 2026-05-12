@@ -1,9 +1,11 @@
 package ch.usi.inf.bsc.sa4.blockhop.controller;
 
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.AuthenticatedUserDto;
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelSummaryDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.UserProfileDto;
 import ch.usi.inf.bsc.sa4.blockhop.service.UserService;
 
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.http.ResponseEntity;
@@ -11,11 +13,9 @@ import org.springframework.security.oauth2.client.authentication.OAuth2Authentic
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-///
-/// REST controller for managing user-related endpoints.
-/// Handles OAuth2 authenticated user requests and provides
-/// endpoints for retrieving authenticated user information
-/// and user profile data.
+/// REST controller for managing user-related endpoints. Handles OAuth2
+/// authenticated user requests and provides endpoints for retrieving
+/// authenticated user information, user profile data and managing favorites.
 ///
 @RestController
 public class UserController {
@@ -23,26 +23,24 @@ public class UserController {
     /// The service used to manage user operations.
     private final UserService userService;
 
-    ///
-    /// Constructs a new UserController with the given UserService.
+    /// The mapper used to convert Level entities to DTOs.
+    private final LevelMapper levelMapper;
+
+    /// Constructs a new UserController with the required dependencies.
     ///
     /// @param userService the service layer for user operations
+    /// @param levelMapper the mapper used for level DTO conversion
     ///
-    public UserController(final UserService userService) {
+    public UserController(final UserService userService, final LevelMapper levelMapper) {
         this.userService = userService;
+        this.levelMapper = levelMapper;
     }
 
-    ///
-    /// Retrieves the authenticated user's information.
-    /// Called after OAuth2 login to get or create the user.
-    /// The switchId is extracted from the OAuth2 principal's name.
-    /// The username is extracted from the OAuth2 principal's attributes,
-    /// defaulting to "anonymous" if the email attribute is missing.
+    /// Retrieves the authenticated user's information. Called after OAuth2 login to
+    /// get or create the user.
     ///
     /// @param authentication the OAuth2 authentication token
-    ///                       containing user principal information
     /// @return ResponseEntity containing the AuthenticatedUserDto
-    ///         with switchId and username
     ///
     @GetMapping("/me")
     public ResponseEntity<AuthenticatedUserDto> getAuthenticatedUser(
@@ -61,15 +59,10 @@ public class UserController {
         return ResponseEntity.of(dto);
     }
 
-    ///
     /// Retrieves the profile information of the authenticated user.
-    /// The switchId is extracted from the OAuth2 principal's name
-    /// and used to fetch the user's profile from the database.
     ///
     /// @param authentication the OAuth2 authentication token
-    ///                       containing user principal information
     /// @return ResponseEntity containing the UserProfileDto
-    ///         with user's profile details
     ///
     @GetMapping("/myprofile")
     public ResponseEntity<UserProfileDto> getMyProfile(
@@ -79,5 +72,52 @@ public class UserController {
         final Optional<UserProfileDto> profile = userService.getUserProfile(switchId);
 
         return ResponseEntity.of(profile);
+    }
+
+    /// Returns the authenticated user's favorites as level summaries, ordered
+    /// most-recent first.
+    ///
+    /// @spec.requires switchId must not be null
+    /// @spec.modifies nothing
+    /// @spec.effects returns the list of favorited levels as summaries with
+    ///               isFavorited set to true, most-recent first
+    /// @param authentication the OAuth2 authentication token
+    /// @return 200 OK with the list of LevelSummaryDto
+    @GetMapping("/me/favorites")
+    public ResponseEntity<List<LevelSummaryDto>> listFavorites(final OAuth2AuthenticationToken authentication) {
+        final String switchId = authentication.getPrincipal().getName();
+        final List<LevelSummaryDto> favorites = userService.listFavorites(switchId).stream()
+                .map(level -> levelMapper.toSummaryForUser(level, switchId))
+                .toList();
+
+        return ResponseEntity.ok(favorites);
+    }
+
+    /// Returns the authenticated user's liked levels as level summaries.
+    ///
+    /// @param authentication the OAuth2 authentication token
+    /// @return 200 OK with the list of LevelSummaryDto for liked levels
+    @GetMapping("/me/liked")
+    public ResponseEntity<List<LevelSummaryDto>> listLiked(final OAuth2AuthenticationToken authentication) {
+        final String switchId = authentication.getPrincipal().getName();
+        final List<LevelSummaryDto> favorites = userService.listLiked(switchId).stream()
+                .map(level -> levelMapper.toSummaryForUser(level, switchId))
+                .toList();
+
+        return ResponseEntity.ok(favorites);
+    }
+
+    /// Returns the authenticated user's disliked levels as level summaries.
+    ///
+    /// @param authentication the OAuth2 authentication token
+    /// @return 200 OK with the list of LevelSummaryDto for disliked levels
+    @GetMapping("/me/disliked")
+    public ResponseEntity<List<LevelSummaryDto>> listDisliked(final OAuth2AuthenticationToken authentication) {
+        final String switchId = authentication.getPrincipal().getName();
+        final List<LevelSummaryDto> favorites = userService.listDisliked(switchId).stream()
+                .map(level -> levelMapper.toSummaryForUser(level, switchId))
+                .toList();
+
+        return ResponseEntity.ok(favorites);
     }
 }

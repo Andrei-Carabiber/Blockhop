@@ -12,7 +12,7 @@ import ch.usi.inf.bsc.sa4.blockhop.model.LevelSortType;
 import ch.usi.inf.bsc.sa4.blockhop.model.LevelOrderType;
 import ch.usi.inf.bsc.sa4.blockhop.model.Attempt;
 import ch.usi.inf.bsc.sa4.blockhop.model.CheckpointPosition;
-
+import ch.usi.inf.bsc.sa4.blockhop.repository.LevelReactionRepository;
 import ch.usi.inf.bsc.sa4.blockhop.repository.LevelRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -74,6 +74,10 @@ class LevelServiceTest {
     @MockitoBean
     private AttemptService attemptService;
 
+    /// The LevelReactionRepository instance
+    @MockitoBean
+    private LevelReactionRepository levelReactionRepository;
+
     ///
     /// A sample Level.
     ///
@@ -115,6 +119,9 @@ class LevelServiceTest {
     @BeforeEach
     void setUp() {
         sampleLevel = new Level(LEVEL, USER_ID, TITLE, new WorldLayer(), new ObjectLayer(), new ClearCondition(), new ArrayList<>());
+
+        Mockito.when(levelReactionRepository.findAllByLevelId(ArgumentMatchers.any()))
+            .thenReturn(List.of());
     }
 
     ///
@@ -552,6 +559,34 @@ class LevelServiceTest {
                     new ClearCondition(ClearConditionType.KILL_ENEMIES, 1));
             Assertions.assertEquals(SAND, sampleLevel.getTheme());
         }
+
+
+        @Test
+        @DisplayName("should remove reactions when clear condition changes")
+        void itShouldRemoveReactionsWhenClearConditionChanges() {
+        sampleLevel.setClearCondition(new ClearCondition(ClearConditionType.NONE, 0));
+
+        Mockito.when(levelRepository.save(ArgumentMatchers.any(Level.class))).thenReturn(sampleLevel);
+
+        levelService.updateLevelProperties(LEVEL, USER_ID,
+                new UpdateLevelPropertiesDto(TITLE, DESCRIPTION, new ClearConditionDto(KILL_ENEMIES, 1), SAND, new ArrayList<>()));
+
+        Mockito.verify(levelReactionRepository).findAllByLevelId(sampleLevel.getId());
+        Mockito.verify(levelReactionRepository).deleteAll(List.of());
+        }
+
+        @Test
+        @DisplayName("should remove reactions when theme changes")
+        void itShouldRemoveReactionsWhenThemeChanges() {
+        Mockito.when(levelRepository.save(ArgumentMatchers.any(Level.class))).thenReturn(sampleLevel);
+
+        levelService.updateLevelProperties(LEVEL, USER_ID,
+                new UpdateLevelPropertiesDto(TITLE, DESCRIPTION, new ClearConditionDto("", 0), SAND, new ArrayList<>()),
+                new ClearCondition());
+
+        Mockito.verify(levelReactionRepository).findAllByLevelId(sampleLevel.getId());
+        Mockito.verify(levelReactionRepository).deleteAll(List.of());
+        }
     }
 
     ///
@@ -889,7 +924,7 @@ class LevelServiceTest {
     }
 
     ///
-    /// Test class for markLevelAsEditedAfterCompletion(Level level, String user).
+    /// Test class for setNeedsRecompletionBeforePublish(Level level, String user).
     ///
     @Nested
     @DisplayName("when marking level as edited")
@@ -903,7 +938,7 @@ class LevelServiceTest {
             Mockito.when(levelRepository.findById(ArgumentMatchers.any())).thenReturn(Optional.of(sampleLevel));
             Mockito.when(levelRepository.save(ArgumentMatchers.any(Level.class)))
                     .thenAnswer(invocation -> invocation.getArgument(0));
-            final Level result = levelService.markLevelAsEditedAfterCompletion(sampleLevel,
+            final Level result = levelService.needsRecompletionBeforePublish(sampleLevel,
                     sampleLevel.getCreatorSwitchId());
 
             Assertions.assertAll(
@@ -917,7 +952,22 @@ class LevelServiceTest {
             final String user = sampleLevel.getCreatorSwitchId() + " Not Creator ";
             Mockito.when(levelRepository.findById(ArgumentMatchers.any())).thenReturn(Optional.of(sampleLevel));
             Assertions.assertThrows(SecurityException.class,
-                    () -> levelService.markLevelAsEditedAfterCompletion(sampleLevel, user));
+                    () -> levelService.needsRecompletionBeforePublish(sampleLevel, user));
+        }
+
+
+        @Test
+        @DisplayName("it should remove reactions when marking as edited")
+        void itShouldRemoveReactionsWhenMarkingAsEdited() {
+        sampleLevel.setNeedsRecompletionBeforePublish(false);
+
+        Mockito.when(levelRepository.save(ArgumentMatchers.any(Level.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        levelService.needsRecompletionBeforePublish(sampleLevel, sampleLevel.getCreatorSwitchId());
+
+        Mockito.verify(levelReactionRepository).findAllByLevelId(sampleLevel.getId());
+        Mockito.verify(levelReactionRepository).deleteAll(List.of());
         }
     }
 

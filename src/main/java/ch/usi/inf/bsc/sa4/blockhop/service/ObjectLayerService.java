@@ -220,7 +220,7 @@ public class ObjectLayerService {
         // Delete all creator attempts when level is modified - they are no longer valid
         attemptRepository.deleteByUserIdAndLevelId(userId, levelId);
 
-        level.setNeedsRecompletionBeforePublish(true);
+        levelService.needsRecompletionBeforePublish(level, userId);
 
         levelRepository.save(level);
 
@@ -277,8 +277,7 @@ public class ObjectLayerService {
 
         // Delete all creator attempts when level is modified - they are no longer valid
         attemptRepository.deleteByUserIdAndLevelId(userId, levelId);
-
-        level.setNeedsRecompletionBeforePublish(true);
+        levelService.needsRecompletionBeforePublish(level, userId);
 
         levelRepository.save(level);
 
@@ -375,8 +374,7 @@ public class ObjectLayerService {
 
         // Delete all creator attempts when level is modified - they are no longer valid
         attemptRepository.deleteByUserIdAndLevelId(userId, levelId);
-
-        level.setNeedsRecompletionBeforePublish(true);
+        levelService.needsRecompletionBeforePublish(level, userId);
 
         levelRepository.save(level);
 

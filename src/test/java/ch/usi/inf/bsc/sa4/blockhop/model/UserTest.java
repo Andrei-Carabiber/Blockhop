@@ -5,6 +5,8 @@ import org.junit.jupiter.api.Test;
 
 import org.junit.jupiter.api.Assertions;
 
+import java.util.List;
+
 ///
 ///Tests for the User class.
 ///
@@ -26,6 +28,15 @@ class UserTest { /* default */
 
     /// Sample username 'luigi'.
     private static final String LUIGI ="luigi" ;
+
+    /// Sample level ids_1.
+    private static final String LEVEL_1 = "level-1";
+
+    /// Sample level ids_2.
+    private static final String LEVEL_2 = "level-2";
+
+    /// Sample level ids_3.
+    private static final String LEVEL_3 = "level-3";
     
     /// Tests that the constructor correctly creates a user with valid values
     @Test
@@ -35,7 +46,8 @@ class UserTest { /* default */
 
         Assertions.assertAll(
             () -> Assertions.assertEquals("switch123", user.getSwitchId()),
-            () -> Assertions.assertEquals("thomas", user.getUsername())
+            () -> Assertions.assertEquals("thomas", user.getUsername()),
+            () -> Assertions.assertTrue(user.getFavorites().isEmpty())
         );
     }
 
@@ -156,11 +168,84 @@ class UserTest { /* default */
     void toStringContainsFields() {
         final User user = MARIO_USER;
 
+        user.addFavorite(LEVEL_1);
+
         final String result = user.toString();
 
         Assertions.assertAll(
             () -> Assertions.assertTrue(result.contains(ABC123_SWITCH_ID)),
-            () -> Assertions.assertTrue(result.contains(MARIO_NAME))
+            () -> Assertions.assertTrue(result.contains(MARIO_NAME)),
+                () -> Assertions.assertTrue(result.contains(LEVEL_1))
         );
+    }
+
+    /// Tests that getFavorites initially returns an empty list
+    @Test
+    @DisplayName("getFavorites returns unmodifiable list")
+    void getFavoritesReturnsUnmodifiableList() {
+        final User user = new User("switch123", "thomas");
+        user.addFavorite(LEVEL_1);
+
+        final List<String> favorites = user.getFavorites();
+
+        Assertions.assertThrows(
+                UnsupportedOperationException.class,
+                () -> favorites.add("hack")
+        );
+    }
+
+    /// Tests that addFavorite inserts levels at the front
+    @Test
+    @DisplayName("addFavorite inserts levels at the front")
+    void addFavoriteInsertsAtFront() {
+        final User user = new User("switch123", "thomas");
+
+        user.addFavorite(LEVEL_1);
+        user.addFavorite(LEVEL_2);
+        user.addFavorite(LEVEL_3);
+
+        Assertions.assertEquals(
+                List.of(LEVEL_3, LEVEL_2, LEVEL_1),
+                user.getFavorites()
+        );
+    }
+
+    /// Tests that addFavorite is idempotent
+    @Test
+    @DisplayName("addFavorite does not duplicate favorites")
+    void addFavoriteDoesNotDuplicateFavorites() {
+        final User user = new User("switch123", "thomas");
+
+        user.addFavorite(LEVEL_1);
+        user.addFavorite(LEVEL_1);
+
+        Assertions.assertEquals(1, user.getFavorites().size());
+    }
+
+    /// Tests that removeFavorite removes a level correctly
+    @Test
+    @DisplayName("removeFavorite removes existing favorite")
+    void removeFavoriteRemovesExistingFavorite() {
+        final User user = new User("switch123", "thomas");
+
+        user.addFavorite(LEVEL_1);
+        user.addFavorite(LEVEL_2);
+
+        user.removeFavorite(LEVEL_1);
+
+        Assertions.assertEquals(List.of(LEVEL_2), user.getFavorites());
+    }
+
+    /// Tests that removeFavorite is idempotent
+    @Test
+    @DisplayName("removeFavorite does nothing for missing favorite")
+    void removeFavoriteDoesNothingForMissingFavorite() {
+        final User user = new User("switch123", "thomas");
+
+        user.addFavorite(LEVEL_1);
+
+        Assertions.assertDoesNotThrow(() -> user.removeFavorite("missing"));
+
+        Assertions.assertEquals(List.of(LEVEL_1), user.getFavorites());
     }
 }

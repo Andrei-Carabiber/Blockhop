@@ -433,6 +433,7 @@ public final class Level {
         this.needsRecompletionBeforePublish = true;
     }
 
+
     /// Returns whether the level can be published.
     /// A level is publishable if it is not already published, does not need
     /// recompletion, has a thumbnail, and the level has been completed 

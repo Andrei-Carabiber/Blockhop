@@ -11,6 +11,7 @@ import ch.usi.inf.bsc.sa4.blockhop.model.LevelSortType;
 import ch.usi.inf.bsc.sa4.blockhop.model.LevelOrderType;
 import ch.usi.inf.bsc.sa4.blockhop.repository.UserRepository;
 import ch.usi.inf.bsc.sa4.blockhop.service.LevelSearchService;
+import ch.usi.inf.bsc.sa4.blockhop.service.LevelReactionService;
 import ch.usi.inf.bsc.sa4.blockhop.service.LevelService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.BeforeEach;
@@ -29,6 +30,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
+
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -125,17 +127,24 @@ class LevelControllerTest {
     /// The mocked UserRepository used to stub user lookups.
     @MockitoBean
     private UserRepository userRepository;
-
-
+    
+    /// The mocked levelReactionService used to stub level reactions.
+    @MockitoBean
+    private LevelReactionService levelReactionService;
+    
     private static void mvc(final org.junit.jupiter.api.function.Executable action) {
         Assertions.assertDoesNotThrow(action);
     }
-
 
     @BeforeEach
     void setUp() {
         when(levelService.getLevelStats(any(Level.class)))
                 .thenReturn(new LevelService.LevelStats(10, 5, 0.5, 20));
+
+        when(levelReactionService.getLikeOrDislikeByUserForLevel(any(), any()))
+            .thenReturn(Optional.empty());
+        when(levelReactionService.countReactionsByLevelAndType(any(), any()))
+                .thenReturn(0);
     }
 
     private Level createTestLevel(final String name) {
