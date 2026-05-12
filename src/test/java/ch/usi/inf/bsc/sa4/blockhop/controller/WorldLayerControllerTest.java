@@ -9,12 +9,12 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient;
+
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.NoSuchElementException;
 
@@ -23,13 +23,6 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.oauth2Login;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 ///
 /// Unit tests for the WorldLayerController.
@@ -38,8 +31,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 ///
 @WebMvcTest(WorldLayerController.class)
 @DisplayName("The worldLayer controller")
-@AutoConfigureRestTestClient
-@Import({SecurityConfiguration.class, MockMvcDefaultsTestConfiguration.class})
+
+@Import({SecurityConfiguration.class, RestTestClientDefaultsTestConfiguration.class})
 class WorldLayerControllerTest {
 
     /// Constant for the level ID used across tests.
@@ -47,9 +40,6 @@ class WorldLayerControllerTest {
 
     /// Constant for the simulated user ID.
     private static final String USER_ID = "User1";
-
-    /// The OAuth2 subject attribute key.
-    private static final String SUB = "sub";
 
     /// The URL template for the world layer tile endpoint.
     private static final String TILE_URL = "/levels/{id}/world-layer/tile";
@@ -70,9 +60,9 @@ class WorldLayerControllerTest {
             }
             """;
 
-    /// Entry point for Spring MVC testing.
+    /// Factory for RestTestClient instances with a mocked OAuth2 principal.
     @Autowired
-    private MockMvc mockMvc;
+    private AuthenticatedRestTestClientFactory authenticatedClients;
 
     /// Mocked service to avoid real business logic execution.
     @MockitoBean
@@ -108,13 +98,14 @@ class WorldLayerControllerTest {
                     eq(LEVEL_ID), eq(USER_ID), any(Position.class), eq(42)
             )).thenReturn(updatedWorldLayer);
 
-            mockMvc.perform(patch(TILE_URL, LEVEL_ID)
-                            .with(csrf())
-                            .with(oauth2Login().attributes(attributes -> attributes.put(SUB, USER_ID)))
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content(TILE_UPDATE_BODY))
-                    .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.tiles[5][4]").value(42));
+            authenticatedClients.authenticatedClient(USER_ID)
+                    .patch().uri(TILE_URL, LEVEL_ID)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(TILE_UPDATE_BODY)
+                    .exchange()
+                    .expectStatus().isOk()
+                    .expectBody()
+                    .jsonPath("$.tiles[5][4]").isEqualTo(42);
 
             verify(worldLayerService).updateWorldLayerTileForLevel(
                     eq(LEVEL_ID), eq(USER_ID), any(Position.class), eq(42));
@@ -127,12 +118,12 @@ class WorldLayerControllerTest {
                     eq(LEVEL_ID), eq(USER_ID), any(Position.class), eq(42)
             )).thenThrow(new SecurityException());
 
-            mockMvc.perform(patch(TILE_URL, LEVEL_ID)
-                            .with(csrf())
-                            .with(oauth2Login().attributes(attributes -> attributes.put(SUB, USER_ID)))
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content(TILE_UPDATE_BODY))
-                    .andExpect(status().isForbidden());
+            authenticatedClients.authenticatedClient(USER_ID)
+                    .patch().uri(TILE_URL, LEVEL_ID)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(TILE_UPDATE_BODY)
+                    .exchange()
+                    .expectStatus().isForbidden();
 
             verify(worldLayerService).updateWorldLayerTileForLevel(
                     eq(LEVEL_ID), eq(USER_ID), any(Position.class), eq(42));
@@ -145,12 +136,12 @@ class WorldLayerControllerTest {
                     eq(LEVEL_ID), eq(USER_ID), any(Position.class), eq(42)
             )).thenThrow(new IllegalArgumentException());
 
-            mockMvc.perform(patch(TILE_URL, LEVEL_ID)
-                            .with(csrf())
-                            .with(oauth2Login().attributes(attributes -> attributes.put(SUB, USER_ID)))
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content(TILE_UPDATE_BODY))
-                    .andExpect(status().isBadRequest());
+            authenticatedClients.authenticatedClient(USER_ID)
+                    .patch().uri(TILE_URL, LEVEL_ID)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(TILE_UPDATE_BODY)
+                    .exchange()
+                    .expectStatus().isBadRequest();
 
             verify(worldLayerService).updateWorldLayerTileForLevel(
                     eq(LEVEL_ID), eq(USER_ID), any(Position.class), eq(42));
@@ -163,12 +154,12 @@ class WorldLayerControllerTest {
                     eq(LEVEL_ID), eq(USER_ID), any(Position.class), eq(42)
             )).thenThrow(new NoSuchElementException());
 
-            mockMvc.perform(patch(TILE_URL, LEVEL_ID)
-                            .with(csrf())
-                            .with(oauth2Login().attributes(attributes -> attributes.put(SUB, USER_ID)))
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content(TILE_UPDATE_BODY))
-                    .andExpect(status().isNotFound());
+            authenticatedClients.authenticatedClient(USER_ID)
+                    .patch().uri(TILE_URL, LEVEL_ID)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(TILE_UPDATE_BODY)
+                    .exchange()
+                    .expectStatus().isNotFound();
 
             verify(worldLayerService).updateWorldLayerTileForLevel(
                     eq(LEVEL_ID), eq(USER_ID), any(Position.class), eq(42));
@@ -188,10 +179,12 @@ class WorldLayerControllerTest {
             final WorldLayer worldLayer = createWorldLayerWithTile(2, 3, 17);
             when(worldLayerService.getWorldLayerForLevel(LEVEL_ID, USER_ID)).thenReturn(worldLayer);
 
-            mockMvc.perform(get("/levels/{id}/world-layer", LEVEL_ID)
-                            .with(oauth2Login().attributes(attributes -> attributes.put(SUB, USER_ID))))
-                    .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.tiles[3][2]").value(17));
+            authenticatedClients.authenticatedClient(USER_ID)
+                    .get().uri("/levels/{id}/world-layer", LEVEL_ID)
+                    .exchange()
+                    .expectStatus().isOk()
+                    .expectBody()
+                    .jsonPath("$.tiles[3][2]").isEqualTo(17);
 
             verify(worldLayerService).getWorldLayerForLevel(LEVEL_ID, USER_ID);
         }
@@ -201,9 +194,10 @@ class WorldLayerControllerTest {
         void testGetWorldLayer404() throws Exception {
             when(worldLayerService.getWorldLayerForLevel(LEVEL_ID, USER_ID)).thenThrow(new NoSuchElementException());
 
-            mockMvc.perform(get("/levels/{id}/world-layer", LEVEL_ID)
-                            .with(oauth2Login().attributes(attributes -> attributes.put(SUB, USER_ID))))
-                    .andExpect(status().isNotFound());
+            authenticatedClients.authenticatedClient(USER_ID)
+                    .get().uri("/levels/{id}/world-layer", LEVEL_ID)
+                    .exchange()
+                    .expectStatus().isNotFound();
 
             verify(worldLayerService).getWorldLayerForLevel(LEVEL_ID, USER_ID);
         }
@@ -225,13 +219,14 @@ class WorldLayerControllerTest {
                     eq(LEVEL_ID), any(WorldTileDeleteDTO.class), eq(USER_ID)))
                     .thenReturn(updatedWorldLayer);
 
-            mockMvc.perform(delete(TILE_URL, LEVEL_ID)
-                            .with(csrf())
-                            .with(oauth2Login().attributes(attributes -> attributes.put(SUB, USER_ID)))
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content(TILE_DELETE_BODY))
-                    .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.tiles[5][4]").value(0));
+            authenticatedClients.authenticatedClient(USER_ID)
+                    .method(HttpMethod.DELETE).uri(TILE_URL, LEVEL_ID)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(TILE_DELETE_BODY)
+                    .exchange()
+                    .expectStatus().isOk()
+                    .expectBody()
+                    .jsonPath("$.tiles[5][4]").isEqualTo(0);
 
             verify(worldLayerService).clearWorldLayerTileForLevel(
                     eq(LEVEL_ID), any(WorldTileDeleteDTO.class), eq(USER_ID));
@@ -243,12 +238,12 @@ class WorldLayerControllerTest {
             doThrow(new SecurityException()).when(worldLayerService)
                     .clearWorldLayerTileForLevel(eq(LEVEL_ID), any(WorldTileDeleteDTO.class), eq(USER_ID));
 
-            mockMvc.perform(delete(TILE_URL, LEVEL_ID)
-                            .with(csrf())
-                            .with(oauth2Login().attributes(attributes -> attributes.put(SUB, USER_ID)))
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content(TILE_DELETE_BODY))
-                    .andExpect(status().isForbidden());
+            authenticatedClients.authenticatedClient(USER_ID)
+                    .method(HttpMethod.DELETE).uri(TILE_URL, LEVEL_ID)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(TILE_DELETE_BODY)
+                    .exchange()
+                    .expectStatus().isForbidden();
 
             verify(worldLayerService).clearWorldLayerTileForLevel(
                     eq(LEVEL_ID), any(WorldTileDeleteDTO.class), eq(USER_ID));
@@ -260,12 +255,12 @@ class WorldLayerControllerTest {
             doThrow(new IllegalArgumentException()).when(worldLayerService)
                     .clearWorldLayerTileForLevel(eq(LEVEL_ID), any(WorldTileDeleteDTO.class), eq(USER_ID));
 
-            mockMvc.perform(delete(TILE_URL, LEVEL_ID)
-                            .with(csrf())
-                            .with(oauth2Login().attributes(attributes -> attributes.put(SUB, USER_ID)))
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content(TILE_DELETE_BODY))
-                    .andExpect(status().isBadRequest());
+            authenticatedClients.authenticatedClient(USER_ID)
+                    .method(HttpMethod.DELETE).uri(TILE_URL, LEVEL_ID)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(TILE_DELETE_BODY)
+                    .exchange()
+                    .expectStatus().isBadRequest();
 
             verify(worldLayerService).clearWorldLayerTileForLevel(
                     eq(LEVEL_ID), any(WorldTileDeleteDTO.class), eq(USER_ID));

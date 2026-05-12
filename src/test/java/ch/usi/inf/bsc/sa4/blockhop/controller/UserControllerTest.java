@@ -2,10 +2,6 @@ package ch.usi.inf.bsc.sa4.blockhop.controller;
 
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.oauth2Login;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.util.Optional;
 
@@ -21,21 +17,25 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.client.RestTestClient;
 
 /// This class verifies authentication logic and user profile retrieval endpoints.
 @WebMvcTest(UserController.class)
 @DisplayName("User Controller")
-@Import({SecurityConfiguration.class, MockMvcDefaultsTestConfiguration.class})
+@Import({SecurityConfiguration.class, RestTestClientDefaultsTestConfiguration.class})
 public class UserControllerTest {
 
     /// Mocked user service to handle business logic during controller tests.
     @MockitoBean
     private UserService userService;
 
-    /// MockMvc instance used to perform HTTP requests and verify responses.
+    /// RestTestClient instance used to perform HTTP requests and verify responses.
     @Autowired
-    private MockMvc mockMvc;
+    private RestTestClient restTestClient;
+
+    /// Factory for RestTestClient instances with a mocked OAuth2 principal.
+    @Autowired
+    private AuthenticatedRestTestClientFactory authenticatedClients;
 
     /// Constant for the first test user's Switch ID.
     private static final String SWITCH_ID_1 = "tommygel123";
@@ -51,12 +51,6 @@ public class UserControllerTest {
 
     /// Endpoint for the current authenticated user.
     private static final String ME = "/me";
-
-    /// OAuth2 attribute key for the subject (user ID).
-    private static final String SUB = "sub";
-
-    /// OAuth2 attribute key for the user's email address.
-    private static final String EMAIL = "email";
 
     /// Tests for the GET /me endpoint.
     @Nested
@@ -74,25 +68,25 @@ public class UserControllerTest {
         @Test
         @DisplayName("should redirect to switchID page when not logged in")
         void shouldReturnUnauthenticatedUserWhenNotLoggingIn() throws Exception {
-            mockMvc.perform(get(ME))
-                    .andExpect(status().isUnauthorized());
+            restTestClient.get().uri(ME)
+                    .exchange()
+                    .expectStatus().isUnauthorized();
         }
 
         @Test
         @DisplayName("should return authenticated user with correct data")
         void shouldReturnAuthenticatedUser() throws Exception {
-            mockMvc.perform(get(ME)
-                            .with(oauth2Login().attributes(attrs -> {
-                                attrs.put(SUB, SWITCH_ID_1);
-                                attrs.put(EMAIL, USERNAME_1);
-                            })))
-                    .andExpect(status().isOk())
-                    .andExpect(content().json("""
+            authenticatedClients.authenticatedClient(SWITCH_ID_1, USERNAME_1)
+                    .get().uri(ME)
+                    .exchange()
+                    .expectStatus().isOk()
+                    .expectBody()
+                    .json("""
                         {
                           "switchId": "tommygel123",
                           "username": "67lol@lmao.com"
                         }
-                        """));
+                        """);
 
             verify(userService).getOrCreateUserAfterLogin(SWITCH_ID_1, USERNAME_1);
             verify(userService).getAuthenticatedUser(SWITCH_ID_1);
@@ -104,17 +98,17 @@ public class UserControllerTest {
             when(userService.getAuthenticatedUser(SWITCH_ID_2))
                     .thenReturn(Optional.of(new AuthenticatedUserDto(SWITCH_ID_2, "anonymous")));
 
-            mockMvc.perform(get(ME)
-                            .with(oauth2Login().attributes(attrs -> {
-                                attrs.put(SUB, SWITCH_ID_2);
-                            })))
-                    .andExpect(status().isOk())
-                    .andExpect(content().json("""
+            authenticatedClients.authenticatedClient(SWITCH_ID_2)
+                    .get().uri(ME)
+                    .exchange()
+                    .expectStatus().isOk()
+                    .expectBody()
+                    .json("""
                         {
                           "switchId": "alboda111",
                           "username": "anonymous"
                         }
-                        """));
+                        """);
 
             verify(userService).getOrCreateUserAfterLogin(SWITCH_ID_2, "anonymous");
             verify(userService).getAuthenticatedUser(SWITCH_ID_2);
@@ -123,18 +117,17 @@ public class UserControllerTest {
         @Test
         @DisplayName("should return correct data for different users")
         void shouldReturnCorrectDataForDifferentUsers() throws Exception {
-            mockMvc.perform(get(ME)
-                            .with(oauth2Login().attributes(attrs -> {
-                                attrs.put(SUB, SWITCH_ID_2);
-                                attrs.put(EMAIL, USERNAME_2);
-                            })))
-                    .andExpect(status().isOk())
-                    .andExpect(content().json("""
+            authenticatedClients.authenticatedClient(SWITCH_ID_2, USERNAME_2)
+                    .get().uri(ME)
+                    .exchange()
+                    .expectStatus().isOk()
+                    .expectBody()
+                    .json("""
                         {
                           "switchId": "alboda111",
                           "username": "emailofsomebody@lol.com"
                         }
-                        """));
+                        """);
 
             verify(userService).getOrCreateUserAfterLogin(SWITCH_ID_2, USERNAME_2);
             verify(userService).getAuthenticatedUser(SWITCH_ID_2);
@@ -157,18 +150,17 @@ public class UserControllerTest {
         @Test
         @DisplayName("should return user profile with correct data")
         void shouldReturnUserProfile() throws Exception {
-            mockMvc.perform(get("/myprofile")
-                            .with(oauth2Login().attributes(attrs -> {
-                                attrs.put(SUB, SWITCH_ID_1);
-                                attrs.put(EMAIL, USERNAME_1);
-                            })))
-                    .andExpect(status().isOk())
-                    .andExpect(content().json("""
+            authenticatedClients.authenticatedClient(SWITCH_ID_1, USERNAME_1)
+                    .get().uri("/myprofile")
+                    .exchange()
+                    .expectStatus().isOk()
+                    .expectBody()
+                    .json("""
                         {
                           "switchId": "tommygel123",
                           "username": "67lol@lmao.com"
                         }
-                        """));
+                        """);
 
             verify(userService).getUserProfile(SWITCH_ID_1);
         }
@@ -176,18 +168,17 @@ public class UserControllerTest {
         @Test
         @DisplayName("should return correct profile for different users")
         void shouldReturnCorrectProfileForDifferentUsers() throws Exception {
-            mockMvc.perform(get("/myprofile")
-                            .with(oauth2Login().attributes(attrs -> {
-                                attrs.put(SUB, SWITCH_ID_2);
-                                attrs.put(EMAIL, USERNAME_2);
-                            })))
-                    .andExpect(status().isOk())
-                    .andExpect(content().json("""
+            authenticatedClients.authenticatedClient(SWITCH_ID_2, USERNAME_2)
+                    .get().uri("/myprofile")
+                    .exchange()
+                    .expectStatus().isOk()
+                    .expectBody()
+                    .json("""
                         {
                           "switchId": "alboda111",
                           "username": "emailofsomebody@lol.com"
                         }
-                        """));
+                        """);
 
             verify(userService).getUserProfile(SWITCH_ID_2);
         }
