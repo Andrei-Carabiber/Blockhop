@@ -56,6 +56,8 @@ export default {
       currentTitle: "",
       currentDescription: "",
       currentTheme: "",
+      //default theme
+      theme: "GROUND",
 
       // Current selected tile.
       selectedWorldGid: 0,
@@ -96,6 +98,8 @@ export default {
     await this.handleWorldLayerFetch();
     await this.handleObjectLayerFetch();
     await this.handleLevelMetadataFetch();
+    await this.handleLevelThemeFetch();
+
   },
 
   beforeUnmount() {
@@ -108,6 +112,21 @@ export default {
 
   methods: {
 
+    // ----- LEVEL THEME ----- //
+
+    async handleLevelThemeFetch() {
+      try {
+        this.errors = []
+        
+        const response = await CreatorLevelsApi.getLevelById(this.levelId);
+        this.theme = (response.theme || "GROUND").toUpperCase();
+
+      } catch (error) {
+
+        console.log("Error fetching level:", error);
+        this.errors.push("Error fetching level: " + error.message);
+      }
+    },
     // ----- HISTORY ----- //
 
     syncHistoryFlags() {
@@ -574,6 +593,7 @@ export default {
       :selectedWorldGid="selectedWorldGid"
       :selectedObject="selectedObject"
       :mode="mode"
+      :theme="theme"
       @add-object="handleObjectAdd"
       @delete-object="handleObjectRemove"
       @edit-object="handleObjectEdit"
@@ -584,14 +604,14 @@ export default {
     />
 
     <div class="toolbars">
-      <WorldLayerToolbar
+      <WorldLayerToolbar v-if="theme" :theme="theme"
         :selectedGid="selectedWorldGid"
         :hasUnsavedChanges="hasUnsavedChanges"
         @selected-gid="handleGidSelection"
         @save="save"
         @discard="tryLeave"
       />
-      <ObjectLayerToolbar
+      <ObjectLayerToolbar v-if="theme"
         :selectedType="selectedObject"
         :clearConditionType="clearConditionType"
         :checkpointCount="checkpoints.length"

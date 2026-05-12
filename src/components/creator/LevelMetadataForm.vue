@@ -54,12 +54,11 @@
         :value="theme"
         @change="$emit('update:theme', $event.target.value)"
       >
-        <option value="GROUND">Ground</option>
-        <option value="DIRT">Dirt</option>
-        <option value="SAND">Sand</option>
-        <option value="SNOW">Snow</option>
-        <option value="STONE">Stone</option>
-        <option value="CASTLE">Castle</option>
+
+      <option v-for="theme in THEMES" :key="theme" :value="theme.key">
+        {{ theme.key}}
+      </option>
+
       </select>
     </div>
     <div v-if="themeError" class="form-error">{{ themeError }}</div>
@@ -71,7 +70,14 @@
 </template>
 
 <script>
+import { THEMES } from '../levelPlayer/mechanics/themes';
+
 export default {
+  data() {
+    return {
+      THEMES,
+    };
+  },
   props: {
     title: {
       type: String,

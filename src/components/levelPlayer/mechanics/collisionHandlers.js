@@ -136,34 +136,23 @@ export function setupCollisionHandlers(
     // The shell is added to shells[] and starts a 5-second countdown
     // before transforming back into a snail via transformShellToSnail.
     const spawnShellFromEnemy = (enemy) => {
-        const shellEntry = Object.entries(groundTileset.tileData).find(
-            ([, d]) => d.type === "Item_Shell",
-        );
-        if (!shellEntry) return;
-        const shellFrame = parseInt(shellEntry[0]);
         const tileSize = TILE_SIZE;
         const scale = SHELL_SCALE;
-        const shell = scene.matter.add.sprite(
-            enemy.x,
-            enemy.y,
-            "tiles",
-            shellFrame,
-        );
+        const shell = scene.matter.add.sprite(enemy.x, enemy.y, "snail", "snail_shell");
+        if (!shell) return;
+       
         shell.setDisplaySize(tileSize * scale, tileSize * scale);
         // Use the tile's Tiled physics object for the width so the hitbox matches
         // the art; halve the height so the shell sits low and doesn't float.
-        const physObj =
-            groundTileset.tileData[shellFrame]?.objectgroup?.objects?.[0];
-        const bodyW = (physObj?.width ?? tileSize) * scale;
-        const bodyH = (tileSize * scale) / 2;
-        shell.setRectangle(bodyW, bodyH, {label: "shell"});
+        const bodyW = 108 * scale;
+        const bodyH = 80 * scale / 2;
+        shell.setRectangle(bodyW, bodyH, { label: "shell" });
         shell.setFixedRotation();
-        // Lock inertia so the shell never tilts on contact.
         shell.body.inertia = Infinity;
         shell.body.inverseInertia = 0;
         shell.isMoving = false;
         shell.moveDir = 0;
-        // skipVelCheck: when true, updateShells() skips the wall-detection
+         // skipVelCheck: when true, updateShells() skips the wall-detection
         // velocity check for one frame (needed right after a direction change
         // because velocity hasn't caught up yet).
         shell.skipVelCheck = false;
@@ -172,6 +161,7 @@ export function setupCollisionHandlers(
             transformShellToSnail(shell),
         );
         shells.push(shell);
+
     };
 
     // Crush an enemy that was standing on a just-destroyed box.

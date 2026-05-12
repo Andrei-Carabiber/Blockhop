@@ -7,11 +7,11 @@
  * sub-pixel gaps that can appear between adjacent rows at non-integer zoom levels.
  *
  * @param {Phaser.Scene} scene
- * @param {number} y        top edge of the row in world coordinates
- * @param {string} key      texture key loaded in preload()
- * @param {number} depth    render depth (use negatives to place behind the tilemap)
- * @param {number} mapWidth total pixel width of the level
- * @param {number} sliceH   height of this background slice in pixels
+ * @param {number} y                  top edge of the row in world coordinates
+ * @param {string} key                texture key loaded in preload()
+ * @param {number} depth              render depth (use negatives to place behind the tilemap)
+ * @param {number} mapWidth           total pixel width of the level
+ * @param {number} sliceH             height of this background slice in pixels
  */
 export function createBgRow(scene, y, key, depth, mapWidth, sliceH) {
   const img = scene.textures.get(key).getSourceImage();

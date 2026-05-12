@@ -1,9 +1,15 @@
 <script>
+import { DEFAULT_THEME, THEMES } from "../levelPlayer/mechanics/themes.js";
 
-const WIDTH = 256;
+const WIDTH  = 256;
 const HEIGHT = 14;
-const CELL = 75;
-
+const CELL   = 75;
+// spritesheet-tiles-double.png: 18 columns, margin=1, spacing=1, tile=128×128
+const TILESET_IMAGE   = "/assets/tiles.png";
+const TILESET_COLUMNS = 18;
+const TILE_SIZE       = 128;   
+const TILE_STEP       = 129;   //1px spacing between tiles
+const TILE_MARGIN     = 0;     
 function isValidTiles(grid) {
   if(!Array.isArray(grid) || grid.length !== HEIGHT) {
     return false;
@@ -23,7 +29,7 @@ export default {
     tiles: { type: Array, required: true },
     selectedWorldGid: { type: Number, default: 1 },
     mode: { type: String, default: "WorldLayer" }, // "WorldLayer" or "ObjectLayer"
-
+    theme: {type: String, default: "GROUND"},
     objects: { type: Array, default: () => [] },
     selectedObject: { type: String, default: "" },
     checkpoints: { type: Array, default: () => [] },
@@ -41,7 +47,9 @@ export default {
   data() {
     return {
       canvasWidth: WIDTH * CELL,
-      canvasHeight: HEIGHT * CELL
+      canvasHeight: HEIGHT * CELL,
+      tilesetImage: null,
+      tilesetLoaded: false,
     };
   },
 
@@ -64,10 +72,16 @@ export default {
         this.drawCanvas();
       },
     },
+    theme() {
+      this.drawCanvas();
+    },
   },
 
   mounted() {
-    this.$nextTick(() => {this.drawCanvas()});
+    this.$nextTick(() => {
+      this.loadTilesetImage();
+      this.drawCanvas();
+    });
   },
 
   methods: {
@@ -75,6 +89,61 @@ export default {
       if (!isValidTiles(this.tiles)) return 0;
       return this.tiles[y][x] || 0;
     },
+
+    loadTilesetImage() {
+      if (this.tilesetImage) {
+        return;
+      }
+
+      const img = new Image();
+      
+      this.tilesetImage = img;
+
+      img.onload = () => {
+        this.tilesetLoaded = true;
+        this.drawCanvas();        
+      };
+
+       img.onerror = () => {
+        console.error("[LevelEditorCanvas] Failed to load tileset:", TILESET_IMAGE);
+      };
+
+      img.src = TILESET_IMAGE;
+    },
+
+    // Draw a single tile from the new spritesheet onto the canvas.
+    // Source origin for frame N:
+    //   srcX = TILE_MARGIN + (N % COLUMNS) * TILE_STEP
+    //   srcY = TILE_MARGIN + floor(N / COLUMNS) * TILE_STEP
+    drawTile(ctx, gid, x, y) {
+      if (gid === 0) return;
+
+      if (!this.tilesetImage || !this.tilesetLoaded) return;
+
+          // new math for new spritesheet
+          const theme = THEMES[this.theme] ?? DEFAULT_THEME;
+          const base = DEFAULT_THEME.tileset_index;
+          const frame = gid - 1;
+          const themedFrame = frame >= base && frame <= base + 27
+            ? frame + theme.tileset_index - base
+            : frame;
+          const col = themedFrame % TILESET_COLUMNS;
+          const row = Math.floor(themedFrame / TILESET_COLUMNS);
+          const srcX = TILE_MARGIN + col * TILE_STEP;
+          const srcY = TILE_MARGIN + row * TILE_STEP;
+      ctx.drawImage(
+        this.tilesetImage,
+        srcX,
+        srcY,
+        TILE_SIZE,
+        TILE_SIZE,
+        x * CELL,
+        y * CELL,
+        CELL,
+        CELL
+      );
+    },
+
 
     drawCanvas() {
       const el = this.$refs.canvasRef;
@@ -85,6 +154,10 @@ export default {
       if (!ctx) {
         return;
       }
+       if (!this.tilesetLoaded) {
+        this.loadTilesetImage();
+        return;
+      }
 
       // Clear the canvas.
       ctx.clearRect(0, 0, el.width, el.height);
@@ -93,13 +166,9 @@ export default {
       for (let y = 0; y < HEIGHT; y++) {
         for (let x = 0; x < WIDTH; x++) {
           const g = this.gidAt(x, y);
-          if (g === 0) {
-            ctx.fillStyle = "#1e1e1e";
-          } else {
-            const t = Math.min(255, 80 + (g % 12) * 12);
-            ctx.fillStyle = `rgb(${t}, ${120 + (g % 7) * 10}, ${90})`;
-          }
+          ctx.fillStyle = "#1e1e1e";
           ctx.fillRect(x * CELL, y * CELL, CELL, CELL);
+          this.drawTile(ctx, g, x, y);
 
           ctx.strokeStyle = "#333";
           ctx.lineWidth = 0.5;

@@ -1,5 +1,6 @@
 import StartGame from "./main";
 
+
 /**
  * 
  * @param {object} mapData Tilemap JSON data
@@ -82,12 +83,14 @@ function generateCrop(mapData) {
  * @param {number} width Canvas width
  * @param {number} height Canvas height
  * @param {object} mapData Tilemap JSON data
+ * @param {string} theme Level theme key
  * @returns {Promise<Blob>}
  */
 export function generateThumbnail({
   width,
   height,
   mapData,
+  theme,
 }) {
   return new Promise((resolve, reject) => {
 
@@ -113,7 +116,7 @@ export function generateThumbnail({
     tempContainer.style.height = scaledHeight + "px";
     document.body.appendChild(tempContainer);
 
-    let game = StartGame(tempContainer, scaledWidth, scaledHeight, mapData, true);
+    let game = StartGame(tempContainer, scaledWidth, scaledHeight, mapData, true, theme);
 
     game.events.once("ready", () => {
       const scene = game.scene.getScene("main");

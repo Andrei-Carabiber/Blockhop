@@ -1,0 +1,308 @@
+{
+    "frames": [
+        {
+            "filename": "p1_walk01",
+            "frame": {
+                "x": 0,
+                "y": 339,
+                "w": 68,
+                "h": 83
+            },
+            "rotated": false,
+            "trimmed": false,
+            "spriteSourceSize": {
+                "x": 0,
+                "y": 0,
+                "w": 68,
+                "h": 83
+            },
+            "sourceSize": {
+                "w": 68,
+                "h": 83
+            }
+        },
+        {
+            "filename": "p1_walk02",
+            "frame": {
+                "x": 0,
+                "y": 0,
+                "w": 70,
+                "h": 86
+            },
+            "rotated": false,
+            "trimmed": false,
+            "spriteSourceSize": {
+                "x": 0,
+                "y": 0,
+                "w": 70,
+                "h": 86
+            },
+            "sourceSize": {
+                "w": 70,
+                "h": 86
+            }
+        },
+        {
+            "filename": "p1_walk03",
+            "frame": {
+                "x": 0,
+                "y": 339,
+                "w": 68,
+                "h": 83
+            },
+            "rotated": false,
+            "trimmed": false,
+            "spriteSourceSize": {
+                "x": 0,
+                "y": 0,
+                "w": 68,
+                "h": 83
+            },
+            "sourceSize": {
+                "w": 68,
+                "h": 83
+            }
+        },
+        {
+            "filename": "p1_walk04",
+            "frame": {
+                "x": 0,
+                "y": 0,
+                "w": 70,
+                "h": 86
+            },
+            "rotated": false,
+            "trimmed": false,
+            "spriteSourceSize": {
+                "x": 0,
+                "y": 0,
+                "w": 70,
+                "h": 86
+            },
+            "sourceSize": {
+                "w": 70,
+                "h": 86
+            }
+        },
+        {
+            "filename": "p1_walk05",
+            "frame": {
+                "x": 0,
+                "y": 339,
+                "w": 68,
+                "h": 83
+            },
+            "rotated": false,
+            "trimmed": false,
+            "spriteSourceSize": {
+                "x": 0,
+                "y": 0,
+                "w": 68,
+                "h": 83
+            },
+            "sourceSize": {
+                "w": 68,
+                "h": 83
+            }
+        },
+        {
+            "filename": "p1_walk06",
+            "frame": {
+                "x": 0,
+                "y": 0,
+                "w": 70,
+                "h": 86
+            },
+            "rotated": false,
+            "trimmed": false,
+            "spriteSourceSize": {
+                "x": 0,
+                "y": 0,
+                "w": 70,
+                "h": 86
+            },
+            "sourceSize": {
+                "w": 70,
+                "h": 86
+            }
+        },
+        {
+            "filename": "p1_walk07",
+            "frame": {
+                "x": 0,
+                "y": 339,
+                "w": 68,
+                "h": 83
+            },
+            "rotated": false,
+            "trimmed": false,
+            "spriteSourceSize": {
+                "x": 0,
+                "y": 0,
+                "w": 68,
+                "h": 83
+            },
+            "sourceSize": {
+                "w": 68,
+                "h": 83
+            }
+        },
+        {
+            "filename": "p1_walk08",
+            "frame": {
+                "x": 0,
+                "y": 0,
+                "w": 70,
+                "h": 86
+            },
+            "rotated": false,
+            "trimmed": false,
+            "spriteSourceSize": {
+                "x": 0,
+                "y": 0,
+                "w": 70,
+                "h": 86
+            },
+            "sourceSize": {
+                "w": 70,
+                "h": 86
+            }
+        },
+        {
+            "filename": "p1_walk09",
+            "frame": {
+                "x": 0,
+                "y": 339,
+                "w": 68,
+                "h": 83
+            },
+            "rotated": false,
+            "trimmed": false,
+            "spriteSourceSize": {
+                "x": 0,
+                "y": 0,
+                "w": 68,
+                "h": 83
+            },
+            "sourceSize": {
+                "w": 68,
+                "h": 83
+            }
+        },
+        {
+            "filename": "p1_walk10",
+            "frame": {
+                "x": 0,
+                "y": 0,
+                "w": 70,
+                "h": 86
+            },
+            "rotated": false,
+            "trimmed": false,
+            "spriteSourceSize": {
+                "x": 0,
+                "y": 0,
+                "w": 70,
+                "h": 86
+            },
+            "sourceSize": {
+                "w": 70,
+                "h": 86
+            }
+        },
+        {
+            "filename": "p1_walk11",
+            "frame": {
+                "x": 0,
+                "y": 339,
+                "w": 68,
+                "h": 83
+            },
+            "rotated": false,
+            "trimmed": false,
+            "spriteSourceSize": {
+                "x": 0,
+                "y": 0,
+                "w": 68,
+                "h": 83
+            },
+            "sourceSize": {
+                "w": 68,
+                "h": 83
+            }
+        },
+        {
+            "filename": "p1_jump",
+            "frame": {
+                "x": 68,
+                "y": 339,
+                "w": 67,
+                "h": 83
+            },
+            "rotated": false,
+            "trimmed": false,
+            "spriteSourceSize": {
+                "x": 0,
+                "y": 0,
+                "w": 67,
+                "h": 83
+            },
+            "sourceSize": {
+                "w": 67,
+                "h": 83
+            }
+        },
+        {
+            "filename": "p1_stand",
+            "frame": {
+                "x": 68,
+                "y": 422,
+                "w": 66,
+                "h": 82
+            },
+            "rotated": false,
+            "trimmed": false,
+            "spriteSourceSize": {
+                "x": 0,
+                "y": 0,
+                "w": 66,
+                "h": 82
+            },
+            "sourceSize": {
+                "w": 66,
+                "h": 82
+            }
+        },
+        {
+            "filename": "p1_front",
+            "frame": {
+                "x": 69,
+                "y": 255,
+                "w": 66,
+                "h": 82
+            },
+            "rotated": false,
+            "trimmed": false,
+            "spriteSourceSize": {
+                "x": 0,
+                "y": 0,
+                "w": 66,
+                "h": 82
+            },
+            "sourceSize": {
+                "w": 66,
+                "h": 82
+            }
+        }
+    ],
+    "meta": {
+        "app": "https://www.leshylabs.com/apps/sstool/",
+        "version": "Leshy SpriteSheet Tool v0.8.4",
+        "image": "alienYellow.png",
+        "size": {
+            "w": 0,
+            "h": 0
+        },
+        "scale": 1
+    }
+}

@@ -1,46 +1,67 @@
 <script>
+import { DEFAULT_THEME, THEMES } from '../levelPlayer/mechanics/themes';
+
 // UI for selecting terrain tiles
+// Terrain tile offsets within each 28-tile theme block (0-based offset from theme base frame).
+// Each theme's tiles start at a different base frame in spritesheet-tiles-double.png.
+// GID = base_frame + offset + 1  (Tiled GIDs are 1-indexed)
+const TERRAIN_OFFSETS = [
+  { offset: 7,  name: "Top"       },
+  { offset: 8,  name: "Top Left"  },
+  { offset: 9,  name: "Top Right" },
+  { offset: 5,  name: "Left"      },
+  { offset: 6,  name: "Right"     },
+  { offset: 4,  name: "Center"    },
+  { offset: 1,  name: "Bottom"    },
+  { offset: 2,  name: "Bot Left"  },
+  { offset: 3,  name: "Bot Right" },
+  { offset: 0,  name: "Block"     },
+  { offset: 15, name: "H Left"    },
+  { offset: 16, name: "H Mid"     },
+  { offset: 19, name: "H Right"   },
+];
+
+const FUNCTIONAL_TILES = [
+  { gid: 31,  name: "Semisolid" },  // bridge
+  { gid: 127, name: "Damage" },     // spikes
+];
+
+
+const TILESET_IMAGE   = "/assets/tiles.png";
+const TILESET_COLUMNS = 18;
+const TILE_SIZE       = 128;   
+const TILE_STEP       = 129;   
+const TILE_MARGIN     = 0;     
+// Full rendered size of the spritesheet (used for background-size).
+const SHEET_W = TILESET_COLUMNS * TILE_STEP - 1; // 2322
+const SHEET_H = SHEET_W;
+
 export default {
   name: "WorldLayerToolbar",
 
   props: {
-    selectedGid: { type: Number, default: 1 },
+    selectedGid: { type: Number, default: 0},
     hasUnsavedChanges: { type: Boolean, default: false },
+    theme: { type: String, default: "GROUND" },
   },
 
   emits: ["update:selected-gid", "save", "discard"],
 
-  data() {
-    return {
-      tilesetConfig: {
-        image: "/assets/tiles.png",
-        tileWidth: 128,
-        tileHeight: 128,
-        columns: 10 // from tileset in map1.json
-      },
-      availableTiles: [
+  computed: {
+    //build the full tile list for the current theme
+    availableTiles() {
+      const base = (THEMES[this.theme] ?? DEFAULT_THEME).tileset_index;
+      const terrain = TERRAIN_OFFSETS.map(({ offset, name }) => ({
+        gid:  base + offset + 1,   // 1-indexed GID
+        name,
+      }));
+
+      return [
         { gid: 0, name: "Erase" },
-        { gid: 1, name: "Ground 1" },
-        { gid: 2, name: "Ground 2" },
-        { gid: 3, name: "Ground 3" },
-        { gid: 4, name: "Ground 4" },
-        { gid: 5, name: "Ground 5" },
-        { gid: 6, name: "Ground 6" },
-        { gid: 7, name: "Ground 7" },
-        { gid: 11, name: "Ground 8" },
-        { gid: 12, name: "Ground 9" },
-        { gid: 13, name: "Ground 10" },
-        { gid: 14, name: "Ground 11" },
-        { gid: 15, name: "Ground 12" },
-        { gid: 16, name: "Ground 13" },
-        { gid: 33, name: "Ground 14" },
-        { gid: 51, name: "Ground 15" },
-        { gid: 52, name: "Ground 16" },
-        { gid: 53, name: "Ground 17" },
-        { gid: 10, name: "Semisolid" },
-        { gid: 61, name: "Damage" }
-      ]
-    }
+        ...terrain,
+        ...FUNCTIONAL_TILES,
+      ];
+    },
   },
 
   methods: {
@@ -48,19 +69,29 @@ export default {
       this.$emit("selected-gid", gid);
     },
     getTileBackgroundStyle(gid) {
-      if (gid === 0) return {}; // erase
+      if (!gid ||gid === 0) return {}; // erase
 
       const tileIndex = gid - 1; // gid is 1-indexed
-      const col = tileIndex % this.tilesetConfig.columns;
-      const row = Math.floor(tileIndex / this.tilesetConfig.columns);
+      const col = tileIndex % TILESET_COLUMNS;
+      const row = Math.floor(tileIndex / TILESET_COLUMNS);
 
-      const offsetX = col * this.tilesetConfig.tileWidth;
-      const offsetY = row * this.tilesetConfig.tileHeight;
+
+      const displaySize = 32;
+      const scale   = displaySize / TILE_SIZE;
+
+      const srcX   = TILE_MARGIN + col * TILE_STEP;
+      const srcY   = TILE_MARGIN + row * TILE_STEP;
+
+      const bgX    = -Math.round(srcX * scale);
+      const bgY    = -Math.round(srcY * scale);
+      const bgW    = Math.round(SHEET_W * scale);
+      const bgH    = Math.round(SHEET_H * scale);
+      
 
       return {
-        backgroundImage: `url('${this.tilesetConfig.image}')`,
-        backgroundPosition: `-${offsetX}px -${offsetY}px`,
-        backgroundSize: '1280px 2560px', // Full tileset size from map1.json
+        backgroundImage: `url('${TILESET_IMAGE}')`,
+        backgroundPosition: `${bgX}px ${bgY}px`,
+        backgroundSize:    `${bgW}px ${bgH}px`, // Full tileset size from map1.json
         backgroundRepeat: 'no-repeat'
       };
     }
@@ -71,6 +102,7 @@ export default {
 <template>
   <div class="world-layer-toolbar rounded-lg">
     <h3 class="font-semibold"> World Layer Toolbar </h3>
+     <p class="theme-label">Theme: {{ theme }}</p>
     <div class="save-actions">
       <button type="button" class="btn-save" :disabled="!hasUnsavedChanges" @click="$emit('save')">Save</button>
       <button type="button" class="btn-discard" :disabled="!hasUnsavedChanges" @click="$emit('discard')">Discard</button>
@@ -78,7 +110,8 @@ export default {
     <div class="tiles-buttons">
       <div v-for="tile in availableTiles" :key="tile.gid"
         class="tile-btn justify-center rounded-lg ease-in duration-200"
-        :class="{ active: selectedGid === tile.gid, erase: tile.gid === 0 }" @click="selectTile(tile.gid)">
+        :class="{ active: selectedGid === tile.gid, erase: tile.gid === 0 }" 
+        @click="selectTile(tile.gid)">
         <div v-if="tile.gid !== 0" class="tile-image" :style="getTileBackgroundStyle(tile.gid)"></div>
         <span class="tile-name">{{ tile.name }}</span>
       </div>
@@ -95,9 +128,15 @@ export default {
 }
 
 h3 {
-  margin: 0 0 1rem 0;
+  margin: 0 0 0.25rem 0;
   font-size: 1.2rem;
   font-weight: 600;
+}
+
+.theme-label {
+  font-size: 0.75rem;
+  color: #888;
+  margin: 0 0 1rem 0;
 }
 
 .tiles-buttons {
