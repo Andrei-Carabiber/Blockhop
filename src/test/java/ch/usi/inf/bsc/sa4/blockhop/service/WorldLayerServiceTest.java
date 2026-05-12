@@ -52,6 +52,10 @@ class WorldLayerServiceTest {
     /// The service used to manage world layer operations.
     @Autowired
     private WorldLayerService service;
+    
+    /// The service used to manage level operations.
+    @MockitoBean
+    private LevelService levelService;
 
     ///
     /// Mock for LevelRepository.
@@ -216,7 +220,7 @@ class WorldLayerServiceTest {
     @DisplayName("Level access operations")
     class LevelOperationsTests {
 
-        private Level createLevel(String creatorId) {
+        private Level createLevel(final String creatorId) {
             return new Level(
                     "title",
                     creatorId,

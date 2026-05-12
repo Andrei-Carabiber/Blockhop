@@ -1,5 +1,9 @@
 package ch.usi.inf.bsc.sa4.blockhop.model;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
 import java.util.Objects;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
@@ -18,6 +22,9 @@ public class User {
     /// The display username of this user.
     private String username;
 
+    /// The list of level IDs marked as favorites by this user, ordered by recent.
+    private final List<String> favorites = new ArrayList<>();
+
     /// Constructs a new User.
     /// @spec.requires nothing
     /// @spec.modifies this
@@ -25,7 +32,7 @@ public class User {
     /// @param switchId the SWITCH identifier of the user, must not be blank
     /// @param username the username of the user, must not be blank
     /// @throws IllegalArgumentException if switchId or username are blank
-    public User(String switchId, String username) {
+    public User(final String switchId, final String username) {
         this.switchId = validateSwitchId(switchId);
         this.username = validateUsername(username);
     }
@@ -54,18 +61,50 @@ public class User {
     /// @spec.effects updates the username of this user
     /// @param username the new username, must not be blank
     /// @throws IllegalArgumentException if username is blank
-    public void setUsername(String username) {
+    public void setUsername(final String username) {
         this.username = validateUsername(username);
+    }
+
+    /// Returns an unmodifiable view of favorite level IDs.
+    /// @spec.requires nothing
+    /// @spec.modifies nothing
+    /// @spec.effects returns favorite level IDs ordered from most recent to oldest
+    /// @return an unmodifiable view of the favorites list
+    public List<String> getFavorites() {
+        return Collections.unmodifiableList(favorites);
+    }
+
+    /// Adds a level ID to the favorites list.
+    /// @spec.requires levelId is not null
+    /// @spec.modifies this
+    /// @spec.effects inserts levelId at the front if not already present
+    /// @param levelId the identifier of the favorite level
+    public void addFavorite(final String levelId) {
+        if (!favorites.contains(levelId)) {
+            favorites.add(0, levelId);
+        }
+    }
+
+    /// Removes a level ID from this user's favorites.
+    /// @spec.requires levelId is not null
+    /// @spec.modifies this
+    /// @spec.effects if levelId is present in favorites, removes it from the list;
+    ///     otherwise the list is left unchanged
+    /// @param levelId the identifier of the level to remove from favorites
+    public void removeFavorite(final String levelId) {
+        favorites.remove(levelId);
     }
 
     /// Returns a string representation of this user.
     /// @spec.requires nothing
     /// @spec.modifies nothing
     /// @spec.effects returns a String representation of the user
-    /// @return a string containing the SWITCH id and username
+    /// @return a string containing the SWITCH id and username and favorites
     @Override
     public String toString() {
-        return "User{" + "switchId='" + switchId + '\'' + ", username='" + username + '\'' + '}';
+        return "User{" + "switchId='" + switchId + '\''
+                + ", username='" + username +  '\''
+                + ", favorites=" + favorites + '}';
     }
 
     /// Compares this user with another object for equality.
@@ -76,7 +115,7 @@ public class User {
     /// @param obj the object to compare with
     /// @return true if the objects represent the same user
     @Override
-    public boolean equals(Object obj) {
+    public boolean equals(final Object obj) {
         if (this == obj) {
             return true;
         }

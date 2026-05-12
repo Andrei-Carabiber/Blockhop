@@ -3,11 +3,19 @@ package ch.usi.inf.bsc.sa4.blockhop.controller;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 import ch.usi.inf.bsc.sa4.blockhop.configuration.SecurityConfiguration;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.AuthenticatedUserDto;
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelSummaryDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.UserProfileDto;
+import ch.usi.inf.bsc.sa4.blockhop.model.ClearCondition;
+import ch.usi.inf.bsc.sa4.blockhop.model.Level;
+import ch.usi.inf.bsc.sa4.blockhop.model.ObjectLayer;
+import ch.usi.inf.bsc.sa4.blockhop.model.ReactionType;
+import ch.usi.inf.bsc.sa4.blockhop.model.WorldLayer;
 import ch.usi.inf.bsc.sa4.blockhop.service.UserService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -29,7 +37,11 @@ public class UserControllerTest {
     @MockitoBean
     private UserService userService;
 
-    /// RestTestClient instance used to perform HTTP requests and verify responses.
+    /// Mocked level mapper required by UserController constructor.
+    @MockitoBean
+    private LevelMapper levelMapper;
+
+    /// RestTestClient instance used to perform unauthenticated HTTP requests.
     @Autowired
     private RestTestClient restTestClient;
 
@@ -52,6 +64,15 @@ public class UserControllerTest {
     /// Endpoint for the current authenticated user.
     private static final String ME = "/me";
 
+    /// Base endpoint for favorites.
+    private static final String FAVORITES = "/me/favorites";
+
+    /// Sample level identifier used in favorites tests.
+    private static final String LEVEL_ID_1 = "level-abc-123";
+
+    /// Sample level identifier used in favorites tests.
+    private static final String LEVEL_ID_2 = "level-def-456";
+
     /// Tests for the GET /me endpoint.
     @Nested
     @DisplayName("GET /me")
@@ -67,7 +88,7 @@ public class UserControllerTest {
 
         @Test
         @DisplayName("should redirect to switchID page when not logged in")
-        void shouldReturnUnauthenticatedUserWhenNotLoggingIn() throws Exception {
+        void shouldReturnUnauthenticatedUserWhenNotLoggingIn() {
             restTestClient.get().uri(ME)
                     .exchange()
                     .expectStatus().isUnauthorized();
@@ -75,7 +96,7 @@ public class UserControllerTest {
 
         @Test
         @DisplayName("should return authenticated user with correct data")
-        void shouldReturnAuthenticatedUser() throws Exception {
+        void shouldReturnAuthenticatedUser() {
             authenticatedClients.authenticatedClient(SWITCH_ID_1, USERNAME_1)
                     .get().uri(ME)
                     .exchange()
@@ -94,7 +115,7 @@ public class UserControllerTest {
 
         @Test
         @DisplayName("should use 'anonymous' when email attribute is missing")
-        void shouldUseAnonymousWhenEmailMissing() throws Exception {
+        void shouldUseAnonymousWhenEmailMissing() {
             when(userService.getAuthenticatedUser(SWITCH_ID_2))
                     .thenReturn(Optional.of(new AuthenticatedUserDto(SWITCH_ID_2, "anonymous")));
 
@@ -116,7 +137,7 @@ public class UserControllerTest {
 
         @Test
         @DisplayName("should return correct data for different users")
-        void shouldReturnCorrectDataForDifferentUsers() throws Exception {
+        void shouldReturnCorrectDataForDifferentUsers() {
             authenticatedClients.authenticatedClient(SWITCH_ID_2, USERNAME_2)
                     .get().uri(ME)
                     .exchange()
@@ -149,7 +170,7 @@ public class UserControllerTest {
 
         @Test
         @DisplayName("should return user profile with correct data")
-        void shouldReturnUserProfile() throws Exception {
+        void shouldReturnUserProfile() {
             authenticatedClients.authenticatedClient(SWITCH_ID_1, USERNAME_1)
                     .get().uri("/myprofile")
                     .exchange()
@@ -167,7 +188,7 @@ public class UserControllerTest {
 
         @Test
         @DisplayName("should return correct profile for different users")
-        void shouldReturnCorrectProfileForDifferentUsers() throws Exception {
+        void shouldReturnCorrectProfileForDifferentUsers() {
             authenticatedClients.authenticatedClient(SWITCH_ID_2, USERNAME_2)
                     .get().uri("/myprofile")
                     .exchange()
@@ -181,6 +202,174 @@ public class UserControllerTest {
                         """);
 
             verify(userService).getUserProfile(SWITCH_ID_2);
+        }
+    }
+
+    /// Tests for the GET /me/favorites endpoint.
+    @Nested
+    @DisplayName("GET /me/favorites")
+    class ListFavoritesTests {
+
+        @Test
+        @DisplayName("should return 401 when not authenticated")
+        void shouldReturn401WhenNotAuthenticated() {
+            restTestClient.get().uri(FAVORITES)
+                    .exchange()
+                    .expectStatus().isUnauthorized();
+        }
+
+        @Test
+        @DisplayName("should return 200 with list of favorite levels")
+        void shouldReturnFavoriteLevels() {
+            final Level level1 = new Level(LEVEL_ID_1, SWITCH_ID_1, "",
+                    new WorldLayer(), new ObjectLayer(), new ClearCondition(), new ArrayList<>());
+            final Level level2 = new Level(LEVEL_ID_2, SWITCH_ID_1, "",
+                    new WorldLayer(), new ObjectLayer(), new ClearCondition(), new ArrayList<>());
+
+            final LevelSummaryDto dto1 = new LevelSummaryDto(LEVEL_ID_1, "", SWITCH_ID_1,
+                    false, false, 0, 0, 0.0, 0, "", "", 0, true, 0, 0, 0, ReactionType.FAVORITE);
+            final LevelSummaryDto dto2 = new LevelSummaryDto(LEVEL_ID_2, "", SWITCH_ID_1,
+                    false, false, 0, 0, 0.0, 0, "", "", 0, true, 0, 0, 0, ReactionType.FAVORITE);
+
+            when(userService.listFavorites(SWITCH_ID_1)).thenReturn(List.of(level1, level2));
+            when(levelMapper.toSummaryForUser(level1, SWITCH_ID_1)).thenReturn(dto1);
+            when(levelMapper.toSummaryForUser(level2, SWITCH_ID_1)).thenReturn(dto2);
+
+            authenticatedClients.authenticatedClient(SWITCH_ID_1, USERNAME_1)
+                    .get().uri(FAVORITES)
+                    .exchange()
+                    .expectStatus().isOk()
+                    .expectBody()
+                    .jsonPath("$.length()").isEqualTo(2);
+
+            verify(userService).listFavorites(SWITCH_ID_1);
+            verify(levelMapper).toSummaryForUser(level1, SWITCH_ID_1);
+            verify(levelMapper).toSummaryForUser(level2, SWITCH_ID_1);
+        }
+
+        @Test
+        @DisplayName("should return 200 with empty list when user has no favorites")
+        void shouldReturnEmptyListWhenNoFavorites() {
+            when(userService.listFavorites(SWITCH_ID_2)).thenReturn(List.of());
+
+            authenticatedClients.authenticatedClient(SWITCH_ID_2, USERNAME_2)
+                    .get().uri(FAVORITES)
+                    .exchange()
+                    .expectStatus().isOk()
+                    .expectBody()
+                    .json("[]");
+
+            verify(userService).listFavorites(SWITCH_ID_2);
+        }
+    }
+
+    /// Tests for the GET /me/liked endpoint.
+    @Nested
+    @DisplayName("GET /me/liked")
+    class ListLikedTests {
+
+        /// Endpoint for the authenticated user's liked levels.
+        private static final String LIKED = "/me/liked";
+
+        @Test
+        @DisplayName("should return 401 when not authenticated")
+        void shouldReturn401WhenNotAuthenticated() {
+            restTestClient.get().uri(LIKED)
+                    .exchange()
+                    .expectStatus().isUnauthorized();
+        }
+
+        @Test
+        @DisplayName("should return 200 with list of liked levels")
+        void shouldReturnLikedLevels() {
+            final Level level = new Level(LEVEL_ID_1, SWITCH_ID_1, "",
+                    new WorldLayer(), new ObjectLayer(), new ClearCondition(), new ArrayList<>());
+
+            final LevelSummaryDto dto = new LevelSummaryDto(LEVEL_ID_1, "", SWITCH_ID_1,
+                    false, false, 0, 0, 0.0, 0, "", "", 0, true, 0, 0, 0, ReactionType.LIKE);
+
+            when(userService.listLiked(SWITCH_ID_1)).thenReturn(List.of(level));
+            when(levelMapper.toSummaryForUser(level, SWITCH_ID_1)).thenReturn(dto);
+
+            authenticatedClients.authenticatedClient(SWITCH_ID_1, USERNAME_1)
+                    .get().uri(LIKED)
+                    .exchange()
+                    .expectStatus().isOk()
+                    .expectBody()
+                    .jsonPath("$.length()").isEqualTo(1);
+
+            verify(userService).listLiked(SWITCH_ID_1);
+            verify(levelMapper).toSummaryForUser(level, SWITCH_ID_1);
+        }
+
+        @Test
+        @DisplayName("should return 200 with empty list when user has no liked levels")
+        void shouldReturnEmptyListWhenNoLikedLevels() {
+            when(userService.listLiked(SWITCH_ID_2)).thenReturn(List.of());
+
+            authenticatedClients.authenticatedClient(SWITCH_ID_2, USERNAME_2)
+                    .get().uri(LIKED)
+                    .exchange()
+                    .expectStatus().isOk()
+                    .expectBody()
+                    .json("[]");
+
+            verify(userService).listLiked(SWITCH_ID_2);
+        }
+    }
+
+    /// Tests for the GET /me/disliked endpoint.
+    @Nested
+    @DisplayName("GET /me/disliked")
+    class ListDislikedTests {
+
+        /// Endpoint for the authenticated user's disliked levels.
+        private static final String DISLIKED = "/me/disliked";
+
+        @Test
+        @DisplayName("should return 401 when not authenticated")
+        void shouldReturn401WhenNotAuthenticated() {
+            restTestClient.get().uri(DISLIKED)
+                    .exchange()
+                    .expectStatus().isUnauthorized();
+        }
+
+        @Test
+        @DisplayName("should return 200 with list of disliked levels")
+        void shouldReturnDislikedLevels() {
+            final Level level = new Level(LEVEL_ID_1, SWITCH_ID_1, "",
+                    new WorldLayer(), new ObjectLayer(), new ClearCondition(), new ArrayList<>());
+
+            final LevelSummaryDto dto = new LevelSummaryDto(LEVEL_ID_1, "", SWITCH_ID_1,
+                    false, false, 0, 0, 0.0, 0, "", "", 0, true, 0, 0, 0, ReactionType.DISLIKE);
+
+            when(userService.listDisliked(SWITCH_ID_1)).thenReturn(List.of(level));
+            when(levelMapper.toSummaryForUser(level, SWITCH_ID_1)).thenReturn(dto);
+
+            authenticatedClients.authenticatedClient(SWITCH_ID_1, USERNAME_1)
+                    .get().uri(DISLIKED)
+                    .exchange()
+                    .expectStatus().isOk()
+                    .expectBody()
+                    .jsonPath("$.length()").isEqualTo(1);
+
+            verify(userService).listDisliked(SWITCH_ID_1);
+            verify(levelMapper).toSummaryForUser(level, SWITCH_ID_1);
+        }
+
+        @Test
+        @DisplayName("should return 200 with empty list when user has no disliked levels")
+        void shouldReturnEmptyListWhenNoDislikedLevels() {
+            when(userService.listDisliked(SWITCH_ID_2)).thenReturn(List.of());
+
+            authenticatedClients.authenticatedClient(SWITCH_ID_2, USERNAME_2)
+                    .get().uri(DISLIKED)
+                    .exchange()
+                    .expectStatus().isOk()
+                    .expectBody()
+                    .json("[]");
+
+            verify(userService).listDisliked(SWITCH_ID_2);
         }
     }
 }

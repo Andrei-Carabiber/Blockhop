@@ -1,41 +1,31 @@
 package ch.usi.inf.bsc.sa4.blockhop.service;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.CreateLevelDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.UpdateLevelPropertiesDto;
-
-import ch.usi.inf.bsc.sa4.blockhop.model.Level;
-import ch.usi.inf.bsc.sa4.blockhop.model.LevelSortType;
-import ch.usi.inf.bsc.sa4.blockhop.model.MapDimensions;
 import ch.usi.inf.bsc.sa4.blockhop.model.CheckpointPosition;
 import ch.usi.inf.bsc.sa4.blockhop.model.ClearCondition;
+import ch.usi.inf.bsc.sa4.blockhop.model.Level;
+import ch.usi.inf.bsc.sa4.blockhop.model.LevelOrderType;
+import ch.usi.inf.bsc.sa4.blockhop.model.LevelSortType;
 import ch.usi.inf.bsc.sa4.blockhop.model.ObjectLayer;
 import ch.usi.inf.bsc.sa4.blockhop.model.WorldLayer;
-import ch.usi.inf.bsc.sa4.blockhop.model.LevelOrderType;
-import ch.usi.inf.bsc.sa4.blockhop.model.Attempt;
-
 import ch.usi.inf.bsc.sa4.blockhop.repository.AttemptRepository;
+import ch.usi.inf.bsc.sa4.blockhop.repository.LevelReactionRepository;
 import ch.usi.inf.bsc.sa4.blockhop.repository.LevelRepository;
 import ch.usi.inf.bsc.sa4.blockhop.utils.LevelValidator;
-import ch.usi.inf.bsc.sa4.blockhop.utils.LevelValidationUtils;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+import java.util.List;
+import java.util.NoSuchElementException;
+import java.util.Optional;
 
-import org.jspecify.annotations.Nullable;
-import java.time.LocalDateTime;
-import java.util.*;
-import java.util.logging.Logger;
-
-/// Service for managing and manipulating levels
-/// provides functionalities to add, retrieve, delete and update levels
+/// Service for managing and manipulating levels.
+/// Provides functionalities to add, retrieve, delete and update levels.
 /// @author Shasvitha
 ///
 @Service
 public class LevelService {
 
-    /* default */
-    /// logger
-    Logger log = Logger.getLogger(LevelService.class.getName());
     /// constant for message when user is not owner
     public static final String USER_NOT_OWNER_MESSAGE = "user is not the owner";
     /// constant for message when level is already published
@@ -45,11 +35,10 @@ public class LevelService {
     /// constant for second part of message when level id not found
     public static final String DOES_NOT_EXIST = " does not exist";
 
-
     /// repository for operations on level
     private final LevelRepository levelRepository;
     /// repository for operations on attempt
-    private final AttemptRepository attemptRepository;
+    private final LevelReactionRepository levelReactionRepository;
     /// validator for level
     @Autowired
     private LevelValidator levelValidator;
@@ -57,25 +46,20 @@ public class LevelService {
     @Autowired
     private ThumbnailService thumbnailService;
 
+    /// service for attempt operations
+    @Autowired
+    private AttemptService attemptService;
+
+
     /// Constructs an LevelService with the required dependencies.
     ///
     /// @param levelRepository the repository for level data
-    /// @param attemptRepository the repository for attempt data
-    public LevelService(final LevelRepository levelRepository, final AttemptRepository attemptRepository) {
+    /// @param levelReactionRepository the repository for the level reactions
+    public LevelService(final LevelRepository levelRepository, final LevelReactionRepository levelReactionRepository) {
         this.levelRepository = levelRepository;
-        this.attemptRepository = attemptRepository;
+        this.levelReactionRepository = levelReactionRepository;
     }
 
-    /// Sets the theme for a level if the theme is not null.
-    ///
-    /// @param level the level to set the theme for
-    /// @param theme the theme string
-    private void setThemeIfNotNull(final Level level, @Nullable final String theme) {
-        if (theme != null) {
-            LevelValidationUtils.validateTheme(theme);
-            level.setTheme(theme);
-        }
-    }
 
     /// Create a new level.
     ///
@@ -85,31 +69,29 @@ public class LevelService {
     /// @param worldLayer     the world layer
     /// @param objectLayer    the object layer
     /// @param clearCondition the clear condition
+    /// @param checkpoints    the list of checkpoints
     /// @return the newly created Level
-    /// 
+    ///
     public Level createLevel(final String title, final String creatorId, final String description, final WorldLayer worldLayer, final ObjectLayer objectLayer, final ClearCondition clearCondition, final List<CheckpointPosition> checkpoints) {
-        levelValidator.checkpointsAreValid(checkpoints, clearCondition, new MapDimensions(worldLayer.getWidth(), worldLayer.getHeight()));
+        levelValidator.checkpointsAreValid(checkpoints, clearCondition, worldLayer.getWidth(), worldLayer.getHeight());
         final Level level = new Level(title, creatorId, description, worldLayer, objectLayer, clearCondition, checkpoints);
         return levelRepository.save(level);
     }
 
     /// Create a new level.
     ///
-    /// @param creatorId                 the id of the creator
-    /// @param worldLayer                the world layer
-    /// @param objectLayer               the object layer
-    /// @param levelDto                  the dto containing
-    ///                                  - id
-    ///                                  - title
-    ///                                  - description
-    ///                                  - clearConditionDTO
+    /// @param creatorId   the id of the creator
+    /// @param worldLayer  the world layer
+    /// @param objectLayer the object layer
+    /// @param levelDto    the dto containing title, description, clearConditionDTO
+    /// @param checkpoints the list of checkpoints
     /// @return the newly created Level
     /// @throws IllegalArgumentException when clearConditionType is not valid
     public Level createLevel(final String creatorId, final WorldLayer worldLayer, final ObjectLayer objectLayer, final CreateLevelDto levelDto, final List<CheckpointPosition> checkpoints) {
-        final ClearCondition clearCondition = LevelValidationUtils.createClearCondition(levelDto.clearCondition().type(), levelDto.clearCondition().targetValue());
-        levelValidator.checkpointsAreValid(checkpoints, clearCondition, new MapDimensions(worldLayer.getWidth(), worldLayer.getHeight()));
+        final ClearCondition clearCondition = levelValidator.createClearCondition(levelDto.clearCondition().type(), levelDto.clearCondition().targetValue());
+        levelValidator.checkpointsAreValid(checkpoints, clearCondition, worldLayer.getWidth(), worldLayer.getHeight());
         final Level level = new Level(levelDto.title(), creatorId, levelDto.description(), worldLayer, objectLayer, clearCondition, checkpoints);
-        setThemeIfNotNull(level, levelDto.theme());
+        levelValidator.validateAndSetTheme(level, levelDto.theme());
         return levelRepository.save(level);
     }
 
@@ -124,9 +106,10 @@ public class LevelService {
     /// @return the newly created Level
     /// @throws IllegalArgumentException when clearConditionType is not valid
     public Level createLevel(final String creatorId, final CreateLevelDto levelDto) {
-        final List<CheckpointPosition> checkpoints = levelDto.checkpoints() != null ? levelDto.checkpoints() : new ArrayList<>();
-        final ClearCondition clearCondition = LevelValidationUtils.createClearCondition(levelDto.clearCondition().type(), levelDto.clearCondition().targetValue());
-        levelValidator.checkpointsAreValid(checkpoints, clearCondition, new MapDimensions(WorldLayer.WIDTH, WorldLayer.HEIGHT));
+        final ClearCondition clearCondition = levelValidator.createClearCondition(
+                levelDto.clearCondition().type(), levelDto.clearCondition().targetValue());
+        final List<CheckpointPosition> checkpoints = levelValidator.extractAndValidateCheckpoints(
+                levelDto, WorldLayer.WIDTH, WorldLayer.HEIGHT);
         final Level level = new Level(
                 levelDto.title(),
                 creatorId,
@@ -136,7 +119,7 @@ public class LevelService {
                 clearCondition,
                 checkpoints
         );
-        setThemeIfNotNull(level, levelDto.theme());
+        levelValidator.validateAndSetTheme(level, levelDto.theme());
         return levelRepository.save(level);
     }
 
@@ -147,23 +130,14 @@ public class LevelService {
     ///
     /// @return list of published levels, sorted by number of attempts
     public List<Level> getPublishedLevels(final LevelSortType sortBy, final LevelOrderType order) {
-        final List<Level> levels;
-
-        if(sortBy == LevelSortType.RATIO){
-            levels = levelRepository.getLevelsSortedByRatio();
-        }else{
-            levels = levelRepository.getLevelsSortedByAttempts();
-        }
+        final List<Level> levels = sortBy == LevelSortType.RATIO
+                ? levelRepository.getLevelsSortedByRatio()
+                : levelRepository.getLevelsSortedByAttempts();
 
 
-        final List<Level> mutableLevels = new ArrayList<>(levels);
-
-        if (order == LevelOrderType.ASC) {
-            Collections.reverse(mutableLevels);
-        }
-
-        return mutableLevels;
+        return order == LevelOrderType.ASC ?  levels.reversed() : levels;
     }
+
 
     /// Get the full details of a specific level by its ID.
     ///
@@ -189,27 +163,20 @@ public class LevelService {
     public Level updateLevelProperties(final String id, final String userId, final UpdateLevelPropertiesDto levelPropertiesDto, final ClearCondition newCondition) {
 
         final Level level = this.getLevelById(id);
-
-        if (!level.getCreatorSwitchId().equals(userId)) {
-            throw new SecurityException(USER_NOT_OWNER_MESSAGE);
-        }
-        if (level.isPublished()) {
-            throw new IllegalStateException(LEVEL_PUBLISHED_MESSAGE);
-        }
+        levelValidator.validateOwnershipAndNotPublished(level, userId);
 
         level.setTitle(levelPropertiesDto.newTitle());
         level.setDescription(levelPropertiesDto.newDescription());
         if (levelPropertiesDto.checkpoints() != null) {
             levelValidator.checkpointsAreValid(levelPropertiesDto.checkpoints(), newCondition,
-                    new MapDimensions(level.getWorldLayer().getWidth(), level.getWorldLayer().getHeight()));
+                    level.getWorldLayer().getWidth(), level.getWorldLayer().getHeight());
+            level.setCheckpoints(levelPropertiesDto.checkpoints());
         }
         if (!newCondition.equals(level.getClearCondition())) {
             level.setClearCondition(newCondition);
         }
-        if (levelPropertiesDto.checkpoints() != null) {
-            level.setCheckpoints(levelPropertiesDto.checkpoints());
-        }
-        setThemeIfNotNull(level, levelPropertiesDto.theme());
+        levelValidator.validateAndSetTheme(level, levelPropertiesDto.theme());
+        removeReactions(level, userId);
         levelRepository.save(level);
         return level;
     }
@@ -228,35 +195,32 @@ public class LevelService {
     public Level updateLevelProperties(final String id, final String userId, final UpdateLevelPropertiesDto levelPropertiesDto) {
 
         final Level level = this.getLevelById(id);
-
-        if (!level.getCreatorSwitchId().equals(userId)) {
-            throw new SecurityException(USER_NOT_OWNER_MESSAGE);
-        }
-        if (level.isPublished()) {
-            throw new IllegalStateException(LEVEL_PUBLISHED_MESSAGE);
-        }
+        levelValidator.validateOwnershipAndNotPublished(level, userId);
 
         level.setTitle(levelPropertiesDto.newTitle());
         level.setDescription(levelPropertiesDto.newDescription());
-        final ClearCondition newCondition = LevelValidationUtils.createClearCondition(levelPropertiesDto.newCondition().type(), levelPropertiesDto.newCondition().targetValue());
-        
+        final ClearCondition newCondition = levelValidator.createClearCondition(
+                levelPropertiesDto.newCondition().type(),
+                levelPropertiesDto.newCondition().targetValue());
+
         // Delete all creator attempts when level
         // is modified - they are no longer valid
-        attemptRepository.deleteByUserIdAndLevelId(userId, id);
-        
+        attemptService.deleteAttemptsByUserAndLevel(userId, id);
+
         // Set checkpoints first (if provided) to
         // avoid validation conflicts
         if (levelPropertiesDto.checkpoints() != null) {
             levelValidator.checkpointsAreValid(levelPropertiesDto.checkpoints(), newCondition,
-                    new MapDimensions(level.getWorldLayer().getWidth(), level.getWorldLayer().getHeight()));
+                    level.getWorldLayer().getWidth(), level.getWorldLayer().getHeight());
             level.setCheckpoints(levelPropertiesDto.checkpoints());
         }
-        
+
         // Set clear condition only after checkpoints are set
         if (!newCondition.equals(level.getClearCondition())) {
             level.setClearCondition(newCondition);
         }
-        setThemeIfNotNull(level, levelPropertiesDto.theme());
+        levelValidator.validateAndSetTheme(level, levelPropertiesDto.theme());
+        removeReactions(level, userId);
         levelRepository.save(level);
         return level;
     }
@@ -299,14 +263,12 @@ public class LevelService {
     /// @throws SecurityException when the user is not the owner of an unpublished level
     /// @throws NoSuchElementException when the level does not exist
     public void deleteOwnLevel(final String levelId, final String userId) {
-        final Level level = levelRepository.findById(levelId).orElseThrow(() -> new NoSuchElementException(LEVEL_WITH_ID + levelId + DOES_NOT_EXIST));
-
-        if (!level.getCreatorSwitchId().equals(userId)) {
-            throw new SecurityException(USER_NOT_OWNER_MESSAGE);
-        }
+        final Level level = levelRepository.findById(levelId)
+                .orElseThrow(() -> new NoSuchElementException(LEVEL_WITH_ID + levelId + DOES_NOT_EXIST));
+        levelValidator.validateOwnership(level, userId);
+        removeReactions(level, userId);
 
         thumbnailService.deleteThumbnailIfExists(level);
-
         levelRepository.delete(level);
     }
 
@@ -318,21 +280,17 @@ public class LevelService {
     /// @param level the level for which you want to get the statistics
     /// @return an object that has these 3 statistics
     public LevelStats getLevelStats(final Level level) {
-        final LocalDateTime startOfTime = level.getLastPublishedAt() != null
-                ? level.getLastPublishedAt()
-                : LocalDateTime.of(2000, 1, 1, 0, 0);
-        final LocalDateTime endOfTime = LocalDateTime.now(java.time.ZoneOffset.UTC);
-
-        final Integer players = attemptRepository.countDistinctPlayersByLevelInPeriod(level.getId(), startOfTime, endOfTime);
-        final Integer playersThatCompleted = attemptRepository.countDistinctPlayersCompletedByLevelInPeriod(level.getId(), startOfTime, endOfTime);
-        final int playersCount = players != null ? players : 0;
-        final int completedCount = playersThatCompleted != null ? playersThatCompleted : 0;
-
-        return playersCount == 0 ? new LevelStats(0, 0, 0) : new LevelStats(playersCount, completedCount, (double) completedCount / playersCount);
+        final AttemptService.LevelAttemptStats stats = attemptService.getStatsForLevel(level);
+        return stats.players() == 0
+                ? new LevelStats(0, 0, 0, 0)
+                : new LevelStats(stats.players(), stats.completed(),
+                (double) stats.completed() / stats.players(), stats.totalAttempts());
     }
 
-    public record LevelStats(int players, int playersThatCompleted, double ratio) {
+    public record LevelStats(int players, int playersThatCompleted, double ratio, long totalAttempts) {
     }
+
+
 
     /// Publishes a level if all publishability conditions are satisfied.
     ///
@@ -346,7 +304,7 @@ public class LevelService {
     ///                                or if it has no thumbnail
     ///                                or if the level has been completed
     ///                                without passing through all checkpoints.
-    /// 
+    ///
     public Level publishLevel(final String levelId, final String userId) {
         final Level level = levelRepository.findById(levelId).orElseThrow(() -> new NoSuchElementException(LEVEL_WITH_ID + levelId + DOES_NOT_EXIST));
 
@@ -359,9 +317,7 @@ public class LevelService {
             throw new IllegalStateException("Level is not publishable.");
         }
 
-        level.setPublished(true);
-        level.setLastPublishedAt(LocalDateTime.now(java.time.ZoneOffset.UTC));
-
+        level.publish();
         levelRepository.save(level);
         return level;
     }
@@ -378,9 +334,7 @@ public class LevelService {
     public Level unpublishLevel(final String levelId, final String userId) {
         final Level level = levelRepository.findById(levelId).orElseThrow(() -> new NoSuchElementException(LEVEL_WITH_ID + levelId + DOES_NOT_EXIST));
 
-        if (!level.getCreatorSwitchId().equals(userId)) {
-            throw new SecurityException(USER_NOT_OWNER_MESSAGE);
-        }
+        levelValidator.validateOwnership(level, userId);
         if (!level.isPublished()) {
             throw new IllegalStateException("Level is not published");
         }
@@ -401,31 +355,7 @@ public class LevelService {
     /// @param level the level to check
     /// @return true if the creator has completed all required paths
     public boolean isCreatorReadyToPublish(final Level level) {
-        final List<Attempt> attempts = attemptRepository.findAllByUserIdAndLevelId(
-                level.getCreatorSwitchId(), level.getId());
-
-        final boolean spawnComplete = attempts.stream()
-                .filter(Attempt::isCompleted)
-                .anyMatch(a -> a.getStartedFromCheckpoint() == null);
-
-        boolean allCheckpointsComplete = true;
-        if (spawnComplete) {
-            final List<CheckpointPosition> checkpoints = level.getCheckpoints();
-            for (int i = 0; i < checkpoints.size(); i++) {
-                final int idx = i;
-                final boolean cpDone = attempts.stream()
-                        .filter(Attempt::isCompleted)
-                        .anyMatch(a -> a.getStartedFromCheckpoint() != null
-                                && a.getStartedFromCheckpoint().equals(idx));
-                if (!cpDone) {
-                    allCheckpointsComplete = false;
-                    break;
-                }
-            }
-        }
-
-        return spawnComplete
-                && allCheckpointsComplete
+        return attemptService.isCreatorReadyToPublish(level)
                 && !level.isPublished()
                 && !level.needsRecompletionBeforePublish();
     }
@@ -437,9 +367,8 @@ public class LevelService {
     public boolean isLevelPublishable(final String levelId) {
         final Level level = getLevelById(levelId);
 
-        final List<Attempt> attempts = attemptRepository.findAllByUserIdAndLevelId(level.getCreatorSwitchId(), levelId);
+        return level.canPublish(attemptService.getCreatorAttempts(level));
 
-        return level.canPublish(attempts);
     }
 
     /// Uploads a thumbnail for a given level.
@@ -451,24 +380,30 @@ public class LevelService {
     /// @throws NoSuchElementException if the level does not exist
     /// @throws SecurityException      if the user is not the owner of the level
     /// @throws IllegalStateException  if the level is already published
-    public Level uploadThumbnail(final String levelId, final String userId,final MultipartFile thumbnail) {
-        final Level level = levelRepository.findById(levelId).orElseThrow(() -> new NoSuchElementException(LEVEL_WITH_ID + levelId + DOES_NOT_EXIST));
-
-        if (!level.getCreatorSwitchId().equals(userId)) {
-            log.fine("10");
-            throw new SecurityException(USER_NOT_OWNER_MESSAGE);
-        }
-        if (level.isPublished()) {
-            log.fine("123");
-            throw new IllegalStateException(LEVEL_PUBLISHED_MESSAGE);
-        }
-
+    ///
+    public Level uploadThumbnail(final String levelId, final String userId, final MultipartFile thumbnail) {
+        final Level level = levelRepository.findById(levelId)
+                .orElseThrow(() -> new NoSuchElementException(LEVEL_WITH_ID + levelId + DOES_NOT_EXIST));
+        levelValidator.validateOwnershipAndNotPublished(level, userId);
         thumbnailService.uploadThumbnail(level, thumbnail);
         levelRepository.save(level);
 
         return level;
     }
 
+    /// Removes all reactions associated with a level.
+    ///
+    /// Only the level creator can perform this action.
+    /// 
+    /// @param level the level to remove reactions from
+    /// @param userId the ID of the user attempting to remove the reactions
+    /// @throws SecurityException if the user is not the owner of the level
+    public void removeReactions(final Level level, final String userId) {
+        if (!level.getCreatorSwitchId().equals(userId)) {
+            throw new SecurityException(USER_NOT_OWNER_MESSAGE);
+        }
+        levelReactionRepository.deleteAll(levelReactionRepository.findAllByLevelId(level.getId()));
+    }
 
     /// Marks a level as edited, invalidating previous creator completions.
     ///
@@ -478,11 +413,10 @@ public class LevelService {
     /// @param userId the ID of the user performing the edit
     /// @return the edited level
     /// @throws SecurityException if the user is not the owner of the level
-    public Level markLevelAsEditedAfterCompletion(final Level level, final String userId) {
-        if (!level.getCreatorSwitchId().equals(userId)) {
-            throw new SecurityException(USER_NOT_OWNER_MESSAGE);
-        }
+    public Level needsRecompletionBeforePublish(final Level level, final String userId) {
+        levelValidator.validateOwnership(level, userId);
         level.setNeedsRecompletionBeforePublish(true);
+        removeReactions(level, userId);
         return levelRepository.save(level);
     }
 

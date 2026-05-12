@@ -1,10 +1,11 @@
 package ch.usi.inf.bsc.sa4.blockhop.service;
 
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.CompleteAttemptDto;
-import ch.usi.inf.bsc.sa4.blockhop.model.ClearConditionType;
 import ch.usi.inf.bsc.sa4.blockhop.model.Level;
 import ch.usi.inf.bsc.sa4.blockhop.model.Attempt;
 import ch.usi.inf.bsc.sa4.blockhop.model.ClearCondition;
+import ch.usi.inf.bsc.sa4.blockhop.model.CheckpointPosition;
+import ch.usi.inf.bsc.sa4.blockhop.model.ClearConditionType;
 import ch.usi.inf.bsc.sa4.blockhop.repository.AttemptRepository;
 import ch.usi.inf.bsc.sa4.blockhop.repository.LevelRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -15,7 +16,6 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.Mockito;
-
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.NoSuchElementException;
@@ -33,10 +33,10 @@ import org.jspecify.annotations.Nullable;
 class AttemptServiceTest {
 
     /// Sample User ID.
-    private static final String USER_ID    = "user-123";
+    private static final String USER_ID = "user-123";
 
     /// Sample Level ID.
-    private static final String LEVEL_ID   = "level-abc";
+    private static final String LEVEL_ID = "level-abc";
 
     /// Sample Creator ID.
     private static final String CREATOR_ID = "creator-456";
@@ -45,13 +45,14 @@ class AttemptServiceTest {
     private static final LocalDateTime START = LocalDateTime.of(2024, 1, 1, 10, 0, 0);
 
     /// Sample end time.
-    private static final LocalDateTime END   = LocalDateTime.of(2024, 1, 1, 11, 0, 0);
+    private static final LocalDateTime END = LocalDateTime.of(2024, 1, 1, 11, 0, 0);
 
     /// Sample startedFromCheckpoint value (spawn).
     private static final @Nullable Integer STARTED_FROM_CHECKPOINT = null;
 
     /// Sample attempt ID.
     private static final String ATTEMPT_1 = "attempt-1";
+
 
     /// The attempt repository mock.
     private AttemptRepository attemptRepository;
@@ -61,6 +62,8 @@ class AttemptServiceTest {
 
     /// The attempt service under test.
     private AttemptService attemptService;
+
+
 
     /// A mock level that is published.
     private Level publishedLevel;
@@ -94,6 +97,7 @@ class AttemptServiceTest {
         Mockito.when(unpublishedLevelByCreator.isPublished()).thenReturn(Boolean.FALSE);
         Mockito.when(unpublishedLevelByCreator.getCreatorSwitchId()).thenReturn(USER_ID);
         Mockito.when(unpublishedLevelByCreator.getClearCondition()).thenReturn(new ClearCondition());
+
     }
 
     ///
@@ -396,7 +400,7 @@ class AttemptServiceTest {
         /// Provider for the isSuccessful(Attempt, Level) test.
         private static Stream<Arguments> clearConditionsProvider() {
             final LocalDateTime start = LocalDateTime.of(2024, 1, 1, 10, 0, 0);
-            final LocalDateTime end   = LocalDateTime.of(2024, 1, 1, 11, 0, 0);
+            final LocalDateTime end = LocalDateTime.of(2024, 1, 1, 11, 0, 0);
 
             final Attempt completedCoinsOk = new Attempt(USER_ID, LEVEL_ID, true, start, Optional.of(end), STARTED_FROM_CHECKPOINT);
             completedCoinsOk.addCollectedCoins(10);
@@ -592,4 +596,170 @@ class AttemptServiceTest {
             Assertions.assertTrue(levelsCompleted < levelsPlayed);
         }
     }
+
+
+    ///
+    /// Test class for getLevelStats(Level level).
+    ///
+    @Nested
+    @DisplayName("getStatsForLevel()")
+    class GetStatsForLevel {
+
+        @Test
+        @DisplayName("returns correct player count, completed count and total attempts")
+        void returnsCorrectStats() {
+            final LocalDateTime publishedAt = LocalDateTime.of(2024, 1, 1, 0, 0);
+            Mockito.when(publishedLevel.getLastPublishedAt()).thenReturn(publishedAt);
+            Mockito.when(attemptRepository.countDistinctPlayersByLevelInPeriod(
+                    Mockito.eq(LEVEL_ID), Mockito.any(), Mockito.any())).thenReturn(5);
+            Mockito.when(attemptRepository.countDistinctPlayersCompletedByLevelInPeriod(
+                    Mockito.eq(LEVEL_ID), Mockito.any(), Mockito.any())).thenReturn(3);
+            Mockito.when(attemptRepository.countAttemptsByLevelInPeriod(
+                    Mockito.eq(LEVEL_ID), Mockito.any(), Mockito.any())).thenReturn(10L);
+
+            final AttemptService.LevelAttemptStats stats = attemptService.getStatsForLevel(publishedLevel);
+
+            Assertions.assertAll(
+                    () -> Assertions.assertEquals(5, stats.players()),
+                    () -> Assertions.assertEquals(3, stats.completed()),
+                    () -> Assertions.assertEquals(10L, stats.totalAttempts()));
+        }
+
+        @Test
+        @DisplayName("returns zero when repository returns null")
+        void returnsZeroWhenNull() {
+            Mockito.when(publishedLevel.getLastPublishedAt()).thenReturn(null);
+            Mockito.when(attemptRepository.countDistinctPlayersByLevelInPeriod(
+                    Mockito.eq(LEVEL_ID), Mockito.any(), Mockito.any())).thenReturn(null);
+            Mockito.when(attemptRepository.countDistinctPlayersCompletedByLevelInPeriod(
+                    Mockito.eq(LEVEL_ID), Mockito.any(), Mockito.any())).thenReturn(null);
+            Mockito.when(attemptRepository.countAttemptsByLevelInPeriod(
+                    Mockito.eq(LEVEL_ID), Mockito.any(), Mockito.any())).thenReturn(0L);
+
+            final AttemptService.LevelAttemptStats stats = attemptService.getStatsForLevel(publishedLevel);
+
+            Assertions.assertAll(
+                    () -> Assertions.assertEquals(0, stats.players()),
+                    () -> Assertions.assertEquals(0, stats.completed()),
+                    () -> Assertions.assertEquals(0L, stats.totalAttempts()));
+        }
+
+        @Test
+        @DisplayName("uses lastPublishedAt as start date when present")
+        void usesLastPublishedAt() {
+            final LocalDateTime publishedAt = LocalDateTime.of(2024, 6, 1, 12, 0);
+            Mockito.when(publishedLevel.getLastPublishedAt()).thenReturn(publishedAt);
+            Mockito.when(attemptRepository.countDistinctPlayersByLevelInPeriod(
+                    Mockito.eq(LEVEL_ID), Mockito.eq(publishedAt), Mockito.any())).thenReturn(2);
+            Mockito.when(attemptRepository.countDistinctPlayersCompletedByLevelInPeriod(
+                    Mockito.eq(LEVEL_ID), Mockito.eq(publishedAt), Mockito.any())).thenReturn(1);
+            Mockito.when(attemptRepository.countAttemptsByLevelInPeriod(
+                    Mockito.eq(LEVEL_ID), Mockito.eq(publishedAt), Mockito.any())).thenReturn(4L);
+
+            final AttemptService.LevelAttemptStats stats = attemptService.getStatsForLevel(publishedLevel);
+
+            Assertions.assertEquals(2, stats.players());
+            Mockito.verify(attemptRepository).countDistinctPlayersByLevelInPeriod(
+                    Mockito.eq(LEVEL_ID), Mockito.eq(publishedAt), Mockito.any());
+        }
+
+        @Test
+        @DisplayName("uses year 2000 as start date when lastPublishedAt is null")
+        void usesDefaultStartDate() {
+            final LocalDateTime defaultStart = LocalDateTime.of(2000, 1, 1, 0, 0);
+            Mockito.when(publishedLevel.getLastPublishedAt()).thenReturn(null);
+            Mockito.when(attemptRepository.countDistinctPlayersByLevelInPeriod(
+                    Mockito.eq(LEVEL_ID), Mockito.eq(defaultStart), Mockito.any())).thenReturn(3);
+            Mockito.when(attemptRepository.countDistinctPlayersCompletedByLevelInPeriod(
+                    Mockito.any(), Mockito.any(), Mockito.any())).thenReturn(1);
+            Mockito.when(attemptRepository.countAttemptsByLevelInPeriod(
+                    Mockito.any(), Mockito.any(), Mockito.any())).thenReturn(5L);
+
+            attemptService.getStatsForLevel(publishedLevel);
+
+            Mockito.verify(attemptRepository).countDistinctPlayersByLevelInPeriod(
+                    Mockito.eq(LEVEL_ID), Mockito.eq(defaultStart), Mockito.any());
+        }
+    }
+
+    /// test class for isCreatorReadyToPublish()
+    @Nested
+    @DisplayName("isCreatorReadyToPublish()")
+    class IsCreatorReadyToPublish {
+
+        /// Builds a completed attempt for the creator of publishedLevel.
+        private Attempt completedAttempt(final @Nullable Integer checkpointIdx) {
+            final Attempt attempt = new Attempt(CREATOR_ID, LEVEL_ID, START, checkpointIdx);
+            attempt.complete(END, true);
+            return attempt;
+        }
+
+        @Test
+        @DisplayName("returns true when spawn is completed and there are no checkpoints")
+        void returnsTrueWhenSpawnCompletedAndNoCheckpoints() {
+            Mockito.when(publishedLevel.getCheckpoints()).thenReturn(List.of());
+            Mockito.when(attemptRepository.findAllByUserIdAndLevelId(CREATOR_ID, LEVEL_ID))
+                    .thenReturn(List.of(completedAttempt(null)));
+
+            Assertions.assertTrue(attemptService.isCreatorReadyToPublish(publishedLevel));
+        }
+
+        @Test
+        @DisplayName("returns true when spawn and all checkpoints are completed")
+        void returnsTrueWhenAllPathsCompleted() {
+            Mockito.when(publishedLevel.getCheckpoints()).thenReturn(List.of(
+                    new CheckpointPosition(1, 1),
+                    new CheckpointPosition(2, 2)));
+            Mockito.when(attemptRepository.findAllByUserIdAndLevelId(CREATOR_ID, LEVEL_ID))
+                    .thenReturn(List.of(completedAttempt(null), completedAttempt(0), completedAttempt(1)));
+
+            Assertions.assertTrue(attemptService.isCreatorReadyToPublish(publishedLevel));
+        }
+
+        @Test
+        @DisplayName("returns false when attempt list is empty")
+        void returnsFalseWhenNoAttempts() {
+            Mockito.when(publishedLevel.getCheckpoints()).thenReturn(List.of());
+            Mockito.when(attemptRepository.findAllByUserIdAndLevelId(CREATOR_ID, LEVEL_ID))
+                    .thenReturn(List.of());
+
+            Assertions.assertFalse(attemptService.isCreatorReadyToPublish(publishedLevel));
+        }
+
+        @Test
+        @DisplayName("returns false when a checkpoint completion is missing")
+        void returnsFalseWhenCheckpointMissing() {
+            Mockito.when(publishedLevel.getCheckpoints()).thenReturn(List.of(
+                    new CheckpointPosition(1, 1),
+                    new CheckpointPosition(2, 2)));
+            // spawn + checkpoint 0 only; checkpoint 1 missing
+            Mockito.when(attemptRepository.findAllByUserIdAndLevelId(CREATOR_ID, LEVEL_ID))
+                    .thenReturn(List.of(completedAttempt(null), completedAttempt(0)));
+
+            Assertions.assertFalse(attemptService.isCreatorReadyToPublish(publishedLevel));
+        }
+
+        @Test
+        @DisplayName("returns false when only checkpoint attempts exist but no spawn")
+        void returnsFalseWhenOnlyCheckpointAttemptsExist() {
+            Mockito.when(publishedLevel.getCheckpoints()).thenReturn(List.of(
+                    new CheckpointPosition(1, 1)));
+            Mockito.when(attemptRepository.findAllByUserIdAndLevelId(CREATOR_ID, LEVEL_ID))
+                    .thenReturn(List.of(completedAttempt(0)));
+
+            Assertions.assertFalse(attemptService.isCreatorReadyToPublish(publishedLevel));
+        }
+
+        @Test
+        @DisplayName("ignores in-progress attempts when evaluating readiness")
+        void ignoresInProgressAttempts() {
+            Mockito.when(publishedLevel.getCheckpoints()).thenReturn(List.of());
+            final Attempt inProgress = new Attempt(CREATOR_ID, LEVEL_ID, START, null);
+            Mockito.when(attemptRepository.findAllByUserIdAndLevelId(CREATOR_ID, LEVEL_ID))
+                    .thenReturn(List.of(inProgress));
+
+            Assertions.assertFalse(attemptService.isCreatorReadyToPublish(publishedLevel));
+        }
+    }
+
 }

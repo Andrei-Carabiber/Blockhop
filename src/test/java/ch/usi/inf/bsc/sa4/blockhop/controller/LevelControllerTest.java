@@ -1,10 +1,8 @@
 package ch.usi.inf.bsc.sa4.blockhop.controller;
-
 import ch.usi.inf.bsc.sa4.blockhop.configuration.SecurityConfiguration;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.ClearConditionDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.CreateLevelDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.UpdateLevelPropertiesDto;
-
 import ch.usi.inf.bsc.sa4.blockhop.model.ClearCondition;
 import ch.usi.inf.bsc.sa4.blockhop.model.Level;
 import ch.usi.inf.bsc.sa4.blockhop.model.WorldLayer;
@@ -12,9 +10,11 @@ import ch.usi.inf.bsc.sa4.blockhop.model.ObjectLayer;
 import ch.usi.inf.bsc.sa4.blockhop.model.LevelSortType;
 import ch.usi.inf.bsc.sa4.blockhop.model.LevelOrderType;
 import ch.usi.inf.bsc.sa4.blockhop.repository.UserRepository;
+import ch.usi.inf.bsc.sa4.blockhop.service.LevelSearchService;
+import ch.usi.inf.bsc.sa4.blockhop.service.LevelReactionService;
 import ch.usi.inf.bsc.sa4.blockhop.service.LevelService;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,10 +23,10 @@ import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
+import java.util.Optional;
 
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.verify;
@@ -84,6 +84,26 @@ class LevelControllerTest {
     /// The string representation of the default clear condition type.
     private static final String NONE = "NONE";
 
+    /// string for search path
+    public static final String SEARCH_PATH = "/levels/search";
+    /// string for search/random path
+    public static final String LEVELS_SEARCH_RANDOM = "/levels/search/random";
+    /// string for min clear rate
+    public static final String MIN_CLEAR_RATE = "minClearRate";
+    /// string for max clear rate
+    public static final String MAX_CLEAR_RATE = "maxClearRate";
+    /// string for min attempts
+    public static final String MIN_ATTEMPTS = "minAttempts";
+    /// string for max attempts
+    public static final String MAX_ATTEMPTS = "maxAttempts";
+    /// string for themes
+    public static final String THEMES = "themes";
+    /// string for query
+    public static final String Q = "q";
+    /// string for max results
+    public static final String MAX_RESULTS = "maxResults";
+
+
 
     /// Factory for RestTestClient instances with a mocked OAuth2 principal.
     @Autowired
@@ -97,15 +117,27 @@ class LevelControllerTest {
     @MockitoBean
     private LevelService levelService;
 
+    /// The mocked LevelSearchService used to stub level-related operations.
+    @MockitoBean
+    private LevelSearchService levelSearchService;
+
     /// The mocked UserRepository used to stub user lookups.
     @MockitoBean
     private UserRepository userRepository;
-
-
+    
+    /// The mocked levelReactionService used to stub level reactions.
+    @MockitoBean
+    private LevelReactionService levelReactionService;
+    
     @BeforeEach
     void setUp() {
         when(levelService.getLevelStats(any(Level.class)))
-                .thenReturn(new LevelService.LevelStats(10, 5, 0.5));
+                .thenReturn(new LevelService.LevelStats(10, 5, 0.5, 20));
+
+        when(levelReactionService.getLikeOrDislikeByUserForLevel(any(), any()))
+            .thenReturn(Optional.empty());
+        when(levelReactionService.countReactionsByLevelAndType(any(), any()))
+                .thenReturn(0);
     }
 
     private Level createTestLevel(final String name) {
@@ -601,5 +633,212 @@ class LevelControllerTest {
             verify(levelService).uploadThumbnail(eq(TESTLEVEL), eq(USER1), any());
         }
     }
+
+    /// Tests for searching levels.
+    @Nested
+    @DisplayName("When searching levels")
+            /* default */ class WhenSearchingLevels {
+
+        @Test
+        @DisplayName("GET /levels/search should return 200 OK with default parameters")
+            /* default */ void testGetSearchedLevels200WithDefaults() {
+            when(levelSearchService.searchLevels(any()))
+                    .thenReturn(List.of(createTestLevel(LEVEL1), createTestLevel(LEVEL2)));
+
+            authenticatedClients.authenticatedClient(USER1)
+                    .get().uri(SEARCH_PATH)
+                    .exchange()
+                    .expectStatus().isOk()
+                    .expectBody()
+                    .jsonPath("$[0].title").isEqualTo(LEVEL1)
+                    .jsonPath("$[1].title").isEqualTo(LEVEL2);
+        }
+
+        @Test
+        @DisplayName("GET /levels/search should return 200 OK with all parameters specified")
+            /* default */ void testGetSearchedLevels200WithAllParams() {
+            when(levelSearchService.searchLevels(any()))
+                    .thenReturn(List.of(createTestLevel(LEVEL1)));
+
+            authenticatedClients.authenticatedClient(USER1)
+                    .get().uri(uriBuilder -> uriBuilder.path(SEARCH_PATH)
+                            .queryParam(MIN_CLEAR_RATE, "0.2")
+                            .queryParam(MAX_CLEAR_RATE, "0.8")
+                            .queryParam(MIN_ATTEMPTS, "5")
+                            .queryParam(MAX_ATTEMPTS, "100")
+                            .queryParam(THEMES, "GROUND,SNOW")
+                            .queryParam(Q, "jungle")
+                            .queryParam(MAX_RESULTS, "10")
+                            .build())
+                    .exchange()
+                    .expectStatus().isOk()
+                    .expectBody()
+                    .jsonPath("$[0].title").isEqualTo(LEVEL1);
+        }
+
+        @Test
+        @DisplayName("GET /levels/search should return 200 OK with empty list when no levels match")
+            /* default */ void testGetSearchedLevels200Empty() {
+            when(levelSearchService.searchLevels(any()))
+                    .thenReturn(List.of());
+
+            authenticatedClients.authenticatedClient(USER1)
+                    .get().uri(SEARCH_PATH)
+                    .exchange()
+                    .expectStatus().isOk()
+                    .expectBody()
+                    .json("[]");
+        }
+
+        @Test
+        @DisplayName("GET /levels/search should return 400 BAD REQUEST when criteria are invalid")
+            /* default */ void testGetSearchedLevels400() {
+            when(levelSearchService.searchLevels(any()))
+                    .thenThrow(new IllegalArgumentException("Invalid criteria"));
+
+            authenticatedClients.authenticatedClient(USER1)
+                    .get().uri(uriBuilder -> uriBuilder.path(SEARCH_PATH)
+                            .queryParam(MIN_CLEAR_RATE, "0.9")
+                            .queryParam(MAX_CLEAR_RATE, "0.1")
+                            .build())
+                    .exchange()
+                    .expectStatus().isBadRequest();
+        }
+
+        @Test
+        @DisplayName("GET /levels/search should pass correct criteria to service")
+            /* default */ void testGetSearchedLevelsCriteriaPassedCorrectly() {
+            when(levelSearchService.searchLevels(any()))
+                    .thenReturn(List.of());
+
+            authenticatedClients.authenticatedClient(USER1)
+                    .get().uri(uriBuilder -> uriBuilder.path(SEARCH_PATH)
+                            .queryParam(MIN_CLEAR_RATE, "0.5")
+                            .queryParam(MAX_CLEAR_RATE, "1.0")
+                            .queryParam(MIN_ATTEMPTS, "10")
+                            .queryParam(MAX_ATTEMPTS, "50")
+                            .queryParam(THEMES, "GROUND")
+                            .queryParam(Q, "test")
+                            .queryParam(MAX_RESULTS, "5")
+                            .build())
+                    .exchange()
+                    .expectStatus().isOk()
+                    .expectBody()
+                    .json("[]");
+
+            verify(levelSearchService).searchLevels(argThat(dto -> {
+                        final double epsilon = 1e-9;
+                        return  Math.abs(dto.minClearRate() - 0.5) < epsilon &&
+                                Math.abs(dto.maxClearRate() - 1.0) < epsilon &&
+                                dto.minAttempts() == 10L &&
+                                dto.maxAttempts() == 50L &&
+                                "test".equals(dto.q()) &&
+                                dto.maxResult() == 5;
+                    }
+            ));
+        }
+    }
+
+    /// Tests for getting a random level.
+    @Nested
+    @DisplayName("When getting a random searched level")
+            /* default */ class WhenGettingRandomSearchedLevel {
+
+        @Test
+        @DisplayName("GET /levels/search/random should return 200 OK when a level is found")
+            /* default */ void testGetRandomSearchedLevel200() {
+            when(levelSearchService.pickRandomMatch(any(), anyLong()))
+                    .thenReturn(Optional.of(createTestLevel(LEVEL1)));
+
+            authenticatedClients.authenticatedClient(USER1)
+                    .get().uri(LEVELS_SEARCH_RANDOM)
+                    .exchange()
+                    .expectStatus().isOk()
+                    .expectBody()
+                    .jsonPath("$.clearCondition.type").isEqualTo(NONE);
+        }
+
+        @Test
+        @DisplayName("GET /levels/search/random should return 404 NOT FOUND when no level matches")
+            /* default */ void testGetRandomSearchedLevel404() {
+            when(levelSearchService.pickRandomMatch(any(), anyLong()))
+                    .thenReturn(Optional.empty());
+
+            authenticatedClients.authenticatedClient(USER1)
+                    .get().uri(LEVELS_SEARCH_RANDOM)
+                    .exchange()
+                    .expectStatus().isNotFound();
+        }
+
+        @Test
+        @DisplayName("GET /levels/search/random should return 200 OK with all parameters specified")
+            /* default */ void testGetRandomSearchedLevel200WithAllParams() {
+            when(levelSearchService.pickRandomMatch(any(), anyLong()))
+                    .thenReturn(Optional.of(createTestLevel(LEVEL1)));
+
+            authenticatedClients.authenticatedClient(USER1)
+                    .get().uri(uriBuilder -> uriBuilder.path(LEVELS_SEARCH_RANDOM)
+                            .queryParam(MIN_CLEAR_RATE, "0.2")
+                            .queryParam(MAX_CLEAR_RATE, "0.8")
+                            .queryParam(MIN_ATTEMPTS, "5")
+                            .queryParam(MAX_ATTEMPTS, "100")
+                            .queryParam(THEMES, "GROUND,SNOW")
+                            .queryParam(Q, "jungle")
+                            .queryParam(MAX_RESULTS, "10")
+                            .build())
+                    .exchange()
+                    .expectStatus().isOk();
+        }
+
+        @Test
+        @DisplayName("GET /levels/search/random should return 400 BAD REQUEST when criteria are invalid")
+            /* default */ void testGetRandomSearchedLevel400() {
+            when(levelSearchService.pickRandomMatch(any(), anyLong()))
+                    .thenThrow(new IllegalArgumentException("Invalid criteria"));
+
+            authenticatedClients.authenticatedClient(USER1)
+                    .get().uri(uriBuilder -> uriBuilder.path(LEVELS_SEARCH_RANDOM)
+                            .queryParam(MIN_CLEAR_RATE, "0.9")
+                            .queryParam(MAX_CLEAR_RATE, "0.1")
+                            .build())
+                    .exchange()
+                    .expectStatus().isBadRequest();
+        }
+
+        @Test
+        @DisplayName("GET /levels/search/random should pass correct criteria to service")
+            /* default */ void testGetRandomSearchedLevelCriteriaPassedCorrectly() {
+            when(levelSearchService.pickRandomMatch(any(), anyLong()))
+                    .thenReturn(Optional.empty());
+
+            authenticatedClients.authenticatedClient(USER1)
+                    .get().uri(uriBuilder -> uriBuilder.path(LEVELS_SEARCH_RANDOM)
+                            .queryParam(MIN_CLEAR_RATE, "0.3")
+                            .queryParam(MAX_CLEAR_RATE, "0.7")
+                            .queryParam(MIN_ATTEMPTS, "2")
+                            .queryParam(MAX_ATTEMPTS, "20")
+                            .queryParam(THEMES, "SNOW")
+                            .queryParam(Q, "snow")
+                            .queryParam(MAX_RESULTS, "3")
+                            .build())
+                    .exchange()
+                    .expectStatus().isNotFound();
+
+            verify(levelSearchService).pickRandomMatch(argThat(dto ->{
+                    final double epsilon = 1e-9;
+                    return Math.abs(dto.minClearRate() - 0.3) < epsilon &&
+                            Math.abs(dto.maxClearRate() - 0.7) < epsilon &&
+                            dto.minAttempts() == 2L &&
+                            dto.maxAttempts() == 20L &&
+                            "snow".equals(dto.q()) &&
+                            dto.maxResult() == 3;
+            }
+            ), anyLong());
+        }
+    }
+
+
+
+
 
 }

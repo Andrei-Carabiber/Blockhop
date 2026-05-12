@@ -2,6 +2,7 @@ package ch.usi.inf.bsc.sa4.blockhop.controller.dto;
 
 import ch.usi.inf.bsc.sa4.blockhop.model.CheckpointPosition;
 import ch.usi.inf.bsc.sa4.blockhop.model.ObjectLayer;
+import ch.usi.inf.bsc.sa4.blockhop.model.ReactionType;
 import ch.usi.inf.bsc.sa4.blockhop.model.WorldLayer;
 
 import java.util.List;
@@ -38,5 +39,10 @@ public record LevelDetailsDto(
     ClearConditionDto clearCondition,
     String thumbnailURL,
     String theme,
-    List<CheckpointPosition> checkpoints
+    List<CheckpointPosition> checkpoints,
+    boolean isFavorited,
+    int likes,
+    int dislikes,
+    int favorites,
+    ReactionType myReaction
 ) {}
