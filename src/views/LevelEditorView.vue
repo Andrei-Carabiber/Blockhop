@@ -10,6 +10,7 @@ import UnsavedChangesDialog from '@/components/editor/UnsavedChangesDialog.vue'
 // Import APIs.
 import WorldLayerApi from '@/services/worldLayerEditorApi.js'
 import ObjectLayerApi from '@/services/objectLayerEditorApi.js'
+import CreatorLevelsApi from '@/services/creatorLevelsApi.js'
 
 // Import the editor history factory (per-session undo/redo stacks).
 import { createHistory } from '@/components/editor/editorHistory.js'
@@ -18,6 +19,7 @@ import { createHistory } from '@/components/editor/editorHistory.js'
 import { PlayIcon, ArrowUturnLeftIcon, ArrowUturnRightIcon } from '@heroicons/vue/24/solid'
 
 const HISTORY_LIMIT = 100;
+const MAX_CHECKPOINTS = 3;
 
 export default {
   name: "LevelEditorView",
@@ -49,6 +51,11 @@ export default {
       // Level data.
       tiles: [],
       objects: [],
+      checkpoints: [],
+      clearConditionType: "NONE",
+      currentTitle: "",
+      currentDescription: "",
+      currentTheme: "",
 
       // Current selected tile.
       selectedWorldGid: 0,
@@ -70,7 +77,7 @@ export default {
       canUndo: false,
       canRedo: false,
 
-      // Dirty buffer.
+      // Dirty buffer (covers world, object AND checkpoint ops).
       dirtyOps: [],
       hasUnsavedChanges: false,
       dialogVisible: false,
@@ -88,6 +95,7 @@ export default {
     window.addEventListener("beforeunload", this.onBeforeUnload);
     await this.handleWorldLayerFetch();
     await this.handleObjectLayerFetch();
+    await this.handleLevelMetadataFetch();
   },
 
   beforeUnmount() {
@@ -179,12 +187,16 @@ export default {
           return { kind: 'object.add', x: op.x, y: op.y, nextObject: op.prevObject.type };
         case 'object.update':
           return { kind: 'object.update', x: op.x, y: op.y, prevContent: op.nextContent, nextContent: op.prevContent };
+        case 'checkpoint.add':
+          return { kind: 'checkpoint.remove', x: op.x, y: op.y };
+        case 'checkpoint.remove':
+          return { kind: 'checkpoint.add', x: op.x, y: op.y };
         default:
           return null;
       }
     },
 
-    // Apply an op to local state only. Does NOT touch history or the dirty buffer.
+    // Apply an op to local state only. Does NOT touch history, the dirty buffer, or any API.
     applyOp(op, reverse) {
       try {
         this.errors = [];
@@ -230,6 +242,26 @@ export default {
             this.objects = this.objects.map(obj =>
               obj.x === op.x && obj.y === op.y ? { ...obj, content: value } : obj
             );
+            break;
+          }
+
+          case "checkpoint.add": {
+            if (reverse) {
+              this.checkpoints = this.checkpoints.filter(c => !(c.x === op.x && c.y === op.y));
+            } else if (!this.checkpoints.some(c => c.x === op.x && c.y === op.y)) {
+              this.checkpoints = [...this.checkpoints, { x: op.x, y: op.y }];
+            }
+            break;
+          }
+
+          case "checkpoint.remove": {
+            if (reverse) {
+              if (!this.checkpoints.some(c => c.x === op.x && c.y === op.y)) {
+                this.checkpoints = [...this.checkpoints, { x: op.x, y: op.y }];
+              }
+            } else {
+              this.checkpoints = this.checkpoints.filter(c => !(c.x === op.x && c.y === op.y));
+            }
             break;
           }
 
@@ -292,11 +324,19 @@ export default {
           })
           .filter(Boolean);
 
+        const hasCheckpointChanges = this.dirtyOps.some(
+          op => op.kind && op.kind.startsWith('checkpoint')
+        );
+
         if (worldBatchOps.length > 0) {
           await WorldLayerApi.saveBatch(this.levelId, worldBatchOps);
         }
         if (objectBatchOps.length > 0) {
           await ObjectLayerApi.saveBatch(this.levelId, objectBatchOps);
+        }
+        if (hasCheckpointChanges) {
+          // Checkpoints don't have a batch endpoint; send the final local state.
+          await this.persistCheckpoints(this.checkpoints);
         }
         this.dirtyOps = [];
         this.hasUnsavedChanges = false;
@@ -309,6 +349,7 @@ export default {
     async discard() {
       await this.handleWorldLayerFetch();
       await this.handleObjectLayerFetch();
+      await this.handleLevelMetadataFetch();
       this.dirtyOps = [];
       this.hasUnsavedChanges = false;
     },
@@ -414,6 +455,50 @@ export default {
       this.propertyError = "";
     },
 
+    // ----- LEVEL METADATA / CHECKPOINTS ----- //
+
+    async handleLevelMetadataFetch() {
+      try {
+        const level = await CreatorLevelsApi.getLevelById(this.levelId);
+        this.checkpoints = Array.isArray(level.checkpoints) ? level.checkpoints : [];
+        this.clearConditionType = level.clearCondition?.type ?? "NONE";
+        this.currentTitle = level.title;
+        this.currentDescription = level.description;
+        this.currentTheme = level.theme;
+      } catch (error) {
+        console.log("Error fetching level metadata:", error);
+        this.errors.push("Error fetching level metadata: " + error.message);
+      }
+    },
+
+    async persistCheckpoints(nextCheckpoints) {
+      await CreatorLevelsApi.updateLevelProperties(
+        this.levelId,
+        this.currentTitle,
+        this.currentDescription,
+        { type: this.clearConditionType, targetValue: 0 },
+        this.currentTheme,
+        nextCheckpoints,
+      );
+      this.checkpoints = nextCheckpoints;
+    },
+
+    handleCheckpointAdd({ x, y }, op) {
+      this.errors = [];
+      if (this.clearConditionType !== "NONE") return;
+      if (this.checkpoints.length >= MAX_CHECKPOINTS) return;
+      if (this.checkpoints.some(c => c.x === x && c.y === y)) return;
+      this.checkpoints = [...this.checkpoints, { x, y }];
+      this.pushOp(op || { kind: "checkpoint.add", x, y });
+    },
+
+    handleCheckpointRemove({ x, y }, op) {
+      this.errors = [];
+      if (!this.checkpoints.some(c => c.x === x && c.y === y)) return;
+      this.checkpoints = this.checkpoints.filter(c => !(c.x === x && c.y === y));
+      this.pushOp(op || { kind: "checkpoint.remove", x, y });
+    },
+
     handlePropertySave() {
       if (!this.editingObject) return;
 
@@ -476,21 +561,24 @@ export default {
         </button>
       </div>
     </header>
-    
+
     <div class="error-box" v-for="error in errors" :key="error">
       {{ error }}
     </div>
 
-    <LevelEditorCanvas 
+    <LevelEditorCanvas
       v-if="tiles.length > 0"
       :tiles="tiles"
       :objects="objects"
+      :checkpoints="checkpoints"
       :selectedWorldGid="selectedWorldGid"
       :selectedObject="selectedObject"
       :mode="mode"
       @add-object="handleObjectAdd"
       @delete-object="handleObjectRemove"
-      @edit-object="handleObjectEdit" 
+      @edit-object="handleObjectEdit"
+      @add-checkpoint="handleCheckpointAdd"
+      @delete-checkpoint="handleCheckpointRemove"
       @update:tiles="handleTileUpdate"
       @remove-tile="handleTileRemove"
     />
@@ -505,13 +593,15 @@ export default {
       />
       <ObjectLayerToolbar
         :selectedType="selectedObject"
+        :clearConditionType="clearConditionType"
+        :checkpointCount="checkpoints.length"
         :hasUnsavedChanges="hasUnsavedChanges"
         @update:selected-type="handleObjectSelection"
         @save="save"
         @discard="tryLeave"
       />
-      
-      <ObjectPropertyPanel 
+
+      <ObjectPropertyPanel
         :visible="propertyPanelVisible"
         :tileX="editingObject?.x"
         :tileY="editingObject?.y"
