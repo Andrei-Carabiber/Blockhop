@@ -24,7 +24,10 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.time.LocalDateTime;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.NoSuchElementException;
+import java.util.Optional;
 
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
@@ -76,6 +79,12 @@ class AttemptControllerTest {
     /// URL template for the complete attempt endpoint.
     private static final String COMPLETE_URL = "/attempts/{id}/complete";
 
+    /// URL template for starting an attempt.
+    private static final String START_ATTEMPT_URL = "/levels/{id}/attempts";
+
+    /// URL template for listing the current user's attempts on a level.
+    private static final String USER_ATTEMPTS_URL = "/levels/{id}/attempts/me";
+
     /// JSON path for the completed field in the response body.
     private static final String COMPLETED_PATH = "$.completed";
 
@@ -116,17 +125,24 @@ class AttemptControllerTest {
         when(levelService.getLevelById(LEVEL_ID)).thenReturn(mockLevel);
 
         inProgressAttempt = new Attempt(USER_ID, LEVEL_ID, START_TIME, STARTED_FROM_CHECKPOINT);
-        completedAttempt = new Attempt(USER_ID, LEVEL_ID, true, START_TIME, Optional.of(START_TIME.plusMinutes(5)), STARTED_FROM_CHECKPOINT);
+        completedAttempt = new Attempt(
+                USER_ID,
+                LEVEL_ID,
+                true,
+                START_TIME,
+                Optional.of(START_TIME.plusMinutes(5)),
+                STARTED_FROM_CHECKPOINT
+        );
     }
 
-        @Test
+    @Test
     @DisplayName("Start Attempt - POST /levels/{id}/attempts - Success (201 Created)")
     void testStartAttemptSuccess() throws Exception {
         when(levelService.getLevelById(LEVEL_ID)).thenReturn(mockLevel);
         when(attemptService.startAttempt(eq(USER_ID), eq(mockLevel), any())).thenReturn(inProgressAttempt);
 
         authenticatedClients.authenticatedClient(USER_ID)
-                .post().uri("/levels/{id}/attempts", LEVEL_ID)
+                .post().uri(START_ATTEMPT_URL, LEVEL_ID)
                 .exchange()
                 .expectStatus().isCreated()
                 .expectBody()
@@ -141,7 +157,7 @@ class AttemptControllerTest {
         when(levelService.getLevelById("invalid-id")).thenThrow(new NoSuchElementException("Level not found"));
 
         authenticatedClients.authenticatedClient(USER_ID)
-                .post().uri("/levels/{id}/attempts", "invalid-id")
+                .post().uri(START_ATTEMPT_URL, "invalid-id")
                 .exchange()
                 .expectStatus().isNotFound();
     }
@@ -150,10 +166,11 @@ class AttemptControllerTest {
     @DisplayName("POST /levels/{id}/attempts - Fails when Level Not Published (400 Bad Request)")
     void testStartAttemptLevelNotPublished() throws Exception {
         when(levelService.getLevelById(LEVEL_ID)).thenReturn(mockLevel);
-        when(attemptService.startAttempt(USER_ID, mockLevel, null)).thenThrow(new IllegalArgumentException("Not published"));
+        when(attemptService.startAttempt(USER_ID, mockLevel, null))
+                .thenThrow(new IllegalArgumentException("Not published"));
 
         authenticatedClients.authenticatedClient(USER_ID)
-                .post().uri("/levels/{id}/attempts", LEVEL_ID)
+                .post().uri(START_ATTEMPT_URL, LEVEL_ID)
                 .exchange()
                 .expectStatus().isBadRequest();
     }
@@ -166,7 +183,7 @@ class AttemptControllerTest {
         when(attemptService.startAttempt(eq(USER_ID), eq(mockLevel), eq(1))).thenReturn(cpAttempt);
 
         authenticatedClients.authenticatedClient(USER_ID)
-                .post().uri("/levels/{id}/attempts", LEVEL_ID)
+                .post().uri(START_ATTEMPT_URL, LEVEL_ID)
                 .contentType(MediaType.APPLICATION_JSON)
                 .body("{\"startedFromCheckpoint\":1}")
                 .exchange()
@@ -186,7 +203,7 @@ class AttemptControllerTest {
         when(attemptService.startAttempt(eq(USER_ID), eq(mockLevel), isNull())).thenReturn(inProgressAttempt);
 
         authenticatedClients.authenticatedClient(USER_ID)
-                .post().uri("/levels/{id}/attempts", LEVEL_ID)
+                .post().uri(START_ATTEMPT_URL, LEVEL_ID)
                 .contentType(MediaType.APPLICATION_JSON)
                 .body("{\"startedFromCheckpoint\":null}")
                 .exchange()
@@ -255,7 +272,7 @@ class AttemptControllerTest {
                 .thenReturn(List.of(inProgressAttempt, completedAttempt));
 
         authenticatedClients.authenticatedClient(USER_ID)
-                .get().uri("/levels/{id}/attempts/me", LEVEL_ID)
+                .get().uri(USER_ATTEMPTS_URL, LEVEL_ID)
                 .exchange()
                 .expectStatus().isOk()
                 .expectBody()

@@ -50,6 +50,18 @@ public class ObjectLayerControllerTest {
     /// Common coin type string.
     private static final String COIN_GOLD = "COIN_GOLD";
 
+    /// Common empty content string.
+    private static final String NONE = "NONE";
+
+    /// User used by read-only object lookup tests.
+    private static final String USER1 = "User1";
+
+    /// User used by invalid read-only object lookup tests.
+    private static final String USER2 = "User2";
+
+    /// User that is not allowed to update the level.
+    private static final String NOT_CREATOR = "not-creator-1";
+
     /// Base URL for object layer operations on level "level-1".
     private static final String OBJECT_LAYER = "/levels/level-1/objectlayer";
 
@@ -58,6 +70,39 @@ public class ObjectLayerControllerTest {
 
     /// URL template for object operations on a level identified by {id}.
     private static final String LEVEL_OBJECT = "/levels/{id}/objects";
+
+    /// URL for a missing object's coordinates.
+    private static final String MISSING_OBJECTS = "/levels/missing-level/objects/1/2";
+
+    /// URL for invalid object coordinates.
+    private static final String INVALID_OBJECTS = "/levels/level-1/objects/-1/2";
+
+    /// Request body for adding a box object.
+    private static final String ADD_BOX_BODY = """
+                            {
+                              "x": 1,
+                              "y": 1,
+                              "type": "BOX"
+                            }
+                            """;
+
+    /// Request body for adding a box object outside the valid map.
+    private static final String ADD_INVALID_BOX_BODY = """
+                            {
+                              "x": 300,
+                              "y": 1,
+                              "type": "BOX"
+                            }
+                            """;
+
+    /// Request body for removing a box object.
+    private static final String REMOVE_BOX_BODY = """
+                            {
+                              "x": 1,
+                              "y": 1,
+                              "objectType": "BOX"
+                            }
+                            """;
 
     /// Request body for placing a gold coin object in the object layer.
     private static final String COIN_GOLD_BODY = """
@@ -88,21 +133,20 @@ public class ObjectLayerControllerTest {
         @DisplayName("should return 200 OK and the object data wrapped into an ObjectLayerObjectDto")
         void testAddObjectAtSuccess() throws Exception {
             final String levelId = LEVEL;
-            AddObjectDto addObjectDto = new AddObjectDto(1, 1, ObjectType.BOX);
+            final AddObjectDto addObjectDto = new AddObjectDto(1, 1, ObjectType.BOX);
 
-            when(objectLayerService.addObjectToLevel(levelId, USER, addObjectDto.x(), addObjectDto.y(), addObjectDto.type()))
+            when(objectLayerService.addObjectToLevel(
+                    levelId,
+                    USER,
+                    addObjectDto.x(),
+                    addObjectDto.y(),
+                    addObjectDto.type()))
                     .thenReturn(null);
 
             authenticatedClients.authenticatedClient(USER)
                     .post().uri(LEVEL_OBJECT, levelId)
                     .contentType(MediaType.APPLICATION_JSON)
-                    .body("""
-                        {
-                          "x": 1,
-                          "y": 1,
-                          "type": "BOX"
-                        }
-                        """)
+                    .body(ADD_BOX_BODY)
                     .exchange()
                     .expectStatus().isOk()
                     .expectHeader().contentTypeCompatibleWith(MediaType.APPLICATION_JSON)
@@ -110,7 +154,7 @@ public class ObjectLayerControllerTest {
                     .jsonPath("$.x").isEqualTo(1)
                     .jsonPath("$.y").isEqualTo(1)
                     .jsonPath(TYPE).isEqualTo(BOX)
-                    .jsonPath(CONTENT).isEqualTo("NONE");
+                    .jsonPath(CONTENT).isEqualTo(NONE);
         }
 
         @Test
@@ -123,13 +167,7 @@ public class ObjectLayerControllerTest {
             authenticatedClients.authenticatedClient(USER)
                     .post().uri(LEVEL_OBJECT, levelId)
                     .contentType(MediaType.APPLICATION_JSON)
-                    .body("""
-                        {
-                          "x": 300,
-                          "y": 1,
-                          "type": "BOX"
-                        }
-                        """)
+                    .body(ADD_INVALID_BOX_BODY)
                     .exchange()
                     .expectStatus().isBadRequest();
         }
@@ -144,19 +182,13 @@ public class ObjectLayerControllerTest {
             authenticatedClients.authenticatedClient(USER)
                     .post().uri(LEVEL_OBJECT, levelId)
                     .contentType(MediaType.APPLICATION_JSON)
-                    .body("""
-                        {
-                          "x": 1,
-                          "y": 1,
-                          "type": "BOX"
-                        }
-                        """)
+                    .body(ADD_BOX_BODY)
                     .exchange()
                     .expectStatus().isForbidden();
         }
 
         @Test
-        @DisplayName("should return 409 Conflict if the level is already published or if an object already exists at pos")
+        @DisplayName("should return 409 Conflict if the level is locked or the object already exists")
         void testAddObjectAtConflict() throws Exception {
             final String levelId = LEVEL;
             when(objectLayerService.addObjectToLevel(levelId, USER, 1, 1, ObjectType.BOX))
@@ -165,13 +197,7 @@ public class ObjectLayerControllerTest {
             authenticatedClients.authenticatedClient(USER)
                     .post().uri(LEVEL_OBJECT, levelId)
                     .contentType(MediaType.APPLICATION_JSON)
-                    .body("""
-                        {
-                          "x": 1,
-                          "y": 1,
-                          "type": "BOX"
-                        }
-                        """)
+                    .body(ADD_BOX_BODY)
                     .exchange()
                     .expectStatus().isEqualTo(409);
         }
@@ -186,7 +212,7 @@ public class ObjectLayerControllerTest {
         @DisplayName("should return 200 OK and the object data wrapped into an ObjectLayerObjectDto when it exists")
         void testDeleteObject() throws Exception {
             final String levelId = LEVEL;
-            RemoveObjectDto removeObjectDto = new RemoveObjectDto(1, 1, ObjectType.BOX);
+            final RemoveObjectDto removeObjectDto = new RemoveObjectDto(1, 1, ObjectType.BOX);
 
             when(objectLayerService.removeObjectFromLevel(levelId, USER, removeObjectDto.x(), removeObjectDto.y()))
                     .thenReturn(null);
@@ -194,13 +220,7 @@ public class ObjectLayerControllerTest {
             authenticatedClients.authenticatedClient(USER)
                     .method(HttpMethod.DELETE).uri(LEVEL_OBJECT, levelId)
                     .contentType(MediaType.APPLICATION_JSON)
-                    .body("""
-                        {
-                          "x": 1,
-                          "y": 1,
-                          "objectType": "BOX"
-                        }
-                        """)
+                    .body(REMOVE_BOX_BODY)
                     .exchange()
                     .expectStatus().isOk()
                     .expectHeader().contentTypeCompatibleWith(MediaType.APPLICATION_JSON)
@@ -208,7 +228,7 @@ public class ObjectLayerControllerTest {
                     .jsonPath("$.x").isEqualTo(1)
                     .jsonPath("$.y").isEqualTo(1)
                     .jsonPath(TYPE).isEqualTo(BOX)
-                    .jsonPath(CONTENT).isEqualTo("NONE");
+                    .jsonPath(CONTENT).isEqualTo(NONE);
         }
 
         @Test
@@ -222,13 +242,7 @@ public class ObjectLayerControllerTest {
             authenticatedClients.authenticatedClient(USER)
                     .method(HttpMethod.DELETE).uri(LEVEL_OBJECT, levelId)
                     .contentType(MediaType.APPLICATION_JSON)
-                    .body("""
-                        {
-                          "x": 1,
-                          "y": 1,
-                          "objectType": "BOX"
-                        }
-                        """)
+                    .body(REMOVE_BOX_BODY)
                     .exchange()
                     .expectStatus().isBadRequest();
         }
@@ -244,13 +258,7 @@ public class ObjectLayerControllerTest {
             authenticatedClients.authenticatedClient(USER)
                     .method(HttpMethod.DELETE).uri(LEVEL_OBJECT, levelId)
                     .contentType(MediaType.APPLICATION_JSON)
-                    .body("""
-                        {
-                          "x": 1,
-                          "y": 1,
-                          "objectType": "BOX"
-                        }
-                        """)
+                    .body(REMOVE_BOX_BODY)
                     .exchange()
                     .expectStatus().isForbidden();
         }
@@ -266,13 +274,7 @@ public class ObjectLayerControllerTest {
             authenticatedClients.authenticatedClient(USER)
                     .method(HttpMethod.DELETE).uri(LEVEL_OBJECT, levelId)
                     .contentType(MediaType.APPLICATION_JSON)
-                    .body("""
-                        {
-                          "x": 1,
-                          "y": 1,
-                          "objectType": "BOX"
-                        }
-                        """)
+                    .body(REMOVE_BOX_BODY)
                     .exchange()
                     .expectStatus().isEqualTo(409);
         }
@@ -285,7 +287,7 @@ public class ObjectLayerControllerTest {
         @Test
         @DisplayName("should return 200 OK and the object layer when it exists")
         void testGetObjectLayerSuccess() throws Exception {
-            ObjectLayer objectLayer = new ObjectLayer();
+            final ObjectLayer objectLayer = new ObjectLayer();
 
             when(objectLayerService.getObjectLayerFromLevel(LEVEL, USER))
                     .thenReturn(objectLayer);
@@ -343,12 +345,12 @@ public class ObjectLayerControllerTest {
         @Test
         @DisplayName("should return 200 OK and the object when it exists")
         void testGetObjectAtSuccess() throws Exception {
-            PlacedObject object = new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER);
+            final PlacedObject object = new PlacedObject(ObjectType.BOX, ObjectType.COIN_SILVER);
 
             when(objectLayerService.getObjectAtForLevel(LEVEL, 1, 2))
                     .thenReturn(object);
 
-            authenticatedClients.authenticatedClient("User1")
+            authenticatedClients.authenticatedClient(USER1)
                     .get().uri(OBJECTS)
                     .exchange()
                     .expectStatus().isOk()
@@ -365,8 +367,8 @@ public class ObjectLayerControllerTest {
             when(objectLayerService.getObjectAtForLevel("missing-level", 1, 2))
                     .thenThrow(new NoSuchElementException("Level not found."));
 
-            authenticatedClients.authenticatedClient("User1")
-                    .get().uri("/levels/missing-level/objects/1/2")
+            authenticatedClients.authenticatedClient(USER1)
+                    .get().uri(MISSING_OBJECTS)
                     .exchange()
                     .expectStatus().isNotFound();
         }
@@ -377,7 +379,7 @@ public class ObjectLayerControllerTest {
             when(objectLayerService.getObjectAtForLevel(LEVEL, 1, 2))
                     .thenThrow(new NoSuchElementException("Object does not exist."));
 
-            authenticatedClients.authenticatedClient("User1")
+            authenticatedClients.authenticatedClient(USER1)
                     .get().uri(OBJECTS)
                     .exchange()
                     .expectStatus().isNotFound();
@@ -389,8 +391,8 @@ public class ObjectLayerControllerTest {
             when(objectLayerService.getObjectAtForLevel(LEVEL, -1, 2))
                     .thenThrow(new IllegalArgumentException("Position outside map boundaries."));
 
-            authenticatedClients.authenticatedClient("User2")
-                    .get().uri("/levels/level-1/objects/-1/2")
+            authenticatedClients.authenticatedClient(USER2)
+                    .get().uri(INVALID_OBJECTS)
                     .exchange()
                     .expectStatus().isBadRequest();
         }
@@ -403,7 +405,7 @@ public class ObjectLayerControllerTest {
         @Test
         @DisplayName("should return 200 OK and the updated object when the update succeeds")
         void testUpdateObjectPropertySuccess() throws Exception {
-            PlacedObject updatedObject = new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD);
+            final PlacedObject updatedObject = new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD);
 
             when(objectLayerService.updateObjectPropertyForLevel(
                     LEVEL,
@@ -495,13 +497,13 @@ public class ObjectLayerControllerTest {
         void testUpdateObjectPropertyForbidden() throws Exception {
             when(objectLayerService.updateObjectPropertyForLevel(
                     LEVEL,
-                    "not-creator-1",
+                    NOT_CREATOR,
                     1,
                     2,
                     COIN_GOLD
             )).thenThrow(new SecurityException(""));
 
-            authenticatedClients.authenticatedClient("not-creator-1")
+            authenticatedClients.authenticatedClient(NOT_CREATOR)
                     .patch().uri(OBJECTS)
                     .contentType(MediaType.APPLICATION_JSON)
                     .body(COIN_GOLD_BODY)
