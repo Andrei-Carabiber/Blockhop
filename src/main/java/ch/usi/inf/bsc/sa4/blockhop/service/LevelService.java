@@ -54,7 +54,7 @@ public class LevelService {
     /// Constructs an LevelService with the required dependencies.
     ///
     /// @param levelRepository the repository for level data
-    /// @param attemptRepository the repository for attempt data
+    /// @param levelReactionRepository the repository for the level reactions
     public LevelService(final LevelRepository levelRepository, final LevelReactionRepository levelReactionRepository) {
         this.levelRepository = levelRepository;
         this.levelReactionRepository = levelReactionRepository;
