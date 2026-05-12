@@ -45,6 +45,7 @@ import {resetGame} from "./mechanics/playerDamage.js";
 import {updateEnemies, updateShells} from "./mechanics/enemyMovement.js";
 import {createObjectHandlers} from "./mechanics/objectHandlers.js";
 import {setupCollisionHandlers, setupSemisolidCollisionHandler} from "./mechanics/collisionHandlers.js";
+import {createCheckpointState} from "./mechanics/checkpoints.js";
 import { THEMES, DEFAULT_THEME } from "./mechanics/themes.js";
 
 var config = {
@@ -78,9 +79,9 @@ var shells = []; // active shell sprites
 var doors = []; // door image pairs { bottom, top, x, y, tileSize }
 var damageBodies; // Set of body.id values that deal damage to the player
 var isThumbnailMode = false;
+var checkpointState = createCheckpointState();
+var levelCheckpoints = [];
 var currentTheme = DEFAULT_THEME;
-
-
 const BG_ROOT = "assets/background/overworld";
 const BG_PATHS = {
   // shared
@@ -96,7 +97,6 @@ const BG_PATHS = {
   bg_mushroom_fade:      `${BG_ROOT}/themes/mushroom/background_fade_mushrooms.png`,
 };
 
-
 const PLAYER_PATHS = {
   player_green:  { png: "assets/player/green/alienGreen.png",  json: "assets/player/green/alienGreen.json"  },
   player_beige:  { png: "assets/player/beige/alienBeige.png",  json: "assets/player/beige/alienBeige.json"  },
@@ -108,20 +108,23 @@ const PLAYER_PATHS = {
 // All mutable boolean / numeric game-state flags live here so they can be
 // passed by reference to extracted mechanics functions.
 const state = {
-  isSmall: false,
-  isInvincible: false,
-  isOnGround: false,
-  knockbackFrames: 0,
-  isDying: false,
-  isLevelComplete: false,
-  doorOpen: false,
-  // Jump-state tracking needed for variable jump height.
-  // jumpHoldFrames counts how many consecutive frames the jump key has been
-  // held while the player is rising; resets to 0 on each new jump.
-  // jumpKeyWasDown lets us detect a *fresh* press (edge, not level).
-  jumpHoldFrames: 0,
-  jumpKeyWasDown: false,
-  deathEventFired: false,
+    isSmall: false,
+    isInvincible: false,
+    isOnGround: false,
+    knockbackFrames: 0,
+    isDying: false,
+    isLevelComplete: false,
+    doorOpen: false,
+    // Jump-state tracking needed for variable jump height.
+    // jumpHoldFrames counts how many consecutive frames the jump key has been
+    // held while the player is rising; resets to 0 on each new jump.
+    // jumpKeyWasDown lets us detect a *fresh* press (edge, not level).
+    jumpHoldFrames: 0,
+    jumpKeyWasDown: false,
+    deathEventFired: false,
+    // Spawn coordinates for checkpoint respawning
+    spawnX: 0,
+    spawnY: 0,
 };
 
 var mapDataObj = null;
@@ -278,42 +281,51 @@ function create() {
     }
   });
 
-  // Render tile objects from object layers (objects that have a gid).
-  // Tiled tile-objects anchor at bottom-left; Phaser images anchor at center,
-  // so subtract half the height to convert.
-  //
-  // Add a handler to OBJECT_HANDLERS to support a new type.
-  // Objects whose type is not listed here are silently skipped.
-  const destructibles = new Map(); // body.id → { img, body }
-  const coinMap = new Map(); // body.id → coin sprite
-  damageBodies = new Set(); // body.id for damage-dealing objects (module-level)
+    // Render tile objects from object layers (objects that have a gid).
+    // Tiled tile-objects anchor at bottom-left; Phaser images anchor at center,
+    // so subtract half the height to convert.
+    //
+    // Add a handler to OBJECT_HANDLERS to support a new type.
+    // Objects whose type is not listed here are silently skipped.
+    const destructibles = new Map(); // body.id → { img, body }
+    const coinMap = new Map(); // body.id → coin sprite
+    const checkpointSprites = new Map(); // body.id → { sprite, idx }
+    damageBodies = new Set(); // body.id for damage-dealing objects (module-level)
 
   // Spawn position – overridden by the Start_Flag handler if one exists.
   const spawn = { x: 200, y: 200 };
 
-  const groundTileset = map.getTileset("tiles");
-  const OBJECT_HANDLERS = createObjectHandlers(this, groundTileset, {
-    destructibles,
-    coinMap,
-    enemies,
-    shells,
-    doors,
-    damageBodies,
-    spawn,
-  });
-  const transformShellToSnail = OBJECT_HANDLERS._transformShellToSnail;
-  map.objects.forEach((objLayer) => {
-    objLayer.objects.forEach((obj) => {
-      if (obj.gid === undefined) return;
-      const frame = obj.gid - groundTileset.firstgid;
-      const type = groundTileset.tileData[frame]?.type;
-      const handler = OBJECT_HANDLERS[type];
-      if (!handler) return;
-      const x = obj.x + obj.width / 2;
-      const y = obj.y - obj.height / 2;
-      handler(this, obj, frame, x, y);
+    const groundTileset = map.getTileset("tiles");
+    const OBJECT_HANDLERS = createObjectHandlers(this, groundTileset, {
+        destructibles,
+        coinMap,
+        enemies,
+        shells,
+        doors,
+        damageBodies,
+        spawn,
+        checkpointState,
+        checkpointSprites,
     });
-  });
+    const transformShellToSnail = OBJECT_HANDLERS._transformShellToSnail;
+    map.objects.forEach((objLayer) => {
+        objLayer.objects.forEach((obj) => {
+            if (obj.gid === undefined) return;
+            const frame = obj.gid - groundTileset.firstgid;
+            const type = obj.type || groundTileset.tileData[frame]?.type;
+            const handler = OBJECT_HANDLERS[type];
+            if (!handler) return;
+            const x = obj.x + obj.width / 2;
+            const y = obj.y - obj.height / 2;
+            handler(this, obj, frame, x, y);
+        });
+    });
+
+    const respawn = checkpointState.getActivePosition({x: spawn.x, y: spawn.y});
+    spawn.x = respawn.x;
+    spawn.y = respawn.y;
+    state.spawnX = respawn.x;
+    state.spawnY = respawn.y;
 
   completeLevel = () => {
     if (state.isLevelComplete) return;
@@ -322,6 +334,9 @@ function create() {
     // Notify Vue immediately so the attempt is recorded even if the user
     // navigates away before the door animation finishes.
     EventBus.emit("LevelCompleted");
+
+      // Reset checkpoint state so next playthrough starts fresh
+    checkpointState.reset();
 
     // Freeze enemies and shells.
     for (const e of enemies) e.setVelocity(0, 0);
@@ -479,6 +494,8 @@ function create() {
         damageBodies,
         groundTileset,
         transformShellToSnail,
+        checkpointState,
+        checkpointSprites,
     });
 
     //Decides semiplatofrm behavior
@@ -512,7 +529,9 @@ function create() {
   // make the camera follow the player
   this.cameras.main.startFollow(player);
 
-  EventBus.emit("LevelStarted");
+    EventBus.emit("LevelStarted", {
+        startedFromCheckpoint: checkpointState.activeIndex,
+    });
 }
 
 function update(time, delta) {
@@ -685,16 +704,19 @@ function update(time, delta) {
       EventBus.emit("Death")
     }
 
-    resetGame(this, player, state, true); // fell off – skip death animation
-  }
+    resetGame(this, player, state, true, checkpointState); // fell off – skip death animation
+    }
 }
 
 const StartGame = (parent, width, height, mapData, isThumbnail, themeKey) => {
-
-  if (mapData) mapDataObj = mapData ?? null;
-  currentTheme = THEMES[themeKey] || DEFAULT_THEME;
-  isThumbnailMode = isThumbnail;
-  return new Phaser.Game({ ...config, parent, width, height });
+    if (mapData) {
+        mapDataObj = mapData ?? null;
+        currentTheme = THEMES[themeKey] || DEFAULT_THEME;
+        levelCheckpoints = Array.isArray(mapData.checkpoints) ? mapData.checkpoints : [];
+    }
+    isThumbnailMode = isThumbnail;
+    checkpointState = createCheckpointState({checkpoints: levelCheckpoints});
+    return new Phaser.Game({...config, parent, width, height});
 };
 
 export default StartGame;

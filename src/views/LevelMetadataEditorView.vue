@@ -12,6 +12,7 @@
         v-model:clearCondition="clearCondition"
         v-model:theme="theme"
         :themeError="themeError"
+        :checkpointCount="checkpointCount"
         @save="saveLevel"
         @cancel="goBack"
       />
@@ -47,6 +48,7 @@ const title = ref('')
 const description = ref('')
 const clearCondition = ref({ type: 'NONE', targetValue: 0 })
 const theme = ref('GROUND')
+const checkpointCount = ref(0)
 
 // Dialog bridge
 const dialogVisible = ref(false)
@@ -104,6 +106,7 @@ const { hasUnsavedChanges, push, save, discard, tryLeave } = useDirtyBuffer({
       description.value = level.description || ''
       clearCondition.value = level.clearCondition || { type: 'NONE', targetValue: 0 }
       theme.value = level.theme || 'GROUND'
+      checkpointCount.value = Array.isArray(level.checkpoints) ? level.checkpoints.length : 0
     } catch {
       error.value = 'Failed to reload level.'
     }
@@ -120,6 +123,7 @@ onMounted(async () => {
     description.value = level.description || ''
     clearCondition.value = level.clearCondition || { type: 'NONE', targetValue: 0 }
     theme.value = level.theme || 'GROUND'
+    checkpointCount.value = Array.isArray(level.checkpoints) ? level.checkpoints.length : 0
   } catch {
     error.value = 'Failed to load level.'
   } finally {

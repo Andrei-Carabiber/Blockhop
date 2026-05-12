@@ -11,8 +11,9 @@ const OBJECT_TYPES = [
   "DECORATION_3",
   "BOX",
   "EXIT",
+  "CHECKPOINT",
 ];
-
+const MAX_CHECKPOINTS = 3;
 const TILESET_IMAGE   = "/assets/tiles.png";
 const TILESET_COLUMNS = 18;
 const TILE_SIZE       = 128;
@@ -42,6 +43,8 @@ export default {
 
   props: {
     selectedType: { type: String, default: "BOX" },
+    clearConditionType: { type: String, default: "NONE" },
+    checkpointCount: { type: Number, default: 0 },
     hasUnsavedChanges: { type: Boolean, default: false },
   },
 
@@ -54,12 +57,22 @@ export default {
     };
   },
 
+  computed: {
+    isCheckpointDisabled() {
+      return this.clearConditionType !== "NONE" || this.checkpointCount >= MAX_CHECKPOINTS;
+    }
+  },
+
   methods: {
     select(objectType) {
+      if (objectType === "CHECKPOINT" && this.isCheckpointDisabled) return;
       this.$emit("update:selectedType", objectType);
     },
+    isObjectDisabled(objectType) {
+      return objectType === "CHECKPOINT" && this.isCheckpointDisabled;
+    },
     // checks for existence of sprite for given object in sheet
-     hasSprite(objectType) {
+    hasSprite(objectType) {
       return OBJECT_GID_MAP[objectType] !== null &&
              OBJECT_GID_MAP[objectType] !== undefined;
     },
@@ -132,7 +145,7 @@ export default {
       v-for="objectType in objectTypes" 
       :key="objectType" 
       class="object-btn rounded-lg ease-in duration-200"
-      :class="{ active: selectedType === objectType }"
+      :class="{ active: selectedType === objectType, disabled: isObjectDisabled(objectType) }"
        @click="select(objectType)"
        >
         <div 
@@ -230,6 +243,12 @@ h3 {
 
 .object-btn.active, .type-btn.active {
   background-color: #d1d1d1c5;
+}
+
+.object-btn.disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  pointer-events: none;
 }
 
 .object-image {

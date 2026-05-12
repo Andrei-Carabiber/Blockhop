@@ -246,6 +246,25 @@ function makeDamageHandler(damageBodies) {
   };
 }
 
+function makeCheckpointHandler(checkpointState, checkpointSprites) {
+  return (scene, obj, frame, x, y) => {
+    const idx =
+      obj.properties?.find((p) => p.name === "checkpointIndex")?.value ?? 0;
+
+    const sprite = scene.add.sprite(x, y, "tiles", frame);
+    const isActive = checkpointState.activeIndex === idx;
+    sprite.setTint(isActive ? 0xff5555 : 0x55ff55);
+
+    const body = scene.matter.add.rectangle(x, y, obj.width, obj.height, {
+      isStatic: true,
+      isSensor: true,
+      label: "checkpoint",
+    });
+
+    checkpointSprites.set(body.id, { sprite, idx });
+  };
+}
+
 // ── Internal spawn helpers (used by the factory below) ───────────────────────
 
 function makeSpawnSnail(scene, damageBodies, enemies) {
@@ -300,7 +319,17 @@ function makeTransformShellToSnail(shells, damageBodies, spawnSnail) {
 export function createObjectHandlers(
   scene,
   groundTileset,
-  { destructibles, coinMap, enemies, shells, doors, damageBodies, spawn },
+  {
+    destructibles,
+    coinMap,
+    enemies,
+    shells,
+    doors,
+    damageBodies,
+    spawn,
+    checkpointState,
+    checkpointSprites,
+  },
 ) {
   const spawnSnail = makeSpawnSnail(scene, damageBodies, enemies);
   const transformShellToSnail = makeTransformShellToSnail(
@@ -332,6 +361,7 @@ export function createObjectHandlers(
     Box: box,
     Door_Closed: makeDoorHandler(groundTileset, doors),
     Damage: makeDamageHandler(damageBodies),
+    Checkpoint: makeCheckpointHandler(checkpointState, checkpointSprites),
 
     // Prefixed with _ to signal it is an implementation detail, not a
     // game-object type.  Exposed so collisionHandlers.js can schedule the

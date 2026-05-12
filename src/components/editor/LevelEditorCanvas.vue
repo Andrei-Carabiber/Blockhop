@@ -32,14 +32,17 @@ export default {
     theme: {type: String, default: "GROUND"},
     objects: { type: Array, default: () => [] },
     selectedObject: { type: String, default: "" },
+    checkpoints: { type: Array, default: () => [] },
   },
 
   emits: [
     "update:tiles",
     "remove-tile",
-    "add-object", 
+    "add-object",
     "delete-object",
-    "edit-object"],
+    "edit-object",
+    "add-checkpoint",
+    "delete-checkpoint"],
 
   data() {
     return {
@@ -58,6 +61,12 @@ export default {
       },
     },
     objects: {
+      deep: true,
+      handler() {
+        this.drawCanvas();
+      },
+    },
+    checkpoints: {
       deep: true,
       handler() {
         this.drawCanvas();
@@ -203,6 +212,28 @@ export default {
         }
       }
 
+      // Draw checkpoints (little green flags).
+      if (this.checkpoints && this.checkpoints.length > 0) {
+        for (const cp of this.checkpoints) {
+          const cx = cp.x * CELL + CELL / 2;
+          const cy = cp.y * CELL + CELL / 2;
+          ctx.fillStyle = "#55ff55";
+          ctx.strokeStyle = "#0a4d0a";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(cx - CELL / 4, cy - CELL / 3);
+          ctx.lineTo(cx + CELL / 3, cy - CELL / 6);
+          ctx.lineTo(cx - CELL / 4, cy);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(cx - CELL / 4, cy - CELL / 3);
+          ctx.lineTo(cx - CELL / 4, cy + CELL / 3);
+          ctx.stroke();
+        }
+      }
+
       ctx.strokeStyle = "#333";
       ctx.lineWidth = 1;
       ctx.strokeRect(0, 0, WIDTH * CELL, HEIGHT * CELL);
@@ -230,17 +261,28 @@ export default {
 
       if (this.mode === "ObjectLayer") {
         const existingObject = this.objects.find(o => o.x === tx && o.y === ty);
+        const existingCheckpoint = this.checkpoints.find(c => c.x === tx && c.y === ty);
 
         if (this.selectedObject === "ERASE") {
           if (existingObject) {
             const op = { kind: "object.remove", x: tx, y: ty, prevObject: { ...existingObject } };
             this.$emit("delete-object", { x: tx, y: ty}, op);
+          } else if (existingCheckpoint) {
+            const op = { kind: "checkpoint.remove", x: tx, y: ty };
+            this.$emit("delete-checkpoint", { x: tx, y: ty }, op);
           }
         }
         else if (this.selectedObject === "EDIT") {
           if (existingObject) this.$emit("edit-object", existingObject);
         }
+        else if (this.selectedObject === "CHECKPOINT") {
+          if (existingObject || existingCheckpoint) return;
+          if (this.gidAt(tx, ty) !== 0) return;
+          const op = { kind: "checkpoint.add", x: tx, y: ty };
+          this.$emit("add-checkpoint", { x: tx, y: ty }, op);
+        }
         else {
+          if (existingObject || existingCheckpoint) return;
           if (this.gidAt(tx, ty) !== 0) return;
           const op = { kind: "object.add", x: tx, y: ty, nextObject: this.selectedObject };
           this.$emit("add-object", { x: tx, y: ty, object: this.selectedObject }, op);
@@ -253,9 +295,10 @@ export default {
           if (prevGid != 0) {
             const op = { kind: "world.clear", x: tx, y: ty, prevGid: prevGid };
             this.$emit("remove-tile", { x: tx, y: ty }, op);
-          }          
+          }
         } else {
           if (this.objects.find(o => o.x === tx && o.y === ty)) return;
+          if (this.checkpoints.find(c => c.x === tx && c.y === ty)) return;
 
           if (prevGid !== this.selectedWorldGid) {
             const op = { kind: "world.set", x: tx, y: ty, prevGid: prevGid, nextGid: this.selectedWorldGid };
