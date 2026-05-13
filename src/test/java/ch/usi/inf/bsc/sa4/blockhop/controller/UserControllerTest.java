@@ -1,5 +1,6 @@
 package ch.usi.inf.bsc.sa4.blockhop.controller;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -89,9 +90,11 @@ public class UserControllerTest {
         @Test
         @DisplayName("should redirect to switchID page when not logged in")
         void shouldReturnUnauthenticatedUserWhenNotLoggingIn() {
-            restTestClient.get().uri(ME)
-                    .exchange()
-                    .expectStatus().isUnauthorized();
+            assertDoesNotThrow(() -> {
+                restTestClient.get().uri(ME)
+                        .exchange()
+                        .expectStatus().isUnauthorized();
+            });
         }
 
         @Test
@@ -213,9 +216,11 @@ public class UserControllerTest {
         @Test
         @DisplayName("should return 401 when not authenticated")
         void shouldReturn401WhenNotAuthenticated() {
-            restTestClient.get().uri(FAVORITES)
-                    .exchange()
-                    .expectStatus().isUnauthorized();
+            assertDoesNotThrow(() -> {
+                restTestClient.get().uri(FAVORITES)
+                        .exchange()
+                        .expectStatus().isUnauthorized();
+            });
         }
 
         @Test
@@ -274,9 +279,11 @@ public class UserControllerTest {
         @Test
         @DisplayName("should return 401 when not authenticated")
         void shouldReturn401WhenNotAuthenticated() {
-            restTestClient.get().uri(LIKED)
-                    .exchange()
-                    .expectStatus().isUnauthorized();
+            assertDoesNotThrow(() -> {
+                restTestClient.get().uri(LIKED)
+                        .exchange()
+                        .expectStatus().isUnauthorized();
+            });
         }
 
         @Test
@@ -329,9 +336,11 @@ public class UserControllerTest {
         @Test
         @DisplayName("should return 401 when not authenticated")
         void shouldReturn401WhenNotAuthenticated() {
-            restTestClient.get().uri(DISLIKED)
-                    .exchange()
-                    .expectStatus().isUnauthorized();
+            assertDoesNotThrow(() -> {
+                restTestClient.get().uri(DISLIKED)
+                        .exchange()
+                        .expectStatus().isUnauthorized();
+            });
         }
 
         @Test

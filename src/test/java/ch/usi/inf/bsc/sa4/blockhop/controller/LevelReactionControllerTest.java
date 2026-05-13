@@ -1,5 +1,6 @@
 package ch.usi.inf.bsc.sa4.blockhop.controller;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -88,9 +89,11 @@ public class LevelReactionControllerTest {
         @Test
         @DisplayName(UNAUTHENTICATED)
         void shouldReturn401WhenNotAuthenticated() {
-            restTestClient.post().uri(LIKE_URL)
-                    .exchange()
-                    .expectStatus().isUnauthorized();
+            assertDoesNotThrow(() -> {
+                restTestClient.post().uri(LIKE_URL)
+                        .exchange()
+                        .expectStatus().isUnauthorized();
+            });
         }
 
         @Test
@@ -122,10 +125,12 @@ public class LevelReactionControllerTest {
             when(levelReactionService.addReaction(SWITCH_ID, LEVEL_ID, ReactionType.LIKE))
                     .thenThrow(new NoSuchElementException("Level not found"));
 
-            authenticatedClients.authenticatedClient(SWITCH_ID)
-                    .post().uri(LIKE_URL)
-                    .exchange()
-                    .expectStatus().isNotFound();
+            assertDoesNotThrow(() -> {
+                authenticatedClients.authenticatedClient(SWITCH_ID)
+                        .post().uri(LIKE_URL)
+                        .exchange()
+                        .expectStatus().isNotFound();
+            });
         }
 
         @Test
@@ -134,10 +139,12 @@ public class LevelReactionControllerTest {
             when(levelReactionService.addReaction(SWITCH_ID, LEVEL_ID, ReactionType.LIKE))
                     .thenThrow(new SecurityException("User is not the owner of this level"));
 
-            authenticatedClients.authenticatedClient(SWITCH_ID)
-                    .post().uri(LIKE_URL)
-                    .exchange()
-                    .expectStatus().isForbidden();
+            assertDoesNotThrow(() -> {
+                authenticatedClients.authenticatedClient(SWITCH_ID)
+                        .post().uri(LIKE_URL)
+                        .exchange()
+                        .expectStatus().isForbidden();
+            });
         }
     }
 
@@ -149,9 +156,11 @@ public class LevelReactionControllerTest {
         @Test
         @DisplayName(UNAUTHENTICATED)
         void shouldReturn401WhenNotAuthenticated() {
-            restTestClient.delete().uri(LIKE_URL)
-                    .exchange()
-                    .expectStatus().isUnauthorized();
+            assertDoesNotThrow(() -> {
+                restTestClient.delete().uri(LIKE_URL)
+                        .exchange()
+                        .expectStatus().isUnauthorized();
+            });
         }
 
         @Test
@@ -176,10 +185,12 @@ public class LevelReactionControllerTest {
             doThrow(new NoSuchElementException("Level not found."))
                     .when(levelReactionService).removeReaction(SWITCH_ID, LEVEL_ID, ReactionType.DISLIKE);
 
-            authenticatedClients.authenticatedClient(SWITCH_ID)
-                    .delete().uri(DISLIKE_URL)
-                    .exchange()
-                    .expectStatus().isNotFound();
+            assertDoesNotThrow(() -> {
+                authenticatedClients.authenticatedClient(SWITCH_ID)
+                        .delete().uri(DISLIKE_URL)
+                        .exchange()
+                        .expectStatus().isNotFound();
+            });
         }
 
         @Test
@@ -188,10 +199,12 @@ public class LevelReactionControllerTest {
             doThrow(new SecurityException("User is not the owner and the level is not published"))
                     .when(levelReactionService).removeReaction(SWITCH_ID, LEVEL_ID, ReactionType.DISLIKE);
 
-            authenticatedClients.authenticatedClient(SWITCH_ID)
-                    .delete().uri(DISLIKE_URL)
-                    .exchange()
-                    .expectStatus().isForbidden();
+            assertDoesNotThrow(() -> {
+                authenticatedClients.authenticatedClient(SWITCH_ID)
+                        .delete().uri(DISLIKE_URL)
+                        .exchange()
+                        .expectStatus().isForbidden();
+            });
         }
     }
 
@@ -203,9 +216,11 @@ public class LevelReactionControllerTest {
         @Test
         @DisplayName(UNAUTHENTICATED)
         void shouldReturn401WhenNotAuthenticated() {
-            restTestClient.post().uri(DISLIKE_URL)
-                    .exchange()
-                    .expectStatus().isUnauthorized();
+            assertDoesNotThrow(() -> {
+                restTestClient.post().uri(DISLIKE_URL)
+                        .exchange()
+                        .expectStatus().isUnauthorized();
+            });
         }
 
         @Test
@@ -240,9 +255,11 @@ public class LevelReactionControllerTest {
         @Test
         @DisplayName(UNAUTHENTICATED)
         void shouldReturn401WhenNotAuthenticated() {
-            restTestClient.delete().uri(DISLIKE_URL)
-                    .exchange()
-                    .expectStatus().isUnauthorized();
+            assertDoesNotThrow(() -> {
+                restTestClient.delete().uri(DISLIKE_URL)
+                        .exchange()
+                        .expectStatus().isUnauthorized();
+            });
         }
 
         @Test
@@ -270,9 +287,11 @@ public class LevelReactionControllerTest {
         @Test
         @DisplayName(UNAUTHENTICATED)
         void shouldReturn401WhenNotAuthenticated() {
-            restTestClient.post().uri(FAVORITE_URL)
-                    .exchange()
-                    .expectStatus().isUnauthorized();
+            assertDoesNotThrow(() -> {
+                restTestClient.post().uri(FAVORITE_URL)
+                        .exchange()
+                        .expectStatus().isUnauthorized();
+            });
         }
 
         @Test
@@ -307,9 +326,11 @@ public class LevelReactionControllerTest {
         @Test
         @DisplayName(UNAUTHENTICATED)
         void shouldReturn401WhenNotAuthenticated() {
-            restTestClient.delete().uri(FAVORITE_URL)
-                    .exchange()
-                    .expectStatus().isUnauthorized();
+            assertDoesNotThrow(() -> {
+                restTestClient.delete().uri(FAVORITE_URL)
+                        .exchange()
+                        .expectStatus().isUnauthorized();
+            });
         }
 
         @Test
