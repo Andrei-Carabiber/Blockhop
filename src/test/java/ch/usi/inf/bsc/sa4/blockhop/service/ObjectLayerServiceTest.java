@@ -32,6 +32,7 @@ import org.mockito.Mockito;
 /// Tests for the ObjectLayerService class.
 ///
 @SpringBootTest
+@MockitoBean(types = {AttemptRepository.class, LevelRepository.class})
 @DisplayName("In the ObjectLayerService class")
 class ObjectLayerServiceTest {
 
@@ -39,17 +40,9 @@ class ObjectLayerServiceTest {
         @Autowired
         private ObjectLayerService objectLayerService;
 
-        /// The level repository.
-        @MockitoBean
-        private LevelRepository levelRepository;
-
         /// The level service.
         @MockitoBean
         private LevelService levelService;
-
-        /// The attempt repository.
-        @MockitoBean
-        private AttemptRepository attemptRepository;
 
         /// Sample level ID.
         private static final String LEVEL_ID = "level-1";

@@ -9,7 +9,6 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
-import java.util.Random;
 
 /// Service for searching and randomly selecting published levels.
 ///
@@ -19,8 +18,14 @@ public class LevelSearchService {
     /// repository for operations on level
     private final LevelRepository levelRepository;
 
-    /// random object for random pick
-    private final Random random = new Random();
+    /// First constant used to mix the caller-provided seed.
+    private static final long FIRST_MIXER = 0xbf58476d1ce4e5b9L;
+
+    /// Second constant used to mix the caller-provided seed.
+    private static final long SECOND_MIXER = 0x94d049bb133111ebL;
+
+    /// Golden-ratio increment used before mixing the caller-provided seed.
+    private static final long GOLDEN_INCREMENT = 0x9e3779b97f4a7c15L;
 
     /// Constructs a LevelSearchService
     ///
@@ -67,10 +72,16 @@ public class LevelSearchService {
     public Optional<Level> pickRandomMatch(final LevelSearchCriteriaDTO searchCriteria, final long seed){
         final List<Level> criteriaList = searchLevels(searchCriteria);
 
-        random.setSeed(seed);
-
         return criteriaList.isEmpty()
                 ? Optional.empty() :
-                Optional.of(criteriaList.get(random.nextInt(criteriaList.size())));
+                Optional.of(criteriaList.get(seededIndex(seed, criteriaList.size())));
+    }
+
+    private static int seededIndex(final long seed, final int bound) {
+        long mixed = seed + GOLDEN_INCREMENT;
+        mixed = (mixed ^ (mixed >>> 30)) * FIRST_MIXER;
+        mixed = (mixed ^ (mixed >>> 27)) * SECOND_MIXER;
+        mixed = mixed ^ (mixed >>> 31);
+        return (int) Long.remainderUnsigned(mixed, bound);
     }
 }

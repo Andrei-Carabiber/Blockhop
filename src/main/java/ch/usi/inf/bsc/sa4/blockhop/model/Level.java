@@ -7,6 +7,7 @@ import java.util.Objects;
 import org.jspecify.annotations.Nullable;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.data.mongodb.core.mapping.Field;
 import org.springframework.data.mongodb.core.mapping.FieldType;
 import org.springframework.data.mongodb.core.mapping.MongoId;
 import com.fasterxml.jackson.annotation.JsonInclude;
@@ -21,6 +22,7 @@ import java.util.Collections;
 ///
 /// Represents a game level with its layers, settings and metadata.
 @Document("levels")
+@SuppressWarnings("PMD.GodClass")
 public final class Level {
 
     /// The unique identifier of the level.
@@ -47,7 +49,8 @@ public final class Level {
     /// The Cloudinary public ID of the level thumbnail image.
     private String thumbnailPublicId;
     /// Whether the creator must complete the level again before it can be published.
-    private boolean needsRecompletionBeforePublish;
+    @Field("needsRecompletionBeforePublish")
+    private boolean recompleteNeeded;
     /// The visual theme of the level, stored as a string for forward compatibility.
     private String theme;
     /// The checkpoints of the level, stored as a list of checkpoint positions.
@@ -99,7 +102,7 @@ public final class Level {
         this.thumbnailUrl = "";
         this.thumbnailPublicId = "";
         this.published = false;
-        this.needsRecompletionBeforePublish = true;
+        this.recompleteNeeded = true;
         this.theme = LevelTheme.GROUND.name();
         setCheckpoints(checkpoints);
     }
@@ -124,7 +127,7 @@ public final class Level {
     /// @return true if recompletion is needed, false otherwise
     ///
     public boolean needsRecompletionBeforePublish() {
-        return needsRecompletionBeforePublish;
+        return recompleteNeeded;
     }
 
     /// Returns the id of the level.
@@ -289,7 +292,7 @@ public final class Level {
     ///
     public void setWorldLayer(final WorldLayer worldLayer) {
         this.worldLayer = new WorldLayer(worldLayer);
-        this.needsRecompletionBeforePublish = true;
+        this.recompleteNeeded = true;
     }
 
     /// Sets the clear condition of the level and marks it as needing
@@ -309,7 +312,7 @@ public final class Level {
         }
 
         this.clearCondition = new ClearCondition(clearCondition);
-        this.needsRecompletionBeforePublish = true;
+        this.recompleteNeeded = true;
     }
 
     /// Sets the object layer of the level and marks it as needing recompletion.
@@ -322,7 +325,7 @@ public final class Level {
     ///
     public void setObjectLayer(final ObjectLayer objectLayer) {
         this.objectLayer = new ObjectLayer(objectLayer);
-        this.needsRecompletionBeforePublish = true;
+        this.recompleteNeeded = true;
     }
 
     /// Sets the thumbnail URL of the level.
@@ -366,7 +369,7 @@ public final class Level {
     /// @param needsRecomplete true if recompletion is needed, false otherwise
     ///
     public void setNeedsRecompletionBeforePublish(final boolean needsRecomplete) {
-        this.needsRecompletionBeforePublish = needsRecomplete;
+        this.recompleteNeeded = needsRecomplete;
     }
 
     /// Sets the last published timestamp of the level.
@@ -410,7 +413,7 @@ public final class Level {
             throw new IllegalStateException("Level cannot have checkpoints if it has a ClearCondition.");
         }
 
-        this.needsRecompletionBeforePublish = true;
+        this.recompleteNeeded = true;
 
         final List<CheckpointPosition> checkpointsCopy = new ArrayList<>(safeCheckpoints.size());
         for (final CheckpointPosition checkpoint : safeCheckpoints) {
@@ -430,7 +433,7 @@ public final class Level {
     ///
     public void setTheme(final String theme) {
         this.theme = theme;
-        this.needsRecompletionBeforePublish = true;
+        this.recompleteNeeded = true;
     }
 
 
@@ -445,7 +448,7 @@ public final class Level {
     /// @return true if the level is publishable, false otherwise
     ///
     public boolean isPublishable() {
-        return !published && !needsRecompletionBeforePublish
+        return !published && !recompleteNeeded
                 && !thumbnailUrl.isEmpty() && !thumbnailPublicId.isEmpty();
     }
 
@@ -505,7 +508,7 @@ public final class Level {
                 ", objectLayer=" + objectLayer +
                 ", clearCondition=" + clearCondition +
                 ", published=" + published +
-                ", needsRecompletionBeforePublish=" + needsRecompletionBeforePublish +
+                ", needsRecompletionBeforePublish=" + recompleteNeeded +
                 ", theme=" + theme +
                 ", checkpoints=" + checkpoints + '}';
     }
@@ -529,7 +532,7 @@ public final class Level {
                 && published == other.published
                 && Objects.equals(description, other.description)
                 && Objects.equals(creatorSwitchId, other.creatorSwitchId)
-                && needsRecompletionBeforePublish == other.needsRecompletionBeforePublish
+                && recompleteNeeded == other.recompleteNeeded
                 && Objects.equals(lastPublishedAt, other.lastPublishedAt)
                 && Objects.equals(theme, other.theme)
                 && Objects.equals(checkpoints, other.checkpoints));
@@ -545,7 +548,7 @@ public final class Level {
     @Override
     public int hashCode() {
         return Objects.hash(id, title, creatorSwitchId, description, worldLayer,
-                objectLayer, clearCondition, published, needsRecompletionBeforePublish,
+                objectLayer, clearCondition, published, recompleteNeeded,
                 lastPublishedAt, theme, checkpoints);
     }
 }

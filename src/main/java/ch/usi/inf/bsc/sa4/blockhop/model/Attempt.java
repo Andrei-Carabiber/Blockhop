@@ -397,12 +397,16 @@ public final class Attempt {
     /* VALIDATORS */
 
     private static String validateUserId(final String userId) {
-        if (userId.isBlank()) throw new IllegalArgumentException("userId must not be blank");
+        if (userId.isBlank()) {
+            throw new IllegalArgumentException("userId must not be blank");
+        }
         return userId;
     }
 
     private static String validateLevelId(final String levelId) {
-        if (levelId.isBlank()) throw new IllegalArgumentException("levelId must not be blank");
+        if (levelId.isBlank()) {
+            throw new IllegalArgumentException("levelId must not be blank");
+        }
         return levelId;
     }
 
