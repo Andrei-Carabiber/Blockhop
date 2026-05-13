@@ -22,7 +22,6 @@ import java.util.Collections;
 ///
 /// Represents a game level with its layers, settings and metadata.
 @Document("levels")
-@SuppressWarnings("PMD.GodClass")
 public final class Level {
 
     /// The unique identifier of the level.
@@ -448,8 +447,7 @@ public final class Level {
     /// @return true if the level is publishable, false otherwise
     ///
     public boolean isPublishable() {
-        return !published && !recompleteNeeded
-                && !thumbnailUrl.isEmpty() && !thumbnailPublicId.isEmpty();
+        return LevelPublicationRules.isPublishable(published, recompleteNeeded, thumbnailUrl, thumbnailPublicId);
     }
 
     /// Checks wheter the level can be published.
@@ -460,27 +458,13 @@ public final class Level {
     /// @return true if the level is publishable, false otherwise.
     ///
     public boolean canPublish(final Collection<Attempt> attempts) {
-        final boolean spawnComplete = attempts.stream()
-                .filter(Attempt::isCompleted)
-                .anyMatch(a -> a.getStartedFromCheckpoint() == null);
-
-        // Completion from checkpoints
-        boolean cpsComplete = true;
-        final List<CheckpointPosition> safeCheckpoints = getCheckpoints();
-
-        for (int i = 0; i < safeCheckpoints.size(); i++) {
-            final int checkpointIndex = i;
-            final boolean cpComplete = attempts.stream()
-                    .filter(Attempt::isCompleted)
-                    .anyMatch(a -> a.getStartedFromCheckpoint() != null && a.getStartedFromCheckpoint().equals(checkpointIndex));
-
-            if (!cpComplete) {
-                cpsComplete = false;
-                break;
-            }
-        }
-
-        return spawnComplete && cpsComplete && isPublishable();
+        return LevelPublicationRules.canPublish(
+                published,
+                recompleteNeeded,
+                thumbnailUrl,
+                thumbnailPublicId,
+                getCheckpoints(),
+                attempts);
     }
 
 
