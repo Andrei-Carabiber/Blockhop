@@ -31,6 +31,7 @@ import org.junit.jupiter.api.Assertions;
 ///Tests for the WorldLayerService class.
 ///
 @SpringBootTest
+@MockitoBean(types = {LevelService.class, AttemptRepository.class})
 @DisplayName("In the WorldLayer Service class")
 class WorldLayerServiceTest {
 
@@ -53,21 +54,11 @@ class WorldLayerServiceTest {
     @Autowired
     private WorldLayerService service;
     
-    /// The service used to manage level operations.
-    @MockitoBean
-    private LevelService levelService;
-
     ///
     /// Mock for LevelRepository.
     ///
     @MockitoBean
     private LevelRepository levelRepository;
-
-    ///
-    /// Mock for AttemptRepository.
-    ///
-    @MockitoBean
-    private AttemptRepository attemptRepository;
 
     ///
     /// Test class for getTileAtById.

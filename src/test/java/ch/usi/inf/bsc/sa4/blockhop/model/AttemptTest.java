@@ -185,12 +185,12 @@ class AttemptTest { /* default */
         }
 
         @Test
-        @DisplayName("complete() marks attempt as completed even when user has not reached end gate")
-        void completeSucceedsWhenNotReachedEndGate() {
+        @DisplayName("complete() leaves attempt not completed when user has not reached end gate")
+        void completeLeavesNotCompletedWhenNotReachedEndGate() {
             final Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START, STARTED_FROM_CHECKPOINT);
 
             attempt.complete(END, false);
-            Assertions.assertTrue(attempt.isCompleted());
+            Assertions.assertFalse(attempt.isCompleted());
         }
 
         @Test

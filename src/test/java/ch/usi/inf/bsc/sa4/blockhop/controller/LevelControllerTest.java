@@ -1,4 +1,5 @@
 package ch.usi.inf.bsc.sa4.blockhop.controller;
+
 import ch.usi.inf.bsc.sa4.blockhop.configuration.SecurityConfiguration;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.ClearConditionDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.CreateLevelDto;
@@ -17,9 +18,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.Assertions;
-import org.springframework.test.web.servlet.MvcResult;
-import tools.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
@@ -34,9 +32,9 @@ import java.util.Optional;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.oauth2Login;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 
@@ -47,7 +45,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 ///
 @WebMvcTest(LevelController.class)
 @DisplayName("The level controller")
-@Import({SecurityConfiguration.class, MockMvcDefaultsTestConfiguration.class, LevelMapper.class})
+@Import({SecurityConfiguration.class, RestTestClientDefaultsTestConfiguration.class, LevelMapper.class})
 class LevelControllerTest {
 
 
@@ -58,7 +56,10 @@ class LevelControllerTest {
     private static final String LEVEL1 = "Level1";
 
     /// Second sample level name, mostly used to test sorting or multiple entries.
-    private static final String LEVEL2 ="Level2";
+    private static final String LEVEL2 = "Level2";
+
+    /// Name assigned to duplicated levels.
+    private static final String COPIED_TEST_LEVEL = "LevelTest (Copy)";
 
     /// The main test user ID we'll treat as the creator of the content.
     private static final String USER1 = "User1";
@@ -67,16 +68,31 @@ class LevelControllerTest {
     private static final String USER2 = "User2";
 
     /// A specific ID used to trigger and test 403 Forbidden scenarios.
-    private static final String FORBIDDEN_LEVEL= "ForbiddenLevel";
+    private static final String FORBIDDEN_LEVEL = "ForbiddenLevel";
 
     /// A placeholder ID used to simulate 404 Not Found errors.
-    private static final String NO_LEVEL ="NoLevel";
+    private static final String NO_LEVEL = "NoLevel";
 
     /// The key for the 'sub' attribute in the OAuth2 token (identifies the user).
     private static final String SUB = "sub";
 
     /// The JSON path we use to grab and verify the level's title in the response.
-    private static final String TITLE ="$.title";
+    private static final String TITLE = "$.title";
+
+    /// JSON path for the first list item's title.
+    private static final String FIRST_TITLE = "$[0].title";
+
+    /// JSON path for the second list item's title.
+    private static final String SECOND_TITLE = "$[1].title";
+
+    /// JSON path for the first list item's creator name.
+    private static final String FIRST_CREATOR_NAME = "$[0].creatorName";
+
+    /// JSON path for the second list item's creator name.
+    private static final String SECOND_CREATOR_NAME = "$[1].creatorName";
+
+    /// JSON path for the clear-condition type.
+    private static final String CLEAR_CONDITION_TYPE = "$.clearCondition.type";
 
     /// A generic ID used for simple lookup tests by identifier.
     private static final String TEST_ID = "testId";
@@ -87,34 +103,72 @@ class LevelControllerTest {
     /// The string representation of the default clear condition type.
     private static final String NONE = "NONE";
 
-    /// string for search path
-    public static final String SEARCH_PATH = "/levels/search";
-    /// string for search/random path
-    public static final String LEVELS_SEARCH_RANDOM = "/levels/search/random";
-    /// string for min clear rate
-    public static final String MIN_CLEAR_RATE = "minClearRate";
-    /// string for max clear rate
-    public static final String MAX_CLEAR_RATE = "maxClearRate";
-    /// string for min attempts
-    public static final String MIN_ATTEMPTS = "minAttempts";
-    /// string for max attempts
-    public static final String MAX_ATTEMPTS = "maxAttempts";
-    /// string for themes
-    public static final String THEMES = "themes";
-    /// string for query
-    public static final String Q = "q";
-    /// string for max results
-    public static final String MAX_RESULTS = "maxResults";
+    /// Base levels path.
+    private static final String LEVELS_PATH = "/levels";
+
+    /// Current user's levels path.
+    private static final String MY_LEVELS_PATH = "/levels/my";
+
+    /// Level lookup path for testId.
+    private static final String TEST_ID_PATH = "/levels/testId";
+
+    /// Level lookup path for testLevel.
+    private static final String TEST_LEVEL_PATH = "/levels/testLevel";
+
+    /// Level lookup path for NoLevel.
+    private static final String NO_LEVEL_PATH = "/levels/NoLevel";
+
+    /// Level lookup path for ForbiddenLevel.
+    private static final String FORBIDDEN_LEVEL_PATH = "/levels/ForbiddenLevel";
+
+    /// Thumbnail upload URL template.
+    private static final String THUMBNAIL_PATH = "/levels/{id}/thumbnail";
+
+    /// Search endpoint path.
+    private static final String SEARCH_PATH = "/levels/search";
+
+    /// Random search endpoint path.
+    private static final String LEVELS_SEARCH_RANDOM = "/levels/search/random";
+
+    /// Query parameter for minimum clear rate.
+    private static final String MIN_CLEAR_RATE = "minClearRate";
+
+    /// Query parameter for maximum clear rate.
+    private static final String MAX_CLEAR_RATE = "maxClearRate";
+
+    /// Query parameter for minimum attempts.
+    private static final String MIN_ATTEMPTS = "minAttempts";
+
+    /// Query parameter for maximum attempts.
+    private static final String MAX_ATTEMPTS = "maxAttempts";
+
+    /// Query parameter for themes.
+    private static final String THEMES = "themes";
+
+    /// Query parameter for free-text search.
+    private static final String Q = "q";
+
+    /// Query parameter for result limit.
+    private static final String MAX_RESULTS = "maxResults";
+
+    /// Combined themes query value used in search tests.
+    private static final String GROUND_SNOW_THEMES = "GROUND,SNOW";
+
+    /// Free-text query value used in search tests.
+    private static final String TEST_QUERY = "test";
+
+    /// Free-text query value used in snow search tests.
+    private static final String SNOW_QUERY = "snow";
 
 
 
-    /// The MockMvc instance used to perform HTTP requests.
+    /// Factory for RestTestClient instances with a mocked OAuth2 principal.
+    @Autowired
+    private AuthenticatedRestTestClientFactory authenticatedClients;
+
+    /// Used only for multipart requests.
     @Autowired
     private MockMvc mockMvc;
-
-    /// The ObjectMapper used to serialize request bodies.
-    @Autowired
-    private ObjectMapper objectMapper;
 
     /// The mocked LevelService used to stub level-related operations.
     @MockitoBean
@@ -132,10 +186,6 @@ class LevelControllerTest {
     @MockitoBean
     private LevelReactionService levelReactionService;
     
-    private static void mvc(final org.junit.jupiter.api.function.Executable action) {
-        Assertions.assertDoesNotThrow(action);
-    }
-
     @BeforeEach
     void setUp() {
         when(levelService.getLevelStats(any(Level.class)))
@@ -176,15 +226,17 @@ class LevelControllerTest {
         when(levelService.createLevel(anyString(), any(CreateLevelDto.class)))
                 .thenReturn(createTestLevel(LEVEL1));
 
-        mockMvc.perform(post("/levels")
-                        .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER1)))
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(dto)))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath(TITLE).value(LEVEL1))
-                .andExpect(jsonPath("$.description").value(""))
-                .andExpect(jsonPath("$.clearCondition.type").value(NONE))
-                .andExpect(jsonPath("$.clearCondition.targetValue").value(0));
+        authenticatedClients.authenticatedClient(USER1)
+                .post().uri(LEVELS_PATH)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(dto)
+                .exchange()
+                .expectStatus().isCreated()
+                .expectBody()
+                .jsonPath(TITLE).isEqualTo(LEVEL1)
+                .jsonPath("$.description").isEqualTo("")
+                .jsonPath(CLEAR_CONDITION_TYPE).isEqualTo(NONE)
+                .jsonPath("$.clearCondition.targetValue").isEqualTo(0);
 
         verify(levelService).createLevel(
                 eq(USER1),
@@ -207,11 +259,12 @@ class LevelControllerTest {
                 .createLevel(anyString(), any(CreateLevelDto.class)))
                 .thenThrow(new IllegalArgumentException());
 
-        mockMvc.perform(post("/levels")
-                        .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER1)))
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(dto)))
-                .andExpect(status().isBadRequest());
+        authenticatedClients.authenticatedClient(USER1)
+                .post().uri(LEVELS_PATH)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(dto)
+                .exchange()
+                .expectStatus().isBadRequest();
     }
 
     @Test
@@ -220,16 +273,18 @@ class LevelControllerTest {
         when(levelService.getPublishedLevels(LevelSortType.ATTEMPTS, LevelOrderType.DESC))
                 .thenReturn(List.of(
                         createTestLevel(LEVEL1),
-                        createTestLevel("Level2")
+                        createTestLevel(LEVEL2)
                 ));
 
-        mockMvc.perform(get("/levels")
-                        .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER1))))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].title").value(LEVEL1))
-                .andExpect(jsonPath("$[0].creatorName").value(USER1))
-                .andExpect(jsonPath("$[1].title").value(LEVEL2))
-                .andExpect(jsonPath("$[1].creatorName").value(USER1));
+        authenticatedClients.authenticatedClient(USER1)
+                .get().uri(LEVELS_PATH)
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath(FIRST_TITLE).isEqualTo(LEVEL1)
+                .jsonPath(FIRST_CREATOR_NAME).isEqualTo(USER1)
+                .jsonPath(SECOND_TITLE).isEqualTo(LEVEL2)
+                .jsonPath(SECOND_CREATOR_NAME).isEqualTo(USER1);
 
         verify(levelService).getPublishedLevels(LevelSortType.ATTEMPTS, LevelOrderType.DESC);
     }
@@ -247,13 +302,15 @@ class LevelControllerTest {
                             createTestLevel(LEVEL2)
                     ));
 
-            mockMvc.perform(get("/levels/my")
-                            .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER1))))
-                    .andExpect(status().isOk())
-                    .andExpect(jsonPath("$[0].title").value(LEVEL1))
-                    .andExpect(jsonPath("$[0].creatorName").value(USER1))
-                    .andExpect(jsonPath("$[1].title").value(LEVEL2))
-                    .andExpect(jsonPath("$[1].creatorName").value(USER1));
+            authenticatedClients.authenticatedClient(USER1)
+                    .get().uri(MY_LEVELS_PATH)
+                    .exchange()
+                    .expectStatus().isOk()
+                    .expectBody()
+                    .jsonPath(FIRST_TITLE).isEqualTo(LEVEL1)
+                    .jsonPath(FIRST_CREATOR_NAME).isEqualTo(USER1)
+                    .jsonPath(SECOND_TITLE).isEqualTo(LEVEL2)
+                    .jsonPath(SECOND_CREATOR_NAME).isEqualTo(USER1);
 
             verify(levelService).getLevelsCreatedByUser(USER1);
         }
@@ -264,11 +321,12 @@ class LevelControllerTest {
             when(levelService.getLevelsCreatedByUser(USER1))
                     .thenReturn(List.of());
 
-            mockMvc.perform(get("/levels/my")
-                            .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER1))))
-                    .andExpect(status().isOk())
-                    .andExpect(jsonPath("$").isArray())
-                    .andExpect(jsonPath("$").isEmpty());
+            authenticatedClients.authenticatedClient(USER1)
+                    .get().uri(MY_LEVELS_PATH)
+                    .exchange()
+                    .expectStatus().isOk()
+                    .expectBody()
+                    .json("[]");
 
             verify(levelService).getLevelsCreatedByUser(USER1);
         }
@@ -285,14 +343,16 @@ class LevelControllerTest {
 
             when(levelService.getLevelById(any())).thenReturn(level);
 
-            mockMvc.perform(get("/levels/testId")
-                            .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER2))))
-                    .andExpect(status().isOk())
-                    .andExpect(jsonPath(TITLE).value(LEVEL1))
-                    .andExpect(jsonPath("$.creatorId").value(USER1))
-                    .andExpect(jsonPath("$.playersPlayed").value(10))
-                    .andExpect(jsonPath("$.playersCompleted").value(5))
-                    .andExpect(jsonPath("$.clearCondition.type").value(NONE));
+            authenticatedClients.authenticatedClient(USER2)
+                    .get().uri(TEST_ID_PATH)
+                    .exchange()
+                    .expectStatus().isOk()
+                    .expectBody()
+                    .jsonPath(TITLE).isEqualTo(LEVEL1)
+                    .jsonPath("$.creatorId").isEqualTo(USER1)
+                    .jsonPath("$.playersPlayed").isEqualTo(10)
+                    .jsonPath("$.playersCompleted").isEqualTo(5)
+                    .jsonPath(CLEAR_CONDITION_TYPE).isEqualTo(NONE);
 
             verify(levelService).getLevelById(TEST_ID);
         }
@@ -302,9 +362,10 @@ class LevelControllerTest {
         void testGetLevel404() throws Exception {
             when(levelService.getLevelById(any())).thenThrow(new NoSuchElementException());
 
-            mockMvc.perform(get("/levels/testId")
-                            .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER2))))
-                    .andExpect(status().isNotFound());
+            authenticatedClients.authenticatedClient(USER2)
+                    .get().uri(TEST_ID_PATH)
+                    .exchange()
+                    .expectStatus().isNotFound();
 
             verify(levelService).getLevelById(TEST_ID);
         }
@@ -322,13 +383,15 @@ class LevelControllerTest {
             when(levelService.updateLevelProperties(eq(TESTLEVEL), eq(USER1), any(UpdateLevelPropertiesDto.class)))
                     .thenReturn(testLevel);
 
-            mockMvc.perform(patch("/levels/testLevel")
-                            .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER1)))
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content(objectMapper.writeValueAsString(createTestUpdateLevelPropertiesDto())))
-                    .andExpect(status().isOk())
-                    .andExpect(jsonPath(TITLE).value(TEST_LEVEL))
-                    .andExpect(jsonPath("$.creatorId").value(USER1));
+            authenticatedClients.authenticatedClient(USER1)
+                    .patch().uri(TEST_LEVEL_PATH)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(createTestUpdateLevelPropertiesDto())
+                    .exchange()
+                    .expectStatus().isOk()
+                    .expectBody()
+                    .jsonPath(TITLE).isEqualTo(TEST_LEVEL)
+                    .jsonPath("$.creatorId").isEqualTo(USER1);
         }
 
         @Test
@@ -337,37 +400,46 @@ class LevelControllerTest {
             when(levelService.updateLevelProperties(eq(NO_LEVEL), eq(USER1), any(UpdateLevelPropertiesDto.class)))
                     .thenThrow(new NoSuchElementException());
 
-            mockMvc.perform(patch("/levels/NoLevel")
-                            .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER1)))
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content(objectMapper.writeValueAsString(createTestUpdateLevelPropertiesDto())))
-                    .andExpect(status().isNotFound());
+            authenticatedClients.authenticatedClient(USER1)
+                    .patch().uri(NO_LEVEL_PATH)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(createTestUpdateLevelPropertiesDto())
+                    .exchange()
+                    .expectStatus().isNotFound();
         }
 
         @Test
         @DisplayName("PATCH /levels/{id} should return 403 FORBIDDEN if user is not creator")
         void testPatchUpdateLevel403Security() throws Exception {
-            when(levelService.updateLevelProperties(eq(FORBIDDEN_LEVEL), eq(USER1), any(UpdateLevelPropertiesDto.class)))
+            when(levelService.updateLevelProperties(
+                    eq(FORBIDDEN_LEVEL),
+                    eq(USER1),
+                    any(UpdateLevelPropertiesDto.class)))
                     .thenThrow(new SecurityException());
 
-            mockMvc.perform(patch("/levels/ForbiddenLevel")
-                            .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER1)))
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content(objectMapper.writeValueAsString(createTestUpdateLevelPropertiesDto())))
-                    .andExpect(status().isForbidden());
+            authenticatedClients.authenticatedClient(USER1)
+                    .patch().uri(FORBIDDEN_LEVEL_PATH)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(createTestUpdateLevelPropertiesDto())
+                    .exchange()
+                    .expectStatus().isForbidden();
         }
 
         @Test
         @DisplayName("PATCH /levels/{id} should return 403 FORBIDDEN if level is published")
         void testPatchUpdateLevelForbiddenIllegalState() throws Exception {
-            when(levelService.updateLevelProperties(eq("PublishedLevel"), eq(USER1), any(UpdateLevelPropertiesDto.class)))
+            when(levelService.updateLevelProperties(
+                    eq("PublishedLevel"),
+                    eq(USER1),
+                    any(UpdateLevelPropertiesDto.class)))
                     .thenThrow(new IllegalStateException());
 
-            mockMvc.perform(patch("/levels/PublishedLevel")
-                            .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER1)))
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content(objectMapper.writeValueAsString(createTestUpdateLevelPropertiesDto())))
-                    .andExpect(status().isConflict());
+            authenticatedClients.authenticatedClient(USER1)
+                    .patch().uri("/levels/PublishedLevel")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(createTestUpdateLevelPropertiesDto())
+                    .exchange()
+                    .expectStatus().isEqualTo(409);
         }
     }
 
@@ -379,15 +451,17 @@ class LevelControllerTest {
         @DisplayName("POST /levels/{id}/duplicate should return 201 Created")
         void testPostDuplicateLevel201() throws Exception {
             final Level testLevel = createTestLevel(TEST_LEVEL);
-            final Level duplicate = createTestLevel("LevelTest (Copy)");
+            final Level duplicate = createTestLevel(COPIED_TEST_LEVEL);
 
             when(levelService.getLevelById(TESTLEVEL)).thenReturn(testLevel);
             when(levelService.duplicateOwnLevel(testLevel, USER1)).thenReturn(duplicate);
 
-            mockMvc.perform(post("/levels/testLevel/duplicate")
-                            .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER1))))
-                    .andExpect(status().isCreated())
-                    .andExpect(jsonPath(TITLE).value("LevelTest (Copy)"));
+            authenticatedClients.authenticatedClient(USER1)
+                    .post().uri("/levels/testLevel/duplicate")
+                    .exchange()
+                    .expectStatus().isCreated()
+                    .expectBody()
+                    .jsonPath(TITLE).isEqualTo(COPIED_TEST_LEVEL);
         }
 
         @Test
@@ -398,9 +472,10 @@ class LevelControllerTest {
             when(levelService.getLevelById(TESTLEVEL)).thenReturn(testLevel);
             when(levelService.duplicateOwnLevel(testLevel, USER2)).thenThrow(new SecurityException());
 
-            mockMvc.perform(post("/levels/testLevel/duplicate")
-                            .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER2))))
-                    .andExpect(status().isForbidden());
+            authenticatedClients.authenticatedClient(USER2)
+                    .post().uri("/levels/testLevel/duplicate")
+                    .exchange()
+                    .expectStatus().isForbidden();
         }
 
         @Test
@@ -408,9 +483,10 @@ class LevelControllerTest {
         void testPostDuplicateLevel404() throws Exception {
             when(levelService.getLevelById(NO_LEVEL)).thenThrow(new NoSuchElementException());
 
-            mockMvc.perform(post("/levels/NoLevel/duplicate")
-                            .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER1))))
-                    .andExpect(status().isNotFound());
+            authenticatedClients.authenticatedClient(USER1)
+                    .post().uri("/levels/NoLevel/duplicate")
+                    .exchange()
+                    .expectStatus().isNotFound();
         }
     }
 
@@ -424,9 +500,10 @@ class LevelControllerTest {
             when(levelService.publishLevel(TESTLEVEL, USER1))
                     .thenReturn(createTestLevel(TESTLEVEL));
 
-            mockMvc.perform(post("/levels/testLevel/publish")
-                            .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER1))))
-                    .andExpect(status().isOk());
+            authenticatedClients.authenticatedClient(USER1)
+                    .post().uri("/levels/testLevel/publish")
+                    .exchange()
+                    .expectStatus().isOk();
         }
 
         @Test
@@ -435,9 +512,10 @@ class LevelControllerTest {
             when(levelService.publishLevel(NO_LEVEL, USER1))
                     .thenThrow(new NoSuchElementException());
 
-            mockMvc.perform(post("/levels/NoLevel/publish")
-                            .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER1))))
-                    .andExpect(status().isNotFound());
+            authenticatedClients.authenticatedClient(USER1)
+                    .post().uri("/levels/NoLevel/publish")
+                    .exchange()
+                    .expectStatus().isNotFound();
         }
 
         @Test
@@ -446,9 +524,10 @@ class LevelControllerTest {
             when(levelService.publishLevel(TESTLEVEL, USER2))
                     .thenThrow(new SecurityException());
 
-            mockMvc.perform(post("/levels/testLevel/publish")
-                            .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER2))))
-                    .andExpect(status().isForbidden());
+            authenticatedClients.authenticatedClient(USER2)
+                    .post().uri("/levels/testLevel/publish")
+                    .exchange()
+                    .expectStatus().isForbidden();
         }
 
         @Test
@@ -457,9 +536,10 @@ class LevelControllerTest {
             when(levelService.publishLevel("NotPublishable", USER1))
                     .thenThrow(new IllegalStateException());
 
-            mockMvc.perform(post("/levels/NotPublishable/publish")
-                            .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER1))))
-                    .andExpect(status().isConflict());
+            authenticatedClients.authenticatedClient(USER1)
+                    .post().uri("/levels/NotPublishable/publish")
+                    .exchange()
+                    .expectStatus().isEqualTo(409);
         }
     }
 
@@ -473,9 +553,10 @@ class LevelControllerTest {
             when(levelService.unpublishLevel(TESTLEVEL, USER1))
                     .thenReturn(createTestLevel(TESTLEVEL));
 
-            mockMvc.perform(post("/levels/testLevel/unpublish")
-                            .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER1))))
-                    .andExpect(status().isOk());
+            authenticatedClients.authenticatedClient(USER1)
+                    .post().uri("/levels/testLevel/unpublish")
+                    .exchange()
+                    .expectStatus().isOk();
         }
 
         @Test
@@ -484,9 +565,10 @@ class LevelControllerTest {
             when(levelService.unpublishLevel(NO_LEVEL, USER1))
                     .thenThrow(new NoSuchElementException());
 
-            mockMvc.perform(post("/levels/NoLevel/unpublish")
-                            .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER1))))
-                    .andExpect(status().isNotFound());
+            authenticatedClients.authenticatedClient(USER1)
+                    .post().uri("/levels/NoLevel/unpublish")
+                    .exchange()
+                    .expectStatus().isNotFound();
         }
 
         @Test
@@ -495,9 +577,10 @@ class LevelControllerTest {
             when(levelService.unpublishLevel(TESTLEVEL, USER2))
                     .thenThrow(new SecurityException());
 
-            mockMvc.perform(post("/levels/testLevel/unpublish")
-                            .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER2))))
-                    .andExpect(status().isForbidden());
+            authenticatedClients.authenticatedClient(USER2)
+                    .post().uri("/levels/testLevel/unpublish")
+                    .exchange()
+                    .expectStatus().isForbidden();
         }
 
         @Test
@@ -506,9 +589,10 @@ class LevelControllerTest {
             when(levelService.unpublishLevel("NotPublished", USER1))
                     .thenThrow(new IllegalStateException());
 
-            mockMvc.perform(post("/levels/NotPublished/unpublish")
-                            .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER1))))
-                    .andExpect(status().isConflict());
+            authenticatedClients.authenticatedClient(USER1)
+                    .post().uri("/levels/NotPublished/unpublish")
+                    .exchange()
+                    .expectStatus().isEqualTo(409);
         }
     }
 
@@ -524,10 +608,12 @@ class LevelControllerTest {
             when(levelService.getLevelForPlay(TESTLEVEL, USER1))
                     .thenReturn(testLevel);
 
-            mockMvc.perform(get("/levels/testLevel/play")
-                            .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER1))))
-                    .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.clearCondition.type").value(NONE));
+            authenticatedClients.authenticatedClient(USER1)
+                    .get().uri("/levels/testLevel/play")
+                    .exchange()
+                    .expectStatus().isOk()
+                    .expectBody()
+                    .jsonPath(CLEAR_CONDITION_TYPE).isEqualTo(NONE);
         }
 
         @Test
@@ -538,9 +624,10 @@ class LevelControllerTest {
             when(levelService.getLevelById(FORBIDDEN_LEVEL))
                     .thenReturn(createTestLevel(FORBIDDEN_LEVEL));
 
-            mockMvc.perform(get("/levels/ForbiddenLevel/play")
-                            .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER2))))
-                    .andExpect(status().isForbidden());
+            authenticatedClients.authenticatedClient(USER2)
+                    .get().uri("/levels/ForbiddenLevel/play")
+                    .exchange()
+                    .expectStatus().isForbidden();
         }
 
         @Test
@@ -551,13 +638,15 @@ class LevelControllerTest {
             when(levelService.getLevelById(NO_LEVEL))
                     .thenThrow(new NoSuchElementException());
 
-            mockMvc.perform(get("/levels/NoLevel/play")
-                            .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER1))))
-                    .andExpect(status().isNotFound());
+            authenticatedClients.authenticatedClient(USER1)
+                    .get().uri("/levels/NoLevel/play")
+                    .exchange()
+                    .expectStatus().isNotFound();
         }
     }
 
     /// Tests for uploading a thumbnail to a level.
+    /// Uses MockMvc only for multipart requests.
     @Nested
     @DisplayName("When uploading a thumbnail")
             /* default */ class WhenUploadingAThumbnail {
@@ -568,10 +657,12 @@ class LevelControllerTest {
             when(levelService.uploadThumbnail(eq(NO_LEVEL), eq(USER1), any()))
                     .thenThrow(new NoSuchElementException());
 
-            mockMvc.perform(multipart("/levels/NoLevel/thumbnail")
+            mockMvc.perform(multipart(THUMBNAIL_PATH, NO_LEVEL)
                             .file("thumbnail", new byte[0])
+                            .with(csrf())
                             .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER1))))
                     .andExpect(status().isNotFound());
+
             verify(levelService).uploadThumbnail(eq(NO_LEVEL), eq(USER1), any());
         }
 
@@ -581,10 +672,12 @@ class LevelControllerTest {
             when(levelService.uploadThumbnail(eq(TESTLEVEL), eq(USER2), any()))
                     .thenThrow(new SecurityException());
 
-            mockMvc.perform(multipart("/levels/testLevel/thumbnail")
+            mockMvc.perform(multipart(THUMBNAIL_PATH, TESTLEVEL)
                             .file("thumbnail", new byte[0])
+                            .with(csrf())
                             .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER2))))
                     .andExpect(status().isForbidden());
+
             verify(levelService).uploadThumbnail(eq(TESTLEVEL), eq(USER2), any());
         }
 
@@ -594,14 +687,15 @@ class LevelControllerTest {
             when(levelService.uploadThumbnail(eq(TESTLEVEL), eq(USER1), any()))
                     .thenReturn(createTestLevel(TESTLEVEL));
 
-            mockMvc.perform(multipart("/levels/testLevel/thumbnail")
+            mockMvc.perform(multipart(THUMBNAIL_PATH, TESTLEVEL)
                             .file("thumbnail", new byte[0])
+                            .with(csrf())
                             .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER1))))
                     .andExpect(status().isOk());
+
             verify(levelService).uploadThumbnail(eq(TESTLEVEL), eq(USER1), any());
         }
     }
-
 
     /// Tests for searching levels.
     @Nested
@@ -614,15 +708,13 @@ class LevelControllerTest {
             when(levelSearchService.searchLevels(any()))
                     .thenReturn(List.of(createTestLevel(LEVEL1), createTestLevel(LEVEL2)));
 
-            mvc(() -> {
-                final MvcResult result = mockMvc.perform(get(SEARCH_PATH)
-                                .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER1))))
-                        .andExpect(status().isOk())
-                        .andExpect(jsonPath("$[0].title").value(LEVEL1))
-                        .andExpect(jsonPath("$[1].title").value(LEVEL2))
-                        .andReturn();
-                Assertions.assertEquals(200, result.getResponse().getStatus());
-            });
+            authenticatedClients.authenticatedClient(USER1)
+                    .get().uri(SEARCH_PATH)
+                    .exchange()
+                    .expectStatus().isOk()
+                    .expectBody()
+                    .jsonPath(FIRST_TITLE).isEqualTo(LEVEL1)
+                    .jsonPath(SECOND_TITLE).isEqualTo(LEVEL2);
         }
 
         @Test
@@ -631,21 +723,20 @@ class LevelControllerTest {
             when(levelSearchService.searchLevels(any()))
                     .thenReturn(List.of(createTestLevel(LEVEL1)));
 
-            mvc(() -> {
-                final MvcResult result = mockMvc.perform(get(SEARCH_PATH)
-                                .param(MIN_CLEAR_RATE, "0.2")
-                                .param(MAX_CLEAR_RATE, "0.8")
-                                .param(MIN_ATTEMPTS, "5")
-                                .param(MAX_ATTEMPTS, "100")
-                                .param(THEMES, "GROUND,SNOW")
-                                .param(Q, "jungle")
-                                .param(MAX_RESULTS, "10")
-                                .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER1))))
-                        .andExpect(status().isOk())
-                        .andExpect(jsonPath("$[0].title").value(LEVEL1))
-                        .andReturn();
-                Assertions.assertEquals(200, result.getResponse().getStatus());
-            });
+            authenticatedClients.authenticatedClient(USER1)
+                    .get().uri(uriBuilder -> uriBuilder.path(SEARCH_PATH)
+                            .queryParam(MIN_CLEAR_RATE, "0.2")
+                            .queryParam(MAX_CLEAR_RATE, "0.8")
+                            .queryParam(MIN_ATTEMPTS, "5")
+                            .queryParam(MAX_ATTEMPTS, "100")
+                            .queryParam(THEMES, GROUND_SNOW_THEMES)
+                            .queryParam(Q, "jungle")
+                            .queryParam(MAX_RESULTS, "10")
+                            .build())
+                    .exchange()
+                    .expectStatus().isOk()
+                    .expectBody()
+                    .jsonPath(FIRST_TITLE).isEqualTo(LEVEL1);
         }
 
         @Test
@@ -654,15 +745,12 @@ class LevelControllerTest {
             when(levelSearchService.searchLevels(any()))
                     .thenReturn(List.of());
 
-            mvc(() -> {
-                final MvcResult result = mockMvc.perform(get(SEARCH_PATH)
-                                .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER1))))
-                        .andExpect(status().isOk())
-                        .andExpect(jsonPath("$").isArray())
-                        .andExpect(jsonPath("$").isEmpty())
-                        .andReturn();
-                Assertions.assertEquals(200, result.getResponse().getStatus());
-            });
+            authenticatedClients.authenticatedClient(USER1)
+                    .get().uri(SEARCH_PATH)
+                    .exchange()
+                    .expectStatus().isOk()
+                    .expectBody()
+                    .json("[]");
         }
 
         @Test
@@ -671,15 +759,13 @@ class LevelControllerTest {
             when(levelSearchService.searchLevels(any()))
                     .thenThrow(new IllegalArgumentException("Invalid criteria"));
 
-            mvc(() -> {
-                final MvcResult result = mockMvc.perform(get(SEARCH_PATH)
-                                .param(MIN_CLEAR_RATE, "0.9")
-                                .param(MAX_CLEAR_RATE, "0.1")
-                                .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER1))))
-                        .andExpect(status().isBadRequest())
-                        .andReturn();
-                Assertions.assertEquals(400, result.getResponse().getStatus());
-            });
+            authenticatedClients.authenticatedClient(USER1)
+                    .get().uri(uriBuilder -> uriBuilder.path(SEARCH_PATH)
+                            .queryParam(MIN_CLEAR_RATE, "0.9")
+                            .queryParam(MAX_CLEAR_RATE, "0.1")
+                            .build())
+                    .exchange()
+                    .expectStatus().isBadRequest();
         }
 
         @Test
@@ -688,21 +774,20 @@ class LevelControllerTest {
             when(levelSearchService.searchLevels(any()))
                     .thenReturn(List.of());
 
-            mvc(() -> {
-                final MvcResult result = mockMvc.perform(get(SEARCH_PATH)
-                                .param(MIN_CLEAR_RATE, "0.5")
-                                .param(MAX_CLEAR_RATE, "1.0")
-                                .param(MIN_ATTEMPTS, "10")
-                                .param(MAX_ATTEMPTS, "50")
-                                .param(THEMES, "GROUND")
-                                .param(Q, "test")
-                                .param(MAX_RESULTS, "5")
-                                .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER1))))
-                        .andExpect(status().isOk())
-                        .andExpect(jsonPath("$").isArray())
-                        .andReturn();
-                Assertions.assertEquals(200, result.getResponse().getStatus());
-            });
+            authenticatedClients.authenticatedClient(USER1)
+                    .get().uri(uriBuilder -> uriBuilder.path(SEARCH_PATH)
+                            .queryParam(MIN_CLEAR_RATE, "0.5")
+                            .queryParam(MAX_CLEAR_RATE, "1.0")
+                            .queryParam(MIN_ATTEMPTS, "10")
+                            .queryParam(MAX_ATTEMPTS, "50")
+                            .queryParam(THEMES, "GROUND")
+                            .queryParam(Q, TEST_QUERY)
+                            .queryParam(MAX_RESULTS, "5")
+                            .build())
+                    .exchange()
+                    .expectStatus().isOk()
+                    .expectBody()
+                    .json("[]");
 
             verify(levelSearchService).searchLevels(argThat(dto -> {
                         final double epsilon = 1e-9;
@@ -710,7 +795,7 @@ class LevelControllerTest {
                                 Math.abs(dto.maxClearRate() - 1.0) < epsilon &&
                                 dto.minAttempts() == 10L &&
                                 dto.maxAttempts() == 50L &&
-                                "test".equals(dto.q()) &&
+                                TEST_QUERY.equals(dto.q()) &&
                                 dto.maxResult() == 5;
                     }
             ));
@@ -728,14 +813,12 @@ class LevelControllerTest {
             when(levelSearchService.pickRandomMatch(any(), anyLong()))
                     .thenReturn(Optional.of(createTestLevel(LEVEL1)));
 
-            mvc(() -> {
-                final MvcResult result = mockMvc.perform(get(LEVELS_SEARCH_RANDOM)
-                                .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER1))))
-                        .andExpect(status().isOk())
-                        .andExpect(jsonPath("$.clearCondition.type").value(NONE))
-                        .andReturn();
-                Assertions.assertEquals(200, result.getResponse().getStatus());
-            });
+            authenticatedClients.authenticatedClient(USER1)
+                    .get().uri(LEVELS_SEARCH_RANDOM)
+                    .exchange()
+                    .expectStatus().isOk()
+                    .expectBody()
+                    .jsonPath(CLEAR_CONDITION_TYPE).isEqualTo(NONE);
         }
 
         @Test
@@ -744,13 +827,10 @@ class LevelControllerTest {
             when(levelSearchService.pickRandomMatch(any(), anyLong()))
                     .thenReturn(Optional.empty());
 
-            mvc(() -> {
-                final MvcResult result = mockMvc.perform(get(LEVELS_SEARCH_RANDOM)
-                                .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER1))))
-                        .andExpect(status().isNotFound())
-                        .andReturn();
-                Assertions.assertEquals(404, result.getResponse().getStatus());
-            });
+            authenticatedClients.authenticatedClient(USER1)
+                    .get().uri(LEVELS_SEARCH_RANDOM)
+                    .exchange()
+                    .expectStatus().isNotFound();
         }
 
         @Test
@@ -759,20 +839,18 @@ class LevelControllerTest {
             when(levelSearchService.pickRandomMatch(any(), anyLong()))
                     .thenReturn(Optional.of(createTestLevel(LEVEL1)));
 
-            mvc(() -> {
-                final MvcResult result = mockMvc.perform(get(LEVELS_SEARCH_RANDOM)
-                                .param(MIN_CLEAR_RATE, "0.2")
-                                .param(MAX_CLEAR_RATE, "0.8")
-                                .param(MIN_ATTEMPTS, "5")
-                                .param(MAX_ATTEMPTS, "100")
-                                .param(THEMES, "GROUND,SNOW")
-                                .param(Q, "jungle")
-                                .param(MAX_RESULTS, "10")
-                                .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER1))))
-                        .andExpect(status().isOk())
-                        .andReturn();
-                Assertions.assertEquals(200, result.getResponse().getStatus());
-            });
+            authenticatedClients.authenticatedClient(USER1)
+                    .get().uri(uriBuilder -> uriBuilder.path(LEVELS_SEARCH_RANDOM)
+                            .queryParam(MIN_CLEAR_RATE, "0.2")
+                            .queryParam(MAX_CLEAR_RATE, "0.8")
+                            .queryParam(MIN_ATTEMPTS, "5")
+                            .queryParam(MAX_ATTEMPTS, "100")
+                            .queryParam(THEMES, GROUND_SNOW_THEMES)
+                            .queryParam(Q, "jungle")
+                            .queryParam(MAX_RESULTS, "10")
+                            .build())
+                    .exchange()
+                    .expectStatus().isOk();
         }
 
         @Test
@@ -781,15 +859,13 @@ class LevelControllerTest {
             when(levelSearchService.pickRandomMatch(any(), anyLong()))
                     .thenThrow(new IllegalArgumentException("Invalid criteria"));
 
-            mvc(() -> {
-                final MvcResult result = mockMvc.perform(get(LEVELS_SEARCH_RANDOM)
-                                .param(MIN_CLEAR_RATE, "0.9")
-                                .param(MAX_CLEAR_RATE, "0.1")
-                                .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER1))))
-                        .andExpect(status().isBadRequest())
-                        .andReturn();
-                Assertions.assertEquals(400, result.getResponse().getStatus());
-            });
+            authenticatedClients.authenticatedClient(USER1)
+                    .get().uri(uriBuilder -> uriBuilder.path(LEVELS_SEARCH_RANDOM)
+                            .queryParam(MIN_CLEAR_RATE, "0.9")
+                            .queryParam(MAX_CLEAR_RATE, "0.1")
+                            .build())
+                    .exchange()
+                    .expectStatus().isBadRequest();
         }
 
         @Test
@@ -798,20 +874,18 @@ class LevelControllerTest {
             when(levelSearchService.pickRandomMatch(any(), anyLong()))
                     .thenReturn(Optional.empty());
 
-            mvc(() -> {
-                final MvcResult result = mockMvc.perform(get(LEVELS_SEARCH_RANDOM)
-                                .param(MIN_CLEAR_RATE, "0.3")
-                                .param(MAX_CLEAR_RATE, "0.7")
-                                .param(MIN_ATTEMPTS, "2")
-                                .param(MAX_ATTEMPTS, "20")
-                                .param(THEMES, "SNOW")
-                                .param(Q, "snow")
-                                .param(MAX_RESULTS, "3")
-                                .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER1))))
-                        .andExpect(status().isNotFound())
-                        .andReturn();
-                Assertions.assertEquals(404, result.getResponse().getStatus());
-            });
+            authenticatedClients.authenticatedClient(USER1)
+                    .get().uri(uriBuilder -> uriBuilder.path(LEVELS_SEARCH_RANDOM)
+                            .queryParam(MIN_CLEAR_RATE, "0.3")
+                            .queryParam(MAX_CLEAR_RATE, "0.7")
+                            .queryParam(MIN_ATTEMPTS, "2")
+                            .queryParam(MAX_ATTEMPTS, "20")
+                            .queryParam(THEMES, "SNOW")
+                            .queryParam(Q, SNOW_QUERY)
+                            .queryParam(MAX_RESULTS, "3")
+                            .build())
+                    .exchange()
+                    .expectStatus().isNotFound();
 
             verify(levelSearchService).pickRandomMatch(argThat(dto ->{
                     final double epsilon = 1e-9;
@@ -819,7 +893,7 @@ class LevelControllerTest {
                             Math.abs(dto.maxClearRate() - 0.7) < epsilon &&
                             dto.minAttempts() == 2L &&
                             dto.maxAttempts() == 20L &&
-                            "snow".equals(dto.q()) &&
+                            SNOW_QUERY.equals(dto.q()) &&
                             dto.maxResult() == 3;
             }
             ), anyLong());

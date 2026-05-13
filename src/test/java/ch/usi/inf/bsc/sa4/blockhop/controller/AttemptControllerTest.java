@@ -18,24 +18,19 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient;
-
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
-import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.web.servlet.MockMvc;
 
 import java.time.LocalDateTime;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.NoSuchElementException;
+import java.util.Optional;
 
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.oauth2Login;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 ///
 /// Unit tests for the AttemptController. Verifies HTTP endpoints for starting,
@@ -43,14 +38,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 ///
 @WebMvcTest(AttemptController.class)
 @DisplayName("The attempt controller")
-@AutoConfigureRestTestClient
-@Import({ SecurityConfiguration.class, MockMvcDefaultsTestConfiguration.class })
+@Import({ SecurityConfiguration.class, RestTestClientDefaultsTestConfiguration.class })
 class AttemptControllerTest {
 
 
-    /// The MockMvc instance used to perform HTTP requests.
+    /// Factory for RestTestClient instances with a mocked OAuth2 principal.
     @Autowired
-    private MockMvc mockMvc;
+    private AuthenticatedRestTestClientFactory authenticatedClients;
 
     /// The service used to manage game attempts.
     @MockitoBean
@@ -85,11 +79,14 @@ class AttemptControllerTest {
     /// URL template for the complete attempt endpoint.
     private static final String COMPLETE_URL = "/attempts/{id}/complete";
 
+    /// URL template for starting an attempt.
+    private static final String START_ATTEMPT_URL = "/levels/{id}/attempts";
+
+    /// URL template for listing the current user's attempts on a level.
+    private static final String USER_ATTEMPTS_URL = "/levels/{id}/attempts/me";
+
     /// JSON path for the completed field in the response body.
     private static final String COMPLETED_PATH = "$.completed";
-
-    /// The attribute name for the OAuth2 subject.
-    private static final String SUB = "sub";
 
     /// The content type used for JSON requests.
     private static final String APPLICATION_JSON = "application/json";
@@ -128,44 +125,54 @@ class AttemptControllerTest {
         when(levelService.getLevelById(LEVEL_ID)).thenReturn(mockLevel);
 
         inProgressAttempt = new Attempt(USER_ID, LEVEL_ID, START_TIME, STARTED_FROM_CHECKPOINT);
-        completedAttempt = new Attempt(USER_ID, LEVEL_ID, true, START_TIME, Optional.of(START_TIME.plusMinutes(5)), STARTED_FROM_CHECKPOINT);
+        completedAttempt = new Attempt(
+                USER_ID,
+                LEVEL_ID,
+                true,
+                START_TIME,
+                Optional.of(START_TIME.plusMinutes(5)),
+                STARTED_FROM_CHECKPOINT
+        );
     }
 
-        @Test
+    @Test
     @DisplayName("Start Attempt - POST /levels/{id}/attempts - Success (201 Created)")
     void testStartAttemptSuccess() throws Exception {
         when(levelService.getLevelById(LEVEL_ID)).thenReturn(mockLevel);
         when(attemptService.startAttempt(eq(USER_ID), eq(mockLevel), any())).thenReturn(inProgressAttempt);
 
-        mockMvc.perform(post("/levels/{id}/attempts", LEVEL_ID)
-                        .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER_ID))))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.userId").value(USER_ID))
-                .andExpect(jsonPath("$.levelId").value(LEVEL_ID))
-                .andExpect(jsonPath(COMPLETED_PATH).value(Boolean.FALSE));
+        authenticatedClients.authenticatedClient(USER_ID)
+                .post().uri(START_ATTEMPT_URL, LEVEL_ID)
+                .exchange()
+                .expectStatus().isCreated()
+                .expectBody()
+                .jsonPath("$.userId").isEqualTo(USER_ID)
+                .jsonPath("$.levelId").isEqualTo(LEVEL_ID)
+                .jsonPath(COMPLETED_PATH).isEqualTo(Boolean.FALSE);
     }
 
     @Test
     @DisplayName("POST /levels/{id}/attempts - Fails when Level Not Found (404 Not Found)")
-    @WithMockUser(USER_ID)
     void testStartAttemptLevelNotFound() throws Exception {
         when(levelService.getLevelById("invalid-id")).thenThrow(new NoSuchElementException("Level not found"));
 
-        mockMvc.perform(post("/levels/{id}/attempts", "invalid-id")
-                        .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER_ID))))
-                .andExpect(status().isNotFound());
+        authenticatedClients.authenticatedClient(USER_ID)
+                .post().uri(START_ATTEMPT_URL, "invalid-id")
+                .exchange()
+                .expectStatus().isNotFound();
     }
 
     @Test
     @DisplayName("POST /levels/{id}/attempts - Fails when Level Not Published (400 Bad Request)")
-    @WithMockUser(USER_ID)
     void testStartAttemptLevelNotPublished() throws Exception {
         when(levelService.getLevelById(LEVEL_ID)).thenReturn(mockLevel);
-        when(attemptService.startAttempt(USER_ID, mockLevel, null)).thenThrow(new IllegalArgumentException("Not published"));
+        when(attemptService.startAttempt(USER_ID, mockLevel, null))
+                .thenThrow(new IllegalArgumentException("Not published"));
 
-        mockMvc.perform(post("/levels/{id}/attempts", LEVEL_ID)
-                        .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER_ID))))
-                .andExpect(status().isBadRequest());
+        authenticatedClients.authenticatedClient(USER_ID)
+                .post().uri(START_ATTEMPT_URL, LEVEL_ID)
+                .exchange()
+                .expectStatus().isBadRequest();
     }
 
     @Test
@@ -175,14 +182,16 @@ class AttemptControllerTest {
         when(levelService.getLevelById(LEVEL_ID)).thenReturn(mockLevel);
         when(attemptService.startAttempt(eq(USER_ID), eq(mockLevel), eq(1))).thenReturn(cpAttempt);
 
-        mockMvc.perform(post("/levels/{id}/attempts", LEVEL_ID)
-                        .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER_ID)))
-                        .contentType(APPLICATION_JSON)
-                        .content("{\"startedFromCheckpoint\":1}"))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.userId").value(USER_ID))
-                .andExpect(jsonPath("$.levelId").value(LEVEL_ID))
-                .andExpect(jsonPath(COMPLETED_PATH).value(Boolean.FALSE));
+        authenticatedClients.authenticatedClient(USER_ID)
+                .post().uri(START_ATTEMPT_URL, LEVEL_ID)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body("{\"startedFromCheckpoint\":1}")
+                .exchange()
+                .expectStatus().isCreated()
+                .expectBody()
+                .jsonPath("$.userId").isEqualTo(USER_ID)
+                .jsonPath("$.levelId").isEqualTo(LEVEL_ID)
+                .jsonPath(COMPLETED_PATH).isEqualTo(Boolean.FALSE);
 
         verify(attemptService).startAttempt(USER_ID, mockLevel, 1);
     }
@@ -193,18 +202,18 @@ class AttemptControllerTest {
         when(levelService.getLevelById(LEVEL_ID)).thenReturn(mockLevel);
         when(attemptService.startAttempt(eq(USER_ID), eq(mockLevel), isNull())).thenReturn(inProgressAttempt);
 
-        mockMvc.perform(post("/levels/{id}/attempts", LEVEL_ID)
-                        .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER_ID)))
-                        .contentType(APPLICATION_JSON)
-                        .content("{\"startedFromCheckpoint\":null}"))
-                .andExpect(status().isCreated());
+        authenticatedClients.authenticatedClient(USER_ID)
+                .post().uri(START_ATTEMPT_URL, LEVEL_ID)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body("{\"startedFromCheckpoint\":null}")
+                .exchange()
+                .expectStatus().isCreated();
 
         verify(attemptService).startAttempt(USER_ID, mockLevel, null);
     }
 
     @Test
     @DisplayName("Complete Attempt - POST /attempts/{id}/complete - Success (200 OK)")
-    @WithMockUser(USER_ID)
     void testCompleteAttemptSuccess() throws Exception {
 
         when(levelService.getLevelById(LEVEL_ID)).thenReturn(mockLevel);
@@ -213,32 +222,33 @@ class AttemptControllerTest {
 
         final String body = createCompletionBody(LEVEL_ID, START_TIME.plusMinutes(5).toString(), true);
 
-        mockMvc.perform(post(COMPLETE_URL, ATTEMPT_ID)
-                        .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER_ID)))
-                        .contentType(APPLICATION_JSON)
-                        .content(body))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath(COMPLETED_PATH).value(Boolean.TRUE));
+        authenticatedClients.authenticatedClient(USER_ID)
+                .post().uri(COMPLETE_URL, ATTEMPT_ID)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(body)
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath(COMPLETED_PATH).isEqualTo(Boolean.TRUE);
     }
 
     @Test
     @DisplayName("POST /attempts/{id}/complete - Fails when Level Not Found (404 Not Found)")
-    @WithMockUser(USER_ID)
     void testCompleteAttemptLevelNotFound() throws Exception {
         when(levelService.getLevelById("wrong-level")).thenThrow(new NoSuchElementException("Level not found"));
 
         final String body = createCompletionBody("wrong-level", START_TIME.plusMinutes(5).toString(), false);
 
-        mockMvc.perform(post(COMPLETE_URL, ATTEMPT_ID)
-                        .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER_ID)))
-                        .contentType(APPLICATION_JSON)
-                        .content(body))
-                .andExpect(status().isNotFound());
+        authenticatedClients.authenticatedClient(USER_ID)
+                .post().uri(COMPLETE_URL, ATTEMPT_ID)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(body)
+                .exchange()
+                .expectStatus().isNotFound();
     }
 
     @Test
     @DisplayName("POST /attempts/{id}/complete - Fails with Invalid Attempt Data (400 Bad Request)")
-    @WithMockUser(USER_ID)
     void testCompleteAttemptFailsValidation() throws Exception {
 
         when(levelService.getLevelById(LEVEL_ID)).thenReturn(mockLevel);
@@ -247,41 +257,44 @@ class AttemptControllerTest {
 
         final String body = createCompletionBody(LEVEL_ID, START_TIME.plusMinutes(5).toString(), false);
 
-        mockMvc.perform(post(COMPLETE_URL, ATTEMPT_ID)
-                        .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER_ID)))
-                        .contentType(APPLICATION_JSON)
-                        .content(body))
-                .andExpect(status().isBadRequest());
+        authenticatedClients.authenticatedClient(USER_ID)
+                .post().uri(COMPLETE_URL, ATTEMPT_ID)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(body)
+                .exchange()
+                .expectStatus().isBadRequest();
     }
 
     @Test
     @DisplayName("Get User Attempts - GET /levels/{id}/attempts/me - Success with Data (200 OK)")
-    @WithMockUser(USER_ID)
     void testGetAttemptsForUserAndLevel() throws Exception {
         when(attemptService.getAttemptsForUserAndLevel(USER_ID, LEVEL_ID))
                 .thenReturn(List.of(inProgressAttempt, completedAttempt));
 
-        mockMvc.perform(get("/levels/{id}/attempts/me", LEVEL_ID)
-                        .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER_ID))))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(2));
+        authenticatedClients.authenticatedClient(USER_ID)
+                .get().uri(USER_ATTEMPTS_URL, LEVEL_ID)
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath("$.length()").isEqualTo(2);
     }
 
     @Test
     @DisplayName("Get User Stats - GET /stats/me - Success with Data (200 OK)")
-    @WithMockUser(USER_ID)
     void testGetStatsForUser() throws Exception {
         final int levelsPlayed = 3;
         final int levelsCompleted = 1;
         when(userService.getUserStats(USER_ID))
                 .thenReturn(new UserStatsDto(USER_ID, levelsPlayed, levelsCompleted));
 
-        mockMvc.perform(get("/stats/me")
-                        .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER_ID))))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.userId").value(USER_ID))
-                .andExpect(jsonPath("$.levelsPlayed").value(levelsPlayed))
-                .andExpect(jsonPath("$.levelsCompleted").value(levelsCompleted));
+        authenticatedClients.authenticatedClient(USER_ID)
+                .get().uri("/stats/me")
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath("$.userId").isEqualTo(USER_ID)
+                .jsonPath("$.levelsPlayed").isEqualTo(levelsPlayed)
+                .jsonPath("$.levelsCompleted").isEqualTo(levelsCompleted);
     }
     @Test
     @DisplayName("POST /attempts/{id}/complete - reachedEndGate=true, isSuccessful=false -> completed=false")
@@ -293,12 +306,14 @@ class AttemptControllerTest {
                 .thenReturn(failedAttempt);
         when(attemptService.isSuccessful(failedAttempt)).thenReturn(Boolean.FALSE);
 
-        mockMvc.perform(post(COMPLETE_URL, ATTEMPT_ID)
-                        .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER_ID)))
-                        .contentType(APPLICATION_JSON)
-                        .content(createCompletionBody(LEVEL_ID, START_TIME.plusMinutes(5).toString(), true)))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath(COMPLETED_PATH).value(Boolean.FALSE));
+        authenticatedClients.authenticatedClient(USER_ID)
+                .post().uri(COMPLETE_URL, ATTEMPT_ID)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(createCompletionBody(LEVEL_ID, START_TIME.plusMinutes(5).toString(), true))
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath(COMPLETED_PATH).isEqualTo(Boolean.FALSE);
 
         verify(attemptService).isSuccessful(failedAttempt);
     }
@@ -312,12 +327,14 @@ class AttemptControllerTest {
         when(attemptService.completeAttempt(eq(ATTEMPT_ID), any(Level.class), any(CompleteAttemptDto.class)))
                 .thenReturn(failedAttempt);
 
-        mockMvc.perform(post(COMPLETE_URL, ATTEMPT_ID)
-                        .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER_ID)))
-                        .contentType(APPLICATION_JSON)
-                        .content(createCompletionBody(LEVEL_ID, START_TIME.plusMinutes(5).toString(), false)))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath(COMPLETED_PATH).value(Boolean.FALSE));
+        authenticatedClients.authenticatedClient(USER_ID)
+                .post().uri(COMPLETE_URL, ATTEMPT_ID)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(createCompletionBody(LEVEL_ID, START_TIME.plusMinutes(5).toString(), false))
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath(COMPLETED_PATH).isEqualTo(Boolean.FALSE);
 
         verify(attemptService, never()).isSuccessful(any());
     }

@@ -13,6 +13,9 @@ import java.util.Optional;
 ///
 public interface LevelRepository extends MongoRepository<Level, String> {
 
+    /// Closing braces for aggregation stages that end with two nested objects.
+    String END_STAGE = "} }";
+
     /// Get a level by id
     ///
     /// @param id the level id
@@ -63,18 +66,18 @@ public interface LevelRepository extends MongoRepository<Level, String> {
                     "            input: '$allAttempts', as: 'a', cond: { '$eq': ['$$a.completed', true] } " +
                     "        } " +
                     "    } " +
-                    "} }",
+                    END_STAGE,
 
             "{ $project: { " +
                     "    'title': 1, 'creatorSwitchId': 1, 'description': 1, 'worldLayer': 1, 'objectLayer': 1, 'clearCondition': 1, 'published': 1, 'thumbnailUrl': 1, 'thumbnailPublicId': 1, " +
                     "    'playerCount': { '$size': '$uniquePlayerIds' }, " +
                     "    'completedCount': { '$size': { '$setUnion': '$successfulAttempts.userId' } } " +
-                    "} }",
+                    END_STAGE,
             "{ $addFields: { " +
                     "    'ratio': { " +
                     "        $cond: [ { $eq: ['$playerCount', 0] }, 0.0, { $divide: ['$completedCount', '$playerCount'] } ] " +
                     "    } " +
-                    "} }",
+                    END_STAGE,
 
             "{ $sort: { 'ratio': -1 } }"
     })
@@ -100,14 +103,14 @@ public interface LevelRepository extends MongoRepository<Level, String> {
                     "{ $gte: ['$startedAt', '$$publishedAt'] } " +
                     "] } } }], " +
                     "as: 'allAttempts' " +
-                    "} }",
+                    END_STAGE,
             //compute player count and completed count
             "{ $addFields: { " +
                     "'uniquePlayerIds': { '$setUnion': '$allAttempts.userId' }, " +
                     "'completedIds': { '$setUnion': { '$map': { " +
                     "    input: { '$filter': { input: '$allAttempts', as: 'a', cond: { '$eq': ['$$a.completed', true] } } }, " +
                     "    as: 'a', in: '$$a.userId' } } } " +
-                    "} }",
+                    END_STAGE,
             //get clearRate
             "{ $addFields: { " +
                     "'playerCount': { '$size': '$uniquePlayerIds' }, " +
@@ -115,13 +118,13 @@ public interface LevelRepository extends MongoRepository<Level, String> {
                     "'totalAttempts': { '$size': '$allAttempts' }, " +
                     "'clearRate': { '$cond': [ { '$eq': [{ '$size': '$uniquePlayerIds' }, 0] }, 0.0, " +
                     "    { '$divide': [{ '$size': '$completedIds' }, { '$size': '$uniquePlayerIds' }] } ] } " +
-                    "} }",
+                    END_STAGE,
             //match search criteria
             "{ $match: { " +
                     "'clearRate': { '$gte': ?0, '$lte': ?1 }, " +
                     "'totalAttempts': { '$gte': ?2, '$lte': ?3 }, " +
                     "'description': { '$regex': ?4, '$options': 'i' }, " +
-                    "} }",
+                    END_STAGE,
             "{ $limit: ?5 }"
     })
     List<Level> getLevelsBySearchCriteria(
@@ -138,6 +141,5 @@ public interface LevelRepository extends MongoRepository<Level, String> {
 
 
 }
-
 
 

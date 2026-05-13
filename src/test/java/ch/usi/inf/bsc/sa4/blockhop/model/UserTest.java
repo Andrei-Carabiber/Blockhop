@@ -21,13 +21,17 @@ class UserTest { /* default */
     /// Sample username 'mario'.
     ///
     private static final String MARIO_NAME = "mario";
+    /// Sample switch id for Thomas.
+    private static final String THOMAS_SWITCH_ID = "switch123";
+    /// Sample username for Thomas.
+    private static final String THOMAS_NAME = "thomas";
     ///
     /// Sample user with switch id 'abc123' and username 'mario'.
     ///
-    private static final User MARIO_USER = new User(ABC123_SWITCH_ID, "mario");
+    private static final User MARIO_USER = new User(ABC123_SWITCH_ID, MARIO_NAME);
 
     /// Sample username 'luigi'.
-    private static final String LUIGI ="luigi" ;
+    private static final String LUIGI = "luigi";
 
     /// Sample level ids_1.
     private static final String LEVEL_1 = "level-1";
@@ -42,11 +46,11 @@ class UserTest { /* default */
     @Test
     @DisplayName("Constructor creates user with valid switchId and username")
     void constructorCreatesValidUser() {
-        final User user = new User("switch123", "thomas");
+        final User user = new User(THOMAS_SWITCH_ID, THOMAS_NAME);
 
         Assertions.assertAll(
-            () -> Assertions.assertEquals("switch123", user.getSwitchId()),
-            () -> Assertions.assertEquals("thomas", user.getUsername()),
+            () -> Assertions.assertEquals(THOMAS_SWITCH_ID, user.getSwitchId()),
+            () -> Assertions.assertEquals(THOMAS_NAME, user.getUsername()),
             () -> Assertions.assertTrue(user.getFavorites().isEmpty())
         );
     }
@@ -183,7 +187,7 @@ class UserTest { /* default */
     @Test
     @DisplayName("getFavorites returns unmodifiable list")
     void getFavoritesReturnsUnmodifiableList() {
-        final User user = new User("switch123", "thomas");
+        final User user = new User(THOMAS_SWITCH_ID, THOMAS_NAME);
         user.addFavorite(LEVEL_1);
 
         final List<String> favorites = user.getFavorites();
@@ -198,7 +202,7 @@ class UserTest { /* default */
     @Test
     @DisplayName("addFavorite inserts levels at the front")
     void addFavoriteInsertsAtFront() {
-        final User user = new User("switch123", "thomas");
+        final User user = new User(THOMAS_SWITCH_ID, THOMAS_NAME);
 
         user.addFavorite(LEVEL_1);
         user.addFavorite(LEVEL_2);
@@ -214,7 +218,7 @@ class UserTest { /* default */
     @Test
     @DisplayName("addFavorite does not duplicate favorites")
     void addFavoriteDoesNotDuplicateFavorites() {
-        final User user = new User("switch123", "thomas");
+        final User user = new User(THOMAS_SWITCH_ID, THOMAS_NAME);
 
         user.addFavorite(LEVEL_1);
         user.addFavorite(LEVEL_1);
@@ -226,7 +230,7 @@ class UserTest { /* default */
     @Test
     @DisplayName("removeFavorite removes existing favorite")
     void removeFavoriteRemovesExistingFavorite() {
-        final User user = new User("switch123", "thomas");
+        final User user = new User(THOMAS_SWITCH_ID, THOMAS_NAME);
 
         user.addFavorite(LEVEL_1);
         user.addFavorite(LEVEL_2);
@@ -240,7 +244,7 @@ class UserTest { /* default */
     @Test
     @DisplayName("removeFavorite does nothing for missing favorite")
     void removeFavoriteDoesNothingForMissingFavorite() {
-        final User user = new User("switch123", "thomas");
+        final User user = new User(THOMAS_SWITCH_ID, THOMAS_NAME);
 
         user.addFavorite(LEVEL_1);
 
