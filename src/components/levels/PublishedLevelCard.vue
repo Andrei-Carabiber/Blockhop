@@ -8,8 +8,7 @@
       </RouterLink>
       <div class="absolute flex gap-1 rounded-xl px-2 top-0 right-0 m-2 items-center"
         :class="clearRateTextBackgroundClass">
-        <p :class="clearRateTextColorClass">{{ level.clearRate >= 0.8 ? 'High' : level.clearRate >= 0.5 ? 'Medium' :
-          'Easy' }}</p>
+        <p :class="clearRateTextColorClass">{{ difficultyLabel }}</p>
       </div>
       <img class="max-h-70 rounded-lg" v-if="level.thumbnailUrl" :src="level.thumbnailUrl" alt="Level thumbnail" />
     </div>
@@ -47,17 +46,32 @@ export default {
     ChartBarIcon, HeartIcon, PlayIcon
   },
   computed: {
-    clearRateTextColorClass() {
+    hasAttempts() {
+      return Number(this.level.totalAttempts ?? this.level.playersPlayed ?? 0) > 0
+    },
+    difficultyLabel() {
+      if (!this.hasAttempts) return 'New'
+
       const rate = this.level.clearRate
-      if (rate >= 0.8) return 'text-red-800 dark:text-red-500'
+      if (rate >= 0.8) return 'Easy'
+      if (rate >= 0.5) return 'Medium'
+      return 'High'
+    },
+    clearRateTextColorClass() {
+      if (!this.hasAttempts) return 'text-blue-800 dark:text-blue-300'
+
+      const rate = this.level.clearRate
+      if (rate >= 0.8) return 'text-green-800 dark:text-green-500'
       if (rate >= 0.5) return 'text-yellow-800 dark:text-yellow-500'
-      return 'text-green-800 dark:text-green-500'
+      return 'text-red-800 dark:text-red-500'
     },
     clearRateTextBackgroundClass() {
+      if (!this.hasAttempts) return 'bg-blue-200 dark:bg-blue-950'
+
       const rate = this.level.clearRate
-      if (rate >= 0.8) return 'bg-red-300 dark:bg-red-900'
+      if (rate >= 0.8) return 'bg-green-300 dark:bg-green-900'
       if (rate >= 0.5) return 'bg-yellow-300 dark:bg-yellow-900'
-      return 'bg-green-300 dark:bg-green-900'
+      return 'bg-red-300 dark:bg-red-900'
     }
   }
 }

@@ -27,9 +27,9 @@ export default function translateLevelToTiledJSON(backendLevel) {
         ENEMY_SLIME: 64, // Enemy_Slime_Normal (id 63, placeholder)
         ENEMY_SNAIL: 65, // Enemy_Snail        (id 64, placeholder)
         DECORATION: 32,  // Decoration         (id 31  = bush)
-        DECORATION_2: 45, // Decoration         (id 115 = mushroom_red)
+        DECORATION_2: 46, // Decoration         (id 45 = grass purple)
         DECORATION_3: 33,  // Decoration         (id 32  = cactus)
-        BOX: 8,   // Box                (id 1   = block_coin)
+        BOX: 9,   // Box                (id 8   = block_coin)
         EXIT: 42,  // Door_Closed        (id 41  = door_closed)
     };
     const CONTENT_TYPE_MAP = {
