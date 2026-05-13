@@ -122,7 +122,7 @@ public interface LevelRepository extends MongoRepository<Level, String> {
             //match search criteria
             "{ $match: { " +
                     "'clearRate': { '$gte': ?0, '$lte': ?1 }, " +
-                    "'totalAttempts': { '$gte': ?2, '$lte': ?3 }, " +
+                    "'playerCount': { '$gte': ?2, '$lte': ?3 }, " +
                     "'description': { '$regex': ?4, '$options': 'i' }, " +
                     END_STAGE,
             "{ $limit: ?5 }"
@@ -141,5 +141,4 @@ public interface LevelRepository extends MongoRepository<Level, String> {
 
 
 }
-
 
