@@ -10,6 +10,20 @@ const TILESET_COLUMNS = 18;
 const TILE_SIZE       = 128;   
 const TILE_STEP       = 129;   //1px spacing between tiles
 const TILE_MARGIN     = 0;     
+const OBJECT_FRAME_MAP = {
+  SPAWN: 50,
+  COIN_BRONZE: 34,
+  COIN_SILVER: 38,
+  COIN_GOLD: 36,
+  ENEMY_SLIME: 63,
+  ENEMY_SNAIL: 64,
+  DECORATION: 31,
+  DECORATION_2: 45,
+  DECORATION_3: 32,
+  BOX: 8,
+  EXIT: 43,
+};
+
 function isValidTiles(grid) {
   if(!Array.isArray(grid) || grid.length !== HEIGHT) {
     return false;
@@ -111,26 +125,14 @@ export default {
       img.src = TILESET_IMAGE;
     },
 
-    // Draw a single tile from the new spritesheet onto the canvas.
-    // Source origin for frame N:
-    //   srcX = TILE_MARGIN + (N % COLUMNS) * TILE_STEP
-    //   srcY = TILE_MARGIN + floor(N / COLUMNS) * TILE_STEP
-    drawTile(ctx, gid, x, y) {
-      if (gid === 0) return;
-
+    drawTilesetFrame(ctx, frame, x, y) {
       if (!this.tilesetImage || !this.tilesetLoaded) return;
 
-          // new math for new spritesheet
-          const theme = THEMES[this.theme] ?? DEFAULT_THEME;
-          const base = DEFAULT_THEME.tileset_index;
-          const frame = gid - 1;
-          const themedFrame = frame >= base && frame <= base + 27
-            ? frame + theme.tileset_index - base
-            : frame;
-          const col = themedFrame % TILESET_COLUMNS;
-          const row = Math.floor(themedFrame / TILESET_COLUMNS);
-          const srcX = TILE_MARGIN + col * TILE_STEP;
-          const srcY = TILE_MARGIN + row * TILE_STEP;
+      const col = frame % TILESET_COLUMNS;
+      const row = Math.floor(frame / TILESET_COLUMNS);
+      const srcX = TILE_MARGIN + col * TILE_STEP;
+      const srcY = TILE_MARGIN + row * TILE_STEP;
+
       ctx.drawImage(
         this.tilesetImage,
         srcX,
@@ -144,6 +146,62 @@ export default {
       );
     },
 
+    // Draw a single tile from the new spritesheet onto the canvas.
+    // Source origin for frame N:
+    //   srcX = TILE_MARGIN + (N % COLUMNS) * TILE_STEP
+    //   srcY = TILE_MARGIN + floor(N / COLUMNS) * TILE_STEP
+    drawTile(ctx, gid, x, y) {
+      if (gid === 0) return;
+
+      const theme = THEMES[this.theme] ?? DEFAULT_THEME;
+      const base = DEFAULT_THEME.tileset_index;
+      const frame = gid - 1;
+      const themedFrame = frame >= base && frame <= base + 27
+        ? frame + theme.tileset_index - base
+        : frame;
+
+      this.drawTilesetFrame(ctx, themedFrame, x, y);
+    },
+
+    drawObject(ctx, obj) {
+      const frame = OBJECT_FRAME_MAP[obj.type];
+      if (frame !== undefined) {
+        this.drawTilesetFrame(ctx, frame, obj.x, obj.y);
+        return;
+      }
+
+      this.drawObjectPlaceholder(ctx, obj);
+    },
+
+    drawObjectPlaceholder(ctx, obj) {
+      ctx.beginPath();
+      ctx.arc(
+        obj.x * CELL + CELL / 2,
+        obj.y * CELL + CELL / 2,
+        CELL / 3,
+        0,
+        2 * Math.PI
+      );
+
+      if (obj.type && obj.type.includes("COIN")) {
+        if (obj.type.includes("GOLD")) {
+          ctx.fillStyle = "#FFD700";
+        }
+        else if (obj.type.includes("SILVER")) {
+          ctx.fillStyle = "#C0C0C0";
+        }
+        else {
+          ctx.fillStyle = "#CD7F32";
+        }
+      }
+      else {
+        ctx.fillStyle = "#00FFFF";
+      }
+
+      ctx.fill();
+      ctx.strokeStyle = "#fff";
+      ctx.stroke();
+    },
 
     drawCanvas() {
       const el = this.$refs.canvasRef;
@@ -179,36 +237,7 @@ export default {
       // Draw the object layer.
       if (this.objects && this.objects.length > 0) {
         for (const obj of this.objects) {
-          ctx.beginPath();
-          
-          ctx.arc(
-            obj.x * CELL + CELL / 2, 
-            obj.y * CELL + CELL / 2, 
-            CELL / 3, 
-            0, 
-            2 * Math.PI
-          );
-
-
-          if (obj.type && obj.type.includes("COIN")) {
-            if (obj.type.includes("GOLD")) {
-              ctx.fillStyle = "#FFD700";
-            }
-            else if (obj.type.includes("SILVER")) {
-              ctx.fillStyle = "#C0C0C0";
-            }
-            else {
-              ctx.fillStyle = "#CD7F32"; 
-            }
-          }
-          else {
-            ctx.fillStyle = "#00FFFF";
-          }
-
-
-          ctx.fill();
-          ctx.strokeStyle = "#fff";
-          ctx.stroke();
+          this.drawObject(ctx, obj);
         }
       }
 
