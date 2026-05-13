@@ -1,8 +1,11 @@
 package ch.usi.inf.bsc.sa4.blockhop.model;
 
 import java.util.Collection;
-import java.util.List;
+import java.util.stream.IntStream;
 
+/**
+ * Publication rules for levels and their checkpoint completion attempts.
+ */
 /* default */ final class LevelPublicationRules {
 
     private LevelPublicationRules() {
@@ -16,7 +19,7 @@ import java.util.List;
 
     /* default */ static boolean canPublish(final boolean published, final boolean recompleteNeeded,
                                             final String thumbnailUrl, final String thumbnailPublicId,
-                                            final List<CheckpointPosition> checkpoints,
+                                            final Collection<CheckpointPosition> checkpoints,
                                             final Collection<Attempt> attempts) {
         return hasCompletedSpawnAttempt(attempts)
                 && hasCompletedAllCheckpoints(checkpoints, attempts)
@@ -29,14 +32,10 @@ import java.util.List;
                 .anyMatch(attempt -> attempt.getStartedFromCheckpoint() == null);
     }
 
-    private static boolean hasCompletedAllCheckpoints(final List<CheckpointPosition> checkpoints,
+    private static boolean hasCompletedAllCheckpoints(final Collection<CheckpointPosition> checkpoints,
                                                       final Collection<Attempt> attempts) {
-        for (int i = 0; i < checkpoints.size(); i++) {
-            if (!hasCompletedCheckpointAttempt(attempts, i)) {
-                return false;
-            }
-        }
-        return true;
+        return IntStream.range(0, checkpoints.size())
+                .allMatch(checkpointIndex -> hasCompletedCheckpointAttempt(attempts, checkpointIndex));
     }
 
     private static boolean hasCompletedCheckpointAttempt(final Collection<Attempt> attempts,
