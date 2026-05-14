@@ -8,6 +8,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+/// Tests for level publication rule helpers.
 @DisplayName("Level publication rules")
 class LevelPublicationRulesTest { /* default */
 
@@ -29,6 +30,21 @@ class LevelPublicationRulesTest { /* default */
     /// The attempt end time used by these tests.
     private static final LocalDateTime ENDED_AT = STARTED_AT.plusMinutes(1);
 
+    @Test
+    @DisplayName("returns true when only the spawn attempt is required and completed")
+    /* default */ void returnsTrueForSpawnOnlyLevelCompletion() {
+        final boolean canPublish = LevelPublicationRules.canPublish(
+                false,
+                false,
+                THUMBNAIL_URL,
+                THUMBNAIL_PUBLIC_ID,
+                List.of(),
+                List.of(completedSpawnAttempt()));
+
+        Assertions.assertTrue(canPublish);
+    }
+
+    /// Tests basic flags and thumbnail data needed before publication.
     @Nested
     @DisplayName("when checking basic publishability")
     class BasicPublishability { /* default */
@@ -80,6 +96,7 @@ class LevelPublicationRulesTest { /* default */
         }
     }
 
+    /// Tests the completion attempts required before publication.
     @Nested
     @DisplayName("when checking attempt completion")
     class AttemptCompletion { /* default */
@@ -97,7 +114,10 @@ class LevelPublicationRulesTest { /* default */
                     THUMBNAIL_URL,
                     THUMBNAIL_PUBLIC_ID,
                     checkpoints,
-                    List.of(completedSpawnAttempt(), completedCheckpointAttempt(0), completedCheckpointAttempt(1)));
+                    List.of(
+                            completedSpawnAttempt(),
+                            completedCheckpointAttempt(0),
+                            completedCheckpointAttempt(1)));
 
             Assertions.assertTrue(canPublish);
         }
