@@ -26,7 +26,7 @@
 }
 
 body {
-  background-color: #ffffff;
+  background-color: rgba(242, 241, 246);
   position: relative;
   min-height: 100vh;
   overflow-x: hidden;
@@ -72,14 +72,14 @@ body.pulse-click::after {
   -webkit-backdrop-filter: blur(20px) saturate(180%);
   border: 1px solid rgba(255, 255, 255, 0.15);
   box-shadow:
-    0 8px 32px rgba(0, 0, 0, 0.25),
+    0 8px 20px rgba(0, 0, 0, 0.166),
     inset 0 1px 0 rgba(255, 255, 255, 0.2),
     inset 0 -1px 0 rgba(255, 255, 255, 0.05);
   transition: transform 1s ease, box-shadow 1s ease;
 }
 
 .glass-div-lite {
-  background: rgba(255, 255, 255, 0.204);
+  background: rgba(255, 255, 255, 0.4);
   backdrop-filter: blur(20px) saturate(180%);
   -webkit-backdrop-filter: blur(20px) saturate(180%);
   box-shadow:

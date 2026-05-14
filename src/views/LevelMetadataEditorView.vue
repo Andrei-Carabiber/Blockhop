@@ -145,7 +145,7 @@ watch(clearCondition, () => {
 async function saveLevel() {
   try {
     await save()
-    router.push({ name: 'dashboard' })
+    router.push({ name: 'studio' })
   } catch {
     // error already surfaced via saveError / themeError
   }
@@ -155,7 +155,7 @@ async function saveLevel() {
 async function goBack() {
   try {
     const canLeave = await tryLeave(showDialog)
-    if (canLeave) router.push({ name: 'dashboard' })
+    if (canLeave) router.push({ name: 'studio' })
   } catch {
     // save failed — stay on page, error already shown
   }

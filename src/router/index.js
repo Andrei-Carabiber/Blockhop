@@ -39,9 +39,9 @@ const router = createRouter({
     },
     // Creator Dashbaord
     {
-      path: '/dashboard',
-      name: 'dashboard',
-      component: () => import('../views/CreatorDashboardView.vue'),
+      path: '/studio',
+      name: 'studio',
+      component: () => import('../views/StudioView.vue'),
     },
     // Page for editing level metadata
     {

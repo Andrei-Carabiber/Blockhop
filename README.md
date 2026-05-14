@@ -79,7 +79,7 @@ src/
 - **Object layer**: place collectibles and enemies on empty tiles (cannot be placed on top of terrain tiles).
 - **Play mode**: test the level directly from the editor — a "Back to Editor" button is shown during the test session.
 
-### Creator Dashboard
+### Creator Studio
 - Create, edit, and manage your levels.
 - The **Publish** button is only enabled once you have **completed the level yourself**.
 - Unpublish a level to edit it and republish — stats reset automatically on each republish.

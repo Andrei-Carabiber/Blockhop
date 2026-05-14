@@ -62,7 +62,7 @@ export default {
       this.actionError = '';
       try {
         await creatorLevelsApi.duplicateLevel(this.level.id);
-        this.$router.push({ name: 'dashboard' });
+        this.$router.push({ name: 'studio' });
       } catch {
         this.actionError = 'Failed to duplicate level.'
       }

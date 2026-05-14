@@ -11,7 +11,7 @@
       {{ error }}
     </div>
 
-    <div v-else-if="level" class="w-full max-w-4/5">
+    <div v-else-if="level" class="">
       <LevelDetailsPanel :level="level" @reaction-updated="onReactionUpdated"/>
     </div>
 
