@@ -1,5 +1,6 @@
 package ch.usi.inf.bsc.sa4.blockhop.controller;
 
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.WorldLayerBatchUpdateDTO;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.WorldLayerDTO;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.WorldTileDeleteDTO;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.WorldTileUpdateDTO;
@@ -57,6 +58,28 @@ public class WorldLayerController {
 
                 final WorldLayerDTO worldLayerDTO = new WorldLayerDTO(worldLayer.getTiles());
                 return ResponseEntity.ok(worldLayerDTO);
+        }
+
+        ///
+        /// Applies several world layer changes to an existing unpublished level.
+        ///
+        /// @param levelId        the unique ID of the level to update
+        /// @param updateDTO      the ordered world layer operations to apply
+        /// @param authentication the authentication token to retrieve the user id
+        /// @return 204 No Content when the batch is saved
+        ///
+        @PatchMapping("/levels/{id}/world-layer/batch")
+        public ResponseEntity<Void> updateWorldLayerBatch(
+                @PathVariable("id") final String levelId,
+                @RequestBody final WorldLayerBatchUpdateDTO updateDTO,
+                final OAuth2AuthenticationToken authentication) {
+
+                worldLayerService.applyWorldLayerBatchForLevel(
+                        levelId,
+                        authentication.getPrincipal().getName(),
+                        updateDTO.operations());
+
+                return ResponseEntity.noContent().build();
         }
 
         ///

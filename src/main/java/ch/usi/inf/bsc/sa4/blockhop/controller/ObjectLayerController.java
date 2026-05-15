@@ -2,6 +2,7 @@ package ch.usi.inf.bsc.sa4.blockhop.controller;
 
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.RemoveObjectDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.AddObjectDto;
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.ObjectLayerBatchUpdateDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.ObjectLayerDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.ObjectLayerObjectDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.UpdateObjectPropertyDto;
@@ -119,6 +120,26 @@ public class ObjectLayerController {
         );
 
         return ResponseEntity.ok(objectLayerObjectDto);
+    }
+
+    ///
+    /// Applies several object layer changes to the specified level.
+    ///
+    /// @param levelId the level id.
+    /// @param updateDto the ordered object layer operations to apply.
+    /// @param authentication the authenticated user.
+    /// @return 204 No Content when the batch is saved.
+    ///
+    @PatchMapping("/{id}/objects/batch")
+    public ResponseEntity<Void> updateObjectsBatch(
+            @PathVariable("id") final String levelId,
+            @RequestBody final ObjectLayerBatchUpdateDto updateDto,
+            final OAuth2AuthenticationToken authentication) {
+
+        final String userId = authentication.getPrincipal().getName();
+        objectLayerService.applyObjectLayerBatchForLevel(levelId, userId, updateDto.operations());
+
+        return ResponseEntity.noContent().build();
     }
 
     ///

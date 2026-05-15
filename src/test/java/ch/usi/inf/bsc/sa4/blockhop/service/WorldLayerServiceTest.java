@@ -1,5 +1,6 @@
 package ch.usi.inf.bsc.sa4.blockhop.service;
 
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.WorldLayerBatchOperationDTO;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.WorldTileDeleteDTO;
 import ch.usi.inf.bsc.sa4.blockhop.model.Position;
 import ch.usi.inf.bsc.sa4.blockhop.model.Level;
@@ -20,6 +21,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.util.NoSuchElementException;
+import java.util.List;
 import java.util.Random;
 import java.util.stream.Stream;
 
@@ -31,7 +33,6 @@ import org.junit.jupiter.api.Assertions;
 ///Tests for the WorldLayerService class.
 ///
 @SpringBootTest
-@MockitoBean(types = {LevelService.class, AttemptRepository.class})
 @DisplayName("In the WorldLayer Service class")
 class WorldLayerServiceTest {
 
@@ -59,6 +60,18 @@ class WorldLayerServiceTest {
     ///
     @MockitoBean
     private LevelRepository levelRepository;
+
+    ///
+    /// Mock for AttemptRepository.
+    ///
+    @MockitoBean
+    private AttemptRepository attemptRepository;
+
+    ///
+    /// Mock for LevelService.
+    ///
+    @MockitoBean
+    private LevelService levelService;
 
     ///
     /// Test class for getTileAtById.
@@ -431,6 +444,51 @@ class WorldLayerServiceTest {
 
             Assertions.assertThrows(IllegalStateException.class,
                     () -> service.clearWorldLayerTileForLevel("id", new WorldTileDeleteDTO(0, 0), USER));
+        }
+
+        @Test
+        @DisplayName("applyWorldLayerBatchForLevel applies ordered operations and saves once")
+        void applyBatchUpdatesAndSavesOnce() {
+            final String levelId = "level1";
+            final String userId = "user1";
+            final Level level = createLevel(userId);
+            final WorldLayer initialWorldLayer = level.getWorldLayer();
+            initialWorldLayer.setTile(2, 2, 33);
+            level.setWorldLayer(initialWorldLayer);
+
+            Mockito.when(levelRepository.findById(levelId))
+                    .thenReturn(java.util.Optional.of(level));
+
+            final WorldLayer result = service.applyWorldLayerBatchForLevel(
+                    levelId,
+                    userId,
+                    List.of(
+                            new WorldLayerBatchOperationDTO("update", 1, 1, 33),
+                            new WorldLayerBatchOperationDTO("remove", 2, 2, null)));
+
+            Assertions.assertAll(
+                    () -> Assertions.assertEquals(33, result.getTile(1, 1)),
+                    () -> Assertions.assertEquals(0, result.getTile(2, 2)));
+            Mockito.verify(attemptRepository).deleteByUserIdAndLevelId(userId, levelId);
+            Mockito.verify(levelService).needsRecompletionBeforePublish(level, userId);
+            Mockito.verify(levelRepository, Mockito.times(1)).save(level);
+        }
+
+        @Test
+        @DisplayName("applyWorldLayerBatchForLevel skips saving when there are no operations")
+        void applyBatchWithoutOperationsDoesNotSave() {
+            final String levelId = "level1";
+            final Level level = createLevel(USER);
+
+            Mockito.when(levelRepository.findById(levelId))
+                    .thenReturn(java.util.Optional.of(level));
+
+            final WorldLayer result = service.applyWorldLayerBatchForLevel(levelId, USER, List.of());
+
+            Assertions.assertNotNull(result);
+            Mockito.verify(attemptRepository, Mockito.never()).deleteByUserIdAndLevelId(USER, levelId);
+            Mockito.verify(levelService, Mockito.never()).needsRecompletionBeforePublish(level, USER);
+            Mockito.verify(levelRepository, Mockito.never()).save(Mockito.any(Level.class));
         }
     }
 

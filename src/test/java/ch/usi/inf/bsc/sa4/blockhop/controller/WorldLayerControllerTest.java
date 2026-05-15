@@ -44,6 +44,9 @@ class WorldLayerControllerTest {
     /// The URL template for the world layer tile endpoint.
     private static final String TILE_URL = "/levels/{id}/world-layer/tile";
 
+    /// The URL template for the world layer batch endpoint.
+    private static final String BATCH_URL = "/levels/{id}/world-layer/batch";
+
     /// The JSON body used for tile update requests.
     private static final String TILE_UPDATE_BODY = """
             {
@@ -57,6 +60,16 @@ class WorldLayerControllerTest {
             {
               "x": 4,
               "y": 5
+            }
+            """;
+
+    /// The JSON body used for batch world layer requests.
+    private static final String BATCH_BODY = """
+            {
+              "operations": [
+                { "type": "update", "x": 4, "y": 5, "gid": 42 },
+                { "type": "remove", "x": 6, "y": 5 }
+              ]
             }
             """;
 
@@ -163,6 +176,30 @@ class WorldLayerControllerTest {
 
             verify(worldLayerService).updateWorldLayerTileForLevel(
                     eq(LEVEL_ID), eq(USER_ID), any(Position.class), eq(42));
+        }
+    }
+
+    ///
+    /// Tests for saving several tile edits at once.
+    ///
+    @Nested
+    @DisplayName("When saving a world layer batch")
+            /* default */ class WhenSavingAWorldLayerBatch {
+
+        @Test
+        @DisplayName("PATCH /levels/{id}/world-layer/batch should save operations and return 204 No Content")
+        void testPatchWorldLayerBatch204() throws Exception {
+            when(worldLayerService.applyWorldLayerBatchForLevel(eq(LEVEL_ID), eq(USER_ID), any()))
+                    .thenReturn(new WorldLayer());
+
+            authenticatedClients.authenticatedClient(USER_ID)
+                    .patch().uri(BATCH_URL, LEVEL_ID)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(BATCH_BODY)
+                    .exchange()
+                    .expectStatus().isNoContent();
+
+            verify(worldLayerService).applyWorldLayerBatchForLevel(eq(LEVEL_ID), eq(USER_ID), any());
         }
     }
 

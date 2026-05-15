@@ -1,16 +1,19 @@
 package ch.usi.inf.bsc.sa4.blockhop.service;
 
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.WorldLayerBatchOperationDTO;
 import ch.usi.inf.bsc.sa4.blockhop.model.Level;
 import ch.usi.inf.bsc.sa4.blockhop.model.Position;
 import ch.usi.inf.bsc.sa4.blockhop.model.WorldLayer;
 import ch.usi.inf.bsc.sa4.blockhop.repository.AttemptRepository;
 import ch.usi.inf.bsc.sa4.blockhop.repository.LevelRepository;
+import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.WorldTileDeleteDTO;
 
 import java.util.NoSuchElementException;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
@@ -61,6 +64,12 @@ public class WorldLayerService {
 
     /// Error message suffix for out-of-bounds position.
     private static final String OUT_OF_BOUNDS_SUFFIX = " is outside the map boundaries.";
+
+    /// Operation name used for setting a tile in a batch save.
+    private static final String UPDATE_OPERATION = "update";
+
+    /// Operation name used for clearing a tile in a batch save.
+    private static final String REMOVE_OPERATION = "remove";
 
 
     /// Constructs the service with the given repositories.
@@ -236,6 +245,79 @@ public class WorldLayerService {
 
         levelRepository.save(level);
         return updated;
+    }
+
+    /// Applies several tile operations to a level's world layer with one save.
+    ///
+    /// @param levelId    the id of the level
+    /// @param userId     the id of the user requesting the operation
+    /// @param operations the ordered tile operations to apply
+    /// @return the updated world layer
+    /// @throws NoSuchElementException if the level does not exist
+    /// @throws IllegalArgumentException if coordinates, gids, or operations are invalid
+    /// @throws SecurityException if the user is not the creator of the level
+    /// @throws IllegalStateException if the level is published
+    public WorldLayer applyWorldLayerBatchForLevel(final String levelId,
+                                                   final String userId,
+                                                   final List<WorldLayerBatchOperationDTO> operations) {
+        final Level level = levelRepository.findById(levelId)
+                .orElseThrow(() -> new NoSuchElementException(ERR_LEVEL_NOT_FOUND));
+
+        if (level.isPublished()) {
+            throw new IllegalStateException("Cannot edit published level");
+        }
+
+        if (!level.getCreatorSwitchId().equals(userId)) {
+            throw new SecurityException("Not the creator");
+        }
+
+        if (operations == null || operations.isEmpty()) {
+            return level.getWorldLayer();
+        }
+
+        final WorldLayer updated = new WorldLayer(level.getWorldLayer());
+        for (final WorldLayerBatchOperationDTO operation : operations) {
+            applyWorldLayerOperation(updated, operation);
+        }
+
+        attemptRepository.deleteByUserIdAndLevelId(userId, levelId);
+        level.setWorldLayer(updated);
+        levelService.needsRecompletionBeforePublish(level, userId);
+        levelRepository.save(level);
+
+        return updated;
+    }
+
+    private void applyWorldLayerOperation(final WorldLayer worldLayer,
+                                          final WorldLayerBatchOperationDTO operation) {
+        if (operation == null || operation.type() == null) {
+            throw new IllegalArgumentException("World layer operation type is required");
+        }
+
+        final Position pos = new Position(operation.x(), operation.y());
+        if (!validateCoordinates(pos)) {
+            throw new IllegalArgumentException(POSITION_OUT_OF_BOUNDS + pos + OUT_OF_BOUNDS_SUFFIX);
+        }
+
+        if (UPDATE_OPERATION.equals(operation.type())) {
+            setBatchTile(worldLayer, pos, operation.gid());
+        } else if (REMOVE_OPERATION.equals(operation.type())) {
+            worldLayer.setTile(pos.getX(), pos.getY(), 0);
+        } else {
+            throw new IllegalArgumentException("Unsupported world layer operation: " + operation.type());
+        }
+    }
+
+    private static void setBatchTile(final WorldLayer worldLayer, final Position pos, @Nullable final Integer gid) {
+        if (gid == null) {
+            throw new IllegalArgumentException("Tile gid is required");
+        }
+
+        if (!GROUND_GIDS.contains(gid)) {
+            throw new IllegalArgumentException("Only ground tiles allowed in world layer");
+        }
+
+        worldLayer.setTile(pos.getX(), pos.getY(), gid);
     }
 
     /// Retrieves the world layer of a specific level.
