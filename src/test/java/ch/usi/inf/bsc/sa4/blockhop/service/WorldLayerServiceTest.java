@@ -51,6 +51,12 @@ class WorldLayerServiceTest {
     ///
     private static final String USER = "user";
 
+    /// Operation type used to update a tile in batch requests.
+    private static final String UPDATE_OPERATION = "update";
+
+    /// Operation type used to remove a tile in batch requests.
+    private static final String REMOVE_OPERATION = "remove";
+
     /// The service used to manage world layer operations.
     @Autowired
     private WorldLayerService service;
@@ -72,6 +78,17 @@ class WorldLayerServiceTest {
     ///
     @MockitoBean
     private LevelService levelService;
+
+    private Level createLevel(final String creatorId) {
+        return new Level(
+                "title",
+                creatorId,
+                "desc",
+                new WorldLayer(),
+                new ObjectLayer(),
+                new ClearCondition(),
+                new ArrayList<>());
+    }
 
     ///
     /// Test class for getTileAtById.
@@ -223,17 +240,6 @@ class WorldLayerServiceTest {
     @Nested
     @DisplayName("Level access operations")
     class LevelOperationsTests {
-
-        private Level createLevel(final String creatorId) {
-            return new Level(
-                    "title",
-                    creatorId,
-                    "desc",
-                    new WorldLayer(),
-                    new ObjectLayer(),
-                    new ClearCondition(),
-                    new ArrayList<>());
-        }
 
         @Test
         @DisplayName("updateWorldLayerTileForLevel updates tile and marks level for recompletion")
@@ -445,6 +451,14 @@ class WorldLayerServiceTest {
             Assertions.assertThrows(IllegalStateException.class,
                     () -> service.clearWorldLayerTileForLevel("id", new WorldTileDeleteDTO(0, 0), USER));
         }
+    }
+
+    ///
+    /// Test class for applying multiple world layer operations at once.
+    ///
+    @Nested
+    @DisplayName("World layer batch operations")
+    class BatchOperationsTests {
 
         @Test
         @DisplayName("applyWorldLayerBatchForLevel applies ordered operations and saves once")
@@ -463,8 +477,8 @@ class WorldLayerServiceTest {
                     levelId,
                     userId,
                     List.of(
-                            new WorldLayerBatchOperationDTO("update", 1, 1, 33),
-                            new WorldLayerBatchOperationDTO("remove", 2, 2, null)));
+                            new WorldLayerBatchOperationDTO(UPDATE_OPERATION, 1, 1, 33),
+                            new WorldLayerBatchOperationDTO(REMOVE_OPERATION, 2, 2, null)));
 
             Assertions.assertAll(
                     () -> Assertions.assertEquals(33, result.getTile(1, 1)),
@@ -523,7 +537,7 @@ class WorldLayerServiceTest {
                     () -> service.applyWorldLayerBatchForLevel(
                             levelId,
                             USER,
-                            List.of(new WorldLayerBatchOperationDTO("update", 1, 1, 33))));
+                            List.of(new WorldLayerBatchOperationDTO(UPDATE_OPERATION, 1, 1, 33))));
         }
 
         @Test
@@ -540,7 +554,7 @@ class WorldLayerServiceTest {
                     () -> service.applyWorldLayerBatchForLevel(
                             levelId,
                             USER,
-                            List.of(new WorldLayerBatchOperationDTO("update", 1, 1, 33))));
+                            List.of(new WorldLayerBatchOperationDTO(UPDATE_OPERATION, 1, 1, 33))));
         }
 
         @Test
@@ -575,7 +589,7 @@ class WorldLayerServiceTest {
                             levelId,
                             USER,
                             List.of(new WorldLayerBatchOperationDTO(
-                                    "update",
+                                    UPDATE_OPERATION,
                                     WORLD_LAYER.getWidth(),
                                     1,
                                     33))));
@@ -595,7 +609,7 @@ class WorldLayerServiceTest {
                     () -> service.applyWorldLayerBatchForLevel(
                             levelId,
                             USER,
-                            List.of(new WorldLayerBatchOperationDTO("update", 1, 1, null))));
+                            List.of(new WorldLayerBatchOperationDTO(UPDATE_OPERATION, 1, 1, null))));
         }
 
         @Test
@@ -612,7 +626,7 @@ class WorldLayerServiceTest {
                     () -> service.applyWorldLayerBatchForLevel(
                             levelId,
                             USER,
-                            List.of(new WorldLayerBatchOperationDTO("update", 1, 1, 999))));
+                            List.of(new WorldLayerBatchOperationDTO(UPDATE_OPERATION, 1, 1, 999))));
         }
 
         @Test
