@@ -1,6 +1,7 @@
 package ch.usi.inf.bsc.sa4.blockhop.controller.dto;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 
@@ -23,7 +24,7 @@ public record ObjectLayerBatchUpdateDto(@Nullable List<ObjectLayerBatchOperation
     }
 
     private static @Nullable List<ObjectLayerBatchOperationDto> copyOperations(
-            @Nullable final List<ObjectLayerBatchOperationDto> operations) {
+            @Nullable final Collection<ObjectLayerBatchOperationDto> operations) {
         return operations == null ? null : Collections.unmodifiableList(new ArrayList<>(operations));
     }
 }
