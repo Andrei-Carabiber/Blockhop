@@ -14,14 +14,14 @@ const emit = defineEmits(["save", "discard", "cancel"]);
 <template>
   <Transition name="overlay">
     <div v-if="visible" class="dialog-overlay" @click.self="emit('cancel')">
-      <div class="!bg-gray-300/7 glass-div rounded-xl dialog" role="dialog" aria-modal="true"
+      <div class="!bg-gray-100/50 glass-div rounded-xl dialog" role="dialog" aria-modal="true"
         aria-labelledby="dialog-title">
-        <h2 id="dialog-title" class="dialog-title">Unsaved Changes</h2>
-        <p class="dialog-message">You have unsaved changes. What would you like to do?</p>
+        <h2 id="dialog-title" class="dialog-title">{{ $t('editor.unsavedChanges') }}</h2>
+        <p class="dialog-message">{{ $t('editor.unsavedChangesMessage') }}</p>
         <div class="flex flex-col gap-1">
-          <button type="button" class="btn-text !rounded-2xl !bg-green-300 dark:!bg-green-600" @click="emit('save')">Save</button>
-          <button type="button" class="btn-text !rounded-2xl !bg-red-300 dark:!bg-red-600/60" @click="emit('discard')">Discard</button>
-          <button type="button" class="btn-text !rounded-2xl" @click="emit('cancel')">Cancel</button>
+          <button type="button" class="btn-text !rounded-2xl !bg-green-300 dark:!bg-green-600" @click="emit('save')">{{ $t('editor.save') }}</button>
+          <button type="button" class="btn-text !rounded-2xl !bg-red-300 dark:!bg-red-600/60" @click="emit('discard')">{{ $t('editor.discard') }}</button>
+          <button type="button" class="btn-text !rounded-2xl" @click="emit('cancel')">{{ $t('common.close') }}</button>
         </div>
       </div>
     </div>

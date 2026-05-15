@@ -2,7 +2,7 @@
   <div class="w-full glass-div p-4 bg-gray-200 flex flex-col gap-4 rounded-xl">
     <div class="flex justify-between items-center">
       <h1 class="text-4xl font-bold">{{ level.title }}</h1>
-      <p>Created by: {{ level.creatorId }}</p>
+      <p>{{ $t('common.createdBy') }}: {{ level.creatorId }}</p>
       <button class="glass-card justify-center items-center rounded flex p-2" @click="handleDuplicate">
         <DocumentDuplicateIcon class="size-4"></DocumentDuplicateIcon>
       </button>
@@ -11,9 +11,9 @@
     <p class="text-lg">{{ level.description }}</p>
 
     <div class="flex justify-between items-center">
-      <div class="glass-div-lite p-2 rounded-xl"><b>Level Type:</b> {{ level.clearCondition.type }}</div>
-      <div class="glass-div-lite p-2 rounded-xl"><b>Players Played:</b> {{ level.playersPlayed || 0 }}</div>
-      <div class="glass-div-lite p-2 rounded-xl"><b>Clear Rate:</b> {{ (level.clearRate * 100).toFixed(1) }}</div>
+      <div class="glass-div-lite p-2 rounded-xl"><b>{{ $t('levels.levelType') }}:</b> {{ level.clearCondition.type }}</div>
+      <div class="glass-div-lite p-2 rounded-xl"><b>{{ $t('levels.playersPlayed') }}:</b> {{ level.playersPlayed || 0 }}</div>
+      <div class="glass-div-lite p-2 rounded-xl"><b>{{ $t('levels.clearRateLabel') }}:</b> {{ (level.clearRate * 100).toFixed(1) }}</div>
     </div>
 
     <div class="flex justify-between items-center">
@@ -35,7 +35,7 @@
       <RouterLink :to="{ name: 'play', params: { id: level.id } }"
         class="glass-card font-semibold justify-center text-2xl text-title bg-gray-300 rounded px-5 py-2 flex gap-x-1">
         <PlayIcon class="size-7"></PlayIcon>
-        Play
+        {{ $t('common.play') }}
       </RouterLink>
     </div>
   </div>
@@ -57,6 +57,11 @@ export default {
   components: {
     DocumentDuplicateIcon, HandThumbUpIcon, HandThumbDownIcon, HeartIcon, PlayIcon
   },
+  data() {
+    return {
+      actionError: ''
+    }
+  },
   methods: {
     async handleDuplicate() {
       this.actionError = '';
@@ -64,7 +69,7 @@ export default {
         await creatorLevelsApi.duplicateLevel(this.level.id);
         this.$router.push({ name: 'studio' });
       } catch {
-        this.actionError = 'Failed to duplicate level.'
+        this.actionError = this.$t('levels.failedToDuplicate')
       }
     },
 
@@ -77,7 +82,7 @@ export default {
 
         this.$emit('reaction-updated', updated);
       } catch {
-        this.actionError = 'Failed to like level.'
+        this.actionError = this.$t('levels.failedToLike')
       }
     },
 
@@ -90,7 +95,7 @@ export default {
 
         this.$emit('reaction-updated', updated);
       } catch {
-        this.actionError = 'Failed to dislike level.'
+        this.actionError = this.$t('levels.failedToDislike')
       }
     },
 
@@ -103,7 +108,7 @@ export default {
 
         this.$emit('reaction-updated', updated);
       } catch {
-        this.actionError = 'Failed to favorite level.'
+        this.actionError = this.$t('levels.failedToFavorite')
       }
     },
 

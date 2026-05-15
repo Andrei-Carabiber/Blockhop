@@ -2,18 +2,18 @@
   <main>
     <div class="search-bar">
       <button class="search-button" type="button" @click="isSearchOpen = true">
-        Search levels
+        {{ $t('nav.search') }}
       </button>
     </div>
 
     <aside v-if="isSearchOpen" class="search-panel">
       <div class="search-panel-header">
-        <h2>Search levels</h2>
-        <button type="button" @click="isSearchOpen = false">Close</button>
+        <h2>{{ $t('nav.search') }}</h2>
+        <button type="button" @click="isSearchOpen = false">{{ $t('common.close') }}</button>
       </div>
 
       <p v-if="hasInvalidRanges" class="form-error">
-        Minimum values cannot be greater than maximum values.
+        {{ $t('home.invalidRanges') }}
       </p>
       <p v-else-if="randomError" class="form-error">
         {{ randomError }}
@@ -125,7 +125,7 @@ export default {
         return;
       }
 
-      this.randomError = this.searchStore.error || 'No matching level found.';
+      this.randomError = this.searchStore.error || this.$t('home.noMatchingLevel');
     },
 
     resetSearch() {

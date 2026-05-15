@@ -3,34 +3,33 @@
 
     <section class="stats">
       <div class="stat-item glass-div-lite">
-        <span class="stat-label">Levels played</span>
+        <span class="stat-label">{{ $t('studio.levelsPlayed') }}</span>
         <span class="stat-value">{{ levelsPlayed }}</span>
-        <span class="stat-desc">all time</span>
+        <span class="stat-desc">{{ $t('studio.allTime') }}</span>
 
-        <!-- changed from :style to class -->
         <div class="stat-bar" :class="levelsPlayedBarClass"></div>
       </div>
 
       <div class="stat-item glass-div-lite">
-        <span class="stat-label">Levels completed</span>
+        <span class="stat-label">{{ $t('studio.levelsCompleted') }}</span>
         <span class="stat-value">{{ levelsCompleted }}</span>
-        <span class="stat-desc">{{ completitionRate }}% completion rate</span>
+        <span class="stat-desc">{{ completitionRate }}{{ $t('studio.completionRate') }}</span>
 
         <div class="stat-bar" :class="completionRateBarClass"></div>
       </div>
 
       <div class="stat-item glass-div-lite">
-        <span class="stat-label">My levels</span>
+        <span class="stat-label">{{ $t('studio.myLevels') }}</span>
         <span class="stat-value">{{ levels.length ?? '0' }}</span>
-        <span class="stat-desc">{{ levelsPublishedCount ?? '0' }} published</span>
+        <span class="stat-desc">{{ levelsPublishedCount ?? '0' }} {{ $t('studio.published') }}</span>
 
         <div class="stat-bar" :class="levelsPublishedBarClass"></div>
       </div>
 
       <div class="stat-item glass-div-lite">
-        <span class="stat-label">Total likes received</span>
+        <span class="stat-label">{{ $t('studio.totalLikes') }}</span>
         <span class="stat-value">{{ likesReceived }}</span>
-        <span class="stat-desc">{{ likesReceivedRatio }}% likes-to-dislikes</span>
+        <span class="stat-desc">{{ likesReceivedRatio }}{{ $t('studio.likesRatio') }}</span>
 
         <div class="stat-bar" :class="likesRatioBarClass"></div>
       </div>
@@ -38,18 +37,18 @@
 
     <section class="created-levels">
       <div class="section-header">
-        <h2 class="font-semibold">My levels</h2>
+        <h2 class="font-semibold">{{ $t('studio.myLevels') }}</h2>
 
         <button
           class="new-level-btn glass-card text-title rounded px-5 py-2 flex gap-1 hover:bg-gray-200 hover:cursor-pointer ease-in duration-200"
           @click="createNew"
         >
           <PlusIcon class="size-4"></PlusIcon>
-          Create
+          {{ $t('studio.create') }}
         </button>
       </div>
 
-      <p v-if="loading">Loading...</p>
+      <p v-if="loading">{{ $t('studio.loading') }}</p>
 
       <p v-else-if="error" class="error">
         {{ error }}
@@ -67,7 +66,7 @@
         />
       </template>
 
-      <p v-else>No levels created yet.</p>
+      <p v-else>{{ $t('studio.noLevels') }}</p>
     </section>
 
     <p v-if="actionError" class="error">
@@ -227,7 +226,7 @@ export default {
               ).toFixed(0)
             : 0
       } catch {
-        this.error = 'Failed to load levels.'
+        this.error = this.$t('studio.error') || 'Failed to load levels.'
       } finally {
         this.loading = false
       }
@@ -248,7 +247,7 @@ export default {
           params: { id: newLevel.id },
         })
       } catch {
-        this.actionError = 'Failed to create level.'
+        this.actionError = this.$t('studio.createError')
       }
     },
 
@@ -273,8 +272,7 @@ export default {
       } catch (error) {
         console.error(error)
 
-        this.actionError =
-          'Failed to publish level. Make sure you have completed it first.'
+        this.actionError = this.$t('studio.publishError')
       }
     },
 
@@ -285,7 +283,7 @@ export default {
         await creatorLevelsApi.unpublishLevel(level.id)
         await this.loadLevels()
       } catch {
-        this.actionError = 'Failed to unpublish level.'
+        this.actionError = this.$t('studio.unpublishError')
       }
     },
 
@@ -310,7 +308,7 @@ export default {
         await creatorLevelsApi.duplicateLevel(level.id)
         await this.loadLevels()
       } catch {
-        this.actionError = 'Failed to duplicate level.'
+        this.actionError = this.$t('studio.duplicateError')
       }
     },
 
@@ -321,7 +319,7 @@ export default {
         await creatorLevelsApi.deleteLevel(level.id)
         await this.loadLevels()
       } catch {
-        this.actionError = 'Failed to delete level.'
+        this.actionError = this.$t('studio.deleteError')
       }
     },
   },

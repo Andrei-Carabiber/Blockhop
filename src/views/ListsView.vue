@@ -10,10 +10,10 @@
         {{ tab.label }}
       </button>
     </div>
-
-    <div v-if="loading">Loading levels...</div>
+    
+    <div v-if="loading">{{ $t('lists.loading') }}</div>
     <div v-else-if="error">{{ error }}</div>
-    <div v-else-if="levels.length === 0">No levels in this list yet.</div>
+    <div v-else-if="levels.length === 0">{{ $t('lists.noLevels') }}</div>
     <div v-else>
       <div class="list gap-5">
         <PublishedLevelCard
@@ -40,9 +40,9 @@ export default {
       error: null,
       activeTab: 'favorites',
       tabs: [
-        { key: 'favorites', label: 'Favorites' },
-        { key: 'liked',     label: 'Liked' },
-        { key: 'disliked',  label: 'Disliked' },
+        { key: 'favorites', label: this.$t('lists.favorites') },
+        { key: 'liked',     label: this.$t('lists.liked') },
+        { key: 'disliked',  label: this.$t('lists.disliked') },
       ],
     };
   },

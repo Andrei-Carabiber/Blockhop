@@ -7,8 +7,12 @@
           <span class="self-center text-xl font-semibold whitespace-nowrap hidden sm:flex">Blockhop</span>
         </div>
       </RouterLink>
-      <RouterLink class="glass-card text-sm/6 font-semibold rounded px-5 py-2 flex gap-1" to="/studio">Studio</RouterLink>
-      <RouterLink class="glass-card text-sm/6 font-semibold rounded px-5 py-2 flex gap-1" to="/lists">Lists</RouterLink>
+      <RouterLink class="glass-card text-sm/6 font-semibold rounded px-5 py-2 flex gap-1" :to="{ name: 'studio' }">
+        {{ $t('nav.studio') }}
+      </RouterLink>
+      <RouterLink class="glass-card text-sm/6 font-semibold rounded px-5 py-2 flex gap-1" :to="{ name: 'lists' }">
+        {{ $t('nav.lists') }}
+      </RouterLink>
 
       <div class="relative">
         <button class="cursor-pointer text-title rounded px-5 py-2 flex items-center gap-2 ease-in duration-200
@@ -22,7 +26,7 @@
           <button
             class="w-full cursor-pointer text-left px-4 py-2 text-sm hover:bg-gray-100 dark:hover:bg-green-900/30 rounded-lg ease-in duration-200"
             @mouseleave="showDropdown = showDropdown ? false : true" @click="logout">
-            Logout
+            {{ $t('common.logout') }}
           </button>
         </div>
       </div>

@@ -1,25 +1,24 @@
 <template>
   <div>
     <div class="sorting">
-      <label for="sort">Sort by: </label>
+      <label for="sort">{{ $t('levels.sortBy') }}: </label>
       <select v-model="sortOption" @change="fetchLevels">
-        <option value="ATTEMPTS">Popularity</option>
-        <option value="RATIO">Clear Rate</option>
+        <option value="ATTEMPTS">{{ $t('levels.popularity') }}</option>
+        <option value="RATIO">{{ $t('levels.clearRate') }}</option>
       </select>
       <select v-model="sortDirection" @change="fetchLevels">
-        <option :value=true>Desc</option>
-        <option :value=false>Asc</option>
+        <option :value="true">{{ $t('levels.desc') }}</option>
+        <option :value="false">{{ $t('levels.asc') }}</option>
       </select>
     </div>
 
-    <div v-if="loading">Loading levels...</div>
+    <div v-if="loading">{{ $t('levels.loading') }}</div>
 
     <div v-else-if="error">{{ error }}</div>
 
-    <div v-else-if="levels.length === 0">No levels published yet.</div>
+    <div v-else-if="levels.length === 0">{{ $t('levels.noLevels') }}</div>
 
     <div v-else>
-
       <div class="list gap-5">
         <PublishedLevelCard
             v-for="level in levels"
@@ -54,7 +53,7 @@ export default {
       try {
         this.levels = await getAllLevels(this.sortOption, this.sortDirection);
       } catch (err) {
-        this.error = "Failed to load levels.";
+        this.error = this.$t('levels.error');
       } finally {
         this.loading = false;
       }

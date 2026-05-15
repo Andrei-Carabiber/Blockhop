@@ -1,0 +1,105 @@
+{
+    "login": {
+        "title": "Blockhop",
+        "loginButton": "Login with switch-eduID"
+    },
+    "nav": {
+        "home": "Home",
+        "studio": "Studio",
+        "lists": "Lists",
+        "search": "Search"
+    },
+    "common": {
+        "close": "Close",
+        "play": "Play",
+        "logout": "Logout",
+        "createdBy": "Created by",
+        "new": "New",
+        "easy": "Easy",
+        "medium": "Medium",
+        "high": "High"
+    },
+    "home": {
+        "title": "Welcome to Blockhop",
+        "invalidRanges": "Minimum values cannot be greater than maximum values.",
+        "noMatchingLevel": "No matching level found."
+    },
+    "studio": {
+        "title": "My Levels",
+        "levelsPlayed": "Levels played",
+        "allTime": "all time",
+        "levelsCompleted": "Levels completed",
+        "completionRate": "% completion rate",
+        "myLevels": "My levels",
+        "editLayout": "Edit layout",
+        "published": "published",
+        "myLevelPublished": "Published",
+        "myLevelUnpublished": "Not published",
+        "myLevelPublishButton": "Publish",
+        "myLevelUnpublishButton": "Unpublish",
+        "totalLikes": "Total likes received",
+        "likesRatio": "% likes-to-dislikes",
+        "create": "Create",
+        "loading": "Loading...",
+        "noLevels": "No levels created yet.",
+        "publishError": "Failed to publish level. Make sure you have completed it first.",
+        "unpublishError": "Failed to unpublish level.",
+        "duplicateError": "Failed to duplicate level.",
+        "deleteError": "Failed to delete level.",
+        "createError": "Failed to create level."
+    },
+    "lists": {
+        "favorites": "Favorites",
+        "liked": "Liked",
+        "disliked": "Disliked",
+        "loading": "Loading levels...",
+        "noLevels": "No levels in this list yet.",
+        "error": "Failed to load levels."
+    },
+    "search": {
+        "results": "result | results",
+        "loading": "Loading…",
+        "noResults": "No level matches your search.",
+        "error": "Search failed."
+    },
+    "levels": {
+        "sortBy": "Sort by",
+        "popularity": "Popularity",
+        "clearRate": "Clear Rate",
+        "desc": "Desc",
+        "asc": "Asc",
+        "loading": "Loading levels...",
+        "error": "Failed to load levels.",
+        "noLevels": "No levels published yet.",
+        "levelType": "Level Type",
+        "playersPlayed": "Players Played",
+        "players": "Players",
+        "clearRateLabel": "Clear Rate",
+        "duplicate": "Duplicate",
+        "failedToDuplicate": "Failed to duplicate level.",
+        "like": "Like",
+        "dislike": "Dislike",
+        "failedToLike": "Failed to like level.",
+        "failedToDislike": "Failed to dislike level.",
+        "failedToFavorite": "Failed to favorite level."
+    },
+    "editor": {
+        "unsavedChanges": "Unsaved Changes",
+        "unsavedChangesMessage": "You have unsaved changes. What would you like to do?",
+        "save": "Save",
+        "discard": "Discard",
+        "title": "Title",
+        "levelTitle": "Level title",
+        "description": "Description",
+        "levelDescription": "Level description",
+        "clearCondition": "Clear Condition",
+        "none": "None",
+        "collectCoins": "Collect coins",
+        "killSlimes": "Kill slimes",
+        "killSnails": "Kill snails",
+        "killEnemies": "Kill enemies",
+        "breakBoxes": "Break boxes",
+        "targetValue": "Target value",
+        "theme": "Theme"
+    }
+}

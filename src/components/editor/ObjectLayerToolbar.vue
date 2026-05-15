@@ -19,7 +19,7 @@ const TILESET_COLUMNS = 18;
 const TILE_SIZE       = 128;
 const TILE_STEP       = 129;  
 const TILE_MARGIN     = 0;
-const SHEET_W         = TILESET_COLUMNS * TILE_STEP; //2322
+const SHEET_W         = TILESET_COLUMNS * TILE_STEP;
 const SHEET_H         = SHEET_W;
 
 //Maps each object type string to its 0-based frame index in the new spritesheet.
@@ -119,13 +119,13 @@ export default {
 
 <template>
   <div class="glass-div p-4 flex-1 rounded-lg">
-    <h3 class="font-semibold"> Object Layer</h3>
+    <h3 class="font-semibold">{{ $t('levels.levelType') }}</h3>
     <div class="btn-list my-2">
-      <button type="button" class="btn-text" :disabled="!hasUnsavedChanges" @click="$emit('save')">Save</button>
-      <button type="button" class="btn-text" :disabled="!hasUnsavedChanges" @click="$emit('discard')">Discard</button>
+      <button type="button" class="btn-text" :disabled="!hasUnsavedChanges" @click="$emit('save')">{{ $t('editor.save') }}</button>
+      <button type="button" class="btn-text" :disabled="!hasUnsavedChanges" @click="$emit('discard')">{{ $t('editor.discard') }}</button>
     </div>
 
-    <span class="title"> Tools </span>
+    <span class="title">{{ $t('common.new') }}</span>
     <div class="btn-list">
       <button 
         v-for="tool in tools" 
@@ -139,7 +139,7 @@ export default {
       </button>
     </div>
 
-    <span class="title"> Objects </span>
+    <span class="title">{{ $t('levels.levelType') }}</span>
     <div class="object-buttons">
       <div 
       v-for="objectType in objectTypes" 
