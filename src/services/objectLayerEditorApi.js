@@ -123,9 +123,7 @@ export default {
   },
 
   /**
-   * Saves a batch of object layer operations sequentially.
-   * Sends each operation one at a time since no batch endpoint exists.
-   * If any operation fails, the error is thrown immediately.
+   * Saves a batch of object layer operations with one backend request.
    *
    * @param {string} levelId - the ID of the level
    * @param {Array<Object>} ops - array of operations to apply
@@ -134,34 +132,19 @@ export default {
    * @returns {Promise<void>}
    */
   async saveBatch(levelId, ops, onProgress) {
-    for (let i = 0; i < ops.length; i++) {
-      const op = ops[i];
-      let response = null;
-      if (op.type === "add") {
-        response = await fetch(`${BACKEND_URL}/levels/${levelId}/objects`, {
-          method: "POST",
-          ...fetchOpts,
-          body: JSON.stringify({ x: op.x, y: op.y, type: op.objectType }),
-        });
-      } else if (op.type === "remove") {
-        response = await fetch(`${BACKEND_URL}/levels/${levelId}/objects`, {
-          method: "DELETE",
-          ...fetchOpts,
-          body: JSON.stringify({ x: op.x, y: op.y, objectType: op.objectType }),
-        });
-      } else if (op.type === "updateProperty") {
-        response = await fetch(`${BACKEND_URL}/levels/${levelId}/objects/${op.x}/${op.y}`, {
-          method: "PATCH",
-          ...fetchOpts,
-          body: JSON.stringify({ newContent: op.newContent }),
-        });
-      }
-      if (response) {
-        await ensureOk(response, "Failed to save object layer changes");
-      }
-      if (onProgress) {
-        onProgress(i + 1, ops.length);
-      }
+    if (ops.length === 0) {
+      return;
+    }
+
+    const response = await fetch(`${BACKEND_URL}/levels/${levelId}/objects/batch`, {
+      method: "PATCH",
+      ...fetchOpts,
+      body: JSON.stringify({ operations: ops }),
+    });
+    await ensureOk(response, "Failed to save object layer changes");
+
+    if (onProgress) {
+      onProgress(ops.length, ops.length);
     }
   },
 };
