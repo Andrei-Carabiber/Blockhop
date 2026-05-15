@@ -259,7 +259,7 @@ public class WorldLayerService {
     /// @throws IllegalStateException if the level is published
     public WorldLayer applyWorldLayerBatchForLevel(final String levelId,
                                                    final String userId,
-                                                   final List<WorldLayerBatchOperationDTO> operations) {
+                                                   @Nullable final List<WorldLayerBatchOperationDTO> operations) {
         final Level level = levelRepository.findById(levelId)
                 .orElseThrow(() -> new NoSuchElementException(ERR_LEVEL_NOT_FOUND));
 
@@ -271,19 +271,18 @@ public class WorldLayerService {
             throw new SecurityException("Not the creator");
         }
 
-        if (operations == null || operations.isEmpty()) {
-            return level.getWorldLayer();
-        }
+        WorldLayer updated = level.getWorldLayer();
+        if (operations != null && !operations.isEmpty()) {
+            updated = new WorldLayer(level.getWorldLayer());
+            for (final WorldLayerBatchOperationDTO operation : operations) {
+                applyWorldLayerOperation(updated, operation);
+            }
 
-        final WorldLayer updated = new WorldLayer(level.getWorldLayer());
-        for (final WorldLayerBatchOperationDTO operation : operations) {
-            applyWorldLayerOperation(updated, operation);
+            attemptRepository.deleteByUserIdAndLevelId(userId, levelId);
+            level.setWorldLayer(updated);
+            levelService.needsRecompletionBeforePublish(level, userId);
+            levelRepository.save(level);
         }
-
-        attemptRepository.deleteByUserIdAndLevelId(userId, levelId);
-        level.setWorldLayer(updated);
-        levelService.needsRecompletionBeforePublish(level, userId);
-        levelRepository.save(level);
 
         return updated;
     }

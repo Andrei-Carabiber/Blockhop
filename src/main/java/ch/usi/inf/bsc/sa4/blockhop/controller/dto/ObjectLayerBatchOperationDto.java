@@ -13,7 +13,7 @@ import org.jspecify.annotations.Nullable;
 /// @param newContent the content value used by updateProperty operations
 ///
 public record ObjectLayerBatchOperationDto(
-        String type,
+        @Nullable String type,
         int x,
         int y,
         @Nullable ObjectType objectType,

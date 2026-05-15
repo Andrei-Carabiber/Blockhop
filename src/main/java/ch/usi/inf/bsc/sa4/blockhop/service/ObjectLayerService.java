@@ -303,29 +303,28 @@ public class ObjectLayerService {
     /// @param userId the user ID.
     /// @param operations the ordered object layer operations to apply.
     /// @return the updated object layer.
-    /// @throws IllegalArgumentException if an operation, position, or object type is invalid.
+    /// @throws IllegalArgumentException if an operation, position, or object
+    ///     type is invalid.
     /// @throws NoSuchElementException if the level or a target object does not exist.
     /// @throws IllegalStateException if the level is already published.
     /// @throws SecurityException if the user is not the creator of the level.
     ///
     public ObjectLayer applyObjectLayerBatchForLevel(final String levelId,
                                                      final String userId,
-                                                     final List<ObjectLayerBatchOperationDto> operations) {
+                                                     @Nullable final List<ObjectLayerBatchOperationDto> operations) {
         final Level level = checkAndGetLevel(levelId, userId);
 
-        if (operations == null || operations.isEmpty()) {
-            return level.getObjectLayer();
-        }
-
         ObjectLayer updatedObjectLayer = level.getObjectLayer();
-        for (final ObjectLayerBatchOperationDto operation : operations) {
-            updatedObjectLayer = applyObjectLayerOperation(updatedObjectLayer, operation);
-        }
+        if (operations != null && !operations.isEmpty()) {
+            for (final ObjectLayerBatchOperationDto operation : operations) {
+                updatedObjectLayer = applyObjectLayerOperation(updatedObjectLayer, operation);
+            }
 
-        level.setObjectLayer(updatedObjectLayer);
-        attemptRepository.deleteByUserIdAndLevelId(userId, levelId);
-        levelService.needsRecompletionBeforePublish(level, userId);
-        levelRepository.save(level);
+            level.setObjectLayer(updatedObjectLayer);
+            attemptRepository.deleteByUserIdAndLevelId(userId, levelId);
+            levelService.needsRecompletionBeforePublish(level, userId);
+            levelRepository.save(level);
+        }
 
         return updatedObjectLayer;
     }
@@ -363,21 +362,22 @@ public class ObjectLayerService {
             throw new IllegalArgumentException("Object layer operation type is required");
         }
 
+        final ObjectLayer updatedObjectLayer;
         if (ADD_OPERATION.equals(operation.type())) {
-            return addBatchObject(objectLayer, operation);
-        }
-        if (REMOVE_OPERATION.equals(operation.type())) {
-            return removeObject(objectLayer, operation.x(), operation.y());
-        }
-        if (UPDATE_PROPERTY_OPERATION.equals(operation.type())) {
-            return updateObjectProperty(
+            updatedObjectLayer = addBatchObject(objectLayer, operation);
+        } else if (REMOVE_OPERATION.equals(operation.type())) {
+            updatedObjectLayer = removeObject(objectLayer, operation.x(), operation.y());
+        } else if (UPDATE_PROPERTY_OPERATION.equals(operation.type())) {
+            updatedObjectLayer = updateObjectProperty(
                     objectLayer,
                     operation.x(),
                     operation.y(),
                     parseBatchContent(operation.newContent()));
+        } else {
+            throw new IllegalArgumentException("Unsupported object layer operation: " + operation.type());
         }
 
-        throw new IllegalArgumentException("Unsupported object layer operation: " + operation.type());
+        return updatedObjectLayer;
     }
 
     private ObjectLayer addBatchObject(final ObjectLayer objectLayer,

@@ -10,5 +10,5 @@ import org.jspecify.annotations.Nullable;
 /// @param y the y coordinate of the tile
 /// @param gid the tile gid used by update operations
 ///
-public record WorldLayerBatchOperationDTO(String type, int x, int y, @Nullable Integer gid) {
+public record WorldLayerBatchOperationDTO(@Nullable String type, int x, int y, @Nullable Integer gid) {
 }
