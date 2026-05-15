@@ -84,6 +84,11 @@ export default {
       hasUnsavedChanges: false,
       dialogVisible: false,
       dialogResolve: null,
+
+      // Re-entrancy lock for save() to avoid sending the same dirtyOps batch twice
+      // (e.g. when Ctrl+S, a toolbar Save button and the unsaved-changes dialog
+      // all trigger save() in rapid succession).
+      isSavingBatch: false,
     }
   },
 
@@ -323,6 +328,13 @@ export default {
     },
 
     async save() {
+      // Prevent re-entrant calls: if a save is already in flight, ignore
+      // any extra trigger (button click, Ctrl+S, dialog choice) until it
+      // finishes. Otherwise the same dirtyOps batch would be sent twice,
+      // causing 409 (add of already-existing object) and 404 (remove of
+      // already-removed object) on the second pass.
+      if (this.isSavingBatch) return;
+      this.isSavingBatch = true;
       try {
         const worldBatchOps = this.dirtyOps
           .filter(op => op.kind && op.kind.startsWith('world'))
@@ -362,6 +374,8 @@ export default {
       } catch (error) {
         this.errors.push("Failed to save: " + error.message);
         throw error;
+      } finally {
+        this.isSavingBatch = false;
       }
     },
 
