@@ -1,5 +1,6 @@
 package ch.usi.inf.bsc.sa4.blockhop.service;
 
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.ObjectLayerBatchOperationDto;
 import ch.usi.inf.bsc.sa4.blockhop.model.ObjectType;
 import ch.usi.inf.bsc.sa4.blockhop.model.Position;
 import ch.usi.inf.bsc.sa4.blockhop.model.ObjectLayer;
@@ -21,6 +22,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.stream.Stream;
@@ -32,7 +34,6 @@ import org.mockito.Mockito;
 /// Tests for the ObjectLayerService class.
 ///
 @SpringBootTest
-@MockitoBean(types = {AttemptRepository.class, LevelRepository.class})
 @DisplayName("In the ObjectLayerService class")
 class ObjectLayerServiceTest {
 
@@ -43,6 +44,14 @@ class ObjectLayerServiceTest {
         /// The level service.
         @MockitoBean
         private LevelService levelService;
+
+        /// The mocked level repository.
+        @MockitoBean
+        private LevelRepository levelRepository;
+
+        /// The mocked attempt repository.
+        @MockitoBean
+        private AttemptRepository attemptRepository;
 
         /// Sample level ID.
         private static final String LEVEL_ID = "level-1";
@@ -796,6 +805,245 @@ class ObjectLayerServiceTest {
                                                         CREATOR,
                                                         0,
                                                         0));
+                }
+        }
+
+        ///
+        /// Test class for applying object layer operations in one batch.
+        ///
+        @Nested
+        class ApplyObjectLayerBatchForLevel {
+
+                @Test
+                @DisplayName("applyObjectLayerBatchForLevel should apply ordered operations and save once")
+                void testApplyObjectLayerBatchForLevel() {
+                        final Level level = new Level(
+                                        TEST_LEVEL_TITLE,
+                                        CREATOR,
+                                        DESCRIPTION,
+                                        new WorldLayer(),
+                                        new ObjectLayer(),
+                                        new ClearCondition(),
+                                        new ArrayList<>());
+
+                        Mockito.when(levelService.getLevelById(LEVEL_ID)).thenReturn(level);
+
+                        final ObjectLayer updatedLayer = objectLayerService.applyObjectLayerBatchForLevel(
+                                        LEVEL_ID,
+                                        CREATOR,
+                                        List.of(
+                                                        new ObjectLayerBatchOperationDto("add", 1, 1,
+                                                                        ObjectType.BOX, null),
+                                                        new ObjectLayerBatchOperationDto("updateProperty", 1, 1,
+                                                                        null, COIN_GOLD),
+                                                        new ObjectLayerBatchOperationDto("add", 2, 1,
+                                                                        ObjectType.DECORATION, null),
+                                                        new ObjectLayerBatchOperationDto("remove", 2, 1,
+                                                                        null, null)));
+
+                        Assertions.assertAll(
+                                        () -> Assertions.assertTrue(objectLayerService.existsObjectAt(updatedLayer, 1,
+                                                        1)),
+                                        () -> Assertions.assertEquals(ObjectType.COIN_GOLD,
+                                                        updatedLayer.getObjectAt(new Position(1, 1)).getContent()),
+                                        () -> Assertions.assertFalse(objectLayerService.existsObjectAt(updatedLayer, 2,
+                                                        1)));
+                        Mockito.verify(attemptRepository).deleteByUserIdAndLevelId(CREATOR, LEVEL_ID);
+                        Mockito.verify(levelService).needsRecompletionBeforePublish(level, CREATOR);
+                        Mockito.verify(levelRepository, Mockito.times(1)).save(level);
+                }
+
+                @Test
+                @DisplayName("applyObjectLayerBatchForLevel should skip saving when there are no operations")
+                void testApplyObjectLayerBatchForLevelWithNoOperations() {
+                        final Level level = new Level(
+                                        TEST_LEVEL_TITLE,
+                                        CREATOR,
+                                        DESCRIPTION,
+                                        new WorldLayer(),
+                                        new ObjectLayer(),
+                                        new ClearCondition(),
+                                        new ArrayList<>());
+
+                        Mockito.when(levelService.getLevelById(LEVEL_ID)).thenReturn(level);
+
+                        final ObjectLayer result = objectLayerService.applyObjectLayerBatchForLevel(
+                                        LEVEL_ID,
+                                        CREATOR,
+                                        List.of());
+
+                        Assertions.assertEquals(level.getObjectLayer(), result);
+                        Mockito.verify(attemptRepository, Mockito.never()).deleteByUserIdAndLevelId(CREATOR,
+                                        LEVEL_ID);
+                        Mockito.verify(levelService, Mockito.never()).needsRecompletionBeforePublish(level, CREATOR);
+                        Mockito.verify(levelRepository, Mockito.never()).save(Mockito.any(Level.class));
+                }
+
+                @Test
+                @DisplayName("applyObjectLayerBatchForLevel should skip saving when operations are null")
+                void testApplyObjectLayerBatchForLevelWithNullOperations() {
+                        final Level level = new Level(
+                                        TEST_LEVEL_TITLE,
+                                        CREATOR,
+                                        DESCRIPTION,
+                                        new WorldLayer(),
+                                        new ObjectLayer(),
+                                        new ClearCondition(),
+                                        new ArrayList<>());
+
+                        Mockito.when(levelService.getLevelById(LEVEL_ID)).thenReturn(level);
+
+                        final ObjectLayer result = objectLayerService.applyObjectLayerBatchForLevel(
+                                        LEVEL_ID,
+                                        CREATOR,
+                                        null);
+
+                        Assertions.assertEquals(level.getObjectLayer(), result);
+                        Mockito.verify(attemptRepository, Mockito.never()).deleteByUserIdAndLevelId(CREATOR,
+                                        LEVEL_ID);
+                        Mockito.verify(levelService, Mockito.never()).needsRecompletionBeforePublish(level, CREATOR);
+                        Mockito.verify(levelRepository, Mockito.never()).save(Mockito.any(Level.class));
+                }
+
+                @Test
+                @DisplayName("applyObjectLayerBatchForLevel should reject operations without a type")
+                void testApplyObjectLayerBatchForLevelWithMissingType() {
+                        final Level level = new Level(
+                                        TEST_LEVEL_TITLE,
+                                        CREATOR,
+                                        DESCRIPTION,
+                                        new WorldLayer(),
+                                        new ObjectLayer(),
+                                        new ClearCondition(),
+                                        new ArrayList<>());
+
+                        Mockito.when(levelService.getLevelById(LEVEL_ID)).thenReturn(level);
+
+                        Assertions.assertThrows(
+                                        IllegalArgumentException.class,
+                                        () -> objectLayerService.applyObjectLayerBatchForLevel(
+                                                        LEVEL_ID,
+                                                        CREATOR,
+                                                        List.of(new ObjectLayerBatchOperationDto(
+                                                                        null,
+                                                                        1,
+                                                                        1,
+                                                                        ObjectType.BOX,
+                                                                        null))));
+                }
+
+                @Test
+                @DisplayName("applyObjectLayerBatchForLevel should reject unsupported operation types")
+                void testApplyObjectLayerBatchForLevelWithUnsupportedType() {
+                        final Level level = new Level(
+                                        TEST_LEVEL_TITLE,
+                                        CREATOR,
+                                        DESCRIPTION,
+                                        new WorldLayer(),
+                                        new ObjectLayer(),
+                                        new ClearCondition(),
+                                        new ArrayList<>());
+
+                        Mockito.when(levelService.getLevelById(LEVEL_ID)).thenReturn(level);
+
+                        Assertions.assertThrows(
+                                        IllegalArgumentException.class,
+                                        () -> objectLayerService.applyObjectLayerBatchForLevel(
+                                                        LEVEL_ID,
+                                                        CREATOR,
+                                                        List.of(new ObjectLayerBatchOperationDto(
+                                                                        "move",
+                                                                        1,
+                                                                        1,
+                                                                        ObjectType.BOX,
+                                                                        null))));
+                }
+
+                @Test
+                @DisplayName("applyObjectLayerBatchForLevel should reject add operations without an object type")
+                void testApplyObjectLayerBatchForLevelWithMissingObjectType() {
+                        final Level level = new Level(
+                                        TEST_LEVEL_TITLE,
+                                        CREATOR,
+                                        DESCRIPTION,
+                                        new WorldLayer(),
+                                        new ObjectLayer(),
+                                        new ClearCondition(),
+                                        new ArrayList<>());
+
+                        Mockito.when(levelService.getLevelById(LEVEL_ID)).thenReturn(level);
+
+                        Assertions.assertThrows(
+                                        IllegalArgumentException.class,
+                                        () -> objectLayerService.applyObjectLayerBatchForLevel(
+                                                        LEVEL_ID,
+                                                        CREATOR,
+                                                        List.of(new ObjectLayerBatchOperationDto(
+                                                                        "add",
+                                                                        1,
+                                                                        1,
+                                                                        null,
+                                                                        null))));
+                }
+
+                @Test
+                @DisplayName("applyObjectLayerBatchForLevel should reject updates without content")
+                void testApplyObjectLayerBatchForLevelWithMissingContent() {
+                        final ObjectLayer objectLayer = new ObjectLayer(Map.of(
+                                        new Position(1, 1),
+                                        new PlacedObject(ObjectType.BOX, ObjectType.NONE)));
+                        final Level level = new Level(
+                                        TEST_LEVEL_TITLE,
+                                        CREATOR,
+                                        DESCRIPTION,
+                                        new WorldLayer(),
+                                        objectLayer,
+                                        new ClearCondition(),
+                                        new ArrayList<>());
+
+                        Mockito.when(levelService.getLevelById(LEVEL_ID)).thenReturn(level);
+
+                        Assertions.assertThrows(
+                                        IllegalArgumentException.class,
+                                        () -> objectLayerService.applyObjectLayerBatchForLevel(
+                                                        LEVEL_ID,
+                                                        CREATOR,
+                                                        List.of(new ObjectLayerBatchOperationDto(
+                                                                        "updateProperty",
+                                                                        1,
+                                                                        1,
+                                                                        null,
+                                                                        null))));
+                }
+
+                @Test
+                @DisplayName("applyObjectLayerBatchForLevel should reject invalid update content")
+                void testApplyObjectLayerBatchForLevelWithInvalidContent() {
+                        final ObjectLayer objectLayer = new ObjectLayer(Map.of(
+                                        new Position(1, 1),
+                                        new PlacedObject(ObjectType.BOX, ObjectType.NONE)));
+                        final Level level = new Level(
+                                        TEST_LEVEL_TITLE,
+                                        CREATOR,
+                                        DESCRIPTION,
+                                        new WorldLayer(),
+                                        objectLayer,
+                                        new ClearCondition(),
+                                        new ArrayList<>());
+
+                        Mockito.when(levelService.getLevelById(LEVEL_ID)).thenReturn(level);
+
+                        Assertions.assertThrows(
+                                        IllegalArgumentException.class,
+                                        () -> objectLayerService.applyObjectLayerBatchForLevel(
+                                                        LEVEL_ID,
+                                                        CREATOR,
+                                                        List.of(new ObjectLayerBatchOperationDto(
+                                                                        "updateProperty",
+                                                                        1,
+                                                                        1,
+                                                                        null,
+                                                                        "NOT_AN_OBJECT"))));
                 }
         }
 

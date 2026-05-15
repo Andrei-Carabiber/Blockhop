@@ -1,5 +1,6 @@
 package ch.usi.inf.bsc.sa4.blockhop.service;
 
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.ObjectLayerBatchOperationDto;
 import ch.usi.inf.bsc.sa4.blockhop.model.Level;
 import ch.usi.inf.bsc.sa4.blockhop.model.ObjectLayer;
 import ch.usi.inf.bsc.sa4.blockhop.model.Position;
@@ -7,9 +8,11 @@ import ch.usi.inf.bsc.sa4.blockhop.model.PlacedObject;
 import ch.usi.inf.bsc.sa4.blockhop.model.ObjectType;
 import ch.usi.inf.bsc.sa4.blockhop.repository.AttemptRepository;
 import ch.usi.inf.bsc.sa4.blockhop.repository.LevelRepository;
+import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
 
@@ -36,6 +39,15 @@ public class ObjectLayerService {
 
     /// Error message prefix for non-existent objects.
     private static final String OBJECT_NOT_FOUND = "Object ";
+
+    /// Operation name used for adding an object in a batch save.
+    private static final String ADD_OPERATION = "add";
+
+    /// Operation name used for removing an object in a batch save.
+    private static final String REMOVE_OPERATION = "remove";
+
+    /// Operation name used for updating an object's content in a batch save.
+    private static final String UPDATE_PROPERTY_OPERATION = "updateProperty";
 
     /// Service for managing level-related operations.
     private final LevelService levelService;
@@ -284,6 +296,39 @@ public class ObjectLayerService {
         return updatedObjectLayer;
     }
 
+    ///
+    /// Applies several object layer operations to a level with one save.
+    ///
+    /// @param levelId the level ID.
+    /// @param userId the user ID.
+    /// @param operations the ordered object layer operations to apply.
+    /// @return the updated object layer.
+    /// @throws IllegalArgumentException if an operation, position, or object
+    ///     type is invalid.
+    /// @throws NoSuchElementException if the level or a target object does not exist.
+    /// @throws IllegalStateException if the level is already published.
+    /// @throws SecurityException if the user is not the creator of the level.
+    ///
+    public ObjectLayer applyObjectLayerBatchForLevel(final String levelId,
+                                                     final String userId,
+                                                     @Nullable final List<ObjectLayerBatchOperationDto> operations) {
+        final Level level = checkAndGetLevel(levelId, userId);
+
+        ObjectLayer updatedObjectLayer = level.getObjectLayer();
+        if (operations != null && !operations.isEmpty()) {
+            for (final ObjectLayerBatchOperationDto operation : operations) {
+                updatedObjectLayer = applyObjectLayerOperation(updatedObjectLayer, operation);
+            }
+
+            level.setObjectLayer(updatedObjectLayer);
+            attemptRepository.deleteByUserIdAndLevelId(userId, levelId);
+            levelService.needsRecompletionBeforePublish(level, userId);
+            levelRepository.save(level);
+        }
+
+        return updatedObjectLayer;
+    }
+
     /* HELPER FUNCTION - CHECK AND GET LEVEL */
 
     /// Retrieves the level from the database and checks basic conditions.
@@ -309,6 +354,52 @@ public class ObjectLayerService {
         }
 
         return level;
+    }
+
+    private ObjectLayer applyObjectLayerOperation(final ObjectLayer objectLayer,
+                                                  final ObjectLayerBatchOperationDto operation) {
+        if (operation == null || operation.type() == null) {
+            throw new IllegalArgumentException("Object layer operation type is required");
+        }
+
+        final ObjectLayer updatedObjectLayer;
+        if (ADD_OPERATION.equals(operation.type())) {
+            updatedObjectLayer = addBatchObject(objectLayer, operation);
+        } else if (REMOVE_OPERATION.equals(operation.type())) {
+            updatedObjectLayer = removeObject(objectLayer, operation.x(), operation.y());
+        } else if (UPDATE_PROPERTY_OPERATION.equals(operation.type())) {
+            updatedObjectLayer = updateObjectProperty(
+                    objectLayer,
+                    operation.x(),
+                    operation.y(),
+                    parseBatchContent(operation.newContent()));
+        } else {
+            throw new IllegalArgumentException("Unsupported object layer operation: " + operation.type());
+        }
+
+        return updatedObjectLayer;
+    }
+
+    private ObjectLayer addBatchObject(final ObjectLayer objectLayer,
+                                       final ObjectLayerBatchOperationDto operation) {
+        if (operation.objectType() == null) {
+            throw new IllegalArgumentException("Object type is required");
+        }
+
+        final PlacedObject placedObject = new PlacedObject(operation.objectType(), ObjectType.NONE);
+        return addObject(objectLayer, operation.x(), operation.y(), placedObject);
+    }
+
+    private static ObjectType parseBatchContent(@Nullable final String newContent) {
+        if (newContent == null) {
+            throw new IllegalArgumentException("Object content is required");
+        }
+
+        try {
+            return ObjectType.valueOf(newContent);
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException("Invalid object content: " + newContent, e);
+        }
     }
 
     /* UPDATE OBJECT PROPERTY */

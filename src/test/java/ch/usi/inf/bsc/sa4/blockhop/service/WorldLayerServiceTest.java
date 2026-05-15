@@ -1,5 +1,6 @@
 package ch.usi.inf.bsc.sa4.blockhop.service;
 
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.WorldLayerBatchOperationDTO;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.WorldTileDeleteDTO;
 import ch.usi.inf.bsc.sa4.blockhop.model.Position;
 import ch.usi.inf.bsc.sa4.blockhop.model.Level;
@@ -20,6 +21,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.util.NoSuchElementException;
+import java.util.List;
 import java.util.Random;
 import java.util.stream.Stream;
 
@@ -31,7 +33,6 @@ import org.junit.jupiter.api.Assertions;
 ///Tests for the WorldLayerService class.
 ///
 @SpringBootTest
-@MockitoBean(types = {LevelService.class, AttemptRepository.class})
 @DisplayName("In the WorldLayer Service class")
 class WorldLayerServiceTest {
 
@@ -50,6 +51,12 @@ class WorldLayerServiceTest {
     ///
     private static final String USER = "user";
 
+    /// Operation type used to update a tile in batch requests.
+    private static final String UPDATE_OPERATION = "update";
+
+    /// Operation type used to remove a tile in batch requests.
+    private static final String REMOVE_OPERATION = "remove";
+
     /// The service used to manage world layer operations.
     @Autowired
     private WorldLayerService service;
@@ -59,6 +66,29 @@ class WorldLayerServiceTest {
     ///
     @MockitoBean
     private LevelRepository levelRepository;
+
+    ///
+    /// Mock for AttemptRepository.
+    ///
+    @MockitoBean
+    private AttemptRepository attemptRepository;
+
+    ///
+    /// Mock for LevelService.
+    ///
+    @MockitoBean
+    private LevelService levelService;
+
+    private Level createLevel(final String creatorId) {
+        return new Level(
+                "title",
+                creatorId,
+                "desc",
+                new WorldLayer(),
+                new ObjectLayer(),
+                new ClearCondition(),
+                new ArrayList<>());
+    }
 
     ///
     /// Test class for getTileAtById.
@@ -210,17 +240,6 @@ class WorldLayerServiceTest {
     @Nested
     @DisplayName("Level access operations")
     class LevelOperationsTests {
-
-        private Level createLevel(final String creatorId) {
-            return new Level(
-                    "title",
-                    creatorId,
-                    "desc",
-                    new WorldLayer(),
-                    new ObjectLayer(),
-                    new ClearCondition(),
-                    new ArrayList<>());
-        }
 
         @Test
         @DisplayName("updateWorldLayerTileForLevel updates tile and marks level for recompletion")
@@ -431,6 +450,200 @@ class WorldLayerServiceTest {
 
             Assertions.assertThrows(IllegalStateException.class,
                     () -> service.clearWorldLayerTileForLevel("id", new WorldTileDeleteDTO(0, 0), USER));
+        }
+    }
+
+    ///
+    /// Test class for applying multiple world layer operations at once.
+    ///
+    @Nested
+    @DisplayName("World layer batch operations")
+    class BatchOperationsTests {
+
+        @Test
+        @DisplayName("applyWorldLayerBatchForLevel applies ordered operations and saves once")
+        void applyBatchUpdatesAndSavesOnce() {
+            final String levelId = "level1";
+            final String userId = "user1";
+            final Level level = createLevel(userId);
+            final WorldLayer initialWorldLayer = level.getWorldLayer();
+            initialWorldLayer.setTile(2, 2, 33);
+            level.setWorldLayer(initialWorldLayer);
+
+            Mockito.when(levelRepository.findById(levelId))
+                    .thenReturn(java.util.Optional.of(level));
+
+            final WorldLayer result = service.applyWorldLayerBatchForLevel(
+                    levelId,
+                    userId,
+                    List.of(
+                            new WorldLayerBatchOperationDTO(UPDATE_OPERATION, 1, 1, 33),
+                            new WorldLayerBatchOperationDTO(REMOVE_OPERATION, 2, 2, null)));
+
+            Assertions.assertAll(
+                    () -> Assertions.assertEquals(33, result.getTile(1, 1)),
+                    () -> Assertions.assertEquals(0, result.getTile(2, 2)));
+            Mockito.verify(attemptRepository).deleteByUserIdAndLevelId(userId, levelId);
+            Mockito.verify(levelService).needsRecompletionBeforePublish(level, userId);
+            Mockito.verify(levelRepository, Mockito.times(1)).save(level);
+        }
+
+        @Test
+        @DisplayName("applyWorldLayerBatchForLevel skips saving when there are no operations")
+        void applyBatchWithoutOperationsDoesNotSave() {
+            final String levelId = "level1";
+            final Level level = createLevel(USER);
+
+            Mockito.when(levelRepository.findById(levelId))
+                    .thenReturn(java.util.Optional.of(level));
+
+            final WorldLayer result = service.applyWorldLayerBatchForLevel(levelId, USER, List.of());
+
+            Assertions.assertNotNull(result);
+            Mockito.verify(attemptRepository, Mockito.never()).deleteByUserIdAndLevelId(USER, levelId);
+            Mockito.verify(levelService, Mockito.never()).needsRecompletionBeforePublish(level, USER);
+            Mockito.verify(levelRepository, Mockito.never()).save(Mockito.any(Level.class));
+        }
+
+        @Test
+        @DisplayName("applyWorldLayerBatchForLevel skips saving when operations are null")
+        void applyBatchWithNullOperationsDoesNotSave() {
+            final String levelId = "level1";
+            final Level level = createLevel(USER);
+
+            Mockito.when(levelRepository.findById(levelId))
+                    .thenReturn(java.util.Optional.of(level));
+
+            final WorldLayer result = service.applyWorldLayerBatchForLevel(levelId, USER, null);
+
+            Assertions.assertEquals(level.getWorldLayer(), result);
+            Mockito.verify(attemptRepository, Mockito.never()).deleteByUserIdAndLevelId(USER, levelId);
+            Mockito.verify(levelService, Mockito.never()).needsRecompletionBeforePublish(level, USER);
+            Mockito.verify(levelRepository, Mockito.never()).save(Mockito.any(Level.class));
+        }
+
+        @Test
+        @DisplayName("applyWorldLayerBatchForLevel throws when the level is published")
+        void applyBatchRejectsPublishedLevel() {
+            final String levelId = "level1";
+            final Level level = createLevel(USER);
+            level.setPublished(true);
+
+            Mockito.when(levelRepository.findById(levelId))
+                    .thenReturn(java.util.Optional.of(level));
+
+            Assertions.assertThrows(
+                    IllegalStateException.class,
+                    () -> service.applyWorldLayerBatchForLevel(
+                            levelId,
+                            USER,
+                            List.of(new WorldLayerBatchOperationDTO(UPDATE_OPERATION, 1, 1, 33))));
+        }
+
+        @Test
+        @DisplayName("applyWorldLayerBatchForLevel throws when the user is not the creator")
+        void applyBatchRejectsNonCreator() {
+            final String levelId = "level1";
+            final Level level = createLevel(OWNER);
+
+            Mockito.when(levelRepository.findById(levelId))
+                    .thenReturn(java.util.Optional.of(level));
+
+            Assertions.assertThrows(
+                    SecurityException.class,
+                    () -> service.applyWorldLayerBatchForLevel(
+                            levelId,
+                            USER,
+                            List.of(new WorldLayerBatchOperationDTO(UPDATE_OPERATION, 1, 1, 33))));
+        }
+
+        @Test
+        @DisplayName("applyWorldLayerBatchForLevel rejects operations without a type")
+        void applyBatchRejectsMissingOperationType() {
+            final String levelId = "level1";
+            final Level level = createLevel(USER);
+
+            Mockito.when(levelRepository.findById(levelId))
+                    .thenReturn(java.util.Optional.of(level));
+
+            Assertions.assertThrows(
+                    IllegalArgumentException.class,
+                    () -> service.applyWorldLayerBatchForLevel(
+                            levelId,
+                            USER,
+                            List.of(new WorldLayerBatchOperationDTO(null, 1, 1, 33))));
+        }
+
+        @Test
+        @DisplayName("applyWorldLayerBatchForLevel rejects invalid tile coordinates")
+        void applyBatchRejectsInvalidCoordinates() {
+            final String levelId = "level1";
+            final Level level = createLevel(USER);
+
+            Mockito.when(levelRepository.findById(levelId))
+                    .thenReturn(java.util.Optional.of(level));
+
+            Assertions.assertThrows(
+                    IllegalArgumentException.class,
+                    () -> service.applyWorldLayerBatchForLevel(
+                            levelId,
+                            USER,
+                            List.of(new WorldLayerBatchOperationDTO(
+                                    UPDATE_OPERATION,
+                                    WORLD_LAYER.getWidth(),
+                                    1,
+                                    33))));
+        }
+
+        @Test
+        @DisplayName("applyWorldLayerBatchForLevel rejects update operations without a gid")
+        void applyBatchRejectsMissingGid() {
+            final String levelId = "level1";
+            final Level level = createLevel(USER);
+
+            Mockito.when(levelRepository.findById(levelId))
+                    .thenReturn(java.util.Optional.of(level));
+
+            Assertions.assertThrows(
+                    IllegalArgumentException.class,
+                    () -> service.applyWorldLayerBatchForLevel(
+                            levelId,
+                            USER,
+                            List.of(new WorldLayerBatchOperationDTO(UPDATE_OPERATION, 1, 1, null))));
+        }
+
+        @Test
+        @DisplayName("applyWorldLayerBatchForLevel rejects unsupported tile gids")
+        void applyBatchRejectsUnsupportedGid() {
+            final String levelId = "level1";
+            final Level level = createLevel(USER);
+
+            Mockito.when(levelRepository.findById(levelId))
+                    .thenReturn(java.util.Optional.of(level));
+
+            Assertions.assertThrows(
+                    IllegalArgumentException.class,
+                    () -> service.applyWorldLayerBatchForLevel(
+                            levelId,
+                            USER,
+                            List.of(new WorldLayerBatchOperationDTO(UPDATE_OPERATION, 1, 1, 999))));
+        }
+
+        @Test
+        @DisplayName("applyWorldLayerBatchForLevel rejects unsupported operation types")
+        void applyBatchRejectsUnsupportedOperationType() {
+            final String levelId = "level1";
+            final Level level = createLevel(USER);
+
+            Mockito.when(levelRepository.findById(levelId))
+                    .thenReturn(java.util.Optional.of(level));
+
+            Assertions.assertThrows(
+                    IllegalArgumentException.class,
+                    () -> service.applyWorldLayerBatchForLevel(
+                            levelId,
+                            USER,
+                            List.of(new WorldLayerBatchOperationDTO("paint", 1, 1, 33))));
         }
     }
 

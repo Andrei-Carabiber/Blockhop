@@ -20,6 +20,9 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.util.NoSuchElementException;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /// Test class for ObjectLayerController.
@@ -71,6 +74,9 @@ public class ObjectLayerControllerTest {
     /// URL template for object operations on a level identified by {id}.
     private static final String LEVEL_OBJECT = "/levels/{id}/objects";
 
+    /// URL template for object layer batch operations.
+    private static final String LEVEL_OBJECT_BATCH = "/levels/{id}/objects/batch";
+
     /// URL for a missing object's coordinates.
     private static final String MISSING_OBJECTS = "/levels/missing-level/objects/1/2";
 
@@ -108,6 +114,17 @@ public class ObjectLayerControllerTest {
     private static final String COIN_GOLD_BODY = """
                             {
                               "newContent": "COIN_GOLD"
+                            }
+                            """;
+
+    /// Request body for saving object changes in one batch.
+    private static final String OBJECT_BATCH_BODY = """
+                            {
+                              "operations": [
+                                { "type": "add", "x": 1, "y": 1, "objectType": "BOX" },
+                                { "type": "updateProperty", "x": 1, "y": 1, "newContent": "COIN_GOLD" },
+                                { "type": "remove", "x": 2, "y": 1, "objectType": "DECORATION" }
+                              ]
                             }
                             """;
 
@@ -279,6 +296,29 @@ public class ObjectLayerControllerTest {
                     .expectStatus().isEqualTo(409);
         }
     }
+
+    /// Tests for applying object layer changes in one request.
+    @Nested
+    @DisplayName("PATCH /levels/{id}/objects/batch")
+    class BatchPatchMapping {
+
+        @Test
+        @DisplayName("should return 204 No Content when the batch is saved")
+        void testPatchObjectLayerBatch() throws Exception {
+            when(objectLayerService.applyObjectLayerBatchForLevel(eq(LEVEL), eq(USER), any()))
+                    .thenReturn(new ObjectLayer());
+
+            authenticatedClients.authenticatedClient(USER)
+                    .patch().uri(LEVEL_OBJECT_BATCH, LEVEL)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(OBJECT_BATCH_BODY)
+                    .exchange()
+                    .expectStatus().isNoContent();
+
+            verify(objectLayerService).applyObjectLayerBatchForLevel(eq(LEVEL), eq(USER), any());
+        }
+    }
+
     /// Tests for GET ObjectLayer endpoints.
     @Nested
     @DisplayName("GET /levels/{id}/objectlayer")
