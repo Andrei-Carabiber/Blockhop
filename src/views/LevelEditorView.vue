@@ -560,23 +560,18 @@ export default {
 </script>
 
 <template>
-  <div class="level-editor-container">
+  <div class="flex flex-col gap-4 w-full">
     <header>
-      <div class="header-left">
-        <h1>Level Editor</h1>
-        <p> Current Mode: {{ mode }} | GID: {{ selectedWorldGid }} </p>
-      </div>
-      <div class="header-actions">
-        <button :disabled="!canUndo" @click="handleUndo">
-          <ArrowUturnLeftIcon class="size-4"></ArrowUturnLeftIcon>
-          Undo</button>
-        <button :disabled="!canRedo" @click="handleRedo">
+      <h1 class="font-bold">Level Editor</h1>
+      <p> Current Mode: {{ mode }} | GID: {{ selectedWorldGid }} </p>
+      <div class="btn-list wrap align-center">
+        <button class="btn-icon" :disabled="!canUndo" @click="handleUndo">
+          <ArrowUturnLeftIcon class="size-4"></ArrowUturnLeftIcon></button>
+        <button class="btn-icon" :disabled="!canRedo" @click="handleRedo">
           <ArrowUturnRightIcon class="size-4"></ArrowUturnRightIcon>
-          Redo
         </button>
-        <button @click="$router.push({ name: 'play', params: { id: levelId }, query: { fromEditor: levelId } })">
+        <button class="btn-icon" @click="$router.push({ name: 'play', params: { id: levelId }, query: { fromEditor: levelId } })">
           <PlayIcon class="size-4"></PlayIcon>
-          Play
         </button>
       </div>
     </header>
@@ -662,24 +657,6 @@ header {
   gap: 1rem;
 }
 
-.header-actions {
-  display: flex;
-  gap: 0.75rem;
-  flex-wrap: wrap;
-  align-items: center;
-}
-
-.header-actions button {
-  padding: 0.5rem 0.9rem;
-  border: 1px solid #aaa;
-  background: #fff;
-  border-radius: 8px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-}
-
 .header-actions button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
@@ -694,7 +671,6 @@ header {
 .toolbars {
   display: flex;
   gap: 20px;
-  align-items: flex-start;
   flex-wrap: wrap;
 }
 </style>

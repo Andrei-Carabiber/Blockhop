@@ -53,7 +53,7 @@ export default {
   data() {
     return {
       objectTypes: OBJECT_TYPES,
-      tools: ["EDIT", "ERASE"],
+      tools: ["Edit", "Erase"],
     };
   },
 
@@ -118,20 +118,20 @@ export default {
 </script>
 
 <template>
-  <div class="object-layer-toolbar rounded-lg">
-    <h3 class="font-semibold"> Object Layer Toolbar </h3>
-    <div class="save-actions">
-      <button type="button" class="btn-save" :disabled="!hasUnsavedChanges" @click="$emit('save')">Save</button>
-      <button type="button" class="btn-discard" :disabled="!hasUnsavedChanges" @click="$emit('discard')">Discard</button>
+  <div class="glass-div p-4 flex-1 rounded-lg">
+    <h3 class="font-semibold"> Object Layer</h3>
+    <div class="btn-list my-2">
+      <button type="button" class="btn-text" :disabled="!hasUnsavedChanges" @click="$emit('save')">Save</button>
+      <button type="button" class="btn-text" :disabled="!hasUnsavedChanges" @click="$emit('discard')">Discard</button>
     </div>
 
     <span class="title"> Tools </span>
-    <div class="buttons">
+    <div class="btn-list">
       <button 
         v-for="tool in tools" 
         :key="tool" 
         type="button" 
-        class="type-btn rounded-lg ease-in duration-200"
+        class="btn-text"
         :class="{ active: selectedType === tool }" 
         @click="select(tool)"
         >
@@ -164,11 +164,6 @@ export default {
 </template>
 
 <style scoped>
-.object-layer-toolbar {
-  border: 1px solid #ccc;
-  flex: 1;
-  padding: 1rem;
-}
 
 h3 {
   margin: 0 0 1rem 0;
@@ -185,12 +180,6 @@ h3 {
 
 .title:first-of-type {
   margin-top: 0;
-}
-
-.buttons {
-  display: flex;
-  gap: 0.5rem;
-  justify-content: center;
 }
 
 .type-btn {
@@ -255,6 +244,7 @@ h3 {
   width: 32px;
   height: 32px;
 }
+
 .placeholder-icon {
   border-radius: 4px;
   opacity: 0.85;
@@ -272,29 +262,4 @@ h3 {
   margin-bottom: 1rem;
 }
 
-.btn-save,
-.btn-discard {
-  padding: 0.4rem 0.9rem;
-  border-radius: 4px;
-  cursor: pointer;
-  font-size: 0.9rem;
-  border: 1px solid #aaa;
-}
-
-.btn-save {
-  background: #333;
-  color: #fff;
-  border-color: #333;
-}
-
-.btn-save:disabled,
-.btn-discard:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-.btn-discard {
-  background: transparent;
-  color: inherit;
-}
 </style>

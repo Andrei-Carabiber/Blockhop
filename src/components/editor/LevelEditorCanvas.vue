@@ -292,7 +292,7 @@ export default {
         const existingObject = this.objects.find(o => o.x === tx && o.y === ty);
         const existingCheckpoint = this.checkpoints.find(c => c.x === tx && c.y === ty);
 
-        if (this.selectedObject === "ERASE") {
+        if (this.selectedObject === "Erase") {
           if (existingObject) {
             const op = { kind: "object.remove", x: tx, y: ty, prevObject: { ...existingObject } };
             this.$emit("delete-object", { x: tx, y: ty}, op);
@@ -301,7 +301,7 @@ export default {
             this.$emit("delete-checkpoint", { x: tx, y: ty }, op);
           }
         }
-        else if (this.selectedObject === "EDIT") {
+        else if (this.selectedObject === "Edit") {
           if (existingObject) this.$emit("edit-object", existingObject);
         }
         else if (this.selectedObject === "CHECKPOINT") {

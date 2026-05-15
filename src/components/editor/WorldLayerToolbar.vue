@@ -100,12 +100,12 @@ export default {
 </script>
 
 <template>
-  <div class="world-layer-toolbar rounded-lg">
-    <h3 class="font-semibold"> World Layer Toolbar </h3>
+  <div class="glass-div p-4 flex-1 rounded-lg">
+    <h3 class="font-semibold"> World Layer</h3>
      <p class="theme-label">Theme: {{ theme }}</p>
-    <div class="save-actions">
-      <button type="button" class="btn-save" :disabled="!hasUnsavedChanges" @click="$emit('save')">Save</button>
-      <button type="button" class="btn-discard" :disabled="!hasUnsavedChanges" @click="$emit('discard')">Discard</button>
+    <div class="btn-list my-4">
+      <button type="button" class="btn-text" :disabled="!hasUnsavedChanges" @click="$emit('save')">Save</button>
+      <button type="button" class="btn-text" :disabled="!hasUnsavedChanges" @click="$emit('discard')">Discard</button>
     </div>
     <div class="tiles-buttons">
       <div v-for="tile in availableTiles" :key="tile.gid"
@@ -121,12 +121,6 @@ export default {
 </template>
 
 <style scoped>
-.world-layer-toolbar {
-  border: 1px solid #ccc;
-  padding: 1rem;
-  flex: 1;
-}
-
 h3 {
   margin: 0 0 0.25rem 0;
   font-size: 1.2rem;
@@ -172,7 +166,6 @@ h3 {
   background-color: #d1d1d1c5;
 }
 
-
 .tile-image {
   width: 32px;
   height: 32px;
@@ -183,35 +176,4 @@ h3 {
   text-align: center;
 }
 
-.save-actions {
-  display: flex;
-  gap: 0.5rem;
-  margin-bottom: 1rem;
-}
-
-.btn-save,
-.btn-discard {
-  padding: 0.4rem 0.9rem;
-  border-radius: 4px;
-  cursor: pointer;
-  font-size: 0.9rem;
-  border: 1px solid #aaa;
-}
-
-.btn-save {
-  background: #333;
-  color: #fff;
-  border-color: #333;
-}
-
-.btn-save:disabled,
-.btn-discard:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-.btn-discard {
-  background: transparent;
-  color: inherit;
-}
 </style>

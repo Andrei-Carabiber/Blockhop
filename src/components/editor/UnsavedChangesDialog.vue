@@ -8,22 +8,24 @@
 defineProps({
   visible: { type: Boolean, default: false },
 });
-
 const emit = defineEmits(["save", "discard", "cancel"]);
 </script>
 
 <template>
-  <div v-if="visible" class="dialog-overlay" @click.self="emit('cancel')">
-    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
-      <h2 id="dialog-title" class="dialog-title">Unsaved Changes</h2>
-      <p class="dialog-message">You have unsaved changes. What would you like to do?</p>
-      <div class="dialog-actions">
-        <button type="button" class="btn btn-primary" @click="emit('save')">Save</button>
-        <button type="button" class="btn btn-secondary" @click="emit('discard')">Discard</button>
-        <button type="button" class="btn btn-cancel" @click="emit('cancel')">Cancel</button>
+  <Transition name="overlay">
+    <div v-if="visible" class="dialog-overlay" @click.self="emit('cancel')">
+      <div class="!bg-gray-300/7 glass-div rounded-xl dialog" role="dialog" aria-modal="true"
+        aria-labelledby="dialog-title">
+        <h2 id="dialog-title" class="dialog-title">Unsaved Changes</h2>
+        <p class="dialog-message">You have unsaved changes. What would you like to do?</p>
+        <div class="flex flex-col gap-1">
+          <button type="button" class="btn-text !rounded-2xl !bg-green-300 dark:!bg-green-600" @click="emit('save')">Save</button>
+          <button type="button" class="btn-text !rounded-2xl !bg-red-300 dark:!bg-red-600/60" @click="emit('discard')">Discard</button>
+          <button type="button" class="btn-text !rounded-2xl" @click="emit('cancel')">Cancel</button>
+        </div>
       </div>
     </div>
-  </div>
+  </Transition>
 </template>
 
 <style scoped>
@@ -38,13 +40,33 @@ const emit = defineEmits(["save", "discard", "cancel"]);
 }
 
 .dialog {
-  background: var(--color-background);
-  color: var(--color-text);
-  border: 1px solid var(--color-border);
-  border-radius: 6px;
   padding: 1.5rem;
   max-width: 360px;
   width: 100%;
+  animation: dialog-appear 0.25s ease-out forwards;
+}
+
+@keyframes dialog-appear {
+  from {
+    transform: scale(1.15);
+    filter: blur(8px);
+    opacity: 0;
+  }
+
+  to {
+    transform: scale(1);
+    filter: blur(0px);
+    opacity: 1;
+  }
+}
+
+/* Overlay fade-in via Vue's <Transition> */
+.overlay-enter-active {
+  transition: opacity 0.2s ease;
+}
+
+.overlay-enter-from {
+  opacity: 0;
 }
 
 .dialog-title {
@@ -56,12 +78,6 @@ const emit = defineEmits(["save", "discard", "cancel"]);
 .dialog-message {
   margin: 0 0 1.25rem;
   font-size: 0.95rem;
-}
-
-.dialog-actions {
-  display: flex;
-  gap: 0.5rem;
-  justify-content: flex-end;
 }
 
 .btn {
