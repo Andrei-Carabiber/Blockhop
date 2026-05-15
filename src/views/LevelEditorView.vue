@@ -327,6 +327,31 @@ export default {
       this.dialogResolve?.('cancel');
     },
 
+    collapseWorldBatchOps(ops) {
+      const byPosition = new Map();
+
+      for (const op of ops) {
+        if (!op.kind || !op.kind.startsWith('world')) continue;
+
+        const key = `${op.x}:${op.y}`;
+        const entry = byPosition.get(key) ?? {
+          x: op.x,
+          y: op.y,
+          originalGid: op.prevGid || 0,
+          nextGid: op.prevGid || 0,
+        };
+
+        entry.nextGid = op.kind === 'world.set' ? op.nextGid : 0;
+        byPosition.set(key, entry);
+      }
+
+      return Array.from(byPosition.values())
+        .filter(entry => (entry.nextGid || 0) !== (entry.originalGid || 0))
+        .map(entry => entry.nextGid
+          ? { type: 'update', x: entry.x, y: entry.y, gid: entry.nextGid }
+          : { type: 'remove', x: entry.x, y: entry.y });
+    },
+
     async save() {
       // Prevent re-entrant calls: if a save is already in flight, ignore
       // any extra trigger (button click, Ctrl+S, dialog choice) until it
@@ -335,17 +360,12 @@ export default {
       // already-removed object) on the second pass.
       if (this.isSavingBatch) return;
       this.isSavingBatch = true;
+      const pendingOps = this.dirtyOps;
+      this.dirtyOps = [];
       try {
-        const worldBatchOps = this.dirtyOps
-          .filter(op => op.kind && op.kind.startsWith('world'))
-          .map(op => {
-            if (op.kind === 'world.set') return { type: 'update', x: op.x, y: op.y, gid: op.nextGid };
-            if (op.kind === 'world.clear') return { type: 'remove', x: op.x, y: op.y };
-            return null;
-          })
-          .filter(Boolean);
+        const worldBatchOps = this.collapseWorldBatchOps(pendingOps);
 
-        const objectBatchOps = this.dirtyOps
+        const objectBatchOps = pendingOps
           .filter(op => op.kind && op.kind.startsWith('object'))
           .map(op => {
             if (op.kind === 'object.add') return { type: 'add', x: op.x, y: op.y, objectType: op.nextObject };
@@ -355,7 +375,7 @@ export default {
           })
           .filter(Boolean);
 
-        const hasCheckpointChanges = this.dirtyOps.some(
+        const hasCheckpointChanges = pendingOps.some(
           op => op.kind && op.kind.startsWith('checkpoint')
         );
 
@@ -369,9 +389,10 @@ export default {
           // Checkpoints don't have a batch endpoint; send the final local state.
           await this.persistCheckpoints(this.checkpoints);
         }
-        this.dirtyOps = [];
-        this.hasUnsavedChanges = false;
+        this.hasUnsavedChanges = this.dirtyOps.length > 0;
       } catch (error) {
+        this.dirtyOps = pendingOps.concat(this.dirtyOps);
+        this.hasUnsavedChanges = true;
         this.errors.push("Failed to save: " + error.message);
         throw error;
       } finally {

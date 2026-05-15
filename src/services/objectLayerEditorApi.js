@@ -5,7 +5,7 @@ async function parseResponse(response, defaultMessage) {
     let backendMessage = "";
     try {
       backendMessage = (await response.text()).trim();
-    } catch (error) {
+    } catch {
       backendMessage = "";
     }
     const error = new Error(backendMessage || defaultMessage);
@@ -13,6 +13,20 @@ async function parseResponse(response, defaultMessage) {
     throw error;
   }
   return await response.json();
+}
+
+async function ensureOk(response, defaultMessage) {
+  if (!response.ok) {
+    let backendMessage = "";
+    try {
+      backendMessage = (await response.text()).trim();
+    } catch (error) {
+      backendMessage = "";
+    }
+    const error = new Error(backendMessage || defaultMessage);
+    error.status = response.status;
+    throw error;
+  }
 }
 
 const fetchOpts = {
@@ -122,12 +136,28 @@ export default {
   async saveBatch(levelId, ops, onProgress) {
     for (let i = 0; i < ops.length; i++) {
       const op = ops[i];
+      let response = null;
       if (op.type === "add") {
-        await this.addObject(levelId, op.x, op.y, op.objectType);
+        response = await fetch(`${BACKEND_URL}/levels/${levelId}/objects`, {
+          method: "POST",
+          ...fetchOpts,
+          body: JSON.stringify({ x: op.x, y: op.y, type: op.objectType }),
+        });
       } else if (op.type === "remove") {
-        await this.removeObject(levelId, op.x, op.y, op.objectType);
+        response = await fetch(`${BACKEND_URL}/levels/${levelId}/objects`, {
+          method: "DELETE",
+          ...fetchOpts,
+          body: JSON.stringify({ x: op.x, y: op.y, objectType: op.objectType }),
+        });
       } else if (op.type === "updateProperty") {
-        await this.updateObjectProperty(levelId, op.x, op.y, op.newContent);
+        response = await fetch(`${BACKEND_URL}/levels/${levelId}/objects/${op.x}/${op.y}`, {
+          method: "PATCH",
+          ...fetchOpts,
+          body: JSON.stringify({ newContent: op.newContent }),
+        });
+      }
+      if (response) {
+        await ensureOk(response, "Failed to save object layer changes");
       }
       if (onProgress) {
         onProgress(i + 1, ops.length);

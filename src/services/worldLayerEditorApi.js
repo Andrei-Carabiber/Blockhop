@@ -5,7 +5,7 @@ async function parseResponse(response, defaultMessage) {
     let backendMessage = "";
     try {
       backendMessage = (await response.text()).trim();
-    } catch (error) {
+    } catch {
       backendMessage = "";
     }
     const error = new Error(backendMessage || defaultMessage);
@@ -13,6 +13,20 @@ async function parseResponse(response, defaultMessage) {
     throw error;
   }
   return await response.json();
+}
+
+async function ensureOk(response, defaultMessage) {
+  if (!response.ok) {
+    let backendMessage = "";
+    try {
+      backendMessage = (await response.text()).trim();
+    } catch (error) {
+      backendMessage = "";
+    }
+    const error = new Error(backendMessage || defaultMessage);
+    error.status = response.status;
+    throw error;
+  }
 }
 
 const fetchOpts = {
@@ -84,10 +98,22 @@ export default {
   async saveBatch(levelId, ops, onProgress) {
     for (let i = 0; i < ops.length; i++) {
       const op = ops[i];
+      let response = null;
       if (op.type === "update") {
-        await this.updateTileInWorldLayer(levelId, op.x, op.y, op.gid);
+        response = await fetch(`${BACKEND_URL}/levels/${levelId}/world-layer/tile`, {
+          method: "PATCH",
+          ...fetchOpts,
+          body: JSON.stringify({ gid: op.gid, pos: { x: op.x, y: op.y } }),
+        });
       } else if (op.type === "remove") {
-        await this.removeTileFromWorldLayer(levelId, op.x, op.y);
+        response = await fetch(`${BACKEND_URL}/levels/${levelId}/world-layer/tile`, {
+          method: "DELETE",
+          ...fetchOpts,
+          body: JSON.stringify({ x: op.x, y: op.y }),
+        });
+      }
+      if (response) {
+        await ensureOk(response, "Failed to save world layer changes");
       }
       if (onProgress) {
         onProgress(i + 1, ops.length);
