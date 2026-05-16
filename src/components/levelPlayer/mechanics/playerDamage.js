@@ -15,9 +15,7 @@ import {
   DAMAGE_KNOCKBACK_Y, DEATH_LAUNCH_VY,
   PLAYER_SMALL_SCALE, RESTART_DELAY_DEATH_MS, RESTART_DELAY_FALL_MS,
   SHAKE_DAMAGE_DURATION_MS, SHAKE_DAMAGE_INTENSITY, SHAKE_DEATH_DURATION_MS, SHAKE_DEATH_INTENSITY,
-  TILE_SIZE,
 } from "./constants.js";
-import {EventBus} from "../EventBus";
 
 /**
  * React to the player touching a damage body.
@@ -30,9 +28,8 @@ import {EventBus} from "../EventBus";
  * @param {{x: number}} damageSource  only the `x` coordinate is needed to
  *                                    determine knockback direction
  * @param {object} state  shared game-state flags
- * @param {object} [checkpointState]  checkpoint state for respawn position
  */
-export function hitDamage(scene, player, damageSource, state, checkpointState) {
+export function hitDamage(scene, player, damageSource, state) {
   if (state.isInvincible) return;
 
   if (!state.isSmall) {
@@ -60,7 +57,7 @@ export function hitDamage(scene, player, damageSource, state, checkpointState) {
     });
   } else {
     // Second hit: die.
-    resetGame(scene, player, state, false, checkpointState);
+    resetGame(scene, player, state, false);
   }
 }
 
@@ -72,27 +69,17 @@ export function hitDamage(scene, player, damageSource, state, checkpointState) {
  * @param {object}  state
  * @param {boolean} [fromFall=false]  true → instant restart (no animation);
  *                                    false → play the Mario-style death arc first
- * @param {object} [checkpointState]  checkpoint state for respawn position
  */
-export function resetGame(scene, player, state, fromFall = false, checkpointState) {
+export function resetGame(scene, player, state, fromFall = false) {
   if (state.isDying) return; // already in progress
   state.isDying = true;
   state.isInvincible = true;
   state.isSmall = false;
 
-  // Get respawn position from checkpoint system or spawn point
-  const spawnPoint = { x: state.spawnX, y: state.spawnY };
-  const respawnPos = checkpointState ? checkpointState.getActivePosition(spawnPoint) : spawnPoint;
-
-  // Store the checkpoint index (for switching to correct attempt)
-  const respawnCheckpointIndex = checkpointState ? checkpointState.activeIndex : null;
-
   if (fromFall) {
-    // Fell off screen – no animation, respawn promptly.
+    // Fell off screen - no animation, rebuild the scene promptly.
     scene.time.delayedCall(RESTART_DELAY_FALL_MS, () => {
-      respawnPlayer(scene, player, state, respawnPos);
-      // Notify Vue that player respawned at checkpoint (for switching to existing attempt)
-      EventBus.emit("PlayerRespawned", respawnCheckpointIndex);
+      scene.scene.restart();
     });
     return;
   }
@@ -106,42 +93,6 @@ export function resetGame(scene, player, state, fromFall = false, checkpointStat
 
   // Wait long enough for the arc to complete, then respawn.
   scene.time.delayedCall(RESTART_DELAY_DEATH_MS, () => {
-    respawnPlayer(scene, player, state, respawnPos);
-    // Notify Vue that player respawned at checkpoint (for switching to existing attempt)
-    EventBus.emit("PlayerRespawned", respawnCheckpointIndex);
-  });
-}
-
-/**
- * Respawn player at the specified position without restarting the scene.
- *
- * @param {Phaser.Scene} scene
- * @param {Phaser.Physics.Matter.Sprite} player
- * @param {object} state
- * @param {{x: number, y: number}} respawnPos
- */
-function respawnPlayer(scene, player, state, respawnPos) {
-  // Reset player state
-  state.isDying = false;
-  state.isInvincible = false;
-  state.isSmall = false;
-  state.knockbackFrames = 0;
-  
-  // Reset player position and physics
-  player.setPosition(respawnPos.x, respawnPos.y);
-  player.setVelocity(0, 0);
-  player.setDisplaySize(TILE_SIZE, TILE_SIZE); // Reset to normal size
-  player.alpha = 1; // Reset visibility
-  
-  // Flash player to indicate respawn
-  scene.tweens.add({
-    targets: player,
-    alpha: { from: 0.3, to: 1 },
-    duration: 100,
-    repeat: 5,
-    onComplete: () => {
-      player.alpha = 1;
-      state.isInvincible = false;
-    },
+    scene.scene.restart();
   });
 }
