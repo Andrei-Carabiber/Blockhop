@@ -70,8 +70,6 @@ router.beforeEach(async (to, from, next) => {
   const store = useUsersStore();
   // fetch user authentication state and fill store before each route
   await store.initAuth();
-  
-  console.log("isAuthenticated =", store.isAuthenticated);
 
   // protect routes
  //check if route is not login (protected) and redirect to login if user is not authenticated
