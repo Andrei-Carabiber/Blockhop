@@ -2,7 +2,7 @@
   <main>
     <div class="results-header">
       <span class="results-count">
-        {{ results.length }} {{ $tc('search.results', results.length) }}
+        {{ results.length }} {{ $t('search.results', results.length) }}
       </span>
     </div>
 

@@ -66,7 +66,7 @@ export default {
     },
     onReactionUpdated(updated) {
       this.level = { ...this.level, ...updated };
-    }
+    },
   },
   mounted() {
     this.fetchLevelData();
