@@ -51,6 +51,12 @@ class WorldLayerServiceTest {
     ///
     private static final String USER = "user";
 
+    /// Generic level ID used in batch operation tests.
+    private static final String LEVEL_ID = "level1";
+
+    /// Generic missing level ID used in negative tests.
+    private static final String MISSING_LEVEL_ID = "missing";
+
     /// Operation type used to update a tile in batch requests.
     private static final String UPDATE_OPERATION = "update";
 
@@ -245,7 +251,7 @@ class WorldLayerServiceTest {
         @DisplayName("updateWorldLayerTileForLevel updates tile and marks level for recompletion")
         void updateTileSuccess() {
 
-            final String levelId = "level1";
+            final String levelId = LEVEL_ID;
             final String userId = "user1";
             final Position pos = new Position(1, 1);
             final int gid = WorldLayerService.GROUND_GIDS.iterator().next();
@@ -269,11 +275,11 @@ class WorldLayerServiceTest {
         @DisplayName("updateWorldLayerTileForLevel throws NoSuchElementException if level not found")
         void updateTileLevelNotFound() {
 
-            Mockito.when(levelRepository.findById("missing"))
+            Mockito.when(levelRepository.findById(MISSING_LEVEL_ID))
                     .thenReturn(java.util.Optional.empty());
 
             Assertions.assertThrows(NoSuchElementException.class,
-                    () -> service.updateWorldLayerTileForLevel("missing", USER, new Position(0, 0), 1));
+                    () -> service.updateWorldLayerTileForLevel(MISSING_LEVEL_ID, USER, new Position(0, 0), 1));
         }
 
         @Test
@@ -377,11 +383,11 @@ class WorldLayerServiceTest {
         @DisplayName("getWorldLayerForLevel throws NoSuchElementException if level not found")
         void getWorldLayerLevelNotFound() {
 
-            Mockito.when(levelRepository.findById("missing"))
+            Mockito.when(levelRepository.findById(MISSING_LEVEL_ID))
                     .thenReturn(java.util.Optional.empty());
 
             Assertions.assertThrows(NoSuchElementException.class,
-                    () -> service.getWorldLayerForLevel("missing", USER));
+                    () -> service.getWorldLayerForLevel(MISSING_LEVEL_ID, USER));
         }
 
         @Test
@@ -463,7 +469,7 @@ class WorldLayerServiceTest {
         @Test
         @DisplayName("applyWorldLayerBatchForLevel applies ordered operations and saves once")
         void applyBatchUpdatesAndSavesOnce() {
-            final String levelId = "level1";
+            final String levelId = LEVEL_ID;
             final String userId = "user1";
             final Level level = createLevel(userId);
             final WorldLayer initialWorldLayer = level.getWorldLayer();
@@ -491,7 +497,7 @@ class WorldLayerServiceTest {
         @Test
         @DisplayName("applyWorldLayerBatchForLevel skips saving when there are no operations")
         void applyBatchWithoutOperationsDoesNotSave() {
-            final String levelId = "level1";
+            final String levelId = LEVEL_ID;
             final Level level = createLevel(USER);
 
             Mockito.when(levelRepository.findById(levelId))
@@ -508,7 +514,7 @@ class WorldLayerServiceTest {
         @Test
         @DisplayName("applyWorldLayerBatchForLevel skips saving when operations are null")
         void applyBatchWithNullOperationsDoesNotSave() {
-            final String levelId = "level1";
+            final String levelId = LEVEL_ID;
             final Level level = createLevel(USER);
 
             Mockito.when(levelRepository.findById(levelId))
@@ -525,7 +531,7 @@ class WorldLayerServiceTest {
         @Test
         @DisplayName("applyWorldLayerBatchForLevel throws when the level is published")
         void applyBatchRejectsPublishedLevel() {
-            final String levelId = "level1";
+            final String levelId = LEVEL_ID;
             final Level level = createLevel(USER);
             level.setPublished(true);
 
@@ -543,7 +549,7 @@ class WorldLayerServiceTest {
         @Test
         @DisplayName("applyWorldLayerBatchForLevel throws when the user is not the creator")
         void applyBatchRejectsNonCreator() {
-            final String levelId = "level1";
+            final String levelId = LEVEL_ID;
             final Level level = createLevel(OWNER);
 
             Mockito.when(levelRepository.findById(levelId))
@@ -560,7 +566,7 @@ class WorldLayerServiceTest {
         @Test
         @DisplayName("applyWorldLayerBatchForLevel rejects operations without a type")
         void applyBatchRejectsMissingOperationType() {
-            final String levelId = "level1";
+            final String levelId = LEVEL_ID;
             final Level level = createLevel(USER);
 
             Mockito.when(levelRepository.findById(levelId))
@@ -577,7 +583,7 @@ class WorldLayerServiceTest {
         @Test
         @DisplayName("applyWorldLayerBatchForLevel rejects invalid tile coordinates")
         void applyBatchRejectsInvalidCoordinates() {
-            final String levelId = "level1";
+            final String levelId = LEVEL_ID;
             final Level level = createLevel(USER);
 
             Mockito.when(levelRepository.findById(levelId))
@@ -598,7 +604,7 @@ class WorldLayerServiceTest {
         @Test
         @DisplayName("applyWorldLayerBatchForLevel rejects update operations without a gid")
         void applyBatchRejectsMissingGid() {
-            final String levelId = "level1";
+            final String levelId = LEVEL_ID;
             final Level level = createLevel(USER);
 
             Mockito.when(levelRepository.findById(levelId))
@@ -615,7 +621,7 @@ class WorldLayerServiceTest {
         @Test
         @DisplayName("applyWorldLayerBatchForLevel rejects unsupported tile gids")
         void applyBatchRejectsUnsupportedGid() {
-            final String levelId = "level1";
+            final String levelId = LEVEL_ID;
             final Level level = createLevel(USER);
 
             Mockito.when(levelRepository.findById(levelId))
@@ -632,7 +638,7 @@ class WorldLayerServiceTest {
         @Test
         @DisplayName("applyWorldLayerBatchForLevel rejects unsupported operation types")
         void applyBatchRejectsUnsupportedOperationType() {
-            final String levelId = "level1";
+            final String levelId = LEVEL_ID;
             final Level level = createLevel(USER);
 
             Mockito.when(levelRepository.findById(levelId))
