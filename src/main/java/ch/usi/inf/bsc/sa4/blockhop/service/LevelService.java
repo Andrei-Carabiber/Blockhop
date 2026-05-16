@@ -24,7 +24,7 @@ import java.util.Optional;
 /// @author Shasvitha
 ///
 @Service
-public class LevelService {
+public class LevelService implements LevelEditingService {
 
     /// constant for message when user is not owner
     public static final String USER_NOT_OWNER_MESSAGE = "user is not the owner";
@@ -144,6 +144,7 @@ public class LevelService {
     /// @param id the ID of the level
     /// @return a copy of the Level object with all details
     /// @throws NoSuchElementException if id is not valid
+    @Override
     public Level getLevelById(final String id) {
         final Optional<Level> level = levelRepository.findById(id);
         return level.orElseThrow(() -> new NoSuchElementException("Level not found"));
@@ -413,6 +414,7 @@ public class LevelService {
     /// @param userId the ID of the user performing the edit
     /// @return the edited level
     /// @throws SecurityException if the user is not the owner of the level
+    @Override
     public Level needsRecompletionBeforePublish(final Level level, final String userId) {
         levelValidator.validateOwnership(level, userId);
         level.setNeedsRecompletionBeforePublish(true);

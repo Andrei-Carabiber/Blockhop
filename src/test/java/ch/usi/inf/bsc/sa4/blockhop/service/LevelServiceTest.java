@@ -32,7 +32,6 @@ import org.mockito.ArgumentMatchers;
 import org.mockito.Mockito;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ServerErrorException;
-import org.jspecify.annotations.Nullable;
 
 ///
 /// Tests for the LevelService class.
@@ -1169,19 +1168,6 @@ class LevelServiceTest {
     @Nested
     @DisplayName("When checking if creator is ready to publish")
     class WhenCheckingIsCreatorReadyToPublish {
-
-        /// Builds a completed attempt for the creator of sampleLevel.
-        private Attempt completedAttempt(@Nullable final Integer checkpointIdx) {
-            final LocalDateTime start = LocalDateTime.now().minusMinutes(5);
-            final LocalDateTime end = LocalDateTime.now();
-            final Attempt attempt = new Attempt(
-                    sampleLevel.getCreatorSwitchId(),
-                    sampleLevel.getId(),
-                    start,
-                    checkpointIdx);
-            attempt.complete(end, true);
-            return attempt;
-        }
 
         @Test
         @DisplayName("returns true when spawn + all checkpoints are completed and level not published")
