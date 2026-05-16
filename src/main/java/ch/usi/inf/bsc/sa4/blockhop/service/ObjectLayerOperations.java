@@ -10,7 +10,7 @@ import java.util.Map;
 import java.util.NoSuchElementException;
 
 /// Pure operations for object layer manipulation.
-final class ObjectLayerOperations {
+/* default */ final class ObjectLayerOperations {
 
     /// The width of the game map in tiles.
     private static final int MAP_WIDTH = 256;
@@ -30,24 +30,25 @@ final class ObjectLayerOperations {
     private ObjectLayerOperations() {
     }
 
-    static boolean validateCoordinates(final Position pos) {
+    /* default */ static boolean validateCoordinates(final Position pos) {
         return pos.getX() >= 0 && pos.getX() < MAP_WIDTH
                 && pos.getY() >= 0 && pos.getY() < MAP_HEIGHT;
     }
 
-    static boolean existsObjectAt(final ObjectLayer objectLayer, final int x, final int y) {
+    /* default */ static boolean existsObjectAt(final ObjectLayer objectLayer, final int x, final int y) {
         final Position pos = new Position(x, y);
         validatePosition(pos);
         return objectLayer.getObjects().containsKey(pos);
     }
 
-    static PlacedObject getObjectAt(final ObjectLayer objectLayer, final int x, final int y) {
+    /* default */ static PlacedObject getObjectAt(final ObjectLayer objectLayer, final int x, final int y) {
         final Position pos = new Position(x, y);
         validateExistingObject(objectLayer, pos);
         return objectLayer.getObjectAt(pos);
     }
 
-    static ObjectLayer addObject(final ObjectLayer objectLayer, final int x, final int y, final PlacedObject object) {
+    /* default */ static ObjectLayer addObject(final ObjectLayer objectLayer, final int x, final int y,
+                                               final PlacedObject object) {
         final Position pos = new Position(x, y);
         validatePosition(pos);
 
@@ -60,7 +61,7 @@ final class ObjectLayerOperations {
         return new ObjectLayer(objects);
     }
 
-    static ObjectLayer removeObject(final ObjectLayer objectLayer, final int x, final int y) {
+    /* default */ static ObjectLayer removeObject(final ObjectLayer objectLayer, final int x, final int y) {
         final Position pos = new Position(x, y);
         validateExistingObject(objectLayer, pos);
 
@@ -69,8 +70,8 @@ final class ObjectLayerOperations {
         return new ObjectLayer(objects);
     }
 
-    static ObjectLayer updateObjectProperty(final ObjectLayer objectLayer, final int x, final int y,
-                                            final ObjectType content) {
+    /* default */ static ObjectLayer updateObjectProperty(final ObjectLayer objectLayer, final int x, final int y,
+                                                          final ObjectType content) {
         final Position pos = new Position(x, y);
         validateExistingObject(objectLayer, pos);
 
@@ -81,7 +82,7 @@ final class ObjectLayerOperations {
         return new ObjectLayer(objects);
     }
 
-    static ObjectType parseObjectContent(@Nullable final String newContent) {
+    /* default */ static ObjectType parseObjectContent(@Nullable final String newContent) {
         if (newContent == null) {
             throw new IllegalArgumentException("Object content is required");
         }

@@ -13,7 +13,7 @@ import java.util.NoSuchElementException;
 
 /// Tests for pure object layer operations.
 @DisplayName("ObjectLayerOperations")
-class ObjectLayerOperationsTest {
+/* default */ class ObjectLayerOperationsTest {
 
     /// Existing object position used by these tests.
     private static final Position OBJECT_POSITION = new Position(1, 1);
@@ -25,7 +25,7 @@ class ObjectLayerOperationsTest {
 
     @Test
     @DisplayName("validateCoordinates accepts in-bounds positions and rejects out-of-bounds positions")
-    void validateCoordinatesChecksBounds() {
+    /* default */ void validateCoordinatesChecksBounds() {
         Assertions.assertAll(
                 () -> Assertions.assertTrue(ObjectLayerOperations.validateCoordinates(new Position(0, 0))),
                 () -> Assertions.assertTrue(ObjectLayerOperations.validateCoordinates(new Position(255, 13))),
@@ -35,7 +35,7 @@ class ObjectLayerOperationsTest {
 
     @Test
     @DisplayName("existsObjectAt reports whether an object is present")
-    void existsObjectAtReportsPresence() {
+    /* default */ void existsObjectAtReportsPresence() {
         Assertions.assertAll(
                 () -> Assertions.assertTrue(ObjectLayerOperations.existsObjectAt(OBJECT_LAYER, 1, 1)),
                 () -> Assertions.assertFalse(ObjectLayerOperations.existsObjectAt(OBJECT_LAYER, 2, 2)));
@@ -43,7 +43,7 @@ class ObjectLayerOperationsTest {
 
     @Test
     @DisplayName("getObjectAt returns the requested object or throws when missing")
-    void getObjectAtReturnsObjectOrThrows() {
+    /* default */ void getObjectAtReturnsObjectOrThrows() {
         final PlacedObject object = ObjectLayerOperations.getObjectAt(OBJECT_LAYER, 1, 1);
 
         Assertions.assertAll(
@@ -55,7 +55,7 @@ class ObjectLayerOperationsTest {
 
     @Test
     @DisplayName("addObject adds the object and rejects occupied positions")
-    void addObjectAddsObjectAndRejectsOccupiedPosition() {
+    /* default */ void addObjectAddsObjectAndRejectsOccupiedPosition() {
         final PlacedObject object = new PlacedObject(ObjectType.COIN_GOLD, ObjectType.NONE);
         final ObjectLayer updated = ObjectLayerOperations.addObject(new ObjectLayer(), 2, 2, object);
 
@@ -68,7 +68,7 @@ class ObjectLayerOperationsTest {
 
     @Test
     @DisplayName("removeObject removes existing objects and rejects missing ones")
-    void removeObjectRemovesExistingObject() {
+    /* default */ void removeObjectRemovesExistingObject() {
         final ObjectLayer updated = ObjectLayerOperations.removeObject(OBJECT_LAYER, 1, 1);
 
         Assertions.assertAll(
@@ -80,7 +80,7 @@ class ObjectLayerOperationsTest {
 
     @Test
     @DisplayName("updateObjectProperty changes content and rejects missing objects")
-    void updateObjectPropertyChangesContent() {
+    /* default */ void updateObjectPropertyChangesContent() {
         final ObjectLayer updated = ObjectLayerOperations.updateObjectProperty(
                 OBJECT_LAYER,
                 1,
@@ -96,7 +96,7 @@ class ObjectLayerOperationsTest {
 
     @Test
     @DisplayName("parseObjectContent converts valid values and rejects invalid content")
-    void parseObjectContentConvertsValidValues() {
+    /* default */ void parseObjectContentConvertsValidValues() {
         Assertions.assertAll(
                 () -> Assertions.assertEquals(
                         ObjectType.COIN_GOLD,
