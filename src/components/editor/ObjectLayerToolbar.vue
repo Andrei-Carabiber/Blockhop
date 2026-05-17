@@ -14,28 +14,34 @@ const OBJECT_TYPES = [
   "CHECKPOINT",
 ];
 const MAX_CHECKPOINTS = 3;
-const TILESET_IMAGE   = "/assets/tiles.png";
+const TILESET_IMAGE = "/assets/tiles.png";
 const TILESET_COLUMNS = 18;
-const TILE_SIZE       = 128;
-const TILE_STEP       = 129;  
-const TILE_MARGIN     = 0;
-const SHEET_W         = TILESET_COLUMNS * TILE_STEP;
-const SHEET_H         = SHEET_W;
+const TILE_SIZE = 128;
+const TILE_STEP = 129;
+const TILE_MARGIN = 0;
+const SHEET_W = TILESET_COLUMNS * TILE_STEP;
+const SHEET_H = SHEET_W;
+
+const SNAIL_TILESET_IMAGE = '/assets/enemies/snail.png';
+const SLIME_TILESET_IMAGE = '/assets/enemies/slime_normal.png';
+const ENEMY_TILESET_COLUMNS = 2;
+const ENEMY_SHEET_W = ENEMY_TILESET_COLUMNS * TILE_STEP;
+const ENEMY_SHEET_H = ENEMY_SHEET_W;
 
 //Maps each object type string to its 0-based frame index in the new spritesheet.
 //Enemy frames are placeholders (no sprite in the sheet)
 const OBJECT_GID_MAP = {
-  SPAWN:        50,   
-  COIN_BRONZE:  34,   
-  COIN_SILVER:  38,   
-  COIN_GOLD:    36,   
-  ENEMY_SLIME:  63,
-  ENEMY_SNAIL:  64,
-  DECORATION:   31,   // bush
+  SPAWN: 50,
+  COIN_BRONZE: 34,
+  COIN_SILVER: 38,
+  COIN_GOLD: 36,
+  ENEMY_SLIME: 1,
+  ENEMY_SNAIL: 3,
+  DECORATION: 31,   // bush
   DECORATION_2: 45,  // grass purple
   DECORATION_3: 32,   // cactus
-  BOX:          8,    // block_coin
-  EXIT:         43,   // door_open
+  BOX: 8,    // block_coin
+  EXIT: 43,   // door_open
 };
 
 export default {
@@ -74,27 +80,30 @@ export default {
     // checks for existence of sprite for given object in sheet
     hasSprite(objectType) {
       return OBJECT_GID_MAP[objectType] !== null &&
-             OBJECT_GID_MAP[objectType] !== undefined;
+        OBJECT_GID_MAP[objectType] !== undefined;
     },
     getObjectBackgroundStyle(objectType) {
       const gid = OBJECT_GID_MAP[objectType];
       if (!gid) return {};
 
-    
-      const col = gid % TILESET_COLUMNS;
-      const row = Math.floor(gid / TILESET_COLUMNS);
+      const isEnemy = objectType === "ENEMY_SLIME" || objectType === "ENEMY_SNAIL";
+      const columns = isEnemy ? ENEMY_TILESET_COLUMNS : TILESET_COLUMNS;
 
-    
+      const col = gid % columns;
+      const row = Math.floor(gid / columns);
+
       const displaySize = 32;
-       const scale   = displaySize / TILE_SIZE;
-      const fullWidth = Math.round(SHEET_W * scale) ;
-      const fullHeight = Math.round(SHEET_H * scale);
+      const scale = displaySize / TILE_SIZE;
+      const fullWidth = isEnemy ? Math.round(ENEMY_SHEET_W * scale) : Math.round(SHEET_W * scale);
+      const fullHeight = isEnemy ? Math.round(ENEMY_SHEET_W * scale) : Math.round(SHEET_H * scale);
 
       const offsetX = Math.round((TILE_MARGIN + col * TILE_STEP) * scale);
       const offsetY = Math.round((TILE_MARGIN + row * TILE_STEP) * scale);
 
+      const tileset_image = objectType === "ENEMY_SLIME" ? SLIME_TILESET_IMAGE : objectType === "ENEMY_SNAIL" ? SNAIL_TILESET_IMAGE : TILESET_IMAGE;
+
       return {
-        backgroundImage: `url('${TILESET_IMAGE}')`,
+        backgroundImage: `url('${tileset_image}')`,
         backgroundPosition: `-${offsetX}px -${offsetY}px`,
         backgroundSize: `${fullWidth}px ${fullHeight}px`,
         backgroundRepeat: 'no-repeat'
@@ -119,44 +128,30 @@ export default {
 
 <template>
   <div class="glass-div p-4 flex-1 rounded-lg">
-    <h3 class="font-semibold">{{ $t('levels.levelType') }}</h3>
+    <h3 class="font-semibold">{{ $t('objectLayer.objectLayer') }}</h3>
     <div class="btn-list my-2">
-      <button type="button" class="btn-text" :disabled="!hasUnsavedChanges" @click="$emit('save')">{{ $t('editor.save') }}</button>
-      <button type="button" class="btn-text" :disabled="!hasUnsavedChanges" @click="$emit('discard')">{{ $t('editor.discard') }}</button>
+      <button type="button" class="btn-text" :disabled="!hasUnsavedChanges" @click="$emit('save')">{{ $t('editor.save')
+        }}</button>
+      <button type="button" class="btn-text" :disabled="!hasUnsavedChanges" @click="$emit('discard')">{{
+        $t('editor.discard') }}</button>
     </div>
 
     <span class="title">{{ $t('common.new') }}</span>
     <div class="btn-list">
-      <button 
-        v-for="tool in tools" 
-        :key="tool" 
-        type="button" 
-        class="btn-text"
-        :class="{ active: selectedType === tool }" 
-        @click="select(tool)"
-        >
+      <button v-for="tool in tools" :key="tool" type="button" class="btn-text"
+        :class="{ active: selectedType === tool }" @click="select(tool)">
         {{ tool }}
       </button>
     </div>
 
     <span class="title">{{ $t('levels.levelType') }}</span>
     <div class="object-buttons">
-      <div 
-      v-for="objectType in objectTypes" 
-      :key="objectType" 
-      class="object-btn rounded-lg ease-in duration-200"
-      :class="{ active: selectedType === objectType, disabled: isObjectDisabled(objectType) }"
-       @click="select(objectType)"
-       >
-        <div 
-        v-if="hasSprite(objectType)"
-        class="object-image" 
-        :style="getObjectBackgroundStyle(objectType)"></div>
-        <div
-          v-else
-          class="object-image placeholder-icon"
-          :style="{ backgroundColor: placeholderColor(objectType) }"
-        ></div>
+      <div v-for="objectType in objectTypes" :key="objectType" class="object-btn rounded-lg ease-in duration-200"
+        :class="{ active: selectedType === objectType, disabled: isObjectDisabled(objectType) }"
+        @click="select(objectType)">
+        <div v-if="hasSprite(objectType)" class="object-image" :style="getObjectBackgroundStyle(objectType)"></div>
+        <div v-else class="object-image placeholder-icon" :style="{ backgroundColor: placeholderColor(objectType) }">
+        </div>
         <span class="object-name">{{ objectName(objectType) }}</span>
       </div>
     </div>
@@ -164,7 +159,6 @@ export default {
 </template>
 
 <style scoped>
-
 h3 {
   margin: 0 0 1rem 0;
   font-size: 1.2rem;
@@ -208,7 +202,8 @@ h3 {
   margin-bottom: 1.5rem;
 }
 
-.type-btn, .object-btn {
+.type-btn,
+.object-btn {
   border: 1px solid #aaa;
   border-radius: 10px;
   padding: 0.5rem;
@@ -230,7 +225,8 @@ h3 {
   background: #e6e6e69e;
 }
 
-.object-btn.active, .type-btn.active {
+.object-btn.active,
+.type-btn.active {
   background-color: #d1d1d1c5;
 }
 
@@ -249,6 +245,7 @@ h3 {
   border-radius: 4px;
   opacity: 0.85;
 }
+
 .object-name {
   font-size: 0.7rem;
   text-align: center;
@@ -261,5 +258,4 @@ h3 {
   gap: 0.5rem;
   margin-bottom: 1rem;
 }
-
 </style>

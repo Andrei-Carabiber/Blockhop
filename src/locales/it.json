@@ -101,5 +101,12 @@
         "breakBoxes": "Rompi scatole",
         "targetValue": "Valore obiettivo",
         "theme": "Tema"
+    },
+     "worldLayer": {
+        "worldLayer": "Mondo",
+        "theme": "Tema"
+    },
+    "objectLayer": {
+        "objectLayer": "Oggetti"
     }
 }

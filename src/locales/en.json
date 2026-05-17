@@ -101,5 +101,12 @@
         "breakBoxes": "Break boxes",
         "targetValue": "Target value",
         "theme": "Theme"
+    },
+    "worldLayer": {
+        "worldLayer": "World",
+        "theme": "Theme"
+    },
+    "objectLayer": {
+        "objectLayer": "Objects"
     }
 }

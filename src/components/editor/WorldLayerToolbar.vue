@@ -101,11 +101,11 @@ export default {
 
 <template>
   <div class="glass-div p-4 flex-1 rounded-lg">
-    <h3 class="font-semibold"> World Layer</h3>
-     <p class="theme-label">Theme: {{ theme }}</p>
+    <h3 class="font-semibold">{{ $t('worldLayer.worldLayer') }}</h3>
+     <p class="theme-label">{{ $t('worldLayer.theme') }}: {{ theme }}</p>
     <div class="btn-list my-4">
-      <button type="button" class="btn-text" :disabled="!hasUnsavedChanges" @click="$emit('save')">Save</button>
-      <button type="button" class="btn-text" :disabled="!hasUnsavedChanges" @click="$emit('discard')">Discard</button>
+      <button type="button" class="btn-text" :disabled="!hasUnsavedChanges" @click="$emit('save')">{{ $t('editor.save') }}</button>
+      <button type="button" class="btn-text" :disabled="!hasUnsavedChanges" @click="$emit('discard')">{{ $t('editor.discard') }}</button>
     </div>
     <div class="tiles-buttons">
       <div v-for="tile in availableTiles" :key="tile.gid"

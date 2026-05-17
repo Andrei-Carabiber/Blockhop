@@ -10,13 +10,20 @@ const TILESET_COLUMNS = 18;
 const TILE_SIZE       = 128;   
 const TILE_STEP       = 129;   //1px spacing between tiles
 const TILE_MARGIN     = 0;     
+
+const SNAIL_TILESET_IMAGE = '/assets/enemies/snail.png';
+const SLIME_TILESET_IMAGE = '/assets/enemies/slime_normal.png';
+const ENEMY_TILESET_COLUMNS = 2;
+const ENEMY_SHEET_W = ENEMY_TILESET_COLUMNS * TILE_STEP;
+const ENEMY_SHEET_H = ENEMY_SHEET_W;
+
 const OBJECT_FRAME_MAP = {
   SPAWN: 50,
   COIN_BRONZE: 34,
   COIN_SILVER: 38,
   COIN_GOLD: 36,
-  ENEMY_SLIME: 63,
-  ENEMY_SNAIL: 64,
+  ENEMY_SLIME: 1,
+  ENEMY_SNAIL: 3,
   DECORATION: 31,
   DECORATION_2: 45,
   DECORATION_3: 32,
@@ -110,31 +117,54 @@ export default {
       }
 
       const img = new Image();
-      
+      const snailImg = new Image();
+      const slimeImg = new Image();
       this.tilesetImage = img;
+      this.snailTilesetImage = snailImg;
+      this.slimeTilesetImage = slimeImg;
 
       img.onload = () => {
         this.tilesetLoaded = true;
         this.drawCanvas();        
       };
-
-       img.onerror = () => {
+      img.onerror = () => {
+        console.error("[LevelEditorCanvas] Failed to load tileset:", TILESET_IMAGE);
+      };
+      snailImg.onload = () => {
+        this.tilesetLoaded = true;
+        this.drawCanvas();        
+      };
+      snailImg.onerror = () => {
+        console.error("[LevelEditorCanvas] Failed to load tileset:", TILESET_IMAGE);
+      };
+      slimeImg.onload = () => {
+        this.tilesetLoaded = true;
+        this.drawCanvas();        
+      };
+      slimeImg.onerror = () => {
         console.error("[LevelEditorCanvas] Failed to load tileset:", TILESET_IMAGE);
       };
 
       img.src = TILESET_IMAGE;
+      snailImg.src = SNAIL_TILESET_IMAGE;
+      slimeImg.src = SLIME_TILESET_IMAGE;
     },
 
     drawTilesetFrame(ctx, frame, x, y) {
       if (!this.tilesetImage || !this.tilesetLoaded) return;
 
-      const col = frame % TILESET_COLUMNS;
-      const row = Math.floor(frame / TILESET_COLUMNS);
+      const isEnemy = frame == 1 || frame == 3;
+      const columns = isEnemy ? ENEMY_TILESET_COLUMNS : TILESET_COLUMNS;
+
+      const col = frame % columns;
+      const row = Math.floor(frame / columns);
       const srcX = TILE_MARGIN + col * TILE_STEP;
       const srcY = TILE_MARGIN + row * TILE_STEP;
 
+      const tileset_image = frame == 1 ? this.slimeTilesetImage : frame == 3 ? this.snailTilesetImage : this.tilesetImage;
+      
       ctx.drawImage(
-        this.tilesetImage,
+        tileset_image,
         srcX,
         srcY,
         TILE_SIZE,
