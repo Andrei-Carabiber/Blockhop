@@ -37,10 +37,10 @@ export default {
 </script>
 
 <template>
-  <aside v-if="visible" class="object-property-panel rounded-lg">
+  <aside v-if="visible" class="glass-div p-4 rounded-lg">
     <header class="header">
       <h2 class="heading">Object Properties</h2>
-      <button type="button" class="close-btn rounded-lg" @click="onClose">Close</button>
+      <button type="button" class="btn-text" @click="onClose">Close</button>
     </header>
 
     <p class="coords">
@@ -78,11 +78,6 @@ export default {
 </template>
 
 <style scoped>
-.object-property-panel {
-  border: 1px solid #ccc;
-  padding: 1rem;
-  max-width: 22rem;
-}
 
 .header {
   display: flex;
@@ -96,13 +91,6 @@ export default {
   margin: 0;
   font-size: 1rem;
   font-weight: 600;
-}
-
-.close-btn {
-  cursor: pointer;
-  border: 1px solid #bbb;
-  background: #fff;
-  padding: 0.2rem 0.5rem;
 }
 
 .coords {

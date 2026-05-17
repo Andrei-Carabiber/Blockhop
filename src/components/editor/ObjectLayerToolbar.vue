@@ -144,9 +144,8 @@ export default {
       </button>
     </div>
 
-    <span class="title">{{ $t('levels.levelType') }}</span>
-    <div class="object-buttons">
-      <div v-for="objectType in objectTypes" :key="objectType" class="object-btn rounded-lg ease-in duration-200"
+    <div class="object-buttons my-4">
+      <div v-for="objectType in objectTypes" :key="objectType" class="btn-tile"
         :class="{ active: selectedType === objectType, disabled: isObjectDisabled(objectType) }"
         @click="select(objectType)">
         <div v-if="hasSprite(objectType)" class="object-image" :style="getObjectBackgroundStyle(objectType)"></div>
@@ -214,26 +213,6 @@ h3 {
   justify-content: center;
   gap: 0.5rem;
   width: 5rem;
-}
-
-.object-btn:hover {
-  background: #e6e6e6fd;
-}
-
-.dark .object-btn:hover,
-.type-btn:hover {
-  background: #e6e6e69e;
-}
-
-.object-btn.active,
-.type-btn.active {
-  background-color: #d1d1d1c5;
-}
-
-.object-btn.disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-  pointer-events: none;
 }
 
 .object-image {

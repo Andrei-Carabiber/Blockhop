@@ -109,7 +109,7 @@ export default {
     </div>
     <div class="tiles-buttons">
       <div v-for="tile in availableTiles" :key="tile.gid"
-        class="tile-btn justify-center rounded-lg ease-in duration-200"
+        class="btn-tile"
         :class="{ active: selectedGid === tile.gid, erase: tile.gid === 0 }" 
         @click="selectTile(tile.gid)">
         <div v-if="tile.gid !== 0" class="tile-image" :style="getTileBackgroundStyle(tile.gid)"></div>
@@ -138,32 +138,6 @@ h3 {
   flex-wrap: wrap;
   gap: 0.5rem;
   margin-bottom: 1.5rem;
-}
-
-.tile-btn {
-  border: 1px solid #aaa;
-  padding: 0.5rem;
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  width: 5rem;
-}
-
-.tile-btn:hover {
-  background: #e0e0e0;
-}
-
-.dark .tile-btn:hover {
-  background: #e6e6e69e;
-}
-.tile-btn.active:not(.erase) {
-  background-color: #c5c5c5c5;
-}
-.dark .tile-btn.active:not(.erase) {
-  background-color: #d1d1d1c5;
 }
 
 .tile-image {
