@@ -42,6 +42,7 @@ const OBJECT_GID_MAP = {
   DECORATION_3: 32,   // cactus
   BOX: 8,    // block_coin
   EXIT: 43,   // door_open
+  CHECKPOINT: 49,
 };
 
 export default {
