@@ -27,6 +27,7 @@ const OBJECT_FRAME_MAP = {
   DECORATION: 31,
   DECORATION_2: 45,
   DECORATION_3: 32,
+  CHECKPOINT: 49,
   BOX: 8,
   EXIT: 43,
 };
@@ -274,22 +275,7 @@ export default {
       // Draw checkpoints (little green flags).
       if (this.checkpoints && this.checkpoints.length > 0) {
         for (const cp of this.checkpoints) {
-          const cx = cp.x * CELL + CELL / 2;
-          const cy = cp.y * CELL + CELL / 2;
-          ctx.fillStyle = "#55ff55";
-          ctx.strokeStyle = "#0a4d0a";
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.moveTo(cx - CELL / 4, cy - CELL / 3);
-          ctx.lineTo(cx + CELL / 3, cy - CELL / 6);
-          ctx.lineTo(cx - CELL / 4, cy);
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-          ctx.beginPath();
-          ctx.moveTo(cx - CELL / 4, cy - CELL / 3);
-          ctx.lineTo(cx - CELL / 4, cy + CELL / 3);
-          ctx.stroke();
+          this.drawObject(ctx, { ...cp, type: "CHECKPOINT" });
         }
       }
 
