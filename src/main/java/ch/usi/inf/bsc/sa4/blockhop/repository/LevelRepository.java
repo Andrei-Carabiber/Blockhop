@@ -89,7 +89,7 @@ public interface LevelRepository extends MongoRepository<Level, String> {
     /// @param maxClearRate   the maximum of the ratio of completions to attempts
     /// @param minAttempts    the minimum attempts
     /// @param maxAttempts    the maximum attempts
-    /// @param query          the free-text query for the description
+    /// @param query          the free-text query for the title or description
     /// @param maxResults     the maximum number of results
     /// @return a list of all levels filtered by the criteria
     @Aggregation(pipeline = {
@@ -123,7 +123,10 @@ public interface LevelRepository extends MongoRepository<Level, String> {
             "{ $match: { " +
                     "'clearRate': { '$gte': ?0, '$lte': ?1 }, " +
                     "'playerCount': { '$gte': ?2, '$lte': ?3 }, " +
-                    "'description': { '$regex': ?4, '$options': 'i' }, " +
+                    "'$or': [ " +
+                    "    { 'title': { '$regex': ?4, '$options': 'i' } }, " +
+                    "    { 'description': { '$regex': ?4, '$options': 'i' } } " +
+                    "] " +
                     END_STAGE,
             "{ $limit: ?5 }"
     })
@@ -141,4 +144,3 @@ public interface LevelRepository extends MongoRepository<Level, String> {
 
 
 }
-
