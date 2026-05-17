@@ -48,27 +48,42 @@
       </div>
     </nav>
 
-    <aside v-if="isSearchOpen" class="search-panel">
-      <div class="search-panel-header">
-        <h2>{{ $t('nav.search') }}</h2>
-        <button type="button" @click="isSearchOpen = false">{{ $t('common.close') }}</button>
+    <Transition name="overlay">
+      <div v-if="isSearchOpen" class="dialog-overlay" @click.self="isSearchOpen = false">
+        <div
+            class="!bg-gray-100/50 glass-div rounded-xl dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="search-dialog-title"
+        >
+          <div class="dialog-header">
+            <h2 id="search-dialog-title" class="dialog-title">{{ $t('nav.search') }}</h2>
+            <button
+                type="button"
+                class="btn-text !rounded-2xl"
+                @click="isSearchOpen = false"
+            >
+              {{ $t('common.close') }}
+            </button>
+          </div>
+
+          <p v-if="hasInvalidRanges" class="form-error">
+            {{ $t('home.invalidRanges') }}
+          </p>
+          <p v-else-if="randomError" class="form-error">
+            {{ randomError }}
+          </p>
+
+          <LevelSearchForm
+              v-model:criteria="criteria"
+              :invalid-ranges="hasInvalidRanges"
+              @search="search"
+              @search-random="playRandom"
+              @reset="resetSearch"
+          />
+        </div>
       </div>
-
-      <p v-if="hasInvalidRanges" class="form-error">
-        {{ $t('home.invalidRanges') }}
-      </p>
-      <p v-else-if="randomError" class="form-error">
-        {{ randomError }}
-      </p>
-
-      <LevelSearchForm
-          v-model:criteria="criteria"
-          :invalid-ranges="hasInvalidRanges"
-          @search="search"
-          @search-random="playRandom"
-          @reset="resetSearch"
-      />
-    </aside>
+    </Transition>
   </header>
 
   <RouterView />
@@ -200,25 +215,48 @@ export default {
 </script>
 
 <style scoped>
-.search-panel {
+.dialog-overlay {
   position: fixed;
-  top: 0;
-  right: 0;
-  width: 420px;
-  max-width: 100vw;
-  box-sizing: border-box;
-  height: 100vh;
-  padding: 1.5rem;
-  border-left: 1px solid #ddd;
-  background: white;
-  color: black;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
   z-index: 1000;
-  overflow-y: auto;
-  text-align: left;
-  box-shadow: -8px 0 24px rgba(0, 0, 0, 0.12);
 }
 
-.search-panel-header {
+.dialog {
+  padding: 1.5rem;
+  max-width: 480px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  animation: dialog-appear 0.25s ease-out forwards;
+}
+
+@keyframes dialog-appear {
+  from {
+    transform: scale(1.15);
+    filter: blur(8px);
+    opacity: 0;
+  }
+
+  to {
+    transform: scale(1);
+    filter: blur(0px);
+    opacity: 1;
+  }
+}
+
+.overlay-enter-active {
+  transition: opacity 0.2s ease;
+}
+
+.overlay-enter-from {
+  opacity: 0;
+}
+
+.dialog-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -226,22 +264,15 @@ export default {
   margin-bottom: 1rem;
 }
 
-.search-panel-header h2 {
+.dialog-title {
   margin: 0;
-  font-size: 1.25rem;
-}
-
-.search-panel button {
-  padding: 0.5rem 1rem;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  cursor: pointer;
-  background: white;
-  color: black;
+  font-size: 1.1rem;
+  font-weight: 600;
 }
 
 .form-error {
   color: #a00;
   margin-bottom: 1rem;
+  font-size: 0.9rem;
 }
 </style>
