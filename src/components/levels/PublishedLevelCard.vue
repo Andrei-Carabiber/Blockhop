@@ -55,7 +55,7 @@ export default {
       const rate = this.level.clearRate
       if (rate >= 0.8) return this.$t('common.easy')
       if (rate >= 0.5) return this.$t('common.medium')
-      return this.$t('common.high')
+      return this.$t('common.hard')
     },
     clearRateTextColorClass() {
       if (!this.hasAttempts) return 'text-blue-800 dark:text-blue-300'
