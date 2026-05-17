@@ -162,6 +162,11 @@ body.pulse-click::after {
   border-radius: 10px;
 }
 
+.form-group option {
+  background-color: #ffffff;
+  color: #1f2937;
+}
+
 .form-group label {
   display: block;
   margin-bottom: 0.25rem;
@@ -267,6 +272,11 @@ body.pulse-click::after {
     inset 0 -1px 0 rgba(255, 255, 255, 0.05),
     0 2px 8px rgba(0, 0, 0, 0.15);
   color: rgba(255, 255, 255, 0.9);
+}
+
+.dark .form-group option {
+  background-color: #1a1a1a;
+  color: #ffffff;
 }
 
 .dark .form-group input:focus,
