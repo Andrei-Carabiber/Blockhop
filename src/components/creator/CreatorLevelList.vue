@@ -82,7 +82,12 @@ export default {
               {{ $t('studio.editLayout') }}
             </button>
 
-            <button  v-if="!level.published" type="button" class="btn ease-in duration-200" :class="!level.published && level.completedByCreator ? 'cursor-pointer' : 'cursor-not-allowed bg-gray-200'" @click="$emit('publish', level)">
+            <button
+                v-if="!level.published"
+                type="button"
+                class="btn ease-in duration-200"
+                :class="!level.published && level.completedByCreator ? 'cursor-pointer' : 'cursor-not-allowed bg-slate-200 dark:bg-slate-800'"
+                @click="$emit('publish', level)">
               {{ $t('studio.myLevelPublishButton') }}
             </button>
             <button v-else type="button" class="btn cursor-pointer btn-unpublish ease-in duration-200"

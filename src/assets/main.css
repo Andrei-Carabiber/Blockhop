@@ -75,19 +75,19 @@ body.pulse-click::after {
 }
 
 .btn-icon {
-  @apply p-3 rounded-lg cursor-pointer bg-gray-200 dark:bg-white/10 ease-in duration-200;
+  @apply p-3 rounded-lg cursor-pointer bg-gray-200 dark:bg-slate-800 ease-in duration-200;
 }
 
 .btn-text {
-  @apply px-3 py-2 rounded-lg cursor-pointer bg-gray-200 dark:bg-white/10 ease-in duration-200;
+  @apply px-3 py-2 rounded-lg cursor-pointer bg-gray-200 dark:bg-slate-800 ease-in duration-200;
 }
 
 .btn-text-icon {
-  @apply flex gap-1 items-center px-3 py-2 rounded-lg cursor-pointer bg-gray-200 dark:bg-white/10 ease-in duration-200;
+  @apply flex gap-1 items-center px-3 py-2 rounded-lg cursor-pointer bg-gray-200 dark:bg-slate-800 ease-in duration-200;
 }
 
 .btn-tile {
-  @apply flex flex-col gap-1 w-25 justify-center items-center px-3 py-2 rounded-lg cursor-pointer bg-gray-200 dark:bg-white/10 ease-in duration-200;
+  @apply flex flex-col gap-1 w-25 justify-center items-center px-3 py-2 rounded-lg cursor-pointer bg-gray-200 dark:bg-slate-800 ease-in duration-200;
 }
 
 .btn-text:hover, .btn-icon:hover, .btn-text-icon:hover, .btn-tile:hover, .btn-tile.active {
