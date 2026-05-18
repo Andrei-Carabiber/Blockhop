@@ -101,29 +101,60 @@ describe('LevelPlayerView - startedFromCheckpoint flow', () => {
         await w.vm.onCheckpointReached(0)
         startAttempt.mockResolvedValueOnce({ id: 'A3' })
         await w.vm.onCheckpointReached(1)
+        w.vm.coins = 30
+        w.vm.snailsKilled = 2
+        w.vm.slimesKilled = 1
+        w.vm.boxesBroken = 4
 
         vi.clearAllMocks()
         await w.vm.onDeath()
 
         // Only current attempt should be marked as failed
         expect(completeAttempt).toHaveBeenCalledTimes(1)
-        expect(completeAttempt).toHaveBeenCalledWith('L1', 'A3', false, 0, 0, 0, 0)
+        expect(completeAttempt).toHaveBeenCalledWith('L1', 'A3', false, 30, 2, 1, 4)
         // Attempts map should be cleared
         expect(w.vm.attempts.size).toBe(0)
         expect(w.vm.attemptId).toBe(null)
     })
 
-    it('creates new attempt on respawn after death', async () => {
+    it('resets local stats when the scene restarts after death', async () => {
         const w = await mountView()
         await w.vm.onStart({ startedFromCheckpoint: null })
-        // Die to clear attempts
+        w.vm.coins = 30
+        w.vm.snailsKilled = 2
+        w.vm.slimesKilled = 1
+        w.vm.boxesBroken = 4
         await w.vm.onDeath()
+
         vi.clearAllMocks()
         startAttempt.mockResolvedValueOnce({ id: 'A2' })
 
-        // Respawn should create new attempt (since attempts were cleared)
-        await w.vm.onPlayerRespawned(0)
+        await w.vm.onStart({ startedFromCheckpoint: 0 })
+
         expect(startAttempt).toHaveBeenCalledWith('L1', 0)
+        expect(w.vm.attemptId).toBe('A2')
+        expect(w.vm.attempts.get(0)).toBe('A2')
+        expect(w.vm.coins).toBe(0)
+        expect(w.vm.snailsKilled).toBe(0)
+        expect(w.vm.slimesKilled).toBe(0)
+        expect(w.vm.boxesBroken).toBe(0)
+    })
+
+    it('keeps the new attempt if the failed-attempt request resolves after restart', async () => {
+        const w = await mountView()
+        await w.vm.onStart({ startedFromCheckpoint: null })
+        let resolveFailedAttempt
+        completeAttempt.mockReturnValueOnce(new Promise((resolve) => {
+            resolveFailedAttempt = resolve
+        }))
+
+        const deathPromise = w.vm.onDeath()
+        startAttempt.mockResolvedValueOnce({ id: 'A2' })
+        await w.vm.onStart({ startedFromCheckpoint: 0 })
+
+        resolveFailedAttempt({})
+        await deathPromise
+
         expect(w.vm.attemptId).toBe('A2')
         expect(w.vm.attempts.get(0)).toBe('A2')
     })

@@ -10,16 +10,24 @@ const TILESET_COLUMNS = 18;
 const TILE_SIZE       = 128;   
 const TILE_STEP       = 129;   //1px spacing between tiles
 const TILE_MARGIN     = 0;     
+
+const SNAIL_TILESET_IMAGE = '/assets/enemies/snail.png';
+const SLIME_TILESET_IMAGE = '/assets/enemies/slime_normal.png';
+const ENEMY_TILESET_COLUMNS = 2;
+const ENEMY_SHEET_W = ENEMY_TILESET_COLUMNS * TILE_STEP;
+const ENEMY_SHEET_H = ENEMY_SHEET_W;
+
 const OBJECT_FRAME_MAP = {
   SPAWN: 50,
   COIN_BRONZE: 34,
   COIN_SILVER: 38,
   COIN_GOLD: 36,
-  ENEMY_SLIME: 63,
-  ENEMY_SNAIL: 64,
+  ENEMY_SLIME: 1,
+  ENEMY_SNAIL: 3,
   DECORATION: 31,
   DECORATION_2: 45,
   DECORATION_3: 32,
+  CHECKPOINT: 49,
   BOX: 8,
   EXIT: 43,
 };
@@ -110,31 +118,54 @@ export default {
       }
 
       const img = new Image();
-      
+      const snailImg = new Image();
+      const slimeImg = new Image();
       this.tilesetImage = img;
+      this.snailTilesetImage = snailImg;
+      this.slimeTilesetImage = slimeImg;
 
       img.onload = () => {
         this.tilesetLoaded = true;
         this.drawCanvas();        
       };
-
-       img.onerror = () => {
+      img.onerror = () => {
+        console.error("[LevelEditorCanvas] Failed to load tileset:", TILESET_IMAGE);
+      };
+      snailImg.onload = () => {
+        this.tilesetLoaded = true;
+        this.drawCanvas();        
+      };
+      snailImg.onerror = () => {
+        console.error("[LevelEditorCanvas] Failed to load tileset:", TILESET_IMAGE);
+      };
+      slimeImg.onload = () => {
+        this.tilesetLoaded = true;
+        this.drawCanvas();        
+      };
+      slimeImg.onerror = () => {
         console.error("[LevelEditorCanvas] Failed to load tileset:", TILESET_IMAGE);
       };
 
       img.src = TILESET_IMAGE;
+      snailImg.src = SNAIL_TILESET_IMAGE;
+      slimeImg.src = SLIME_TILESET_IMAGE;
     },
 
     drawTilesetFrame(ctx, frame, x, y) {
       if (!this.tilesetImage || !this.tilesetLoaded) return;
 
-      const col = frame % TILESET_COLUMNS;
-      const row = Math.floor(frame / TILESET_COLUMNS);
+      const isEnemy = frame == 1 || frame == 3;
+      const columns = isEnemy ? ENEMY_TILESET_COLUMNS : TILESET_COLUMNS;
+
+      const col = frame % columns;
+      const row = Math.floor(frame / columns);
       const srcX = TILE_MARGIN + col * TILE_STEP;
       const srcY = TILE_MARGIN + row * TILE_STEP;
 
+      const tileset_image = frame == 1 ? this.slimeTilesetImage : frame == 3 ? this.snailTilesetImage : this.tilesetImage;
+      
       ctx.drawImage(
-        this.tilesetImage,
+        tileset_image,
         srcX,
         srcY,
         TILE_SIZE,
@@ -244,22 +275,7 @@ export default {
       // Draw checkpoints (little green flags).
       if (this.checkpoints && this.checkpoints.length > 0) {
         for (const cp of this.checkpoints) {
-          const cx = cp.x * CELL + CELL / 2;
-          const cy = cp.y * CELL + CELL / 2;
-          ctx.fillStyle = "#55ff55";
-          ctx.strokeStyle = "#0a4d0a";
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.moveTo(cx - CELL / 4, cy - CELL / 3);
-          ctx.lineTo(cx + CELL / 3, cy - CELL / 6);
-          ctx.lineTo(cx - CELL / 4, cy);
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-          ctx.beginPath();
-          ctx.moveTo(cx - CELL / 4, cy - CELL / 3);
-          ctx.lineTo(cx - CELL / 4, cy + CELL / 3);
-          ctx.stroke();
+          this.drawObject(ctx, { ...cp, type: "CHECKPOINT" });
         }
       }
 
@@ -292,7 +308,7 @@ export default {
         const existingObject = this.objects.find(o => o.x === tx && o.y === ty);
         const existingCheckpoint = this.checkpoints.find(c => c.x === tx && c.y === ty);
 
-        if (this.selectedObject === "ERASE") {
+        if (this.selectedObject === "Erase") {
           if (existingObject) {
             const op = { kind: "object.remove", x: tx, y: ty, prevObject: { ...existingObject } };
             this.$emit("delete-object", { x: tx, y: ty}, op);
@@ -301,7 +317,7 @@ export default {
             this.$emit("delete-checkpoint", { x: tx, y: ty }, op);
           }
         }
-        else if (this.selectedObject === "EDIT") {
+        else if (this.selectedObject === "Edit") {
           if (existingObject) this.$emit("edit-object", existingObject);
         }
         else if (this.selectedObject === "CHECKPOINT") {

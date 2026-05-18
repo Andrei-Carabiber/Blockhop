@@ -4,7 +4,7 @@
       <RouterLink :to="{ name: 'play', params: { id: level.id } }" @click.stop
         class="absolute flex gap-1 left-0 rounded-xl px-2 bottom-0 m-2 items-center bg-gray-600/80 text-white">
         <PlayIcon class="size-4"></PlayIcon>
-        <span>Play</span>
+        <span>{{ $t('common.play') }}</span>
       </RouterLink>
       <div class="absolute flex gap-1 rounded-xl px-2 top-0 right-0 m-2 items-center"
         :class="clearRateTextBackgroundClass">
@@ -50,12 +50,12 @@ export default {
       return Number(this.level.totalAttempts ?? this.level.playersPlayed ?? 0) > 0
     },
     difficultyLabel() {
-      if (!this.hasAttempts) return 'New'
+      if (!this.hasAttempts) return this.$t('common.new')
 
       const rate = this.level.clearRate
-      if (rate >= 0.8) return 'Easy'
-      if (rate >= 0.5) return 'Medium'
-      return 'High'
+      if (rate >= 0.8) return this.$t('common.easy')
+      if (rate >= 0.5) return this.$t('common.medium')
+      return this.$t('common.hard')
     },
     clearRateTextColorClass() {
       if (!this.hasAttempts) return 'text-blue-800 dark:text-blue-300'

@@ -1,43 +1,43 @@
 <template>
   <form @submit.prevent="$emit('save')">
     <div class="form-group">
-      <label for="title">Title</label>
+      <label for="title">{{ $t('editor.title') }}</label>
       <input
         id="title"
         type="text"
         :value="title"
         @input="$emit('update:title', $event.target.value)"
-        placeholder="Level title"
+        :placeholder="$t('editor.levelTitle')"
         required
       />
     </div>
     <div class="form-group">
-      <label for="description">Description</label>
+      <label for="description">{{ $t('editor.description') }}</label>
       <textarea
         id="description"
         :value="description"
         @input="$emit('update:description', $event.target.value)"
-        placeholder="Level description"
+        :placeholder="$t('editor.levelDescription')"
         rows="3"
       ></textarea>
     </div>
     <div class="form-group">
-      <label for="clearConditionType">Clear Condition</label>
+      <label for="clearConditionType">{{ $t('editor.clearCondition') }}</label>
       <select
         id="clearConditionType"
         :value="clearCondition.type"
         @change="$emit('update:clearCondition', { ...clearCondition, type: $event.target.value, targetValue: $event.target.value === 'NONE' ? 0 : clearCondition.targetValue })"
       >
-        <option value="NONE">None</option>
-        <option value="COLLECT_COINS">Collect coins</option>
-        <option value="KILL_SLIMES">Kill slimes</option>
-        <option value="KILL_SNAILS">Kill snails</option>
-        <option value="KILL_ENEMIES">Kill enemies</option>
-        <option value="BREAK_BOXES">Break boxes</option>
+        <option value="NONE">{{ $t('editor.none') }}</option>
+        <option value="COLLECT_COINS">{{ $t('editor.collectCoins') }}</option>
+        <option value="KILL_SLIMES">{{ $t('editor.killSlimes') }}</option>
+        <option value="KILL_SNAILS">{{ $t('editor.killSnails') }}</option>
+        <option value="KILL_ENEMIES">{{ $t('editor.killEnemies') }}</option>
+        <option value="BREAK_BOXES">{{ $t('editor.breakBoxes') }}</option>
       </select>
     </div>
     <div v-if="clearCondition.type !== 'NONE'" class="form-group">
-      <label for="clearConditionValue">Target value</label>
+      <label for="clearConditionValue">{{ $t('editor.targetValue') }}</label>
       <input
         id="clearConditionValue"
         type="number"
@@ -48,23 +48,23 @@
       />
     </div>
     <div class="form-group">
-      <label for="theme">Theme</label>
+      <label for="theme">{{ $t('editor.theme') }}</label>
       <select
         id="theme"
         :value="theme"
         @change="$emit('update:theme', $event.target.value)"
       >
 
-      <option v-for="theme in THEMES" :key="theme" :value="theme.key">
-        {{ theme.key}}
+      <option v-for="themeOption in THEMES" :key="themeOption.key" :value="themeOption.key">
+        {{ themeLabel(themeOption.key) }}
       </option>
 
       </select>
     </div>
     <div v-if="themeError" class="form-error">{{ themeError }}</div>
     <div class="form-actions">
-      <button type="submit">Save</button>
-      <button type="button" @click="$emit('cancel')">Cancel</button>
+      <button type="submit">{{ $t('editor.save') }}</button>
+      <button type="button" @click="$emit('cancel')">{{ $t('common.close') }}</button>
     </div>
   </form>
 </template>
@@ -100,50 +100,11 @@ export default {
       default: null,
     },
   },
+  methods: {
+    themeLabel(theme) {
+      return this.$t(`editor.theme${theme.charAt(0) + theme.slice(1).toLowerCase()}`);
+    }
+  },
   emits: ['update:title', 'update:description', 'update:clearCondition', 'update:theme', 'save', 'cancel'],
 }
 </script>
-
-<style scoped>
-.form-group {
-  margin-bottom: 1rem;
-}
-.form-group label {
-  display: block;
-  margin-bottom: 0.25rem;
-  font-weight: bold;
-}
-.form-group input,
-.form-group textarea,
-.form-group select {
-  width: 100%;
-  padding: 0.5rem;
-  border: 1px solid var(--color-border);
-  border-radius: 4px;
-  background: var(--color-background);
-  color: var(--color-text);
-}
-.form-actions {
-  display: flex;
-  gap: 0.5rem;
-  margin-top: 1rem;
-}
-.form-actions button {
-  padding: 0.5rem 1rem;
-  border: 1px solid var(--color-border);
-  border-radius: 4px;
-  cursor: pointer;
-  background: var(--color-background);
-  color: var(--color-text);
-}
-.form-actions button[type="submit"] {
-  background: var(--color-text);
-  color: var(--color-background);
-}
-.form-error {
-  color: #a00;
-  font-size: 0.85rem;
-  margin-top: -0.5rem;
-  margin-bottom: 0.5rem;
-}
-</style>

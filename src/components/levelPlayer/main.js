@@ -381,7 +381,7 @@ function create() {
   };
 
   // Open all doors when the clear condition is met.
-  EventBus.on("ClearConditionCompleted", () => {
+  const openDoors = () => {
     state.doorOpen = true; // readable from update()
     const openFrame = parseInt(
       Object.entries(groundTileset.tileData).find(
@@ -397,6 +397,10 @@ function create() {
       if (!isNaN(openFrame)) door.bottom.setFrame(openFrame);
       if (!isNaN(openTopFrame) && door.top) door.top.setFrame(openTopFrame);
     }
+  };
+  EventBus.on("ClearConditionCompleted", openDoors);
+  this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+    EventBus.off("ClearConditionCompleted", openDoors);
   });
 
   var mapWidth = map.widthInPixels;
@@ -704,7 +708,7 @@ function update(time, delta) {
       EventBus.emit("Death")
     }
 
-    resetGame(this, player, state, true, checkpointState); // fell off – skip death animation
+    resetGame(this, player, state, true); // fell off - skip death animation
     }
 }
 

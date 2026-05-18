@@ -12,6 +12,21 @@ function makeBackendLevel(extra = {}) {
 }
 
 describe('translateLevelToTiledJSON - checkpoints', () => {
+    it('keeps the backend map width so Phaser bounds match the editor', () => {
+        const wideRows = Array.from(
+            { length: 14 },
+            () => Array.from({ length: 256 }, () => 0)
+        )
+
+        const out = translateLevelToTiledJSON(makeBackendLevel({
+            worldLayer: { tiles: wideRows }
+        }))
+
+        expect(out.width).toBe(256)
+        expect(out.layers[0].width).toBe(256)
+        expect(out.layers[0].data).toHaveLength(14 * 256)
+    })
+
     it('produces no Checkpoint objects when the level has none', () => {
         const out = translateLevelToTiledJSON(makeBackendLevel())
         const objects = out.layers[1].objects

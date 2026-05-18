@@ -3,17 +3,25 @@
  * @param backendLevel A level Object is obtained by callin getLevelPlayable() from publishedLevelsApi.js
  */
 
-const MAP_WIDTH = 64;
+const FALLBACK_MAP_WIDTH = 256;
 const MAP_HEIGHT = 14;
 export default function translateLevelToTiledJSON(backendLevel) {
-    const tiles2D = backendLevel.worldLayer.tiles;
+    const tiles2D = backendLevel.worldLayer.tiles || [];
 
-    // Trim each row to MAP_WIDTH and take MAP_HEIGHT rows.
-    // The backend WorldLayer is 256 wide; only the first 64 columns are used.
-    const trimmed = tiles2D.slice(0, MAP_HEIGHT).map(row => row.slice(0, MAP_WIDTH));
+    // Keep the full backend map width so Phaser camera bounds match the editor.
+    const sourceRows = tiles2D.slice(0, MAP_HEIGHT);
+    const rowWidth = sourceRows.reduce(
+        (max, row) => Array.isArray(row) ? Math.max(max, row.length) : max,
+        0
+    );
+    const width = Math.max(rowWidth, FALLBACK_MAP_WIDTH);
+    const trimmed = sourceRows.map(row => {
+        const cells = Array.isArray(row) ? row.slice(0, width) : [];
+        while (cells.length < width) cells.push(0);
+        return cells;
+    });
     const flatData = trimmed.flat();
     const height = trimmed.length;
-    const width = MAP_WIDTH;
 
     const rawObjects = backendLevel.objectLayer.objects || [];
     const TILE_SIZE = 128;

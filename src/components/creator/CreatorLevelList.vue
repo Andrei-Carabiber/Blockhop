@@ -1,4 +1,6 @@
 <script>
+
+import { TrashIcon, DocumentDuplicateIcon, Cog6ToothIcon, Squares2X2Icon } from '@heroicons/vue/24/solid';
 /**
  * CreatorLevelList
  *
@@ -7,6 +9,12 @@
  * Shows loading, empty, and error states.
  */
 export default {
+  components: {
+    TrashIcon,
+    DocumentDuplicateIcon,
+    Cog6ToothIcon,
+    Squares2X2Icon
+  },
   props: {
     /** Array of level objects to display */
     levels: { type: Array, required: true },
@@ -20,10 +28,11 @@ export default {
 </script>
 
 <template>
+
   <div class="creator-level-list">
 
     <div v-if="loading" class="state-message">
-      Loading your levels...
+      {{ $t('studio.loading') }}
     </div>
 
     <div v-else-if="error" class="state-message error">
@@ -31,77 +40,65 @@ export default {
     </div>
 
     <div v-else-if="levels.length === 0" class="state-message">
-      You have not created any levels yet.
+      {{ $t('studio.noLevels') }}
     </div>
 
-    <ul v-else class="level-list">
-      <li
-        v-for="level in levels"
-        :key="level.id"
-        class="level-item dark glass-div rounded"
-      >
+    <div v-else class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+
+      <div v-for="level in levels" :key="level.id" class="level-item glass-div rounded-xl">
         <div class="level-info">
           <span class="level-title">{{ level.title }}</span>
-          <span
-            class="level-status"
-            :class="level.published ? 'published' : 'unpublished'"
-          >
-            {{ level.published ? "Published" : "Unpublished" }}
-          </span>
+          <div class="flex gap-1">
+            <div class="level-status-circle" :class="level.published ? 'published' : 'unpublished'">&#9679</div>
+            <div class="level-status" :class="level.published ? 'published' : 'unpublished'">
+              {{ level.published ? $t('studio.myLevelPublished') : $t('studio.myLevelUnpublished') }}
+            </div>
+          </div>
         </div>
+        <hr class="border-gray-300 my-2 -mx-4">
 
-        <div class="level-actions">
-          <button type="button" class="btn cursor-pointer ease-in duration-200" @click="$emit('delete', level)">
-            Delete
-          </button>
+        <div class="flex justify-between">
 
-          <button type="button" class="btn cursor-pointer ease-in duration-200" @click="$emit('duplicate', level)">
-            Duplicate
-          </button>
+          <div class="flex gap-2">
+            <button type="button" class="btn-icon" @click="$emit('delete', level)" :title="$t('levels.duplicate')">
+              <TrashIcon class="size-4"></TrashIcon>
+            </button>
 
-          <button v-if="!level.published" type="button" class="btn cursor-pointer ease-in duration-200" @click="$emit('edit', level)">
-            Edit Properties
-          </button>
+            <button type="button" class="btn-icon" @click="$emit('duplicate', level)" :title="$t('levels.duplicate')">
+              <DocumentDuplicateIcon class="size-4"></DocumentDuplicateIcon>
+            </button>
 
-          <button v-else disabled type="button" class="btn cursor-not-allowed btn bg-gray-200" @click="$emit('edit', level)">
-            Edit Properties
-          </button>
+            <button type="button" class="btn-icon" :disabled="level.published"
+              @click="$emit('edit', level)" :title="$t('common.close')">
+              <Cog6ToothIcon class="size-4"></Cog6ToothIcon>
+            </button>
 
-          <button v-if="!level.published" type="button" class="btn cursor-pointer btn-editor ease-in duration-200" @click="$emit('editLayout', level)">
-            Edit Layout
-          </button>
+          </div>
 
-          <button v-else disabled type="button" class="cursor-not-allowed btn bg-gray-200" @click="$emit('editLayout', level)">
-            Edit Layout
-          </button>
-          <button
-            v-if="!level.published && level.completedByCreator"
-            type="button"
-            class="btn cursor-pointer btn-publish ease-in duration-200"
-            @click="$emit('publish', level)"
-          >
-            Publish
-          </button>
-          <button
-            v-else-if="!level.published && !level.completedByCreator"
-            type="button"
-            disabled
-            class="btn cursor-not-allowed bg-gray-200"
-            title="Complete the level first to unlock publishing"
-          >
-            Publish
-          </button>
-          <button
-            v-else
-            type="button"
-            class="btn cursor-pointer btn-unpublish ease-in duration-200"
-            @click="$emit('unpublish', level)"
-          >
-            Unpublish
-          </button>
+          <div class="flex gap-2 justify-around">
+            <button type="button" class="btn-text-icon" :disabled="level.published"
+              @click="$emit('editLayout', level)">
+              <Squares2X2Icon class="size-4"></Squares2X2Icon>
+              {{ $t('studio.editLayout') }}
+            </button>
+
+            <button
+                v-if="!level.published"
+                type="button"
+                class="btn-text ease-in duration-200"
+                :class="!level.published && level.completedByCreator ? 'cursor-pointer btn-publish' : 'cursor-not-allowed bg-slate-200 dark:bg-black/30'"
+                :disabled="level.published || !level.completedByCreator"
+                @click="$emit('publish', level)">
+              {{ $t('studio.myLevelPublishButton') }}
+            </button>
+            <button v-else type="button" class="btn-text cursor-pointer ease-in duration-200"
+              @click="$emit('unpublish', level)">
+              {{ $t('studio.myLevelUnpublishButton') }}
+            </button>
+          </div>
         </div>
-      </li>
-    </ul>
+      </div>
+    </div>
 
   </div>
 </template>
@@ -122,7 +119,6 @@ export default {
 }
 
 .level-list {
-  list-style: none;
   padding: 0;
   margin: 0;
   display: flex;
@@ -132,8 +128,7 @@ export default {
 
 .level-item {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
+  flex-direction: column;
   padding: 0.75rem 1rem;
 }
 
@@ -148,80 +143,25 @@ export default {
   font-size: 1rem;
 }
 
-.level-status {
+.level-status,
+.level-status-circle {
   font-size: 0.85rem;
 }
 
-.level-status.published {
+.level-status-circle.published {
   color: #2a7a2a;
 }
 
-.level-status.unpublished {
+.level-status-circle.unpublished {
+  color: #888;
+}
+
+.level-status {
   color: #888;
 }
 
 .level-actions {
   display: flex;
   gap: 0.5rem;
-}
-
-.btn {
-  padding: 0.35rem 0.75rem;
-  border: 1px solid #bbb;
-  border-radius: 4px;
-  font-size: 0.85rem;
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-}
-
-.btn:hover {
-  background: #eee;
-}
-
-.dark .btn:hover {
-  background: #9392928e;
-}
-
-.btn-editor {
-  border-color: #1a5fa8;
-  color: #1a5fa8;
-}
-
-.dark .btn-editor {
-  color: rgb(47, 122, 201);
-}
-
-.btn-editor:hover {
-  background: #e8f0fb;
-}
-
-.dark .btn-editor:hover {
-  background: #92bfff;
-}
-
-.btn-publish {
-  border-color: #2a7a2a;
-  color: #2a7a2a;
-}
-
-.btn-publish:hover {
-  background: #eaf4ea;
-}
-
-.dark .btn-publish:hover {
-  background: #79ff79;
-}
-
-.btn-unpublish {
-  border-color: #a00;
-  color: #a00;
-}
-
-.btn-unpublish:hover {
-  background: #fdecea;
-}
-
-.dark .btn-unpublish:hover {
-  background: #ff7161;
 }
 </style>

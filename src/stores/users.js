@@ -14,7 +14,6 @@ export const useUsersStore = defineStore('users', {
             
             try {
                 const user = await authApi.getAuthenticatedUser();
-                console.log("user result:", user);
 
                 if (user) {
                     this.user = user;

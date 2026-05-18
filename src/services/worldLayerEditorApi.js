@@ -5,7 +5,7 @@ async function parseResponse(response, defaultMessage) {
     let backendMessage = "";
     try {
       backendMessage = (await response.text()).trim();
-    } catch (error) {
+    } catch {
       backendMessage = "";
     }
     const error = new Error(backendMessage || defaultMessage);
@@ -13,6 +13,20 @@ async function parseResponse(response, defaultMessage) {
     throw error;
   }
   return await response.json();
+}
+
+async function ensureOk(response, defaultMessage) {
+  if (!response.ok) {
+    let backendMessage = "";
+    try {
+      backendMessage = (await response.text()).trim();
+    } catch (error) {
+      backendMessage = "";
+    }
+    const error = new Error(backendMessage || defaultMessage);
+    error.status = response.status;
+    throw error;
+  }
 }
 
 const fetchOpts = {
@@ -71,9 +85,7 @@ export default {
   },
 
   /**
-   * Saves a batch of world layer operations sequentially.
-   * Sends each operation one at a time since no batch endpoint exists.
-   * If any operation fails, the error is thrown immediately.
+   * Saves a batch of world layer operations with one backend request.
    *
    * @param {string} levelId - the ID of the level
    * @param {Array<Object>} ops - array of operations to apply
@@ -82,16 +94,19 @@ export default {
    * @returns {Promise<void>}
    */
   async saveBatch(levelId, ops, onProgress) {
-    for (let i = 0; i < ops.length; i++) {
-      const op = ops[i];
-      if (op.type === "update") {
-        await this.updateTileInWorldLayer(levelId, op.x, op.y, op.gid);
-      } else if (op.type === "remove") {
-        await this.removeTileFromWorldLayer(levelId, op.x, op.y);
-      }
-      if (onProgress) {
-        onProgress(i + 1, ops.length);
-      }
+    if (ops.length === 0) {
+      return;
+    }
+
+    const response = await fetch(`${BACKEND_URL}/levels/${levelId}/world-layer/batch`, {
+      method: "PATCH",
+      ...fetchOpts,
+      body: JSON.stringify({ operations: ops }),
+    });
+    await ensureOk(response, "Failed to save world layer changes");
+
+    if (onProgress) {
+      onProgress(ops.length, ops.length);
     }
   },
 };

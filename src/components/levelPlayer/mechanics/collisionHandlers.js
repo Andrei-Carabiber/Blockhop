@@ -254,7 +254,7 @@ export function setupCollisionHandlers(
                 }
             }
 
-            hitDamage(scene, player, {x: otherBody.position.x}, state, checkpointState);
+            hitDamage(scene, player, {x: otherBody.position.x}, state);
         });
     };
 

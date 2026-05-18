@@ -2,17 +2,13 @@
   <main>
     <div class="results-header">
       <span class="results-count">
-        {{ results.length }} result{{ results.length === 1 ? '' : 's' }}
+        {{ results.length }} {{ $t('search.results', results.length) }}
       </span>
     </div>
 
-    <div v-if="loading" class="state-message">Loading…</div>
-
+    <div v-if="loading" class="state-message">{{ $t('search.loading') }}</div>
     <div v-else-if="error" class="state-message error">{{ error }}</div>
-
-    <div v-else-if="results.length === 0" class="state-message">
-      No level matches your search.
-    </div>
+    <div v-else-if="results.length === 0" class="state-message">{{ $t('search.noResults') }}</div>
 
     <div v-else class="results-grid">
       <PublishedLevelCard v-for="level in results" :key="level.id" :level="level" @select="goToLevel" />

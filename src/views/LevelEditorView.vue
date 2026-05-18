@@ -84,6 +84,11 @@ export default {
       hasUnsavedChanges: false,
       dialogVisible: false,
       dialogResolve: null,
+
+      // Re-entrancy lock for save() to avoid sending the same dirtyOps batch twice
+      // (e.g. when Ctrl+S, a toolbar Save button and the unsaved-changes dialog
+      // all trigger save() in rapid succession).
+      isSavingBatch: false,
     }
   },
 
@@ -322,18 +327,45 @@ export default {
       this.dialogResolve?.('cancel');
     },
 
-    async save() {
-      try {
-        const worldBatchOps = this.dirtyOps
-          .filter(op => op.kind && op.kind.startsWith('world'))
-          .map(op => {
-            if (op.kind === 'world.set') return { type: 'update', x: op.x, y: op.y, gid: op.nextGid };
-            if (op.kind === 'world.clear') return { type: 'remove', x: op.x, y: op.y };
-            return null;
-          })
-          .filter(Boolean);
+    collapseWorldBatchOps(ops) {
+      const byPosition = new Map();
 
-        const objectBatchOps = this.dirtyOps
+      for (const op of ops) {
+        if (!op.kind || !op.kind.startsWith('world')) continue;
+
+        const key = `${op.x}:${op.y}`;
+        const entry = byPosition.get(key) ?? {
+          x: op.x,
+          y: op.y,
+          originalGid: op.prevGid || 0,
+          nextGid: op.prevGid || 0,
+        };
+
+        entry.nextGid = op.kind === 'world.set' ? op.nextGid : 0;
+        byPosition.set(key, entry);
+      }
+
+      return Array.from(byPosition.values())
+        .filter(entry => (entry.nextGid || 0) !== (entry.originalGid || 0))
+        .map(entry => entry.nextGid
+          ? { type: 'update', x: entry.x, y: entry.y, gid: entry.nextGid }
+          : { type: 'remove', x: entry.x, y: entry.y });
+    },
+
+    async save() {
+      // Prevent re-entrant calls: if a save is already in flight, ignore
+      // any extra trigger (button click, Ctrl+S, dialog choice) until it
+      // finishes. Otherwise the same dirtyOps batch would be sent twice,
+      // causing 409 (add of already-existing object) and 404 (remove of
+      // already-removed object) on the second pass.
+      if (this.isSavingBatch) return;
+      this.isSavingBatch = true;
+      const pendingOps = this.dirtyOps;
+      this.dirtyOps = [];
+      try {
+        const worldBatchOps = this.collapseWorldBatchOps(pendingOps);
+
+        const objectBatchOps = pendingOps
           .filter(op => op.kind && op.kind.startsWith('object'))
           .map(op => {
             if (op.kind === 'object.add') return { type: 'add', x: op.x, y: op.y, objectType: op.nextObject };
@@ -343,7 +375,7 @@ export default {
           })
           .filter(Boolean);
 
-        const hasCheckpointChanges = this.dirtyOps.some(
+        const hasCheckpointChanges = pendingOps.some(
           op => op.kind && op.kind.startsWith('checkpoint')
         );
 
@@ -357,11 +389,14 @@ export default {
           // Checkpoints don't have a batch endpoint; send the final local state.
           await this.persistCheckpoints(this.checkpoints);
         }
-        this.dirtyOps = [];
-        this.hasUnsavedChanges = false;
+        this.hasUnsavedChanges = this.dirtyOps.length > 0;
       } catch (error) {
+        this.dirtyOps = pendingOps.concat(this.dirtyOps);
+        this.hasUnsavedChanges = true;
         this.errors.push("Failed to save: " + error.message);
         throw error;
+      } finally {
+        this.isSavingBatch = false;
       }
     },
 
@@ -560,23 +595,17 @@ export default {
 </script>
 
 <template>
-  <div class="level-editor-container">
+  <div class="flex flex-col gap-4 w-full">
     <header>
-      <div class="header-left">
-        <h1>Level Editor</h1>
-        <p> Current Mode: {{ mode }} | GID: {{ selectedWorldGid }} </p>
-      </div>
-      <div class="header-actions">
-        <button :disabled="!canUndo" @click="handleUndo">
-          <ArrowUturnLeftIcon class="size-4"></ArrowUturnLeftIcon>
-          Undo</button>
-        <button :disabled="!canRedo" @click="handleRedo">
+      <h1 class="font-bold">{{ $t('editor.editor') }}</h1>
+      <div class="btn-list wrap align-center">
+        <button class="btn-icon" :disabled="!canUndo" @click="handleUndo">
+          <ArrowUturnLeftIcon class="size-4"></ArrowUturnLeftIcon></button>
+        <button class="btn-icon" :disabled="!canRedo" @click="handleRedo">
           <ArrowUturnRightIcon class="size-4"></ArrowUturnRightIcon>
-          Redo
         </button>
-        <button @click="$router.push({ name: 'play', params: { id: levelId }, query: { fromEditor: levelId } })">
+        <button class="btn-icon" @click="$router.push({ name: 'play', params: { id: levelId }, query: { fromEditor: levelId } })">
           <PlayIcon class="size-4"></PlayIcon>
-          Play
         </button>
       </div>
     </header>
@@ -662,24 +691,6 @@ header {
   gap: 1rem;
 }
 
-.header-actions {
-  display: flex;
-  gap: 0.75rem;
-  flex-wrap: wrap;
-  align-items: center;
-}
-
-.header-actions button {
-  padding: 0.5rem 0.9rem;
-  border: 1px solid #aaa;
-  background: #fff;
-  border-radius: 8px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-}
-
 .header-actions button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
@@ -694,7 +705,6 @@ header {
 .toolbars {
   display: flex;
   gap: 20px;
-  align-items: flex-start;
   flex-wrap: wrap;
 }
 </style>

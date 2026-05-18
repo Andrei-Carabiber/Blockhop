@@ -1,13 +1,17 @@
 import StartGame from "./main";
 
-
 /**
  * 
  * @param {object} mapData Tilemap JSON data
  * @returns {object} x, y (starting coordinates of crop), width, height
  */
 function generateCrop(mapData) {
-  // World Layer 1D array treated as 2D matrix.
+  const DOOR_GID = 42;
+
+  // World Layer 
+  // 1D array treated as 2D matrix of size mapData.width * mapData.height
+  const MAP_WIDTH = mapData.width;
+  const MAP_HEIGHT = mapData.height;
   let data = mapData.layers[0].data;
 
   let row = 0;
@@ -19,29 +23,25 @@ function generateCrop(mapData) {
   let min_col = Infinity;
   let max_col = 0;
 
-  for (let i = 0; i < data.length;) {
-    const row_length = i + mapData.width;
-    for (; i <= row_length; i++) {
-      if (data[i] !== 0) {
-        row = Math.floor(i / mapData.width);
-        col = i % mapData.width;
+  // Iterate through array
+  for (let i = 0; i < MAP_WIDTH * MAP_HEIGHT; i++) {
+    row = Math.floor(i / MAP_WIDTH);
+    col = i % MAP_WIDTH;
 
+    if (data[i] !== 0) {
         if (col < min_col) min_col = col;
         if (row > max_row) max_row = row;
 
         if (col > max_col) max_col = col;
         if (row < min_row) min_row = row;
-      }
     }
   }
 
-  if (min_row > 0) min_row = min_row + 1;
-
   // Convert to px, as Object Layer uses this.
   let min_col_in_px = min_col * mapData.tilewidth;
-  let max_row_in_px = max_row * mapData.tileheight;
+  let max_row_in_px = (max_row + 1) * mapData.tileheight;
 
-  let max_col_in_px = max_col * mapData.tilewidth;
+  let max_col_in_px = (max_col + 1) * mapData.tilewidth;
   let min_row_in_px = min_row * mapData.tileheight;
 
   // Object Layer
@@ -49,25 +49,19 @@ function generateCrop(mapData) {
   objectLayer.forEach(object => {
     const x = object["x"];
     const y = object["y"];
-    const gid = object["gid"]
+    const gid = object["gid"];
 
     // Handling door (occupies two rows)
     let additional_rows = 0;
-    if (gid == 115 || gid == 116) {
-      additional_rows = mapData.tileheight;
+    if (gid == DOOR_GID) {
+      additional_rows =  mapData.tileheight * 2;
     };
 
     if (x < min_col_in_px) min_col_in_px = x;
-    if (x > max_col_in_px) max_col_in_px = x;
+    if (x + mapData.tilewidth > max_col_in_px) max_col_in_px = x + mapData.tilewidth;
     if (y - additional_rows < min_row_in_px) min_row_in_px = y - additional_rows;
     if (y > max_row_in_px) max_row_in_px = y;
   });
-
-  if (max_row_in_px < mapData.height * mapData.tileheight) max_row_in_px = max_col_in_px - mapData.tileheight;
-  if (max_col_in_px < mapData.width * mapData.tilewidth) max_col_in_px = max_col_in_px + mapData.tilewidth;
-
-  if (min_row_in_px > 0) min_row_in_px = min_row_in_px - mapData.tileheight;
-  if (min_col_in_px > 0) min_col_in_px = min_col_in_px - mapData.tilewidth;
 
   return {
     x: min_col_in_px,
