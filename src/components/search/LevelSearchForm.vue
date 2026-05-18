@@ -116,58 +116,21 @@ export default {
 </script>
 
 <style scoped>
-.form-group {
-  margin-bottom: 1rem;
-}
 
-.form-group label {
-  display: block;
-  margin-bottom: 0.25rem;
-  font-weight: bold;
-}
+@import "tailwindcss";
 
-.form-group input,
-.form-group select {
-  width: 100%;
-  padding: 0.5rem;
-  border: 1px solid var(--color-border);
-  border-radius: 4px;
-  background: var(--color-background);
-  color: var(--color-text);
-  box-sizing: border-box;
-}
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
 .form-row {
-  display: flex;
-  gap: 1rem;
+  @apply flex gap-4;
 }
-
 .form-row .form-group {
-  flex: 1;
+  @apply flex-1;
 }
-
 .form-actions {
-  display: flex;
-  gap: 0.5rem;
-  margin-top: 1rem;
+  @apply mt-4 flex gap-2;
 }
 
-.form-actions button {
-  padding: 0.5rem 1rem;
-  border: 1px solid var(--color-border);
-  border-radius: 4px;
-  cursor: pointer;
-  background: var(--color-background);
-  color: var(--color-text);
-}
-
-.form-actions button[type="submit"] {
-  background: var(--color-text);
-  color: var(--color-background);
-}
-
-.form-actions button:disabled {
-  cursor: not-allowed;
-  opacity: 0.5;
-}
 </style>

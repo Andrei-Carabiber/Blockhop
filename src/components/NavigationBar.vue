@@ -51,7 +51,7 @@
     <Transition name="overlay">
       <div v-if="isSearchOpen" class="dialog-overlay" @click.self="isSearchOpen = false">
         <div
-            class="!bg-gray-100/50 glass-div rounded-xl dialog"
+            class="glass-div rounded-xl dialog"
             role="dialog"
             aria-modal="true"
             aria-labelledby="search-dialog-title"
@@ -60,10 +60,10 @@
             <h2 id="search-dialog-title" class="dialog-title">{{ $t('nav.search') }}</h2>
             <button
                 type="button"
-                class="btn-text !rounded-2xl"
+                class="btn-text !rounded-xl"
                 @click="isSearchOpen = false"
             >
-              {{ $t('common.close') }}
+              <XMarkIcon class="size-4"/>
             </button>
           </div>
 
@@ -91,7 +91,7 @@
 
 <script>
 import { RouterLink, RouterView } from 'vue-router'
-import { UserCircleIcon } from '@heroicons/vue/24/solid'
+import { UserCircleIcon, XMarkIcon } from '@heroicons/vue/24/solid'
 import { useUsersStore } from '@/stores/users'
 import { useSearchStore } from '@/stores/searchStore.js'
 import LevelSearchForm from '@/components/search/LevelSearchForm.vue'
@@ -102,6 +102,7 @@ export default {
   components: {
     RouterLink,
     RouterView,
+    XMarkIcon,
     UserCircleIcon,
     LevelSearchForm,
   },
@@ -215,23 +216,18 @@ export default {
 </script>
 
 <style scoped>
+@import "tailwindcss";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
 .dialog-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.5);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 1000;
+  @apply fixed inset-0 z-[1000] flex items-center justify-center bg-black/50;
 }
 
 .dialog {
-  padding: 1.5rem;
-  max-width: 480px;
-  width: 100%;
-  max-height: 90vh;
-  overflow-y: auto;
-  animation: dialog-appear 0.25s ease-out forwards;
+  @apply w-full max-w-[480px] max-h-[90vh] overflow-y-auto p-6 animate-[dialog-appear_0.25s_ease-out_forwards];
 }
 
 @keyframes dialog-appear {

@@ -85,12 +85,13 @@ export default {
             <button
                 v-if="!level.published"
                 type="button"
-                class="btn ease-in duration-200"
-                :class="!level.published && level.completedByCreator ? 'cursor-pointer' : 'cursor-not-allowed bg-slate-200 dark:bg-slate-800'"
+                class="btn-text ease-in duration-200"
+                :class="!level.published && level.completedByCreator ? 'cursor-pointer btn-publish' : 'cursor-not-allowed bg-slate-200 dark:bg-black/30'"
+                :disabled="level.published || !level.completedByCreator"
                 @click="$emit('publish', level)">
               {{ $t('studio.myLevelPublishButton') }}
             </button>
-            <button v-else type="button" class="btn cursor-pointer btn-unpublish ease-in duration-200"
+            <button v-else type="button" class="btn-text cursor-pointer ease-in duration-200"
               @click="$emit('unpublish', level)">
               {{ $t('studio.myLevelUnpublishButton') }}
             </button>
@@ -162,58 +163,5 @@ export default {
 .level-actions {
   display: flex;
   gap: 0.5rem;
-}
-
-.btn {
-  padding: 0.5rem 0.5rem;
-  border: 1px solid #bbb;
-  border-radius: 8px;
-  font-size: 0.85rem;
-  display: flex;
-  column-gap: 5px;
-  justify-content: center;
-  align-items: center;
-}
-
-.dark .btn:hover {
-  background: #9392928e;
-}
-
-.dark .btn-editor {
-  color: rgb(47, 122, 201);
-}
-
-.btn-editor:hover {
-  background: #e8f0fb;
-}
-
-.dark .btn-editor:hover {
-  background: #92bfff;
-}
-
-.btn-publish {
-  border-color: #2a7a2a;
-  color: #2a7a2a;
-}
-
-.btn-publish:hover {
-  background: #eaf4ea;
-}
-
-.dark .btn-publish:hover {
-  background: #79ff79;
-}
-
-.btn-unpublish {
-  border-color: #a00;
-  color: #a00;
-}
-
-.btn-unpublish:hover {
-  background: #fdecea;
-}
-
-.dark .btn-unpublish:hover {
-  background: #ff7161;
 }
 </style>
