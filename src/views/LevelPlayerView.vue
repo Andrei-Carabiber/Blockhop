@@ -187,12 +187,12 @@ export default {
     clearConditionCurrentStatus() {
       const type = this.clearCondition;
 
-      if (type === 'NONE') return "No clear condition.";
-      else if (type === 'COLLECT_COINS') return `Coins: ${this.coins} / ${this.clearConditionTarget}`;
-      else if (type === 'KILL_SNAILS') return `Snails killed: ${this.snailsKilled} / ${this.clearConditionTarget}`;
-      else if (type === 'KILL_SLIMES') return `Slimes killed: ${this.slimesKilled} / ${this.clearConditionTarget}`;
-      else if (type === 'KILL_ENEMIES') return `Enemies killed: ${this.snailsKilled + this.slimesKilled} / ${this.clearConditionTarget}`;
-      else if (type === 'BREAK_BOXES') return `Boxes broken: ${this.boxesBroken} / ${this.clearConditionTarget}`;
+      if (type === 'NONE') return this.$t('levelPlayer.noClearCondition');
+      else if (type === 'COLLECT_COINS') return this.$t('levelPlayer.collectCoins', { current: this.coins, target: this.clearConditionTarget });
+      else if (type === 'KILL_SNAILS') return this.$t('levelPlayer.killSnails', { current: this.snailsKilled, target: this.clearConditionTarget });
+      else if (type === 'KILL_SLIMES') return this.$t('levelPlayer.killSlimes', { current: this.slimesKilled, target: this.clearConditionTarget });
+      else if (type === 'KILL_ENEMIES') return this.$t('levelPlayer.killEnemies', { current: this.snailsKilled + this.slimesKilled, target: this.clearConditionTarget });
+      else if (type === 'BREAK_BOXES') return this.$t('levelPlayer.breakBoxes', { current: this.boxesBroken, target: this.clearConditionTarget });
     }
   },
 
@@ -208,7 +208,7 @@ export default {
     const levelId = this.$route.params.id;
 
     if (!levelId) {
-      this.error = 'No level ID provided.';
+      this.error = this.$t('levelPlayer.error');
       this.loading = false;
       return;
     }
@@ -221,7 +221,7 @@ export default {
       this.theme = rawLevel.theme || 'GROUND';
 
     } catch (err) {
-      this.error = 'Could not load level.';
+      this.error = this.$t('levelPlayer.error');
       console.error('Fetch error:', err);
     } finally {
       this.loading = false;
@@ -242,12 +242,12 @@ export default {
 
 <template>
   <div class="centered">
-    <div v-if="loading">Loading level...</div>
+    <div v-if="loading">{{ $t('levelPlayer.loading') }}</div>
     <div v-else-if="error">{{ error }}</div>
     <div v-else-if="level">
       <div>
-        <button v-if="fromEditorLevelId" @click="$router.push({ name: 'editor', params: { levelId: fromEditorLevelId } })" class="back-btn">← Back to Editor</button>
-        <p class="text-center">Clear Condition: {{clearCondition}} | {{ clearConditionCurrentStatus() }}</p>
+        <button v-if="fromEditorLevelId" @click="$router.push({ name: 'editor', params: { levelId: fromEditorLevelId } })" class="btn-text-icon">← {{ $t('editor.backToEditor') }}</button>
+        <p class="text-center">{{ $t('editor.clearCondition') }}: {{ $t(`levelPlayer.${clearCondition.toLowerCase()}`) }} | {{ clearConditionCurrentStatus() }}</p>
         <LevelPlayer
             @current-active-scene="onSceneReady"
             :theme=theme
@@ -263,19 +263,5 @@ export default {
 .centered {
   display: flex;
   justify-content: center;
-}
-.back-btn {
-  display: block;
-  margin-bottom: 0.5rem;
-  padding: 0.35rem 0.75rem;
-  border: 1px solid #1a5fa8;
-  border-radius: 4px;
-  color: #1a5fa8;
-  background: transparent;
-  cursor: pointer;
-  font-size: 0.9rem;
-}
-.back-btn:hover {
-  background: #e8f0fb;
 }
 </style>

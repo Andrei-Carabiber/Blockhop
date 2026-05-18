@@ -56,7 +56,7 @@
       >
 
       <option v-for="themeOption in THEMES" :key="themeOption.key" :value="themeOption.key">
-        {{ themeOption.key}}
+        {{ themeLabel(themeOption.key) }}
       </option>
 
       </select>
@@ -99,6 +99,11 @@ export default {
       type: String,
       default: null,
     },
+  },
+  methods: {
+    themeLabel(theme) {
+      return this.$t(`editor.theme${theme.charAt(0) + theme.slice(1).toLowerCase()}`);
+    }
   },
   emits: ['update:title', 'update:description', 'update:clearCondition', 'update:theme', 'save', 'cancel'],
 }

@@ -39,19 +39,19 @@ export default {
 <template>
   <aside v-if="visible" class="glass-div p-4 rounded-lg">
     <header class="header">
-      <h2 class="heading">Object Properties</h2>
-      <button type="button" class="btn-text" @click="onClose">Close</button>
+      <h2 class="heading">{{ $t("objectPropertyPanel.title") }}</h2>
+      <button type="button" class="btn-text" @click="onClose">{{ $t("common.close") }}</button>
     </header>
 
     <p class="coords">
-      Tile ({{ tileX }}, {{ tileY }}) - type: {{ objectType || "-" }}
+      {{ $t("objectPropertyPanel.tile") }} ({{ tileX }}, {{ tileY }}) - {{ $t("objectPropertyPanel.type") }}: {{ objectType || $t("objectPropertyPanel.unknown") }}
     </p>
 
     <p v-if="errorMessage" class="error" role="alert">{{ errorMessage }}</p>
 
     <template v-if="objectType === 'BOX'">
       <label class="field">
-        <span class="label">Box content</span>
+        <span class="label">{{ $t("objectPropertyPanel.boxContent") }}</span>
         <select
           class="select"
           :value="content"
@@ -63,16 +63,16 @@ export default {
       </label>
       <button
         type="button"
-        class="save-btn"
+        class="btn-text"
         :disabled="saving"
         @click="onSave"
       >
-        {{ saving ? "Saving..." : "Save to backend" }}
+        {{ saving ? $t("objectPropertyPanel.saving") : $t("objectPropertyPanel.save") }}
       </button>
     </template>
 
     <p v-else class="hint">
-      No editable properties for this object type.
+      {{ $t("objectPropertyPanel.noEditableProperties") }}
     </p>
   </aside>
 </template>
@@ -115,19 +115,6 @@ export default {
   padding: 0.35rem;
   border: 1px solid #bbb;
   background: #fff;
-}
-
-.save-btn {
-  margin-top: 0.5rem;
-  cursor: pointer;
-  padding: 0.4rem 0.6rem;
-  border: 1px solid #333;
-  background: #fff;
-}
-
-.save-btn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
 }
 
 .error {

@@ -9,11 +9,8 @@
       </RouterLink>
 
       <div class="flex items-center gap-3">
-        <button
-            type="button"
-            class="glass-card text-sm/6 font-semibold rounded px-5 py-2 flex gap-1 cursor-pointer"
-            @click="isSearchOpen = true"
-        >
+        <button type="button" class="glass-card text-sm/6 font-semibold rounded px-5 py-2 flex gap-1 cursor-pointer"
+          @click="isSearchOpen = true">
           {{ $t('nav.search') }}
         </button>
 
@@ -26,44 +23,48 @@
         </RouterLink>
       </div>
 
-      <div class="relative">
-        <button
-            class="cursor-pointer text-title rounded px-5 py-2 flex items-center gap-2 ease-in duration-200
-                 hover:bg-green-100 dark:hover:bg-green-900/30"
-            @mousedown="showDropdown = !showDropdown"
-        >
+      <div class="relative" v-click-outside="() => showDropdown = false">
+        <button @click="showDropdown = !showDropdown" class="cursor-pointer text-title rounded px-5 py-2 flex items-center gap-2 ease-in duration-200
+                 hover:bg-green-100 dark:hover:bg-green-900/30">
           <UserCircleIcon class="size-6 text-green-700 dark:text-green-400" />
           <span class="hidden md:flex">{{ username }}</span>
         </button>
 
-        <div v-show="showDropdown" class="absolute right-0 mt-2 w-30 md:w-48 bg-white dark:bg-black/30 rounded-lg">
-          <button
-              class="w-full cursor-pointer text-left px-4 py-2 text-sm hover:bg-gray-100 dark:hover:bg-green-900/30 rounded-lg ease-in duration-200"
-              @mouseleave="showDropdown = showDropdown ? false : true"
-              @click="logout"
-          >
-            {{ $t('common.logout') }}
-          </button>
+        <div v-show="showDropdown"
+          class="absolute right-0 mt-2 w-30 md:w-48 bg-white dark:bg-black/30 rounded-lg shadow-md overflow-hidden">
+
+          <div class="px-3 pt-2 pb-1 text-xs text-gray-400 uppercase tracking-wider">Language</div>
+          <div class="flex gap-1 px-2 pb-2 border-b border-gray-200 dark:border-white/10">
+            <button @click="setLocale('en')"
+              :class="locale === 'en' ? 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300' : 'text-gray-500'"
+              class="flex-1 rounded-md py-1 text-sm font-medium transition">
+              🇬🇧 EN
+            </button>
+            <button @click="setLocale('it')"
+              :class="locale === 'it' ? 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300' : 'text-gray-500'"
+              class="flex-1 rounded-md py-1 text-sm font-medium transition">
+              🇮🇹 IT
+            </button>
+          </div>
+
+          <div class="p-1">
+            <button @click="logout"
+              class="w-full text-left px-3 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-gray-100 dark:hover:bg-white/10 rounded-md transition">
+              Logout
+            </button>
+          </div>
+
         </div>
       </div>
     </nav>
 
     <Transition name="overlay">
       <div v-if="isSearchOpen" class="dialog-overlay" @click.self="isSearchOpen = false">
-        <div
-            class="glass-div rounded-xl dialog"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="search-dialog-title"
-        >
+        <div class="glass-div rounded-xl dialog" role="dialog" aria-modal="true" aria-labelledby="search-dialog-title">
           <div class="dialog-header">
             <h2 id="search-dialog-title" class="dialog-title">{{ $t('nav.search') }}</h2>
-            <button
-                type="button"
-                class="btn-text !rounded-xl"
-                @click="isSearchOpen = false"
-            >
-              <XMarkIcon class="size-4"/>
+            <button type="button" class="btn-text !rounded-xl" @click="isSearchOpen = false">
+              <XMarkIcon class="size-4" />
             </button>
           </div>
 
@@ -74,13 +75,8 @@
             {{ randomError }}
           </p>
 
-          <LevelSearchForm
-              v-model:criteria="criteria"
-              :invalid-ranges="hasInvalidRanges"
-              @search="search"
-              @search-random="playRandom"
-              @reset="resetSearch"
-          />
+          <LevelSearchForm v-model:criteria="criteria" :invalid-ranges="hasInvalidRanges" @search="search"
+            @search-random="playRandom" @reset="resetSearch" />
         </div>
       </div>
     </Transition>
@@ -95,9 +91,15 @@ import { UserCircleIcon, XMarkIcon } from '@heroicons/vue/24/solid'
 import { useUsersStore } from '@/stores/users'
 import { useSearchStore } from '@/stores/searchStore.js'
 import LevelSearchForm from '@/components/search/LevelSearchForm.vue'
+import { useI18n } from 'vue-i18n'
 
 export default {
   name: 'NavigationBar',
+
+  setup() {
+    const { locale } = useI18n()
+    return { locale }
+  },
 
   components: {
     RouterLink,
@@ -143,8 +145,8 @@ export default {
 
     hasInvalidRanges() {
       return (
-          this.isInvertedRange(this.criteria.minClearRate, this.criteria.maxClearRate) ||
-          this.isInvertedRange(this.criteria.minAttempts, this.criteria.maxAttempts)
+        this.isInvertedRange(this.criteria.minClearRate, this.criteria.maxClearRate) ||
+        this.isInvertedRange(this.criteria.minAttempts, this.criteria.maxAttempts)
       )
     },
   },
@@ -156,11 +158,11 @@ export default {
 
     cleanCriteria(criteria) {
       return Object.fromEntries(
-          Object.entries(criteria).filter(([, value]) => (
-              value !== undefined &&
-              value !== null &&
-              value !== ''
-          ))
+        Object.entries(criteria).filter(([, value]) => (
+          value !== undefined &&
+          value !== null &&
+          value !== ''
+        ))
       )
     },
 
@@ -203,6 +205,11 @@ export default {
     resetSearch() {
       this.randomError = ''
       this.searchStore.resetCriteria()
+    },
+    
+    setLocale(lang) {
+      this.locale = lang
+      localStorage.setItem('locale', lang)
     },
 
     async logout() {

@@ -60,7 +60,21 @@
         "results": "risultato | risultati",
         "loading": "Caricamento…",
         "noResults": "Nessun livello corrisponde alla tua ricerca.",
-        "error": "Ricerca non riuscita."
+        "error": "Ricerca non riuscita.",
+        "search": "Cerca",
+        "placeholder": "Cerca per descrizione...",
+        "minClearRate": "Tasso di completamento minimo",
+        "maxClearRate": "Tasso di completamento massimo",
+        "minAttempts": "Tentativi minimi",
+        "maxAttempts": "Tentativi massimi",
+        "minPlaceholder": "0",
+        "maxPlaceholder": "1",
+        "anyPlaceholder": "Qualsiasi",
+        "anyTheme": "Qualsiasi tema",
+        "maxResults": "Risultati massimi",
+        "defaultMaxResults": "200",
+        "playRandom": "Livello casuale",
+        "reset": "Ripristina"
     },
     "levels": {
         "sortBy": "Ordina per",
@@ -84,6 +98,7 @@
         "failedToFavorite": "Impossibile aggiungere ai preferiti."
     },
     "editor": {
+        "editor": "Modifica il livello",
         "unsavedChanges": "Modifiche non salvate",
         "unsavedChangesMessage": "Hai modifiche non salvate. Cosa desideri fare?",
         "save": "Salva",
@@ -95,18 +110,82 @@
         "clearCondition": "Condizione di completamento",
         "none": "Nessuno",
         "collectCoins": "Raccogli monete",
-        "killSlimes": "Uccidi limacce",
+        "killSlimes": "Uccidi melme",
         "killSnails": "Uccidi lumache",
         "killEnemies": "Uccidi nemici",
         "breakBoxes": "Rompi scatole",
         "targetValue": "Valore obiettivo",
-        "theme": "Tema"
+        "theme": "Tema",
+        "themeGround": "Terreno",
+        "themeDirt": "Terra",
+        "themeSand": "Sabbia",
+        "themeSnow": "Neve",
+        "themeStone": "Pietra",
+        "themeCastle": "Castello",
+        "edit": "Modifica",
+        "erase": "Cancella",
+        "backToEditor": "Torna a modificare"
     },
      "worldLayer": {
         "worldLayer": "Mondo",
-        "theme": "Tema"
+        "theme": "Tema",
+        "erase": "Cancella",
+        "top": "In alto",
+        "topLeft": "In alto a sinistra",
+        "topRight": "In alto a destra",
+        "left": "Sinistra",
+        "right": "Destra",
+        "center": "Centro",
+        "bottom": "In basso",
+        "botLeft": "In basso a sinistra",
+        "botRight": "In basso a destra",
+        "block": "Blocco",
+        "hLeft": "H Sinistra",
+        "hMid": "H Centro",
+        "hRight": "H Destra",
+        "semisolid": "Semisolido",
+        "damage": "Danno"
     },
     "objectLayer": {
         "objectLayer": "Oggetti"
+    },
+    "objectPropertyPanel": {
+        "title": "Proprietà Oggetto",
+        "tile": "Tile",
+        "type": "tipo",
+        "unknown": "-",
+        "boxContent": "Contenuto scatola",
+        "save": "Salva",
+        "saving": "Salvataggio...",
+        "noEditableProperties": "Nessuna proprietà modificabile per questo tipo di oggetto."
+    },
+    "objectTypes": {
+        "spawn": "Spawn",
+        "coinBronze": "Moneta Bronzo",
+        "coinSilver": "Moneta Argento",
+        "coinGold": "Moneta Oro",
+        "enemySlime": "Nemico Melma",
+        "enemySnail": "Nemico Lumaca",
+        "decoration": "Decorazione",
+        "decoration2": "Decorazione 2",
+        "decoration3": "Decorazione 3",
+        "box": "Scatola",
+        "exit": "Uscita",
+        "checkpoint": "Checkpoint"
+    },
+    "levelPlayer": {
+        "loading": "Caricamento del livello...",
+        "error": "Impossibile caricare il livello.",
+        "noClearCondition": "Nessuna condizione di completamento.",
+        "collectCoins": "Monete: {current} / {target}",
+        "killSnails": "Lumache uccise: {current} / {target}",
+        "killSlimes": "Melme uccise: {current} / {target}",
+        "killEnemies": "Nemici uccisi: {current} / {target}",
+        "breakBoxes": "Scatole rotte: {current} / {target}",
+        "collect_coins": "Raccogli Monete",
+        "kill_snails": "Uccidi Lumache",
+        "kill_slimes": "Uccidi Melme",
+        "kill_enemies": "Uccidi Nemici",
+        "break_boxes": "Rompi Scatole"
     }
 }

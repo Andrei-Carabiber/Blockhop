@@ -42,6 +42,7 @@ const OBJECT_GID_MAP = {
   DECORATION_3: 32,   // cactus
   BOX: 8,    // block_coin
   EXIT: 43,   // door_open
+  CHECKPOINT: 49
 };
 
 export default {
@@ -121,6 +122,11 @@ export default {
         .replace(/_/g, " ")
         .toLowerCase()
         .replace(/\b\w/g, c => c.toUpperCase());
+    },
+    objectNameKey(objectType) {
+      const lower = objectType.toLowerCase();
+      const camelCase = lower.replace(/_(.)/g, (_, c) => c.toUpperCase());
+      return camelCase;
     }
   },
 };
@@ -130,17 +136,15 @@ export default {
   <div class="glass-div p-4 flex-1 rounded-lg">
     <h3 class="font-semibold">{{ $t('objectLayer.objectLayer') }}</h3>
     <div class="btn-list my-2">
-      <button type="button" class="btn-text" :disabled="!hasUnsavedChanges" @click="$emit('save')">{{ $t('editor.save')
-        }}</button>
-      <button type="button" class="btn-text" :disabled="!hasUnsavedChanges" @click="$emit('discard')">{{
-        $t('editor.discard') }}</button>
+      <button type="button" class="btn-text" :disabled="!hasUnsavedChanges" @click="$emit('save')">{{ $t('editor.save') }}</button>
+      <button type="button" class="btn-text" :disabled="!hasUnsavedChanges" @click="$emit('discard')">{{ $t('editor.discard') }}</button>
     </div>
 
     <span class="title">{{ $t('common.new') }}</span>
     <div class="btn-list">
       <button v-for="tool in tools" :key="tool" type="button" class="btn-text"
         :class="{ active: selectedType === tool }" @click="select(tool)">
-        {{ tool }}
+        {{ $t(`editor.${tool.toLowerCase()}`) }}
       </button>
     </div>
 
@@ -151,7 +155,7 @@ export default {
         <div v-if="hasSprite(objectType)" class="object-image" :style="getObjectBackgroundStyle(objectType)"></div>
         <div v-else class="object-image placeholder-icon" :style="{ backgroundColor: placeholderColor(objectType) }">
         </div>
-        <span class="object-name">{{ objectName(objectType) }}</span>
+        <span class="object-name">{{ $t(`objectTypes.${objectNameKey(objectType)}`) }}</span>
       </div>
     </div>
   </div>

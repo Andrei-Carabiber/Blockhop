@@ -2,57 +2,57 @@
   <form @submit.prevent="$emit('search')">
 
     <div class="form-group">
-      <label for="q">Search</label>
+      <label for="q">{{ $t("search.search") }}</label>
       <input id="q" type="text" :value="criteria.q" @input="update('q', $event.target.value)"
-        placeholder="Search by description..." />
+        :placeholder="$t('search.placeholder')" />
     </div>
 
     <div class="form-row">
       <div class="form-group">
-        <label for="minClearRate">Min clear rate</label>
+        <label for="minClearRate">{{ $t("search.minClearRate") }}</label>
         <input id="minClearRate" type="number" min="0" max="1" step="0.01" :value="criteria.minClearRate"
-          @input="update('minClearRate', parseFloatOrUndefined($event.target.value))" placeholder="0" />
+          @input="update('minClearRate', parseFloatOrUndefined($event.target.value))" :placeholder="$t('search.minPlaceholder')" />
       </div>
       <div class="form-group">
-        <label for="maxClearRate">Max clear rate</label>
+        <label for="maxClearRate">{{ $t("search.maxClearRate") }}</label>
         <input id="maxClearRate" type="number" min="0" max="1" step="0.01" :value="criteria.maxClearRate"
-          @input="update('maxClearRate', parseFloatOrUndefined($event.target.value))" placeholder="1" />
+          @input="update('maxClearRate', parseFloatOrUndefined($event.target.value))" :placeholder="$t('search.maxPlaceholder')" />
       </div>
     </div>
 
     <div class="form-row">
       <div class="form-group">
-        <label for="minAttempts">Min attempts</label>
+        <label for="minAttempts">{{ $t("search.minAttempts") }}</label>
         <input id="minAttempts" type="number" min="0" :value="criteria.minAttempts"
-          @input="update('minAttempts', parseIntOrUndefined($event.target.value))" placeholder="0" />
+          @input="update('minAttempts', parseIntOrUndefined($event.target.value))" :placeholder="$t('search.minPlaceholder')" />
       </div>
       <div class="form-group">
-        <label for="maxAttempts">Max attempts</label>
+        <label for="maxAttempts">{{ $t("search.maxAttempts") }}</label>
         <input id="maxAttempts" type="number" min="0" :value="criteria.maxAttempts"
-          @input="update('maxAttempts', parseIntOrUndefined($event.target.value))" placeholder="Any" />
+          @input="update('maxAttempts', parseIntOrUndefined($event.target.value))" :placeholder="$t('search.anyPlaceholder')" />
       </div>
     </div>
 
     <div class="form-group">
-      <label for="theme">Theme</label>
+      <label for="theme">{{ $t("editor.theme") }}</label>
       <select id="theme" :value="criteria.theme" @change="update('theme', $event.target.value || undefined)">
-        <option value="">Any theme</option>
+        <option value="">{{ $t("search.anyTheme") }}</option>
         <option v-for="theme in THEMES" :key="theme.value" :value="theme.value">
-          {{ theme.label }}
+          {{ $t(theme.label) }}
         </option>
       </select>
     </div>
 
     <div class="form-group">
-      <label for="maxResults">Max results</label>
+      <label for="maxResults">{{ $t("search.maxResults") }}</label>
       <input id="maxResults" type="number" min="1" :value="criteria.maxResults"
-        @input="update('maxResults', parseIntOrUndefined($event.target.value))" placeholder="200" />
+        @input="update('maxResults', parseIntOrUndefined($event.target.value))" :placeholder="$t('search.defaultMaxResults')" />
     </div>
 
     <div class="form-actions">
-      <button type="submit" :disabled="invalidRanges">Search</button>
-      <button type="button" :disabled="invalidRanges" @click="$emit('search-random')">Play random</button>
-      <button type="button" @click="$emit('reset')">Reset</button>
+      <button type="submit" :disabled="invalidRanges">{{ $t("search.search") }}</button>
+      <button type="button" :disabled="invalidRanges" @click="$emit('search-random')">{{ $t("search.playRandom") }}</button>
+      <button type="button" @click="$emit('reset')">{{ $t("search.reset") }}</button>
     </div>
 
   </form>
@@ -60,12 +60,12 @@
 
 <script>
 const THEMES = [
-  { value: 'GROUND', label: 'Ground' },
-  { value: 'DIRT', label: 'Dirt' },
-  { value: 'SAND', label: 'Sand' },
-  { value: 'SNOW', label: 'Snow' },
-  { value: 'STONE', label: 'Stone' },
-  { value: 'CASTLE', label: 'Castle' },
+  { value: 'GROUND', label: 'editor.themeGround' },
+  { value: 'DIRT', label: 'editor.themeDirt' },
+  { value: 'SAND', label: 'editor.themeSand' },
+  { value: 'SNOW', label: 'editor.themeSnow' },
+  { value: 'STONE', label: 'editor.themeStone' },
+  { value: 'CASTLE', label: 'editor.themeCastle' },
 ];
 
 export default {
@@ -97,7 +97,6 @@ export default {
   },
 
   methods: {
-    // Emit a full updated criteria object with one field changed
     update(field, value) {
       this.$emit('update:criteria', { ...this.criteria, [field]: value });
     },

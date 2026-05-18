@@ -597,8 +597,7 @@ export default {
 <template>
   <div class="flex flex-col gap-4 w-full">
     <header>
-      <h1 class="font-bold">Level Editor</h1>
-      <p> Current Mode: {{ mode }} | GID: {{ selectedWorldGid }} </p>
+      <h1 class="font-bold">{{ $t('editor.editor') }}</h1>
       <div class="btn-list wrap align-center">
         <button class="btn-icon" :disabled="!canUndo" @click="handleUndo">
           <ArrowUturnLeftIcon class="size-4"></ArrowUturnLeftIcon></button>

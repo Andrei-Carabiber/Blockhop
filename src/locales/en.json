@@ -60,7 +60,21 @@
         "results": "result | results",
         "loading": "Loading…",
         "noResults": "No level matches your search.",
-        "error": "Search failed."
+        "error": "Search failed.",
+        "search": "Search",
+        "placeholder": "Search by description...",
+        "minClearRate": "Min clear rate",
+        "maxClearRate": "Max clear rate",
+        "minAttempts": "Min attempts",
+        "maxAttempts": "Max attempts",
+        "minPlaceholder": "0",
+        "maxPlaceholder": "1",
+        "anyPlaceholder": "Any",
+        "anyTheme": "Any theme",
+        "maxResults": "Max results",
+        "defaultMaxResults": "200",
+        "playRandom": "Random level",
+        "reset": "Reset"
     },
     "levels": {
         "sortBy": "Sort by",
@@ -84,6 +98,7 @@
         "failedToFavorite": "Failed to favorite level."
     },
     "editor": {
+        "editor": "Level Editor",
         "unsavedChanges": "Unsaved Changes",
         "unsavedChangesMessage": "You have unsaved changes. What would you like to do?",
         "save": "Save",
@@ -100,13 +115,78 @@
         "killEnemies": "Kill enemies",
         "breakBoxes": "Break boxes",
         "targetValue": "Target value",
-        "theme": "Theme"
+        "theme": "Theme",
+        "themeGround": "Ground",
+        "themeDirt": "Dirt",
+        "themeSand": "Sand",
+        "themeSnow": "Snow",
+        "themeStone": "Stone",
+        "themeCastle": "Castle",
+        "edit": "Edit",
+        "erase": "Erase",
+        "backToEditor": "Back to edtior"
     },
     "worldLayer": {
         "worldLayer": "World",
-        "theme": "Theme"
+        "theme": "Theme",
+        "erase": "Erase",
+        "top": "Top",
+        "topLeft": "Top Left",
+        "topRight": "Top Right",
+        "left": "Left",
+        "right": "Right",
+        "center": "Center",
+        "bottom": "Bottom",
+        "botLeft": "Bot Left",
+        "botRight": "Bot Right",
+        "block": "Block",
+        "hLeft": "H Left",
+        "hMid": "H Mid",
+        "hRight": "H Right",
+        "semisolid": "Semisolid",
+        "damage": "Damage"
     },
     "objectLayer": {
         "objectLayer": "Objects"
+    },
+    "objectPropertyPanel": {
+        "title": "Object Properties",
+        "tile": "Tile",
+        "type": "type",
+        "unknown": "-",
+        "boxContent": "Box content",
+        "save": "Save",
+        "saving": "Saving...",
+        "noEditableProperties": "No editable properties for this object type."
+    },
+    "objectTypes": {
+        "spawn": "Spawn",
+        "coinBronze": "Coin Bronze",
+        "coinSilver": "Coin Silver",
+        "coinGold": "Coin Gold",
+        "enemySlime": "Enemy Slime",
+        "enemySnail": "Enemy Snail",
+        "decoration": "Decoration",
+        "decoration2": "Decoration 2",
+        "decoration3": "Decoration 3",
+        "box": "Box",
+        "exit": "Exit",
+        "checkpoint": "Checkpoint"
+    },
+    "levelPlayer": {
+        "loading": "Loading level...",
+        "error": "Could not load level.",
+        "noClearCondition": "No clear condition.",
+        "collectCoins": "Coins: {current} / {target}",
+        "killSnails": "Snails killed: {current} / {target}",
+        "killSlimes": "Slimes killed: {current} / {target}",
+        "killEnemies": "Enemies killed: {current} / {target}",
+        "breakBoxes": "Boxes broken: {current} / {target}",
+        "none": "None",
+        "collect_coins": "Collect Coins",
+        "kill_snails": "Kill Snails",
+        "kill_slimes": "Kill Slimes",
+        "kill_enemies": "Kill Enemies",
+        "break_boxes": "Break Boxes"
     }
 }
