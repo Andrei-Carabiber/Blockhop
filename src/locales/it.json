@@ -102,6 +102,17 @@
         "targetValue": "Valore obiettivo",
         "theme": "Tema"
     },
+    "levelComplete": {
+        "title": "Livello Completato!",
+        "subtitleDraft": "Bel giro. Cosa vuoi fare adesso?",
+        "subtitlePublished": "Ben fatto! Pronto per un'altra partita?",
+        "playAgain": "Gioca Ancora",
+        "backToEditor": "Torna all'Editor",
+        "backToHome": "Torna alla Home",
+        "publish": "Pubblica",
+        "publishing": "Pubblicazione…",
+        "publishError": "Pubblicazione fallita. Riprova dallo Studio."
+    },
      "worldLayer": {
         "worldLayer": "Mondo",
         "theme": "Tema"
