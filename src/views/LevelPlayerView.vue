@@ -1,9 +1,16 @@
 <script>
 import LevelPlayer from '../components/LevelPlayer.vue';
+import LevelCompletedOverlay from '../components/levelPlayer/LevelCompletedOverlay.vue';
 import {EventBus} from '../components/levelPlayer/EventBus';
 import {getLevelPlayable} from '../services/publishedLevelsApi';
 import translateLevelToTiledJSON from "@/utils/levelTranslator.js";
 import {completeAttempt, startAttempt} from "@/services/playSessionApi.js";
+import creatorLevelsApi from "@/services/creatorLevelsApi.js";
+import {generateThumbnail} from "@/components/levelPlayer/thumbnail.js";
+
+// Delay before showing the completed-level overlay so that the player has
+// time to disappear into the door (see completeLevel() tweens in main.js).
+const COMPLETED_OVERLAY_DELAY_MS = 1100;
 
 const gameScaleWidth = 0.9;
 const gameScaleHeight = 0.8;
@@ -15,7 +22,8 @@ const COIN_VALUES = { 'Item_Coin_Bronze': 5, 'Item_Coin_Silver': 25, 'Item_Coin_
 
 export default {
   components: {
-    LevelPlayer
+    LevelPlayer,
+    LevelCompletedOverlay,
   },
 
   data() {
@@ -34,22 +42,51 @@ export default {
       slimesKilled: 0,
       boxesBroken: 0,
       startedFromCheckpoint: null,
-      
+
       width: window.innerWidth * gameScaleWidth,
       height: window.innerHeight * gameScaleHeight,
 
-      theme: null
+      theme: null,
 
+      // Level-completed overlay state.
+      showCompletedOverlay: false,
+      canPublishCompletedLevel: false,
+      publishingFromOverlay: false,
+      completedOverlayError: '',
+      playerInstanceKey: 0, // bump to remount LevelPlayer for "Play again"
     };
   },
 
   computed: {
     fromEditorLevelId() {
       return this.$route.query.fromEditor || null;
-    }
+    },
+    completedOverlayMode() {
+      return this.fromEditorLevelId ? 'draft' : 'published';
+    },
   },
 
   methods: {
+    attachEventBusListeners() {
+      EventBus.on('CoinCollected', this.onCoinCollected);
+      EventBus.on('EnemyKilled', this.onEnemyKilled);
+      EventBus.on('BoxDestroyed', this.onBoxDestroyed);
+      EventBus.on('LevelCompleted', this.onLevelCompleted);
+      EventBus.on('Death', this.onDeath);
+      EventBus.on('LevelStarted', this.onStart);
+      EventBus.on('CheckpointReached', this.onCheckpointReached);
+    },
+
+    detachEventBusListeners() {
+      EventBus.off('CoinCollected', this.onCoinCollected);
+      EventBus.off('EnemyKilled', this.onEnemyKilled);
+      EventBus.off('BoxDestroyed', this.onBoxDestroyed);
+      EventBus.off('LevelCompleted', this.onLevelCompleted);
+      EventBus.off('Death', this.onDeath);
+      EventBus.off('LevelStarted', this.onStart);
+      EventBus.off('CheckpointReached', this.onCheckpointReached);
+    },
+
     onSceneReady(scene) {
       console.log('Scene ready:', scene.scene.key);
     },
@@ -95,6 +132,86 @@ export default {
         );
       }
       await Promise.all(completePromises);
+
+      // If the user came from the editor, check whether publish requirements
+      // are now met so we know whether to show the Publish button.
+      if (this.fromEditorLevelId) {
+        try {
+          const myLevels = await creatorLevelsApi.getLevelsCreatedByUser();
+          const me = myLevels.find(l => l.id === this.$route.params.id);
+          this.canPublishCompletedLevel = !!(me && !me.published && me.completedByCreator);
+        } catch (err) {
+          console.error('[LevelComplete] Failed to refresh publish readiness:', err);
+          this.canPublishCompletedLevel = false;
+        }
+      } else {
+        this.canPublishCompletedLevel = false;
+      }
+
+      // Wait for the door animation to finish before covering the canvas.
+      window.setTimeout(() => {
+        this.showCompletedOverlay = true;
+      }, COMPLETED_OVERLAY_DELAY_MS);
+    },
+
+    handlePlayAgain() {
+      // Reset overlay + transient run state, then force the LevelPlayer to
+      // remount so Phaser builds a fresh scene from scratch.
+      this.showCompletedOverlay = false;
+      this.completedOverlayError = '';
+      this.publishingFromOverlay = false;
+      this.canPublishCompletedLevel = false;
+      this.clearConditionMet = false;
+      this.attempts = new Map();
+      this.attemptId = null;
+      this.playerInstanceKey += 1;
+
+      // LevelPlayer.unmounted() calls EventBus.removeAllListeners(), which
+      // also drops our handlers. Re-attach them on the next tick after the
+      // remount so the fresh Phaser scene can still talk to us.
+      this.$nextTick(() => {
+        this.detachEventBusListeners();
+        this.attachEventBusListeners();
+      });
+    },
+
+    handleBackToEditor() {
+      this.$router.push({
+        name: 'editor',
+        params: { levelId: this.fromEditorLevelId },
+      });
+    },
+
+    handleBackToHome() {
+      this.$router.push({ name: 'home' });
+    },
+
+    async handlePublishFromOverlay() {
+      if (this.publishingFromOverlay) return;
+
+      this.publishingFromOverlay = true;
+      this.completedOverlayError = '';
+
+      const levelId = this.$route.params.id;
+
+      try {
+        // Mirror StudioView.handlePublish: build a thumbnail from the level
+        // data we already have, upload it, then publish.
+        const blob = await generateThumbnail({
+          width: 1536,
+          height: 768,
+          mapData: this.level,
+        });
+
+        await creatorLevelsApi.uploadLevelThumbnail(levelId, blob);
+        await creatorLevelsApi.publishLevel(levelId);
+
+        this.$router.push({ name: 'studio' });
+      } catch (err) {
+        console.error('[LevelComplete] Publish failed:', err);
+        this.completedOverlayError = this.$t('levelComplete.publishError');
+        this.publishingFromOverlay = false;
+      }
     },
 
     async onDeath() {
@@ -197,13 +314,7 @@ export default {
   },
 
   async mounted() {
-    EventBus.on('CoinCollected', this.onCoinCollected);
-    EventBus.on('EnemyKilled', this.onEnemyKilled);
-    EventBus.on('BoxDestroyed', this.onBoxDestroyed);
-    EventBus.on('LevelCompleted', this.onLevelCompleted);
-    EventBus.on('Death', this.onDeath);
-    EventBus.on('LevelStarted', this.onStart);
-    EventBus.on('CheckpointReached', this.onCheckpointReached);
+    this.attachEventBusListeners();
 
     const levelId = this.$route.params.id;
 
@@ -229,13 +340,7 @@ export default {
   },
 
   unmounted() {
-    EventBus.off('CoinCollected', this.onCoinCollected);
-    EventBus.off('EnemyKilled', this.onEnemyKilled);
-    EventBus.off('BoxDestroyed', this.onBoxDestroyed);
-    EventBus.off('LevelCompleted', this.onLevelCompleted);
-    EventBus.off('Death', this.onDeath);
-    EventBus.off('LevelStarted', this.onStart);
-    EventBus.off('CheckpointReached', this.onCheckpointReached);
+    this.detachEventBusListeners();
   }
 };
 </script>
@@ -249,6 +354,7 @@ export default {
         <button v-if="fromEditorLevelId" @click="$router.push({ name: 'editor', params: { levelId: fromEditorLevelId } })" class="btn-text-icon">← {{ $t('editor.backToEditor') }}</button>
         <p class="text-center">{{ $t('editor.clearCondition') }}: {{ $t(`levelPlayer.${clearCondition.toLowerCase()}`) }} | {{ clearConditionCurrentStatus() }}</p>
         <LevelPlayer
+            :key="playerInstanceKey"
             @current-active-scene="onSceneReady"
             :theme=theme
             :width=width
@@ -256,6 +362,18 @@ export default {
             :mapData="level"/>
       </div>
     </div>
+
+    <LevelCompletedOverlay
+      v-if="showCompletedOverlay"
+      :mode="completedOverlayMode"
+      :can-publish="canPublishCompletedLevel"
+      :publishing="publishingFromOverlay"
+      :error-message="completedOverlayError"
+      @play-again="handlePlayAgain"
+      @back-to-editor="handleBackToEditor"
+      @back-to-home="handleBackToHome"
+      @publish="handlePublishFromOverlay"
+    />
   </div>
 </template>
 

@@ -126,6 +126,17 @@
         "erase": "Erase",
         "backToEditor": "Back to edtior"
     },
+    "levelComplete": {
+        "title": "Level Complete!",
+        "subtitleDraft": "Nice run. What would you like to do next?",
+        "subtitlePublished": "Well done! Ready for another go?",
+        "playAgain": "Play Again",
+        "backToEditor": "Back to Editor",
+        "backToHome": "Back to Home",
+        "publish": "Publish",
+        "publishing": "Publishing…",
+        "publishError": "Failed to publish level. Please try again from the Studio."
+    },
     "worldLayer": {
         "worldLayer": "World",
         "theme": "Theme",
