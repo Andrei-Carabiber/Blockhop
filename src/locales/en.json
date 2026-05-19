@@ -7,7 +7,9 @@
         "home": "Home",
         "studio": "Studio",
         "lists": "Lists",
-        "search": "Search"
+        "search": "Search",
+        "languages": "Languages",
+        "logout": "Logout"
     },
     "common": {
         "close": "Close",
@@ -17,7 +19,8 @@
         "new": "New",
         "easy": "Easy",
         "medium": "Medium",
-        "hard": "Hard"
+        "hard": "Hard",
+        "back": "Back"
     },
     "home": {
         "title": "Welcome to Blockhop",
