@@ -31,9 +31,9 @@
         </button>
 
         <div v-show="showDropdown"
-          class="absolute right-0 mt-2 w-30 md:w-48 bg-white dark:bg-black/30 rounded-lg shadow-md overflow-hidden">
+          class="absolute right-0 mt-2 w-30 md:w-48 bg-white dark:bg-black/30 rounded-lg shadow-md overflow-hidden z-1">
 
-          <div class="px-3 pt-2 pb-1 text-xs text-gray-400 uppercase tracking-wider">Language</div>
+          <div class="px-3 pt-2 pb-1 text-xs text-gray-400 uppercase tracking-wider">{{ $t('nav.languages')}}</div>
           <div class="flex gap-1 px-2 pb-2 border-b border-gray-200 dark:border-white/10">
             <button @click="setLocale('en')"
               :class="locale === 'en' ? 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300' : 'text-gray-500'"
@@ -50,7 +50,7 @@
           <div class="p-1">
             <button @click="logout"
               class="w-full text-left px-3 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-gray-100 dark:hover:bg-white/10 rounded-md transition">
-              Logout
+              {{ $t('nav.logout')}}
             </button>
           </div>
 

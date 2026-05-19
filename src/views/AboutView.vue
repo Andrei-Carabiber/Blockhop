@@ -1,7 +1,7 @@
 <template>
   <RouterLink class="w-fit glass-card text-title bg-gray-100 rounded px-5 py-2 hover:bg-gray-200 flex gap-1" to="/">
     <ArrowLeftIcon class="size-6"></ArrowLeftIcon>
-    Go back
+    {{ $t('common.back')}}
   </RouterLink>
 
   <div class="flex justify-center items-center pt-12">

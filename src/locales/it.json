@@ -7,7 +7,9 @@
         "home": "Home",
         "studio": "Studio",
         "lists": "Liste",
-        "search": "Cerca"
+        "search": "Cerca",
+        "languages": "Lingue",
+        "logout": "Esci"
     },
     "common": {
         "close": "Chiudi",
@@ -17,7 +19,8 @@
         "new": "Nuovo",
         "easy": "Facile",
         "medium": "Medio",
-        "hard": "Difficile"
+        "hard": "Difficile",
+        "back": "Indietro"
     },
     "home": {
         "title": "Benvenuto in Blockhop",
