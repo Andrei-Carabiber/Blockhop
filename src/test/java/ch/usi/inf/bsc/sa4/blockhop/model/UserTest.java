@@ -252,4 +252,12 @@ class UserTest { /* default */
 
         Assertions.assertEquals(List.of(LEVEL_1), user.getFavorites());
     }
+    /// Tests that equals returns false when comparing to null
+    @Test
+    @DisplayName("equals returns false when comparing to null")
+    void equalsReturnsFalseForNull() {
+        final User user = MARIO_USER;
+
+        Assertions.assertNotEquals(null, user);
+    }
 }
