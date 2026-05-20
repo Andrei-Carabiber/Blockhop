@@ -115,9 +115,14 @@ public final class User {
     /// @return true if the objects represent the same user
     @Override
     public boolean equals(final Object obj) {
-        return this == obj
-                || (obj instanceof User other
-                && switchId.equals(other.switchId));
+        if (this == obj) {
+            return true;
+        }
+        if (obj == null || getClass() != obj.getClass()) {
+            return false;
+        }
+        final User other = (User) obj;
+        return switchId.equals(other.switchId);
     }
 
     /// Returns a hash code.
