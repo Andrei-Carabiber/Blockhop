@@ -213,8 +213,8 @@ class LevelControllerTest {
         );
     }
 
-    private String getBodyString(EntityExchangeResult<byte[]> result) {
-        byte[] body = result.getResponseBody();
+    private String getBodyString(final EntityExchangeResult<byte[]> result) {
+        final byte[] body = result.getResponseBody();
         return body == null
                 ? ""
                 : new String(body, StandardCharsets.UTF_8);
@@ -396,7 +396,7 @@ class LevelControllerTest {
                     () -> Assertions.assertEquals(LEVEL1, JsonPath.read(json, TITLE)),
                     () -> Assertions.assertEquals(USER1, JsonPath.read(json, "$.creatorId")),
                     () -> Assertions.assertEquals(Integer.valueOf(10), JsonPath.read(json, "$.playersPlayed")),
-                    () -> Integer.valueOf(5).equals(JsonPath.read(json, "$.playersCompleted")),
+                    () -> Assertions.assertEquals(Integer.valueOf(5), JsonPath.read(json, "$.playersCompleted")),
                     () -> Assertions.assertEquals(NONE, JsonPath.read(json, CLEAR_CONDITION_TYPE))
             );
         }

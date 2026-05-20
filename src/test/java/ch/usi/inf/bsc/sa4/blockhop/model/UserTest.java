@@ -245,4 +245,20 @@ class UserTest { /* default */
 
         Assertions.assertEquals(List.of(LEVEL_1), user.getFavorites());
     }
+
+    /// Tests the equals method against null and edge cases to ensure 100% condition coverage.
+    @Test
+    @DisplayName("equals handles null and structural checks correctly")
+    void equalsStrictConditionCoverage() {
+        final User user = new User("unique-id-123", "mario");
+        final User identicalUser = new User("unique-id-123", "luigi");
+        final Object notUser = "unique-id-123";
+
+        Assertions.assertAll(
+                () -> Assertions.assertNotEquals(null, user),
+                () -> Assertions.assertEquals(user, identicalUser),
+                () -> Assertions.assertNotEquals(new User("different-id", "mario"), user),
+                () -> Assertions.assertNotEquals(notUser, user)
+        );
+    }
 }
