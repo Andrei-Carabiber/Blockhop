@@ -23,6 +23,9 @@ class GlobalExceptionHandlerTest {
     private static final String EXCEPTION=
             "returns the exception message when it is not null";
 
+    ///
+    /// Shared display names used for null-message fallback tests.
+    ///
     private static final String DEFAULT_MESSAGE =
             "returns the default message when the exception message is null";
 
