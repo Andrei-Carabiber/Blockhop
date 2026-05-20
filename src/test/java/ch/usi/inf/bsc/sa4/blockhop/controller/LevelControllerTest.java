@@ -314,6 +314,7 @@ class LevelControllerTest {
         );
     }
 
+    /// Tests for retrieving the authenticated user's levels.
     @Nested
     @DisplayName("When getting my levels")
     class WhenGettingMyLevels {
@@ -369,6 +370,7 @@ class LevelControllerTest {
         }
     }
 
+    /// Tests for fetching a level by ID.
     @Nested
     @DisplayName("When getting a level")
     class WhenGettingALevel {
@@ -420,6 +422,7 @@ class LevelControllerTest {
         }
     }
 
+    /// Tests for updating properties on an existing level.
     @Nested
     @DisplayName("When updating a level")
     class WhenUpdatingALevel {
@@ -508,6 +511,8 @@ class LevelControllerTest {
         }
     }
 
+
+    /// Tests for creating level duplicates.
     @Nested
     @DisplayName("When duplicating a level")
     class WhenDuplicatingALevel {
@@ -572,6 +577,7 @@ class LevelControllerTest {
         }
     }
 
+    /// Tests for publishing a level.
     @Nested
     @DisplayName("When publishing a level")
     class WhenPublishingALevel {
@@ -641,6 +647,7 @@ class LevelControllerTest {
         }
     }
 
+    /// Tests for unpublishing a level.
     @Nested
     @DisplayName("When unpublishing a level")
     class WhenUnpublishingALevel {
@@ -710,6 +717,7 @@ class LevelControllerTest {
         }
     }
 
+    /// Tests for loading level play contexts.
     @Nested
     @DisplayName("When getting a level for play")
     class WhenGettingALevelForPlay {
@@ -775,7 +783,7 @@ class LevelControllerTest {
     /// Uses MockMvc only for multipart requests.
     @Nested
     @DisplayName("When uploading a thumbnail")
-            /* default */ class WhenUploadingAThumbnail {
+            /* default */class WhenUploadingAThumbnail {
 
         @Test
         @DisplayName("POST /levels/{id}/thumbnail should return 404 NOT FOUND if level does not exist")
@@ -826,11 +834,11 @@ class LevelControllerTest {
     /// Tests for searching levels.
     @Nested
     @DisplayName("When searching levels")
-            /* default */ class WhenSearchingLevels {
+            /* default */class WhenSearchingLevels {
 
         @Test
         @DisplayName("GET /levels/search should return 200 OK with default parameters")
-            /* default */ void testGetSearchedLevels200WithDefaults() {
+            /* default */void testGetSearchedLevels200WithDefaults() {
             when(levelSearchService.searchLevels(any()))
                     .thenReturn(List.of(createTestLevel(LEVEL1), createTestLevel(LEVEL2)));
 
@@ -852,7 +860,7 @@ class LevelControllerTest {
 
         @Test
         @DisplayName("GET /levels/search should return 200 OK with all parameters specified")
-            /* default */ void testGetSearchedLevels200WithAllParams() {
+            /* default */void testGetSearchedLevels200WithAllParams() {
             when(levelSearchService.searchLevels(any()))
                     .thenReturn(List.of(createTestLevel(LEVEL1)));
 
@@ -881,7 +889,7 @@ class LevelControllerTest {
 
         @Test
         @DisplayName("GET /levels/search should return 200 OK with empty list when no levels match")
-            /* default */ void testGetSearchedLevels200Empty() {
+            /* default */void testGetSearchedLevels200Empty() {
             when(levelSearchService.searchLevels(any()))
                     .thenReturn(List.of());
 
@@ -900,7 +908,7 @@ class LevelControllerTest {
 
         @Test
         @DisplayName("GET /levels/search should return 400 BAD REQUEST when criteria are invalid")
-            /* default */ void testGetSearchedLevels400() {
+            /* default */void testGetSearchedLevels400() {
             when(levelSearchService.searchLevels(any()))
                     .thenThrow(new IllegalArgumentException("Invalid criteria"));
 
@@ -920,7 +928,7 @@ class LevelControllerTest {
 
         @Test
         @DisplayName("GET /levels/search should pass correct criteria to service")
-            /* default */ void testGetSearchedLevelsCriteriaPassedCorrectly() {
+            /* default */void testGetSearchedLevelsCriteriaPassedCorrectly() {
             when(levelSearchService.searchLevels(any()))
                     .thenReturn(List.of());
 
@@ -957,7 +965,7 @@ class LevelControllerTest {
         }
     }
 
-    /// Tests for getting a random level.
+    ///  Tests for getting a random level.
     @Nested
     @DisplayName("When getting a random searched level")
             /* default */ class WhenGettingRandomSearchedLevel {
@@ -1027,7 +1035,7 @@ class LevelControllerTest {
 
         @Test
         @DisplayName("GET /levels/search/random should return 400 BAD REQUEST when criteria are invalid")
-            /* default */ void testGetRandomSearchedLevel400() {
+            /* default */void testGetRandomSearchedLevel400() {
             when(levelSearchService.pickRandomMatch(any(), anyLong()))
                     .thenThrow(new IllegalArgumentException("Invalid criteria"));
 
@@ -1047,7 +1055,7 @@ class LevelControllerTest {
 
         @Test
         @DisplayName("GET /levels/search/random should pass correct criteria to service")
-            /* default */ void testGetRandomSearchedLevelCriteriaPassedCorrectly() {
+            /* default */void testGetRandomSearchedLevelCriteriaPassedCorrectly() {
             when(levelSearchService.pickRandomMatch(any(), anyLong()))
                     .thenReturn(Optional.empty());
 
