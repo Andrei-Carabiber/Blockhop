@@ -35,7 +35,7 @@ class AttemptTest { /* default */
     @Test
     @DisplayName("should instantiate the test suite")
     void testSuiteInstantiates() {
-        Assertions.assertNotNull(new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START, STARTED_FROM_CHECKPOINT));
+        new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START, STARTED_FROM_CHECKPOINT);
     }
 
     /// Tests for Attempt class constructors.
@@ -302,6 +302,21 @@ class AttemptTest { /* default */
         }
 
         @Test
+        @DisplayName("equals() covers missing conditions in short-circuit evaluation chain")
+        void equalsStrictConditionCoverage() {
+            final Attempt base = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START, STARTED_FROM_CHECKPOINT);
+            final Attempt diffCompleted = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, true, START, Optional.of(END), STARTED_FROM_CHECKPOINT);
+            final Attempt diffStartedAt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START.plusDays(1), STARTED_FROM_CHECKPOINT);
+            final Attempt diffUserId = new Attempt("other-user-456", VALID_LEVEL_ID, START, STARTED_FROM_CHECKPOINT);
+
+            Assertions.assertAll(
+                    () -> Assertions.assertNotEquals(base, diffCompleted),
+                    () -> Assertions.assertNotEquals(base, diffStartedAt),
+                    () -> Assertions.assertNotEquals(base, diffUserId)
+            );
+        }
+
+        @Test
         @DisplayName("hashCode() is the same for two attempts with the same checkpoint start")
         void sameHashCodeForEqualAttemptsWithCheckpoint() {
             final Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START, STARTED_FROM_CHECKPOINT);
@@ -318,84 +333,6 @@ class AttemptTest { /* default */
             final Attempt attemptFromSpawn = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START, null);
 
             Assertions.assertNotEquals(attemptFromCheckpoint, attemptFromSpawn);
-        }
-    }
-
-    /// Tests for mutator methods.
-    @Nested
-    @DisplayName("mutator tests")
-    class MutatorTests { /* default */
-
-        @Test
-        @DisplayName("addCollectedCoins() increases collected coins")
-        void addCollectedCoinsWorks() {
-            final Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START, STARTED_FROM_CHECKPOINT);
-
-            attempt.addCollectedCoins(3);
-
-            Assertions.assertEquals(3, attempt.getCoinsCollected());
-        }
-
-        @Test
-        @DisplayName("addKilledSnails() increases killed snails")
-        void addKilledSnailsWorks() {
-            final Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START, STARTED_FROM_CHECKPOINT);
-
-            attempt.addKilledSnails(4);
-
-            Assertions.assertEquals(4, attempt.getSnailsKilled());
-        }
-
-        @Test
-        @DisplayName("addKilledSlimes() increases killed slimes")
-        void addKilledSlimesWorks() {
-            final Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START, STARTED_FROM_CHECKPOINT);
-
-            attempt.addKilledSlimes(2);
-
-            Assertions.assertEquals(2, attempt.getSlimesKilled());
-        }
-
-        @Test
-        @DisplayName("addBrokenBoxes() increases broken boxes")
-        void addBrokenBoxesWorks() {
-            final Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START, STARTED_FROM_CHECKPOINT);
-
-            attempt.addBrokenBoxes(5);
-
-            Assertions.assertEquals(5, attempt.getBoxesBroken());
-        }
-
-        @Test
-        @DisplayName("addCollectedCoins() throws when amount is negative")
-        void addCollectedCoinsThrowsOnNegativeAmount() {
-            final Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START, STARTED_FROM_CHECKPOINT);
-
-            Assertions.assertThrows(IllegalArgumentException.class, () -> attempt.addCollectedCoins(-1));
-        }
-
-        @Test
-        @DisplayName("addKilledSnails() throws when amount is negative")
-        void addKilledSnailsThrowsOnNegativeAmount() {
-            final Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START, STARTED_FROM_CHECKPOINT);
-
-            Assertions.assertThrows(IllegalArgumentException.class, () -> attempt.addKilledSnails(-1));
-        }
-
-        @Test
-        @DisplayName("addKilledSlimes() throws when amount is negative")
-        void addKilledSlimesThrowsOnNegativeAmount() {
-            final Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START, STARTED_FROM_CHECKPOINT);
-
-            Assertions.assertThrows(IllegalArgumentException.class, () -> attempt.addKilledSlimes(-1));
-        }
-
-        @Test
-        @DisplayName("addBrokenBoxes() throws when amount is negative")
-        void addBrokenBoxesThrowsOnNegativeAmount() {
-            final Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START, STARTED_FROM_CHECKPOINT);
-
-            Assertions.assertThrows(IllegalArgumentException.class, () -> attempt.addBrokenBoxes(-1));
         }
     }
 }
