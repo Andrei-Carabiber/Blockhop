@@ -20,8 +20,10 @@ import org.springframework.web.server.ServerErrorException;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 ///
 /// Tests for the ThumbnailService class.
@@ -104,7 +106,7 @@ class ThumbnailServiceTest {
     }
 
     private Map<String, Object> uploadResult(final String publicId, final String secureUrl) {
-        final Map<String, Object> result = new HashMap<>();
+        final Map<String, Object> result = new ConcurrentHashMap<>();
         if (publicId != null) {
             result.put("public_id", publicId);
         }
@@ -211,4 +213,5 @@ class ThumbnailServiceTest {
                     () -> service.uploadThumbnail(level, file));
         }
     }
+
 }

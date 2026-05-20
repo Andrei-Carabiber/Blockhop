@@ -17,6 +17,14 @@ import java.util.NoSuchElementException;
 @DisplayName("In the GlobalExceptionHandler class")
 class GlobalExceptionHandlerTest {
 
+    ///
+    /// Shared display names to avoid duplicated string literals.
+    ///
+    private static final String EXCEPTION=
+            "returns the exception message when it is not null";
+
+    private static final String DEFAULT_MESSAGE =
+            "returns the default message when the exception message is null";
 
     ///
     /// Sample exception message used to check the non-null branch.
@@ -37,7 +45,7 @@ class GlobalExceptionHandlerTest {
     class HandleIllegalArgumentTests {
 
         @Test
-        @DisplayName("returns the exception message when it is not null")
+        @DisplayName(EXCEPTION)
         void returnsExceptionMessage() {
             final String result = handler.handleIllegalArgument(new IllegalArgumentException(SAMPLE_MESSAGE));
 
@@ -45,7 +53,7 @@ class GlobalExceptionHandlerTest {
         }
 
         @Test
-        @DisplayName("returns the default message when the exception message is null")
+        @DisplayName(DEFAULT_MESSAGE)
         void returnsDefaultWhenMessageIsNull() {
             final String result = handler.handleIllegalArgument(new IllegalArgumentException());
 
@@ -61,7 +69,7 @@ class GlobalExceptionHandlerTest {
     class HandleSecurityTests {
 
         @Test
-        @DisplayName("returns the exception message when it is not null")
+        @DisplayName(EXCEPTION)
         void returnsExceptionMessage() {
             final String result = handler.handleSecurity(new SecurityException(SAMPLE_MESSAGE));
 
@@ -69,7 +77,7 @@ class GlobalExceptionHandlerTest {
         }
 
         @Test
-        @DisplayName("returns the default message when the exception message is null")
+        @DisplayName(DEFAULT_MESSAGE)
         void returnsDefaultWhenMessageIsNull() {
             final String result = handler.handleSecurity(new SecurityException());
 
@@ -85,7 +93,7 @@ class GlobalExceptionHandlerTest {
     class HandleAccessDeniedTests {
 
         @Test
-        @DisplayName("returns the exception message when it is not null")
+        @DisplayName(EXCEPTION)
         void returnsExceptionMessage() {
             // AccessDeniedException(String file) exposes the file as the message.
             final String result = handler.handleAccessDenied(new AccessDeniedException(SAMPLE_MESSAGE));
@@ -94,7 +102,7 @@ class GlobalExceptionHandlerTest {
         }
 
         @Test
-        @DisplayName("returns the default message when the exception message is null")
+        @DisplayName(DEFAULT_MESSAGE)
         void returnsDefaultWhenMessageIsNull() {
             final String result = handler.handleAccessDenied(new AccessDeniedException(null));
 
@@ -110,7 +118,7 @@ class GlobalExceptionHandlerTest {
     class HandleNotFoundTests {
 
         @Test
-        @DisplayName("returns the exception message when it is not null")
+        @DisplayName(EXCEPTION)
         void returnsExceptionMessage() {
             final String result = handler.handleNotFound(new NoSuchElementException(SAMPLE_MESSAGE));
 
@@ -118,7 +126,7 @@ class GlobalExceptionHandlerTest {
         }
 
         @Test
-        @DisplayName("returns the default message when the exception message is null")
+        @DisplayName(DEFAULT_MESSAGE)
         void returnsDefaultWhenMessageIsNull() {
             final String result = handler.handleNotFound(new NoSuchElementException());
 
@@ -134,7 +142,7 @@ class GlobalExceptionHandlerTest {
     class HandleIllegalStateTests {
 
         @Test
-        @DisplayName("returns the exception message when it is not null")
+        @DisplayName(EXCEPTION)
         void returnsExceptionMessage() {
             final String result = handler.handleIllegalState(new IllegalStateException(SAMPLE_MESSAGE));
 
@@ -142,7 +150,7 @@ class GlobalExceptionHandlerTest {
         }
 
         @Test
-        @DisplayName("returns the default message when the exception message is null")
+        @DisplayName(DEFAULT_MESSAGE)
         void returnsDefaultWhenMessageIsNull() {
             final String result = handler.handleIllegalState(new IllegalStateException());
 
