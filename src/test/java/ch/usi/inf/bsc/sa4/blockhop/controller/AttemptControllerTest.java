@@ -21,6 +21,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.client.EntityExchangeResult;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -134,7 +135,7 @@ class AttemptControllerTest {
         when(levelService.getLevelById(LEVEL_ID)).thenReturn(mockLevel);
         when(attemptService.startAttempt(eq(USER_ID), eq(mockLevel), any())).thenReturn(inProgressAttempt);
 
-        final var result = authenticatedClients.authenticatedClient(USER_ID)
+        final EntityExchangeResult<byte[]> result = authenticatedClients.authenticatedClient(USER_ID)
                 .post().uri(START_ATTEMPT_URL, LEVEL_ID)
                 .exchange()
                 .expectStatus().isCreated()
@@ -155,7 +156,7 @@ class AttemptControllerTest {
     void testStartAttemptLevelNotFound() {
         when(levelService.getLevelById("invalid-id")).thenThrow(new NoSuchElementException("Level not found"));
 
-        final var result = authenticatedClients.authenticatedClient(USER_ID)
+        final EntityExchangeResult<byte[]> result = authenticatedClients.authenticatedClient(USER_ID)
                 .post().uri(START_ATTEMPT_URL, "invalid-id")
                 .exchange()
                 .expectStatus().isNotFound()
@@ -174,7 +175,7 @@ class AttemptControllerTest {
         when(attemptService.startAttempt(USER_ID, mockLevel, null))
                 .thenThrow(new IllegalArgumentException("Not published"));
 
-        final var result = authenticatedClients.authenticatedClient(USER_ID)
+        final EntityExchangeResult<byte[]> result = authenticatedClients.authenticatedClient(USER_ID)
                 .post().uri(START_ATTEMPT_URL, LEVEL_ID)
                 .exchange()
                 .expectStatus().isBadRequest()
@@ -193,7 +194,7 @@ class AttemptControllerTest {
         when(levelService.getLevelById(LEVEL_ID)).thenReturn(mockLevel);
         when(attemptService.startAttempt(eq(USER_ID), eq(mockLevel), eq(1))).thenReturn(cpAttempt);
 
-        final var result = authenticatedClients.authenticatedClient(USER_ID)
+        final EntityExchangeResult<byte[]> result = authenticatedClients.authenticatedClient(USER_ID)
                 .post().uri(START_ATTEMPT_URL, LEVEL_ID)
                 .contentType(MediaType.APPLICATION_JSON)
                 .body("{\"startedFromCheckpoint\":1}")
@@ -218,7 +219,7 @@ class AttemptControllerTest {
         when(levelService.getLevelById(LEVEL_ID)).thenReturn(mockLevel);
         when(attemptService.startAttempt(eq(USER_ID), eq(mockLevel), isNull())).thenReturn(inProgressAttempt);
 
-        final var result = authenticatedClients.authenticatedClient(USER_ID)
+        final EntityExchangeResult<byte[]> result = authenticatedClients.authenticatedClient(USER_ID)
                 .post().uri(START_ATTEMPT_URL, LEVEL_ID)
                 .contentType(MediaType.APPLICATION_JSON)
                 .body("{\"startedFromCheckpoint\":null}")
@@ -242,7 +243,7 @@ class AttemptControllerTest {
 
         final String body = createCompletionBody(LEVEL_ID, START_TIME.plusMinutes(5).toString(), true);
 
-        final var result = authenticatedClients.authenticatedClient(USER_ID)
+        final EntityExchangeResult<byte[]> result = authenticatedClients.authenticatedClient(USER_ID)
                 .post().uri(COMPLETE_URL, ATTEMPT_ID)
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(body)
@@ -265,7 +266,7 @@ class AttemptControllerTest {
 
         final String body = createCompletionBody("wrong-level", START_TIME.plusMinutes(5).toString(), false);
 
-        final var result = authenticatedClients.authenticatedClient(USER_ID)
+        final EntityExchangeResult<byte[]> result = authenticatedClients.authenticatedClient(USER_ID)
                 .post().uri(COMPLETE_URL, ATTEMPT_ID)
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(body)
@@ -288,7 +289,7 @@ class AttemptControllerTest {
 
         final String body = createCompletionBody(LEVEL_ID, START_TIME.plusMinutes(5).toString(), false);
 
-        final var result = authenticatedClients.authenticatedClient(USER_ID)
+        final EntityExchangeResult<byte[]> result = authenticatedClients.authenticatedClient(USER_ID)
                 .post().uri(COMPLETE_URL, ATTEMPT_ID)
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(body)
@@ -308,7 +309,7 @@ class AttemptControllerTest {
         when(attemptService.getAttemptsForUserAndLevel(USER_ID, LEVEL_ID))
                 .thenReturn(List.of(inProgressAttempt, completedAttempt));
 
-        final var result = authenticatedClients.authenticatedClient(USER_ID)
+        final EntityExchangeResult<byte[]> result = authenticatedClients.authenticatedClient(USER_ID)
                 .get().uri(USER_ATTEMPTS_URL, LEVEL_ID)
                 .exchange()
                 .expectStatus().isOk()
@@ -330,7 +331,7 @@ class AttemptControllerTest {
         when(userService.getUserStats(USER_ID))
                 .thenReturn(new UserStatsDto(USER_ID, levelsPlayed, levelsCompleted));
 
-        final var result = authenticatedClients.authenticatedClient(USER_ID)
+        final EntityExchangeResult<byte[]> result = authenticatedClients.authenticatedClient(USER_ID)
                 .get().uri("/stats/me")
                 .exchange()
                 .expectStatus().isOk()
@@ -355,7 +356,7 @@ class AttemptControllerTest {
                 .thenReturn(failedAttempt);
         when(attemptService.isSuccessful(failedAttempt)).thenReturn(Boolean.FALSE);
 
-        final var result = authenticatedClients.authenticatedClient(USER_ID)
+        final EntityExchangeResult<byte[]> result = authenticatedClients.authenticatedClient(USER_ID)
                 .post().uri(COMPLETE_URL, ATTEMPT_ID)
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(createCompletionBody(LEVEL_ID, START_TIME.plusMinutes(5).toString(), true))
@@ -380,7 +381,7 @@ class AttemptControllerTest {
         when(attemptService.completeAttempt(eq(ATTEMPT_ID), any(Level.class), any(CompleteAttemptDto.class)))
                 .thenReturn(failedAttempt);
 
-        final var result = authenticatedClients.authenticatedClient(USER_ID)
+        final EntityExchangeResult<byte[]> result = authenticatedClients.authenticatedClient(USER_ID)
                 .post().uri(COMPLETE_URL, ATTEMPT_ID)
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(createCompletionBody(LEVEL_ID, START_TIME.plusMinutes(5).toString(), false))
