@@ -1,6 +1,5 @@
 package ch.usi.inf.bsc.sa4.blockhop.model;
 
-import java.lang.reflect.Constructor;
 import java.time.LocalDateTime;
 
 import org.junit.jupiter.api.Assertions;
@@ -31,26 +30,6 @@ class LevelReactionTest {
     @BeforeEach
     void setUp() {
         reaction = new LevelReaction(USER_ID, LEVEL_ID, ReactionType.LIKE, REACTION_TIME);
-    }
-
-    ///
-    /// Invokes the private @PersistenceCreator constructor via reflection.
-    /// This mirrors what Spring Data MongoDB does when rebuilding a document.
-    ///
-    private static LevelReaction newPersistedReaction(
-            final String id,
-            final String userId,
-            final String levelId,
-            final ReactionType type,
-            final LocalDateTime reactionTime) {
-        try {
-            final Constructor<LevelReaction> ctor = LevelReaction.class.getDeclaredConstructor(
-                    String.class, String.class, String.class, ReactionType.class, LocalDateTime.class);
-            ctor.setAccessible(true);
-            return ctor.newInstance(id, userId, levelId, type, reactionTime);
-        } catch (ReflectiveOperationException e) {
-            throw new AssertionError("Failed to invoke private LevelReaction constructor", e);
-        }
     }
 
     /// Tests for the public constructor and validation rules.
@@ -104,15 +83,15 @@ class LevelReactionTest {
         }
     }
 
-    /// Tests for the private @PersistenceCreator constructor used by Spring Data MongoDB.
+    /// Tests for the @PersistenceCreator constructor used by Mongo.
     @Nested
     @DisplayName("@PersistenceCreator constructor")
     class PersistenceCreatorConstructorTests {
 
         @Test
-        @DisplayName("creates a reaction with all five fields including a persisted id")
+        @DisplayName("creates a reaction with all five fields including id")
         void createsReactionWithAllFields() {
-            final LevelReaction persisted = newPersistedReaction(
+            final LevelReaction persisted = new LevelReaction(
                     PERSISTED_ID, USER_ID, LEVEL_ID, ReactionType.LIKE, REACTION_TIME);
 
             Assertions.assertAll(
@@ -173,7 +152,7 @@ class LevelReactionTest {
         }
     }
 
-    /// Tests for equals and hashCode when ids are null (transient instances).
+    /// Tests for equals and hashCode when ids are null.
     @Nested
     @DisplayName("equals and hashCode (transient, null id)")
     class EqualsAndHashCodeTests {
@@ -253,19 +232,19 @@ class LevelReactionTest {
         }
     }
 
-    /// Tests for equals and hashCode when at least one id is non-null (persisted instances).
+    /// Tests for equals and hashCode when an id is non-null.
     @Nested
-    @DisplayName("equals and hashCode (persisted, non-null id)")
+    @DisplayName("equals and hashCode (non-null id)")
     class EqualsAndHashCodeWithIdTests {
 
         @Test
-        @DisplayName("equals returns true when both ids are non-null and equal, regardless of other fields")
+        @DisplayName("equals returns true when both ids are non-null and equal")
         void equalsReturnsTrueWhenBothIdsEqual() {
-            final LevelReaction a = newPersistedReaction(
+            final LevelReaction a = new LevelReaction(
                     PERSISTED_ID, USER_ID, LEVEL_ID, ReactionType.LIKE, REACTION_TIME);
-            // Different "business" fields but same persisted id: still equal by id.
-            final LevelReaction b = newPersistedReaction(
-                    PERSISTED_ID, "other-user", "other-level", ReactionType.DISLIKE, REACTION_TIME.plusDays(1));
+            final LevelReaction b = new LevelReaction(
+                    PERSISTED_ID, "other-user", "other-level",
+                    ReactionType.DISLIKE, REACTION_TIME.plusDays(1));
 
             Assertions.assertEquals(a, b);
         }
@@ -273,9 +252,9 @@ class LevelReactionTest {
         @Test
         @DisplayName("equals returns false when both ids are non-null but differ")
         void equalsReturnsFalseWhenIdsDiffer() {
-            final LevelReaction a = newPersistedReaction(
+            final LevelReaction a = new LevelReaction(
                     PERSISTED_ID, USER_ID, LEVEL_ID, ReactionType.LIKE, REACTION_TIME);
-            final LevelReaction b = newPersistedReaction(
+            final LevelReaction b = new LevelReaction(
                     "persisted-id-2", USER_ID, LEVEL_ID, ReactionType.LIKE, REACTION_TIME);
 
             Assertions.assertNotEquals(a, b);
@@ -284,7 +263,7 @@ class LevelReactionTest {
         @Test
         @DisplayName("equals falls back to field comparison when one id is null and the other is not")
         void equalsFallsBackWhenOneIdIsNull() {
-            final LevelReaction persisted = newPersistedReaction(
+            final LevelReaction persisted = new LevelReaction(
                     PERSISTED_ID, USER_ID, LEVEL_ID, ReactionType.LIKE, REACTION_TIME);
 
             Assertions.assertNotEquals(reaction, persisted);
@@ -293,21 +272,21 @@ class LevelReactionTest {
         @Test
         @DisplayName("hashCode uses the id when it is non-null")
         void hashCodeUsesIdWhenNonNull() {
-            final LevelReaction a = newPersistedReaction(
+            final LevelReaction a = new LevelReaction(
                     PERSISTED_ID, USER_ID, LEVEL_ID, ReactionType.LIKE, REACTION_TIME);
-            final LevelReaction b = newPersistedReaction(
-                    PERSISTED_ID, "other-user", "other-level", ReactionType.DISLIKE, REACTION_TIME.plusDays(1));
+            final LevelReaction b = new LevelReaction(
+                    PERSISTED_ID, "other-user", "other-level",
+                    ReactionType.DISLIKE, REACTION_TIME.plusDays(1));
 
-            // Same id → same hash, even with different other fields.
             Assertions.assertEquals(a.hashCode(), b.hashCode());
         }
 
         @Test
         @DisplayName("hashCode differs when ids differ")
         void hashCodeDiffersWhenIdsDiffer() {
-            final LevelReaction a = newPersistedReaction(
+            final LevelReaction a = new LevelReaction(
                     PERSISTED_ID, USER_ID, LEVEL_ID, ReactionType.LIKE, REACTION_TIME);
-            final LevelReaction b = newPersistedReaction(
+            final LevelReaction b = new LevelReaction(
                     "persisted-id-2", USER_ID, LEVEL_ID, ReactionType.LIKE, REACTION_TIME);
 
             Assertions.assertNotEquals(a.hashCode(), b.hashCode());
