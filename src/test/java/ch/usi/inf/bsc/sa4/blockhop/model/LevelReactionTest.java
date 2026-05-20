@@ -1,5 +1,6 @@
 package ch.usi.inf.bsc.sa4.blockhop.model;
 
+import java.lang.reflect.Constructor;
 import java.time.LocalDateTime;
 
 import org.junit.jupiter.api.Assertions;
@@ -18,6 +19,9 @@ class LevelReactionTest {
     /// Sample level ID used across tests.
     private static final String LEVEL_ID = "level-abc";
 
+    /// Sample persisted (Mongo) id used across tests.
+    private static final String PERSISTED_ID = "persisted-id-1";
+
     /// Sample reaction time used across tests.
     private static final LocalDateTime REACTION_TIME = LocalDateTime.of(2026, 5, 10, 12, 0);
 
@@ -27,6 +31,26 @@ class LevelReactionTest {
     @BeforeEach
     void setUp() {
         reaction = new LevelReaction(USER_ID, LEVEL_ID, ReactionType.LIKE, REACTION_TIME);
+    }
+
+    ///
+    /// Invokes the private @PersistenceCreator constructor via reflection.
+    /// This mirrors what Spring Data MongoDB does when rebuilding a document.
+    ///
+    private static LevelReaction newPersistedReaction(
+            final String id,
+            final String userId,
+            final String levelId,
+            final ReactionType type,
+            final LocalDateTime reactionTime) {
+        try {
+            final Constructor<LevelReaction> ctor = LevelReaction.class.getDeclaredConstructor(
+                    String.class, String.class, String.class, ReactionType.class, LocalDateTime.class);
+            ctor.setAccessible(true);
+            return ctor.newInstance(id, userId, levelId, type, reactionTime);
+        } catch (ReflectiveOperationException e) {
+            throw new AssertionError("Failed to invoke private LevelReaction constructor", e);
+        }
     }
 
     /// Tests for the public constructor and validation rules.
@@ -80,6 +104,27 @@ class LevelReactionTest {
         }
     }
 
+    /// Tests for the private @PersistenceCreator constructor used by Spring Data MongoDB.
+    @Nested
+    @DisplayName("@PersistenceCreator constructor")
+    class PersistenceCreatorConstructorTests {
+
+        @Test
+        @DisplayName("creates a reaction with all five fields including a persisted id")
+        void createsReactionWithAllFields() {
+            final LevelReaction persisted = newPersistedReaction(
+                    PERSISTED_ID, USER_ID, LEVEL_ID, ReactionType.LIKE, REACTION_TIME);
+
+            Assertions.assertAll(
+                    () -> Assertions.assertEquals(PERSISTED_ID, persisted.getId()),
+                    () -> Assertions.assertEquals(USER_ID, persisted.getUserId()),
+                    () -> Assertions.assertEquals(LEVEL_ID, persisted.getLevelId()),
+                    () -> Assertions.assertEquals(ReactionType.LIKE, persisted.getType()),
+                    () -> Assertions.assertEquals(REACTION_TIME, persisted.getReactionTime())
+            );
+        }
+    }
+
     /// Tests for the getter methods.
     @Nested
     @DisplayName("getters")
@@ -128,9 +173,9 @@ class LevelReactionTest {
         }
     }
 
-    /// Tests for equals and hashCode.
+    /// Tests for equals and hashCode when ids are null (transient instances).
     @Nested
-    @DisplayName("equals and hashCode")
+    @DisplayName("equals and hashCode (transient, null id)")
     class EqualsAndHashCodeTests {
 
         @Test
@@ -180,7 +225,7 @@ class LevelReactionTest {
         @Test
         @DisplayName("equals returns false when compared to a non-LevelReaction object")
         void equalsReturnsFalseForNonLevelReactionObject() {
-            Assertions.assertNotEquals(reaction, "not a reaction");
+            Assertions.assertNotEquals("not a reaction", reaction);
         }
 
         @Test
@@ -205,6 +250,67 @@ class LevelReactionTest {
                     () -> Assertions.assertEquals(a, b),
                     () -> Assertions.assertEquals(a.hashCode(), b.hashCode())
             );
+        }
+    }
+
+    /// Tests for equals and hashCode when at least one id is non-null (persisted instances).
+    @Nested
+    @DisplayName("equals and hashCode (persisted, non-null id)")
+    class EqualsAndHashCodeWithIdTests {
+
+        @Test
+        @DisplayName("equals returns true when both ids are non-null and equal, regardless of other fields")
+        void equalsReturnsTrueWhenBothIdsEqual() {
+            final LevelReaction a = newPersistedReaction(
+                    PERSISTED_ID, USER_ID, LEVEL_ID, ReactionType.LIKE, REACTION_TIME);
+            // Different "business" fields but same persisted id: still equal by id.
+            final LevelReaction b = newPersistedReaction(
+                    PERSISTED_ID, "other-user", "other-level", ReactionType.DISLIKE, REACTION_TIME.plusDays(1));
+
+            Assertions.assertEquals(a, b);
+        }
+
+        @Test
+        @DisplayName("equals returns false when both ids are non-null but differ")
+        void equalsReturnsFalseWhenIdsDiffer() {
+            final LevelReaction a = newPersistedReaction(
+                    PERSISTED_ID, USER_ID, LEVEL_ID, ReactionType.LIKE, REACTION_TIME);
+            final LevelReaction b = newPersistedReaction(
+                    "persisted-id-2", USER_ID, LEVEL_ID, ReactionType.LIKE, REACTION_TIME);
+
+            Assertions.assertNotEquals(a, b);
+        }
+
+        @Test
+        @DisplayName("equals falls back to field comparison when one id is null and the other is not")
+        void equalsFallsBackWhenOneIdIsNull() {
+            final LevelReaction persisted = newPersistedReaction(
+                    PERSISTED_ID, USER_ID, LEVEL_ID, ReactionType.LIKE, REACTION_TIME);
+
+            Assertions.assertNotEquals(reaction, persisted);
+        }
+
+        @Test
+        @DisplayName("hashCode uses the id when it is non-null")
+        void hashCodeUsesIdWhenNonNull() {
+            final LevelReaction a = newPersistedReaction(
+                    PERSISTED_ID, USER_ID, LEVEL_ID, ReactionType.LIKE, REACTION_TIME);
+            final LevelReaction b = newPersistedReaction(
+                    PERSISTED_ID, "other-user", "other-level", ReactionType.DISLIKE, REACTION_TIME.plusDays(1));
+
+            // Same id → same hash, even with different other fields.
+            Assertions.assertEquals(a.hashCode(), b.hashCode());
+        }
+
+        @Test
+        @DisplayName("hashCode differs when ids differ")
+        void hashCodeDiffersWhenIdsDiffer() {
+            final LevelReaction a = newPersistedReaction(
+                    PERSISTED_ID, USER_ID, LEVEL_ID, ReactionType.LIKE, REACTION_TIME);
+            final LevelReaction b = newPersistedReaction(
+                    "persisted-id-2", USER_ID, LEVEL_ID, ReactionType.LIKE, REACTION_TIME);
+
+            Assertions.assertNotEquals(a.hashCode(), b.hashCode());
         }
     }
 }

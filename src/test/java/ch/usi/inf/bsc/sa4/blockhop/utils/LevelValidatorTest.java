@@ -3,7 +3,6 @@ package ch.usi.inf.bsc.sa4.blockhop.utils;
 import ch.usi.inf.bsc.sa4.blockhop.model.CheckpointPosition;
 import ch.usi.inf.bsc.sa4.blockhop.model.ClearCondition;
 import ch.usi.inf.bsc.sa4.blockhop.model.ClearConditionType;
-import ch.usi.inf.bsc.sa4.blockhop.model.MapDimensions;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
