@@ -378,6 +378,7 @@ public class ObjectLayerControllerTest {
         }
     }
 
+    /// Tests for the GET /levels/{id}/objects/{x}/{y} endpoint.
     @Nested
     @DisplayName("GET /levels/{id}/objects/{x}/{y}")
     class GetMappingObjectLayerObjectAt {

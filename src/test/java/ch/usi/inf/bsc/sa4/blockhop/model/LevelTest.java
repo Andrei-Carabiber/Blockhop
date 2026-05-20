@@ -326,6 +326,7 @@ class LevelTest { /* default */
     @DisplayName("utility function")
     class UtilityMethodTests { /* default */
 
+        /// The level instance used in utility method tests.
         Level level;
 
         @BeforeEach
