@@ -115,7 +115,7 @@ class LevelMapperCoordinatorTest {
         final LevelDetailsDto expectedDto = mock(LevelDetailsDto.class);
         final LevelReactionDto expectedReactionDto = new LevelReactionDto(10, 2, 5, ReactionType.LIKE);
 
-        when(levelMapper.toDetails(sampleLevel, sampleStats, Boolean.TRUE, expectedReactionDto))
+        when(levelMapper.toDetails(sampleLevel, sampleStats, true, expectedReactionDto))
                 .thenReturn(expectedDto);
 
         final LevelDetailsDto result = levelMapperCoordinator.buildDetails(sampleLevel, Optional.of(USER_ID));
@@ -139,7 +139,7 @@ class LevelMapperCoordinatorTest {
         final LevelDetailsDto expectedDto = mock(LevelDetailsDto.class);
         final LevelReactionDto expectedReactionDto = new LevelReactionDto(0, 0, 0, ReactionType.NONE);
 
-        when(levelMapper.toDetails(sampleLevel, sampleStats, Boolean.FALSE, expectedReactionDto))
+        when(levelMapper.toDetails(sampleLevel, sampleStats, false, expectedReactionDto))
                 .thenReturn(expectedDto);
 
         final LevelDetailsDto result = levelMapperCoordinator.buildDetails(sampleLevel, Optional.empty());
@@ -174,7 +174,7 @@ class LevelMapperCoordinatorTest {
         final LevelSummaryDto expectedDto = mock(LevelSummaryDto.class);
         final LevelReactionDto expectedReactionDto = new LevelReactionDto(1, 0, 1, ReactionType.NONE);
 
-        when(levelMapper.toSummary(sampleLevel, sampleStats, "SuperMario", Boolean.TRUE, Boolean.FALSE, expectedReactionDto))
+        when(levelMapper.toSummary(sampleLevel, sampleStats, "SuperMario", true, false, expectedReactionDto))
                 .thenReturn(expectedDto);
 
         final LevelSummaryDto result = levelMapperCoordinator.buildSummary(sampleLevel, Optional.of(userId));
@@ -197,7 +197,7 @@ class LevelMapperCoordinatorTest {
         final LevelSummaryDto expectedDto = mock(LevelSummaryDto.class);
         final LevelReactionDto expectedReactionDto = new LevelReactionDto(0, 0, 0, ReactionType.NONE);
 
-        when(levelMapper.toSummary(sampleLevel, sampleStats, CREATOR_ID, Boolean.FALSE, Boolean.FALSE, expectedReactionDto))
+        when(levelMapper.toSummary(sampleLevel, sampleStats, CREATOR_ID, false, false, expectedReactionDto))
                 .thenReturn(expectedDto);
 
         final LevelSummaryDto result = levelMapperCoordinator.buildSummary(sampleLevel, Optional.of(USER_ID));

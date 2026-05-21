@@ -136,7 +136,7 @@ public class LevelMapperCoordinator {
                 level.getCheckpoints());
     }
 
-    /// Generates the payload data required to load and execute a level in the game client.
+    /// Generates payload data to load and execute a level in the client.
     ///
     /// @param level the level entity containing the map data
     /// @return the LevelPlayDto with layers and clear conditions
