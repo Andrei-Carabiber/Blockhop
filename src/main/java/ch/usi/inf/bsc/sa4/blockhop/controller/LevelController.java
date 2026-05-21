@@ -1,14 +1,12 @@
 package ch.usi.inf.bsc.sa4.blockhop.controller;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.CreateLevelDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelSearchCriteriaDTO;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelSummaryDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelDetailsDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.UpdateLevelPropertiesDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelPlayDto;
-import ch.usi.inf.bsc.sa4.blockhop.model.Level;
 import ch.usi.inf.bsc.sa4.blockhop.model.LevelOrderType;
 import ch.usi.inf.bsc.sa4.blockhop.model.LevelSortType;
 import ch.usi.inf.bsc.sa4.blockhop.model.LevelTheme;
@@ -64,19 +62,17 @@ public class LevelController {
             @RequestBody final CreateLevelDto level,
             final OAuth2AuthenticationToken authentication) {
         final String userId = authentication.getPrincipal().getName();
-        final Level created = levelService.createLevel(userId, level);
-        final CreateLevelDto response = levelMapperCoordinator.buildCreateResponse(created);
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(levelMapperCoordinator.buildCreateResponse(levelService.createLevel(userId, level)));
     }
 
     /// Gets all levels (published and unpublished) created by the authenticated user.
     @GetMapping("/my")
     public ResponseEntity<List<LevelSummaryDto>> getMyLevels(final OAuth2AuthenticationToken authentication) {
         final String userId = authentication.getPrincipal().getName();
-        final List<LevelSummaryDto> levels = levelService.getLevelsCreatedByUser(userId).stream()
+        return ResponseEntity.ok(levelService.getLevelsCreatedByUser(userId).stream()
                 .map(level -> levelMapperCoordinator.buildSummary(level, Optional.of(userId)))
-                .collect(Collectors.toList());
-        return ResponseEntity.ok(levels);
+                .toList());
     }
 
     /// Gets all levels that have been published.
@@ -84,10 +80,9 @@ public class LevelController {
     public ResponseEntity<List<LevelSummaryDto>> getPublishedLevels(
             @RequestParam(defaultValue = "ATTEMPTS") final LevelSortType sortBy,
             @RequestParam(defaultValue = "DESC") final LevelOrderType order) {
-        final List<LevelSummaryDto> summaryList = levelService.getPublishedLevels(sortBy, order).stream()
+        return ResponseEntity.ok(levelService.getPublishedLevels(sortBy, order).stream()
                 .map(level -> levelMapperCoordinator.buildSummary(level, Optional.empty()))
-                .collect(Collectors.toList());
-        return ResponseEntity.ok(summaryList);
+                .toList());
     }
 
     /// Returns a level by its unique identifier.
@@ -95,9 +90,9 @@ public class LevelController {
     public ResponseEntity<LevelDetailsDto> getLevel(
             @PathVariable("id") final String levelId,
             final OAuth2AuthenticationToken authentication) {
-        final Level level = levelService.getLevelById(levelId);
         final String userId = authentication.getPrincipal().getName();
-        return ResponseEntity.ok(levelMapperCoordinator.buildDetails(level, Optional.of(userId)));
+        return ResponseEntity.ok(levelMapperCoordinator.buildDetails(
+                levelService.getLevelById(levelId), Optional.of(userId)));
     }
 
     /// Updates the properties of an existing unpublished level.
@@ -107,8 +102,8 @@ public class LevelController {
             @RequestBody final UpdateLevelPropertiesDto dto,
             final OAuth2AuthenticationToken authentication) {
         final String userId = authentication.getPrincipal().getName();
-        final Level updated = levelService.updateLevelProperties(levelId, userId, dto);
-        return ResponseEntity.ok(levelMapperCoordinator.buildDetails(updated, Optional.of(userId)));
+        return ResponseEntity.ok(levelMapperCoordinator.buildDetails(
+                levelService.updateLevelProperties(levelId, userId, dto), Optional.of(userId)));
     }
 
     /// Duplicates an existing level.
@@ -117,9 +112,9 @@ public class LevelController {
             @PathVariable("id") final String levelId,
             final OAuth2AuthenticationToken authentication) {
         final String userId = authentication.getPrincipal().getName();
-        final Level original = levelService.getLevelById(levelId);
-        final Level copy = levelService.duplicateOwnLevel(original, userId);
-        return ResponseEntity.status(HttpStatus.CREATED).body(levelMapperCoordinator.buildDetails(copy, Optional.of(userId)));
+        return ResponseEntity.status(HttpStatus.CREATED).body(levelMapperCoordinator.buildDetails(
+                levelService.duplicateOwnLevel(levelService.getLevelById(levelId), userId),
+                Optional.of(userId)));
     }
 
     /// Deletes an existing level.
@@ -180,8 +175,8 @@ public class LevelController {
             @PathVariable("id") final String levelId,
             final OAuth2AuthenticationToken authentication) {
         final String userId = authentication.getPrincipal().getName();
-        final Level level = levelService.getLevelForPlay(levelId, userId);
-        return ResponseEntity.ok(levelMapperCoordinator.buildPlayData(level));
+        return ResponseEntity.ok(levelMapperCoordinator.buildPlayData(
+                levelService.getLevelForPlay(levelId, userId)));
     }
 
     /// Returns the summary data for levels meeting the search criteria
@@ -199,11 +194,9 @@ public class LevelController {
                 minClearRate, maxClearRate, minAttempts, maxAttempts,
                 LevelTheme.fromCommaSeparated(themes), q, maxResults);
 
-        return ResponseEntity.ok(
-                levelSearchService.searchLevels(criteria).stream()
-                        .map(level -> levelMapperCoordinator.buildSummary(level, Optional.empty()))
-                        .collect(Collectors.toList())
-        );
+        return ResponseEntity.ok(levelSearchService.searchLevels(criteria).stream()
+                .map(level -> levelMapperCoordinator.buildSummary(level, Optional.empty()))
+                .toList());
     }
 
     /// Returns a random level meeting the search criteria
