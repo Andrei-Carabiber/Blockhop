@@ -1,7 +1,9 @@
 package ch.usi.inf.bsc.sa4.blockhop.service;
 
 import ch.usi.inf.bsc.sa4.blockhop.controller.LevelMapper;
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.CreateLevelDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelDetailsDto;
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelPlayDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelSummaryDto;
 import ch.usi.inf.bsc.sa4.blockhop.model.Level;
 import ch.usi.inf.bsc.sa4.blockhop.model.LevelReaction;
@@ -54,7 +56,7 @@ public class LevelMapperCoordinator {
         final LevelService.LevelStats stats = levelService.getLevelStats(level);
         final String levelId = level.getId();
 
-        final boolean isFav = viewerUserId.map(userId -> checkFavoriteStatus(levelId, userId)).orElse(false);
+        final boolean isFav = viewerUserId.map(userId -> checkFavoriteStatus(levelId, userId)).orElse(Boolean.FALSE);
         final ReactionType userReactionType = viewerUserId.map(userId -> getViewerReaction(userId, levelId)).orElse(ReactionType.NONE);
 
         return levelMapper.toDetails(
@@ -80,10 +82,10 @@ public class LevelMapperCoordinator {
         final String levelId = level.getId();
 
         final Optional<User> creatorOpt = userRepository.findById(level.getCreatorSwitchId());
-        final String displayName = creatorOpt.map(User::getDisplayName).orElse(level.getCreatorSwitchId());
+        final String displayName = creatorOpt.map(User::getDisplayName).orElseGet(level::getCreatorSwitchId);
         final boolean isReady = levelService.isCreatorReadyToPublish(level);
 
-        final boolean isFav = viewerUserId.map(userId -> checkFavoriteStatus(levelId, userId)).orElse(false);
+        final boolean isFav = viewerUserId.map(userId -> checkFavoriteStatus(levelId, userId)).orElse(Boolean.FALSE);
         final ReactionType userReactionType = viewerUserId.map(userId -> getViewerReaction(userId, levelId)).orElse(ReactionType.NONE);
 
         return levelMapper.toSummary(
@@ -108,7 +110,7 @@ public class LevelMapperCoordinator {
     private boolean checkFavoriteStatus(final String levelId, final String userId) {
         return userRepository.findById(userId)
                 .map(user -> user.getFavorites().contains(levelId))
-                .orElse(false);
+                .orElse(Boolean.FALSE);
     }
 
     /// Returns the reaction (like or dislike) that a user left on a level.
@@ -121,5 +123,27 @@ public class LevelMapperCoordinator {
         return levelReactionService.getLikeOrDislikeByUserForLevel(userId, levelId)
                 .map(LevelReaction::getType)
                 .orElse(ReactionType.NONE);
+    }
+
+    /// Builds the creation response DTO for a newly saved level.
+    ///
+    /// @param level the level entity that was just created
+    /// @return the prepared CreateLevelDto
+    public CreateLevelDto buildCreateResponse(final Level level) {
+        return new CreateLevelDto(
+                level.getId(),
+                level.getTitle(),
+                level.getDescription(),
+                levelMapper.toClearConditionDto(level.getClearCondition()),
+                level.getTheme(),
+                level.getCheckpoints());
+    }
+
+    /// Generates the payload data required to load and execute a level in the game client.
+    ///
+    /// @param level the level entity containing the map data
+    /// @return the LevelPlayDto with layers and clear conditions
+    public LevelPlayDto buildPlayData(final Level level) {
+        return levelMapper.toPlay(level);
     }
 }
