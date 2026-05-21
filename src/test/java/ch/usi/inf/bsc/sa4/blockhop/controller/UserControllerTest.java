@@ -18,6 +18,7 @@ import ch.usi.inf.bsc.sa4.blockhop.model.ObjectLayer;
 import ch.usi.inf.bsc.sa4.blockhop.model.ReactionType;
 import ch.usi.inf.bsc.sa4.blockhop.model.WorldLayer;
 import ch.usi.inf.bsc.sa4.blockhop.service.UserService;
+import ch.usi.inf.bsc.sa4.blockhop.service.LevelMapperCoordinator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -41,6 +42,10 @@ public class UserControllerTest {
     /// Mocked level mapper required by UserController constructor.
     @MockitoBean
     private LevelMapper levelMapper;
+
+    /// Mocked level mapper coordinator required by UserController constructor.
+    @MockitoBean
+    private LevelMapperCoordinator levelMapperCoordinator;
 
     /// RestTestClient instance used to perform unauthenticated HTTP requests.
     @Autowired
@@ -237,8 +242,8 @@ public class UserControllerTest {
                     false, false, 0, 0, 0.0, 0, "", "", 0, true, 0, 0, 0, ReactionType.FAVORITE);
 
             when(userService.listFavorites(SWITCH_ID_1)).thenReturn(List.of(level1, level2));
-            when(levelMapper.toSummaryForUser(level1, SWITCH_ID_1)).thenReturn(dto1);
-            when(levelMapper.toSummaryForUser(level2, SWITCH_ID_1)).thenReturn(dto2);
+            when(levelMapperCoordinator.buildSummary(level1, Optional.of(SWITCH_ID_1))).thenReturn(dto1);
+            when(levelMapperCoordinator.buildSummary(level2, Optional.of(SWITCH_ID_1))).thenReturn(dto2);
 
             authenticatedClients.authenticatedClient(SWITCH_ID_1, USERNAME_1)
                     .get().uri(FAVORITES)
@@ -248,8 +253,8 @@ public class UserControllerTest {
                     .jsonPath("$.length()").isEqualTo(2);
 
             verify(userService).listFavorites(SWITCH_ID_1);
-            verify(levelMapper).toSummaryForUser(level1, SWITCH_ID_1);
-            verify(levelMapper).toSummaryForUser(level2, SWITCH_ID_1);
+            verify(levelMapperCoordinator).buildSummary(level1, Optional.of(SWITCH_ID_1));
+            verify(levelMapperCoordinator).buildSummary(level2, Optional.of(SWITCH_ID_1));
         }
 
         @Test
@@ -296,7 +301,7 @@ public class UserControllerTest {
                     false, false, 0, 0, 0.0, 0, "", "", 0, true, 0, 0, 0, ReactionType.LIKE);
 
             when(userService.listLiked(SWITCH_ID_1)).thenReturn(List.of(level));
-            when(levelMapper.toSummaryForUser(level, SWITCH_ID_1)).thenReturn(dto);
+            when(levelMapperCoordinator.buildSummary(level, Optional.of(SWITCH_ID_1))).thenReturn(dto);
 
             authenticatedClients.authenticatedClient(SWITCH_ID_1, USERNAME_1)
                     .get().uri(LIKED)
@@ -306,7 +311,7 @@ public class UserControllerTest {
                     .jsonPath("$.length()").isEqualTo(1);
 
             verify(userService).listLiked(SWITCH_ID_1);
-            verify(levelMapper).toSummaryForUser(level, SWITCH_ID_1);
+            verify(levelMapperCoordinator).buildSummary(level, Optional.of(SWITCH_ID_1));
         }
 
         @Test
@@ -353,7 +358,7 @@ public class UserControllerTest {
                     false, false, 0, 0, 0.0, 0, "", "", 0, true, 0, 0, 0, ReactionType.DISLIKE);
 
             when(userService.listDisliked(SWITCH_ID_1)).thenReturn(List.of(level));
-            when(levelMapper.toSummaryForUser(level, SWITCH_ID_1)).thenReturn(dto);
+            when(levelMapperCoordinator.buildSummary(level, Optional.of(SWITCH_ID_1))).thenReturn(dto);
 
             authenticatedClients.authenticatedClient(SWITCH_ID_1, USERNAME_1)
                     .get().uri(DISLIKED)
@@ -363,7 +368,7 @@ public class UserControllerTest {
                     .jsonPath("$.length()").isEqualTo(1);
 
             verify(userService).listDisliked(SWITCH_ID_1);
-            verify(levelMapper).toSummaryForUser(level, SWITCH_ID_1);
+            verify(levelMapperCoordinator).buildSummary(level, Optional.of(SWITCH_ID_1));
         }
 
         @Test

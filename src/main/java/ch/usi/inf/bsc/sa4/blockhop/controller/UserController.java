@@ -4,6 +4,7 @@ import ch.usi.inf.bsc.sa4.blockhop.controller.dto.AuthenticatedUserDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelSummaryDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.UserProfileDto;
 import ch.usi.inf.bsc.sa4.blockhop.service.UserService;
+import ch.usi.inf.bsc.sa4.blockhop.service.LevelMapperCoordinator;
 
 import java.util.List;
 import java.util.Optional;
@@ -26,14 +27,19 @@ public class UserController {
     /// The mapper used to convert Level entities to DTOs.
     private final LevelMapper levelMapper;
 
+    /// Coordinator responsible for orchestrating external metadata for mappings
+    private final LevelMapperCoordinator levelMapperCoordinator;
+
     /// Constructs a new UserController with the required dependencies.
     ///
     /// @param userService the service layer for user operations
     /// @param levelMapper the mapper used for level DTO conversion
+    /// @param levelMapperCoordinator builds level DTOs with stats and user data
     ///
-    public UserController(final UserService userService, final LevelMapper levelMapper) {
+    public UserController(final UserService userService, final LevelMapper levelMapper, final LevelMapperCoordinator levelMapperCoordinator) {
         this.userService = userService;
         this.levelMapper = levelMapper;
+        this.levelMapperCoordinator = levelMapperCoordinator;
     }
 
     /// Retrieves the authenticated user's information. Called after OAuth2 login to
@@ -77,17 +83,13 @@ public class UserController {
     /// Returns the authenticated user's favorites as level summaries, ordered
     /// most-recent first.
     ///
-    /// @spec.requires switchId must not be null
-    /// @spec.modifies nothing
-    /// @spec.effects returns the list of favorited levels as summaries with
-    ///               isFavorited set to true, most-recent first
     /// @param authentication the OAuth2 authentication token
     /// @return 200 OK with the list of LevelSummaryDto
     @GetMapping("/me/favorites")
     public ResponseEntity<List<LevelSummaryDto>> listFavorites(final OAuth2AuthenticationToken authentication) {
         final String switchId = authentication.getPrincipal().getName();
         final List<LevelSummaryDto> favorites = userService.listFavorites(switchId).stream()
-                .map(level -> levelMapper.toSummaryForUser(level, switchId))
+                .map(level -> levelMapperCoordinator.buildSummary(level, Optional.of(switchId)))
                 .toList();
 
         return ResponseEntity.ok(favorites);
@@ -100,11 +102,11 @@ public class UserController {
     @GetMapping("/me/liked")
     public ResponseEntity<List<LevelSummaryDto>> listLiked(final OAuth2AuthenticationToken authentication) {
         final String switchId = authentication.getPrincipal().getName();
-        final List<LevelSummaryDto> favorites = userService.listLiked(switchId).stream()
-                .map(level -> levelMapper.toSummaryForUser(level, switchId))
+        final List<LevelSummaryDto> liked = userService.listLiked(switchId).stream()
+                .map(level -> levelMapperCoordinator.buildSummary(level, Optional.of(switchId)))
                 .toList();
 
-        return ResponseEntity.ok(favorites);
+        return ResponseEntity.ok(liked);
     }
 
     /// Returns the authenticated user's disliked levels as level summaries.
@@ -114,10 +116,10 @@ public class UserController {
     @GetMapping("/me/disliked")
     public ResponseEntity<List<LevelSummaryDto>> listDisliked(final OAuth2AuthenticationToken authentication) {
         final String switchId = authentication.getPrincipal().getName();
-        final List<LevelSummaryDto> favorites = userService.listDisliked(switchId).stream()
-                .map(level -> levelMapper.toSummaryForUser(level, switchId))
+        final List<LevelSummaryDto> disliked = userService.listDisliked(switchId).stream()
+                .map(level -> levelMapperCoordinator.buildSummary(level, Optional.of(switchId)))
                 .toList();
 
-        return ResponseEntity.ok(favorites);
+        return ResponseEntity.ok(disliked);
     }
 }

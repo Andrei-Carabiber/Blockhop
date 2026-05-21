@@ -9,10 +9,8 @@ import ch.usi.inf.bsc.sa4.blockhop.model.ObjectLayer;
 import ch.usi.inf.bsc.sa4.blockhop.model.ObjectType;
 import ch.usi.inf.bsc.sa4.blockhop.model.PlacedObject;
 import ch.usi.inf.bsc.sa4.blockhop.model.Position;
-import ch.usi.inf.bsc.sa4.blockhop.model.User;
+import ch.usi.inf.bsc.sa4.blockhop.model.ReactionType;
 import ch.usi.inf.bsc.sa4.blockhop.model.WorldLayer;
-import ch.usi.inf.bsc.sa4.blockhop.repository.UserRepository;
-import ch.usi.inf.bsc.sa4.blockhop.service.LevelReactionService;
 import ch.usi.inf.bsc.sa4.blockhop.service.LevelService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -20,40 +18,23 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.util.ArrayList;
 import java.util.Map;
-import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.when;
 
 /// Unit tests for the LevelMapper component. Verifies DTO conversion logic for
 /// Level entities.
 ///
 @SpringBootTest
 @DisplayName("The LevelMapper")
-
 class LevelMapperTest {
 
     /// The LevelMapper under test.
     @Autowired
     private LevelMapper levelMapper;
-
-    /// Mocked level service for stats retrieval.
-    @MockitoBean
-    private LevelService levelService;
-
-    /// Mocked user repository for creator name resolution.
-    @MockitoBean
-    private UserRepository userRepository;
-
-    /// Mocked level reaction service for reaction retrieval.
-    @MockitoBean
-    private LevelReactionService levelReactionService;
 
     /// A mock level used across tests.
     private Level mockLevel;
@@ -64,12 +45,6 @@ class LevelMapperTest {
     /// The creator switch ID used across tests.
     private static final String CREATOR_ID = "creator-123";
 
-    /// The plain username used across tests.
-    private static final String USERNAME = "shasvi";
-
-    /// The email used across tests.
-    private static final String EMAIL = "shasvi@example.com";
-
     /// Sets up the test fixtures before each test.
     ///
     @BeforeEach
@@ -77,13 +52,6 @@ class LevelMapperTest {
         mockClearCondition = new ClearCondition(ClearConditionType.COLLECT_COINS, 5);
         mockLevel = new Level("Test Level", CREATOR_ID, "description",
                 new WorldLayer(), new ObjectLayer(), mockClearCondition, new ArrayList<>());
-        when(levelService.getLevelStats(any(Level.class)))
-                .thenReturn(new LevelService.LevelStats(10, 5, 0.5, 20));
-        
-        when(levelReactionService.getLikeOrDislikeByUserForLevel(any(), any()))
-                .thenReturn(Optional.empty());
-        when(levelReactionService.countReactionsByLevelAndType(any(), any()))
-                .thenReturn(0);
     }
 
     /// Creates a level with one BOX+COIN_GOLD object at position (1,2).
@@ -95,49 +63,10 @@ class LevelMapperTest {
                 new WorldLayer(), new ObjectLayer(objects), mockClearCondition, new ArrayList<>());
     }
 
-    /// Tests for resolving creator name.
-    @Nested
-    @DisplayName("When resolving creator name")
-    /* default */ class WhenResolvingCreatorName {
-
-        /// Tests that resolveCreatorName returns the part before @ for email usernames.
-        ///
-        @Test
-        @DisplayName("resolveCreatorName should return part before @ for email usernames")
-        void testResolveCreatorNameWithEmail() {
-            when(userRepository.findById(CREATOR_ID))
-                    .thenReturn(Optional.of(new User(CREATOR_ID, EMAIL)));
-
-            assertThat(levelMapper.resolveCreatorName(CREATOR_ID)).isEqualTo(USERNAME);
-        }
-
-        /// Tests that resolveCreatorName returns the full username when not an email.
-        ///
-        @Test
-        @DisplayName("resolveCreatorName should return full username when not an email")
-        void testResolveCreatorNameWithPlainUsername() {
-            when(userRepository.findById(CREATOR_ID))
-                    .thenReturn(Optional.of(new User(CREATOR_ID, USERNAME)));
-
-            assertThat(levelMapper.resolveCreatorName(CREATOR_ID)).isEqualTo(USERNAME);
-        }
-
-        /// Tests that resolveCreatorName returns the creatorSwitchId when user
-        /// not found.
-        ///
-        @Test
-        @DisplayName("resolveCreatorName should return creatorSwitchId when user not found")
-        void testResolveCreatorNameUserNotFound() {
-            when(userRepository.findById(CREATOR_ID)).thenReturn(Optional.empty());
-
-            assertThat(levelMapper.resolveCreatorName(CREATOR_ID)).isEqualTo(CREATOR_ID);
-        }
-    }
-
     /// Tests for converting to ClearConditionDto.
     @Nested
     @DisplayName("When converting to ClearConditionDto")
-    /* default */ class WhenConvertingToClearConditionDto {
+            /* default */ class WhenConvertingToClearConditionDto {
 
         /// Tests that toClearConditionDto returns the correct type.
         ///
@@ -161,14 +90,14 @@ class LevelMapperTest {
     /// Tests for converting to LevelDetailsDto.
     @Nested
     @DisplayName("When converting to LevelDetailsDto")
-    /* default */ class WhenConvertingToDetails {
+            /* default */ class WhenConvertingToDetails {
 
         /// Tests that toDetails returns the correct title.
         ///
         @Test
         @DisplayName("toDetails should return correct title")
         void testToDetailsTitle() {
-            assertThat(levelMapper.toDetails(mockLevel).title())
+            assertThat(levelMapper.toDetails(mockLevel, new LevelService.LevelStats(10, 5, 0.5, 20), false, 0, 0, 0, ReactionType.NONE).title())
                     .isEqualTo("Test Level");
         }
 
@@ -177,7 +106,7 @@ class LevelMapperTest {
         @Test
         @DisplayName("toDetails should return correct creatorId")
         void testToDetailsCreatorId() {
-            assertThat(levelMapper.toDetails(mockLevel).creatorId())
+            assertThat(levelMapper.toDetails(mockLevel, new LevelService.LevelStats(10, 5, 0.5, 20), false, 0, 0, 0, ReactionType.NONE).creatorId())
                     .isEqualTo(CREATOR_ID);
         }
     }
@@ -187,9 +116,8 @@ class LevelMapperTest {
     @Test
     @DisplayName("toSummary should return correct players played")
     void testToSummaryPlayersPlayed() {
-        when(userRepository.findById(CREATOR_ID)).thenReturn(Optional.empty());
-
-        assertThat(levelMapper.toSummary(mockLevel).playersPlayed()).isEqualTo(10);
+        assertThat(levelMapper.toSummary(mockLevel, new LevelService.LevelStats(10, 5, 0.5, 20), CREATOR_ID, false, false, 0, 0, 0, ReactionType.NONE).playersPlayed())
+                .isEqualTo(10);
     }
 
     /// Tests that toSummary returns the correct players completed count.
@@ -197,15 +125,14 @@ class LevelMapperTest {
     @Test
     @DisplayName("toSummary should return correct players completed")
     void testToSummaryPlayersCompleted() {
-        when(userRepository.findById(CREATOR_ID)).thenReturn(Optional.empty());
-
-        assertThat(levelMapper.toSummary(mockLevel).playersCompleted()).isEqualTo(5);
+        assertThat(levelMapper.toSummary(mockLevel, new LevelService.LevelStats(10, 5, 0.5, 20), CREATOR_ID, false, false, 0, 0, 0, ReactionType.NONE).playersCompleted())
+                .isEqualTo(5);
     }
 
     /// Tests for converting to LevelPlayDto.
     @Nested
     @DisplayName("When converting to LevelPlayDto")
-    /* default */ class WhenConvertingToPlay {
+            /* default */ class WhenConvertingToPlay {
 
         /// Tests that toPlay returns the correct world layer.
         ///

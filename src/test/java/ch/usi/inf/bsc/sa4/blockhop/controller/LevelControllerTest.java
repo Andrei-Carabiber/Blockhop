@@ -1,18 +1,36 @@
 package ch.usi.inf.bsc.sa4.blockhop.controller;
 
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.oauth2Login;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.NoSuchElementException;
+import java.util.Optional;
+
 import ch.usi.inf.bsc.sa4.blockhop.configuration.SecurityConfiguration;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.ClearConditionDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.CreateLevelDto;
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelDetailsDto;
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelSummaryDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.UpdateLevelPropertiesDto;
-import ch.usi.inf.bsc.sa4.blockhop.model.ClearCondition;
-import ch.usi.inf.bsc.sa4.blockhop.model.Level;
-import ch.usi.inf.bsc.sa4.blockhop.model.WorldLayer;
-import ch.usi.inf.bsc.sa4.blockhop.model.ObjectLayer;
 import ch.usi.inf.bsc.sa4.blockhop.model.LevelSortType;
 import ch.usi.inf.bsc.sa4.blockhop.model.LevelOrderType;
+import ch.usi.inf.bsc.sa4.blockhop.model.ClearCondition;
+import ch.usi.inf.bsc.sa4.blockhop.model.Level;
+import ch.usi.inf.bsc.sa4.blockhop.model.ObjectLayer;
+import ch.usi.inf.bsc.sa4.blockhop.model.ReactionType;
+import ch.usi.inf.bsc.sa4.blockhop.model.WorldLayer;
 import ch.usi.inf.bsc.sa4.blockhop.repository.UserRepository;
-import ch.usi.inf.bsc.sa4.blockhop.service.LevelSearchService;
+import ch.usi.inf.bsc.sa4.blockhop.service.LevelMapperCoordinator;
 import ch.usi.inf.bsc.sa4.blockhop.service.LevelReactionService;
+import ch.usi.inf.bsc.sa4.blockhop.service.LevelSearchService;
 import ch.usi.inf.bsc.sa4.blockhop.service.LevelService;
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.Assertions;
@@ -28,19 +46,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.client.EntityExchangeResult;
-import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.NoSuchElementException;
-import java.util.Optional;
 
-import static org.mockito.ArgumentMatchers.*;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.oauth2Login;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 ///
 /// Unit tests for the LevelController.
@@ -188,6 +194,10 @@ class LevelControllerTest {
     @MockitoBean
     private LevelReactionService levelReactionService;
 
+    /// The mocked coordinator used to stub DTO aggregations.
+    @MockitoBean
+    private LevelMapperCoordinator levelMapperCoordinator;
+
     @BeforeEach
     void setUp() {
         when(levelService.getLevelStats(any(Level.class)))
@@ -288,11 +298,16 @@ class LevelControllerTest {
     @Test
     @DisplayName("GET /levels should return all published levels with 200 OK")
     void testGetPublishedLevels() {
+        final Level lvl1 = createTestLevel(LEVEL1);
+        final Level lvl2 = createTestLevel(LEVEL2);
+
+        final LevelSummaryDto dto1 = new LevelSummaryDto(TEST_LEVEL_ID, LEVEL1, USER1, true, true, 0, 0, 0.0, 0, "", "", 0, false, 0, 0, 0, ReactionType.NONE);
+        final LevelSummaryDto dto2 = new LevelSummaryDto(TEST_LEVEL_ID, LEVEL2, USER1, true, true, 0, 0, 0.0, 0, "", "", 0, false, 0, 0, 0, ReactionType.NONE);
+
         when(levelService.getPublishedLevels(LevelSortType.ATTEMPTS, LevelOrderType.DESC))
-                .thenReturn(List.of(
-                        createTestLevel(LEVEL1),
-                        createTestLevel(LEVEL2)
-                ));
+                .thenReturn(List.of(lvl1, lvl2));
+        when(levelMapperCoordinator.buildSummary(lvl1, Optional.empty())).thenReturn(dto1);
+        when(levelMapperCoordinator.buildSummary(lvl2, Optional.empty())).thenReturn(dto2);
 
         final EntityExchangeResult<byte[]> result = authenticatedClients.authenticatedClient(USER1)
                 .get().uri(LEVELS_PATH)
@@ -322,11 +337,15 @@ class LevelControllerTest {
         @Test
         @DisplayName("GET /levels/my should return all levels created by the authenticated user with 200 OK")
         void testGetMyLevels200() {
-            when(levelService.getLevelsCreatedByUser(USER1))
-                    .thenReturn(List.of(
-                            createTestLevel(LEVEL1),
-                            createTestLevel(LEVEL2)
-                    ));
+            final Level lvl1 = createTestLevel(LEVEL1);
+            final Level lvl2 = createTestLevel(LEVEL2);
+
+            final LevelSummaryDto dto1 = new LevelSummaryDto(TEST_LEVEL_ID, LEVEL1, USER1, true, true, 0, 0, 0.0, 0, "", "", 0, false, 0, 0, 0, ReactionType.NONE);
+            final LevelSummaryDto dto2 = new LevelSummaryDto(TEST_LEVEL_ID, LEVEL2, USER1, true, true, 0, 0, 0.0, 0, "", "", 0, false, 0, 0, 0, ReactionType.NONE);
+
+            when(levelService.getLevelsCreatedByUser(USER1)).thenReturn(List.of(lvl1, lvl2));
+            when(levelMapperCoordinator.buildSummary(lvl1, Optional.of(USER1))).thenReturn(dto1);
+            when(levelMapperCoordinator.buildSummary(lvl2, Optional.of(USER1))).thenReturn(dto2);
 
             final EntityExchangeResult<byte[]> result = authenticatedClients.authenticatedClient(USER1)
                     .get().uri(MY_LEVELS_PATH)
@@ -379,8 +398,10 @@ class LevelControllerTest {
         @DisplayName("GET /levels/{id} should return the level with 200 OK")
         void testGetLevel200() {
             final Level level = createTestLevel(LEVEL1);
+            final LevelDetailsDto detailsDto = new LevelDetailsDto(TEST_LEVEL_ID, LEVEL1, "", USER1, new WorldLayer(), new ObjectLayer(), 10, 5, 0.5, new ClearConditionDto(NONE, 0), "", "", new ArrayList<>(), false, 0, 0, 0, ReactionType.NONE);
 
             when(levelService.getLevelById(any())).thenReturn(level);
+            when(levelMapperCoordinator.buildDetails(level, Optional.of(USER2))).thenReturn(detailsDto);
 
             final EntityExchangeResult<byte[]> result = authenticatedClients.authenticatedClient(USER2)
                     .get().uri(TEST_ID_PATH)
@@ -431,9 +452,11 @@ class LevelControllerTest {
         @DisplayName("PATCH /levels/{id} should return 200 OK")
         void testPatchUpdateLevel200() {
             final Level testLevel = createTestLevel(TEST_LEVEL);
+            final LevelDetailsDto detailsDto = new LevelDetailsDto(TEST_LEVEL_ID, TEST_LEVEL, "", USER1, new WorldLayer(), new ObjectLayer(), 0, 0, 0.0, new ClearConditionDto(NONE, 0), "", "", new ArrayList<>(), false, 0, 0, 0, ReactionType.NONE);
 
             when(levelService.updateLevelProperties(eq(TEST_LEVEL_ID), eq(USER1), any(UpdateLevelPropertiesDto.class)))
                     .thenReturn(testLevel);
+            when(levelMapperCoordinator.buildDetails(testLevel, Optional.of(USER1))).thenReturn(detailsDto);
 
             final EntityExchangeResult<byte[]> result = authenticatedClients.authenticatedClient(USER1)
                     .patch().uri(TEST_LEVEL_PATH)
@@ -522,9 +545,11 @@ class LevelControllerTest {
         void testPostDuplicateLevel201() {
             final Level testLevel = createTestLevel(TEST_LEVEL);
             final Level duplicate = createTestLevel(COPIED_TEST_LEVEL);
+            final LevelDetailsDto detailsDto = new LevelDetailsDto(TEST_LEVEL_ID, COPIED_TEST_LEVEL, "", USER1, new WorldLayer(), new ObjectLayer(), 0, 0, 0.0, new ClearConditionDto(NONE, 0), "", "", new ArrayList<>(), false, 0, 0, 0, ReactionType.NONE);
 
             when(levelService.getLevelById(TEST_LEVEL_ID)).thenReturn(testLevel);
             when(levelService.duplicateOwnLevel(testLevel, USER1)).thenReturn(duplicate);
+            when(levelMapperCoordinator.buildDetails(duplicate, Optional.of(USER1))).thenReturn(detailsDto);
 
             final EntityExchangeResult<byte[]> result = authenticatedClients.authenticatedClient(USER1)
                     .post().uri("/levels/testLevel/duplicate")
@@ -839,8 +864,15 @@ class LevelControllerTest {
         @Test
         @DisplayName("GET /levels/search should return 200 OK with default parameters")
             /* default */void testGetSearchedLevels200WithDefaults() {
-            when(levelSearchService.searchLevels(any()))
-                    .thenReturn(List.of(createTestLevel(LEVEL1), createTestLevel(LEVEL2)));
+            final Level lvl1 = createTestLevel(LEVEL1);
+            final Level lvl2 = createTestLevel(LEVEL2);
+
+            final LevelSummaryDto dto1 = new LevelSummaryDto(TEST_LEVEL_ID, LEVEL1, USER1, true, true, 0, 0, 0.0, 0, "", "", 0, false, 0, 0, 0, ReactionType.NONE);
+            final LevelSummaryDto dto2 = new LevelSummaryDto(TEST_LEVEL_ID, LEVEL2, USER1, true, true, 0, 0, 0.0, 0, "", "", 0, false, 0, 0, 0, ReactionType.NONE);
+
+            when(levelSearchService.searchLevels(any())).thenReturn(List.of(lvl1, lvl2));
+            when(levelMapperCoordinator.buildSummary(lvl1, Optional.empty())).thenReturn(dto1);
+            when(levelMapperCoordinator.buildSummary(lvl2, Optional.empty())).thenReturn(dto2);
 
             final EntityExchangeResult<byte[]> result = authenticatedClients.authenticatedClient(USER1)
                     .get().uri(SEARCH_PATH)
@@ -861,8 +893,11 @@ class LevelControllerTest {
         @Test
         @DisplayName("GET /levels/search should return 200 OK with all parameters specified")
             /* default */void testGetSearchedLevels200WithAllParams() {
-            when(levelSearchService.searchLevels(any()))
-                    .thenReturn(List.of(createTestLevel(LEVEL1)));
+            final Level lvl1 = createTestLevel(LEVEL1);
+            final LevelSummaryDto dto1 = new LevelSummaryDto(TEST_LEVEL_ID, LEVEL1, USER1, true, true, 0, 0, 0.0, 0, "", "", 0, false, 0, 0, 0, ReactionType.NONE);
+
+            when(levelSearchService.searchLevels(any())).thenReturn(List.of(lvl1));
+            when(levelMapperCoordinator.buildSummary(lvl1, Optional.empty())).thenReturn(dto1);
 
             final EntityExchangeResult<byte[]> result = authenticatedClients.authenticatedClient(USER1)
                     .get().uri(uriBuilder -> uriBuilder.path(SEARCH_PATH)

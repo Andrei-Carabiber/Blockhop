@@ -157,4 +157,14 @@ public final class User {
         }
         return username;
     }
+
+    /// Resolves a display name from the user's username.
+    ///
+    /// @return a display-friendly name
+    public String getDisplayName() {
+        if (this.username != null && this.username.contains("@")) {
+            return this.username.substring(0, this.username.indexOf('@'));
+        }
+        return this.username != null ? this.username : this.switchId;
+    }
 }

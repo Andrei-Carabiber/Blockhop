@@ -18,6 +18,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import ch.usi.inf.bsc.sa4.blockhop.service.LevelService;
+import ch.usi.inf.bsc.sa4.blockhop.service.LevelMapperCoordinator;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -48,15 +49,19 @@ public class LevelController {
     /// Service handling the business logic for search
     private final LevelSearchService levelSearchService;
 
+    /// Coordinator responsible for orchestrating external metadata for mappings
+    private final LevelMapperCoordinator levelMapperCoordinator;
+
     /// Constructs a new LevelController with required dependencies.
     ///
     /// @param levelService the service used for level operations
     /// @param levelMapper the repository used for user lookups
     @Autowired
-    public LevelController(final LevelService levelService, final LevelMapper levelMapper, final LevelSearchService levelSearchService) {
+    public LevelController(final LevelService levelService, final LevelMapper levelMapper, final LevelSearchService levelSearchService, final LevelMapperCoordinator levelMapperCoordinator) {
         this.levelService = levelService;
         this.levelMapper = levelMapper;
         this.levelSearchService = levelSearchService;
+        this.levelMapperCoordinator = levelMapperCoordinator;
     }
 
     /// Creates a new level based on the provided details.
@@ -98,7 +103,7 @@ public class LevelController {
     public ResponseEntity<List<LevelSummaryDto>> getMyLevels(final OAuth2AuthenticationToken authentication) {
         final String userId = authentication.getPrincipal().getName();
         final List<LevelSummaryDto> levels = levelService.getLevelsCreatedByUser(userId).stream()
-                .map(levelMapper::toSummary)
+                .map(level -> levelMapperCoordinator.buildSummary(level, Optional.of(userId)))
                 .collect(Collectors.toList());
         return ResponseEntity.ok(levels);
     }
@@ -113,7 +118,7 @@ public class LevelController {
             @RequestParam(defaultValue = "DESC") final LevelOrderType order) {
 
         final List<LevelSummaryDto> summaryList = levelService.getPublishedLevels(sortBy, order).stream()
-                .map(levelMapper::toSummary)
+                .map(level -> levelMapperCoordinator.buildSummary(level, Optional.empty()))
                 .collect(Collectors.toList());
 
         return ResponseEntity.ok(summaryList);
@@ -129,7 +134,7 @@ public class LevelController {
     public ResponseEntity<LevelDetailsDto> getLevel(@PathVariable("id") final String levelId, final OAuth2AuthenticationToken authentication) {
         final Level level = levelService.getLevelById(levelId);
         final String userId = authentication.getPrincipal().getName();
-        return ResponseEntity.ok(levelMapper.toDetails(level, Optional.of(userId)));
+        return ResponseEntity.ok(levelMapperCoordinator.buildDetails(level, Optional.of(userId)));
     }
 
     /// Updates the properties of an existing unpublished level.
@@ -155,7 +160,7 @@ public class LevelController {
                 userId,
                 dto);
 
-        return ResponseEntity.ok(levelMapper.toDetails(updated));
+        return ResponseEntity.ok(levelMapperCoordinator.buildDetails(updated, Optional.of(userId)));
     }
 
     /// Duplicates an existing level.
@@ -174,7 +179,7 @@ public class LevelController {
         final String userId = authentication.getPrincipal().getName();
         final Level original = levelService.getLevelById(levelId);
         final Level copy = levelService.duplicateOwnLevel(original, userId);
-        return ResponseEntity.status(HttpStatus.CREATED).body(levelMapper.toDetails(copy));
+        return ResponseEntity.status(HttpStatus.CREATED).body(levelMapperCoordinator.buildDetails(copy, Optional.of(userId)));
     }
 
     /// Deletes an existing level.
@@ -312,7 +317,7 @@ public class LevelController {
         final List<Level> filteredLevels = levelSearchService.searchLevels(searchCriteriaDTO);
 
         return ResponseEntity.ok(filteredLevels.stream()
-                .map(levelMapper::toSummary)
+                .map(level -> levelMapperCoordinator.buildSummary(level, Optional.empty()))
                 .collect(Collectors.toList()));
     }
 
