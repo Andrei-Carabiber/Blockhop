@@ -162,9 +162,16 @@ public final class User {
     ///
     /// @return a display-friendly name
     public String getDisplayName() {
-        if (this.username != null && this.username.contains("@")) {
-            return this.username.substring(0, this.username.indexOf('@'));
+        String displayName = this.switchId;
+
+        if (this.username != null) {
+            if (this.username.contains("@")) {
+                displayName = this.username.substring(0, this.username.indexOf('@'));
+            } else {
+                displayName = this.username;
+            }
         }
-        return this.username != null ? this.username : this.switchId;
+
+        return displayName;
     }
 }

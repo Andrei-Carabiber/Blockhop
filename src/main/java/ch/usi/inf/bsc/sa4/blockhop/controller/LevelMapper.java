@@ -6,9 +6,9 @@ import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelPlayDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.ObjectLayerDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.ObjectLayerObjectDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelSummaryDto;
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelReactionDto;
 import ch.usi.inf.bsc.sa4.blockhop.model.ClearCondition;
 import ch.usi.inf.bsc.sa4.blockhop.model.Level;
-import ch.usi.inf.bsc.sa4.blockhop.model.ReactionType;
 import ch.usi.inf.bsc.sa4.blockhop.service.LevelService;
 import org.springframework.stereotype.Component;
 
@@ -31,25 +31,19 @@ public class LevelMapper {
                 clearCondition.getValue());
     }
 
-    /// Converts a Level entity into a summary DTO.
-    /// Includes statistics and user-specific fields.
+    /// Converts a Level into a detailed DTO.
+    /// Includes stats and user-related reaction data.
     ///
-    /// @param level            the level to process
-    /// @param stats            the pre-calculated statistics for this level
-    /// @param isFavorited      whether the current viewer has favorite the level
-    /// @param likes            the total number of likes
-    /// @param dislikes         the total number of dislikes
-    /// @param favorites        the total number of times it was favorite
-    /// @param userReactionType the active reaction type of the current user
-    /// @return a LevelDetailsDto with stats and per-user data
+    /// @param level        level to convert
+    /// @param stats        precomputed statistics for the level
+    /// @param isFavorited  true if the current user favorites the level
+    /// @param reaction     aggregated reaction data for the level
+    /// @return detailed DTO for the level
     public LevelDetailsDto toDetails(
             final Level level,
             final LevelService.LevelStats stats,
             final boolean isFavorited,
-            final long likes,
-            final long dislikes,
-            final long favorites,
-            final ReactionType userReactionType) {
+            final LevelReactionDto reaction) {
 
         return new LevelDetailsDto(
                 level.getId(),
@@ -66,35 +60,29 @@ public class LevelMapper {
                 level.getTheme(),
                 level.getCheckpoints(),
                 isFavorited,
-                (int) likes,
-                (int) dislikes,
-                (int) favorites,
-                userReactionType);
+                reaction.likes(),
+                reaction.dislikes(),
+                reaction.favorites(),
+                reaction.myReaction());
     }
 
-    /// Converts a Level entity into a summary DTO.
-    /// Includes statistics and user-specific fields.
+    /// Converts a Level into a summary DTO.
+    /// Includes stats and user-related reaction data.
     ///
-    /// @param level              the level entity to process
-    /// @param stats              the pre-calculated statistics for this level
-    /// @param creatorDisplayName the already resolved creator name
-    /// @param isCreatorReady     whether the creator satisfies ready-to-publish checks
-    /// @param isFavorited        whether the current viewer has favorited the level
-    /// @param likes              the total number of likes
-    /// @param dislikes           the total number of dislikes
-    /// @param favorites          the total number of times it was favorited
-    /// @param userReactionType   the active reaction type of the current user
-    /// @return a LevelSummaryDto with summary and user-specific data
+    /// @param level               level to convert
+    /// @param stats               precomputed statistics for the level
+    /// @param creatorDisplayName  display name of the creator
+    /// @param isCreatorReady      true if the creator passed publish checks
+    /// @param isFavorited         true if the current user favorites the level
+    /// @param reaction            aggregated reaction data for the level
+    /// @return summary DTO for the level
     public LevelSummaryDto toSummary(
             final Level level,
             final LevelService.LevelStats stats,
             final String creatorDisplayName,
             final boolean isCreatorReady,
             final boolean isFavorited,
-            final long likes,
-            final long dislikes,
-            final long favorites,
-            final ReactionType userReactionType) {
+            final LevelReactionDto reaction) {
 
         return new LevelSummaryDto(
                 level.getId(),
@@ -110,10 +98,10 @@ public class LevelMapper {
                 level.getTheme(),
                 level.getCheckpoints().size(),
                 isFavorited,
-                (int) likes,
-                (int) dislikes,
-                (int) favorites,
-                userReactionType);
+                reaction.likes(),
+                reaction.dislikes(),
+                reaction.favorites(),
+                reaction.myReaction());
     }
 
     /// Converts a Level entity into a play DTO containing world and object layers.

@@ -2,6 +2,7 @@ package ch.usi.inf.bsc.sa4.blockhop.controller;
 
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelPlayDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.ObjectLayerObjectDto;
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelReactionDto;
 import ch.usi.inf.bsc.sa4.blockhop.model.ClearCondition;
 import ch.usi.inf.bsc.sa4.blockhop.model.ClearConditionType;
 import ch.usi.inf.bsc.sa4.blockhop.model.Level;
@@ -42,6 +43,9 @@ class LevelMapperTest {
     /// A mock clear condition used across tests.
     private ClearCondition mockClearCondition;
 
+    /// The structured reaction data DTO used across tests.
+    private LevelReactionDto mockReactionDto;
+
     /// The creator switch ID used across tests.
     private static final String CREATOR_ID = "creator-123";
 
@@ -52,6 +56,7 @@ class LevelMapperTest {
         mockClearCondition = new ClearCondition(ClearConditionType.COLLECT_COINS, 5);
         mockLevel = new Level("Test Level", CREATOR_ID, "description",
                 new WorldLayer(), new ObjectLayer(), mockClearCondition, new ArrayList<>());
+        mockReactionDto = new LevelReactionDto(0, 0, 0, ReactionType.NONE);
     }
 
     /// Creates a level with one BOX+COIN_GOLD object at position (1,2).
@@ -97,7 +102,7 @@ class LevelMapperTest {
         @Test
         @DisplayName("toDetails should return correct title")
         void testToDetailsTitle() {
-            assertThat(levelMapper.toDetails(mockLevel, new LevelService.LevelStats(10, 5, 0.5, 20), false, 0, 0, 0, ReactionType.NONE).title())
+            assertThat(levelMapper.toDetails(mockLevel, new LevelService.LevelStats(10, 5, 0.5, 20), false, mockReactionDto).title())
                     .isEqualTo("Test Level");
         }
 
@@ -106,7 +111,7 @@ class LevelMapperTest {
         @Test
         @DisplayName("toDetails should return correct creatorId")
         void testToDetailsCreatorId() {
-            assertThat(levelMapper.toDetails(mockLevel, new LevelService.LevelStats(10, 5, 0.5, 20), false, 0, 0, 0, ReactionType.NONE).creatorId())
+            assertThat(levelMapper.toDetails(mockLevel, new LevelService.LevelStats(10, 5, 0.5, 20), false, mockReactionDto).creatorId())
                     .isEqualTo(CREATOR_ID);
         }
     }
@@ -116,7 +121,7 @@ class LevelMapperTest {
     @Test
     @DisplayName("toSummary should return correct players played")
     void testToSummaryPlayersPlayed() {
-        assertThat(levelMapper.toSummary(mockLevel, new LevelService.LevelStats(10, 5, 0.5, 20), CREATOR_ID, false, false, 0, 0, 0, ReactionType.NONE).playersPlayed())
+        assertThat(levelMapper.toSummary(mockLevel, new LevelService.LevelStats(10, 5, 0.5, 20), CREATOR_ID, false, false, mockReactionDto).playersPlayed())
                 .isEqualTo(10);
     }
 
@@ -125,7 +130,7 @@ class LevelMapperTest {
     @Test
     @DisplayName("toSummary should return correct players completed")
     void testToSummaryPlayersCompleted() {
-        assertThat(levelMapper.toSummary(mockLevel, new LevelService.LevelStats(10, 5, 0.5, 20), CREATOR_ID, false, false, 0, 0, 0, ReactionType.NONE).playersCompleted())
+        assertThat(levelMapper.toSummary(mockLevel, new LevelService.LevelStats(10, 5, 0.5, 20), CREATOR_ID, false, false, mockReactionDto).playersCompleted())
                 .isEqualTo(5);
     }
 

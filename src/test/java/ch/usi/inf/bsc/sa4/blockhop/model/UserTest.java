@@ -41,7 +41,7 @@ class UserTest { /* default */
 
     /// Sample level ids_3.
     private static final String LEVEL_3 = "level-3";
-    
+
     /// Tests that the constructor correctly creates a user with valid values
     @Test
     @DisplayName("Constructor creates user with valid switchId and username")
@@ -86,8 +86,8 @@ class UserTest { /* default */
     @Test
     @DisplayName("Constructor throws when switchId is blank")
     void constructorThrowsWhenSwitchIdIsBlank() {
-        final IllegalArgumentException exception = Assertions.assertThrows(IllegalArgumentException.class, () -> { 
-            User _ = new User("   ", MARIO_NAME); 
+        final IllegalArgumentException exception = Assertions.assertThrows(IllegalArgumentException.class, () -> {
+            User _ = new User("   ", MARIO_NAME);
         });
 
         Assertions.assertEquals("switchId must not be empty", exception.getMessage());
@@ -97,7 +97,7 @@ class UserTest { /* default */
     @Test
     @DisplayName("Constructor throws when username is blank")
     void constructorThrowsWhenUsernameIsBlank() {
-        final IllegalArgumentException exception = Assertions.assertThrows(IllegalArgumentException.class, () -> { 
+        final IllegalArgumentException exception = Assertions.assertThrows(IllegalArgumentException.class, () -> {
             User _ =new User(ABC123_SWITCH_ID, "   ");
         });
 
@@ -244,5 +244,21 @@ class UserTest { /* default */
         Assertions.assertDoesNotThrow(() -> user.removeFavorite("missing"));
 
         Assertions.assertEquals(List.of(LEVEL_1), user.getFavorites());
+    }
+
+    /// Test display name extraction from an email format.
+    @Test
+    @DisplayName("getDisplayName extracts prefix from email username")
+    void testGetDisplayNameFromEmail() {
+        final User user = new User("switch123", "mario.rossi@domain.ch");
+        Assertions.assertEquals("mario.rossi", user.getDisplayName());
+    }
+
+    /// Test display name with a standard username.
+    @Test
+    @DisplayName("getDisplayName returns standard username unmodified")
+    void testGetDisplayNameFromStandardName() {
+        final User user = new User("switch123", "mario_super");
+        Assertions.assertEquals("mario_super", user.getDisplayName());
     }
 }

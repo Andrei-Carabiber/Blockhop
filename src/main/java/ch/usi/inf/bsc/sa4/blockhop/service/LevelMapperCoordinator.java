@@ -5,6 +5,7 @@ import ch.usi.inf.bsc.sa4.blockhop.controller.dto.CreateLevelDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelDetailsDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelPlayDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelSummaryDto;
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelReactionDto;
 import ch.usi.inf.bsc.sa4.blockhop.model.Level;
 import ch.usi.inf.bsc.sa4.blockhop.model.LevelReaction;
 import ch.usi.inf.bsc.sa4.blockhop.model.ReactionType;
@@ -59,15 +60,14 @@ public class LevelMapperCoordinator {
         final boolean isFav = viewerUserId.map(userId -> checkFavoriteStatus(levelId, userId)).orElse(Boolean.FALSE);
         final ReactionType userReactionType = viewerUserId.map(userId -> getViewerReaction(userId, levelId)).orElse(ReactionType.NONE);
 
-        return levelMapper.toDetails(
-                level,
-                stats,
-                isFav,
+        final LevelReactionDto reactionDto = new LevelReactionDto(
                 levelReactionService.countReactionsByLevelAndType(levelId, ReactionType.LIKE),
                 levelReactionService.countReactionsByLevelAndType(levelId, ReactionType.DISLIKE),
                 levelReactionService.countReactionsByLevelAndType(levelId, ReactionType.FAVORITE),
                 userReactionType
         );
+
+        return levelMapper.toDetails(level, stats, isFav, reactionDto);
     }
 
     /// Builds the summary DTO for a level, including the creator's display
@@ -88,17 +88,14 @@ public class LevelMapperCoordinator {
         final boolean isFav = viewerUserId.map(userId -> checkFavoriteStatus(levelId, userId)).orElse(Boolean.FALSE);
         final ReactionType userReactionType = viewerUserId.map(userId -> getViewerReaction(userId, levelId)).orElse(ReactionType.NONE);
 
-        return levelMapper.toSummary(
-                level,
-                stats,
-                displayName,
-                isReady,
-                isFav,
+        final LevelReactionDto reactionDto = new LevelReactionDto(
                 levelReactionService.countReactionsByLevelAndType(levelId, ReactionType.LIKE),
-                levelReactionService.countReactionsByLevelAndType(levelId, ReactionType.DISLIKE),
-                levelReactionService.countReactionsByLevelAndType(levelId, ReactionType.FAVORITE),
+                 levelReactionService.countReactionsByLevelAndType(levelId, ReactionType.DISLIKE),
+                 levelReactionService.countReactionsByLevelAndType(levelId, ReactionType.FAVORITE),
                 userReactionType
         );
+
+        return levelMapper.toSummary(level, stats, displayName, isReady, isFav, reactionDto);
     }
 
     /// Checks whether a given level is in the user's favorites list.
