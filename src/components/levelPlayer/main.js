@@ -47,6 +47,7 @@ import {createObjectHandlers} from "./mechanics/objectHandlers.js";
 import {setupCollisionHandlers, setupSemisolidCollisionHandler} from "./mechanics/collisionHandlers.js";
 import {createCheckpointState} from "./mechanics/checkpoints.js";
 import { THEMES, DEFAULT_THEME } from "./mechanics/themes.js";
+import { toThemeTerrainGid } from "./mechanics/themeTiles.js";
 
 var config = {
   type: Phaser.AUTO,
@@ -136,38 +137,17 @@ function preload() {
 
   if (mapDataObj) {
     
-    // remap gids to right theme
-    const targetBase = currentTheme.tileset_index ?? DEFAULT_THEME.tileset_index;
-    const offset = targetBase - DEFAULT_THEME.tileset_index;
-    if (offset != 0){
-      //clone map
-      const remapped = JSON.parse(JSON.stringify(mapDataObj));
-
-      for (const layer of remapped.layers) {
-        if (layer.type === "tilelayer" && layer.data) {
-          layer.data = layer.data.map(gid => {
-            if (gid === 0) return 0;
-            const frame = gid - 1; // 0-based
-            if (frame >= DEFAULT_THEME.tileset_index && frame <= DEFAULT_THEME.tileset_index + 27) {
-              return gid + offset; // shift to equivalent tile in target theme
-            }
-            return gid; // leave non-terrain GIDs (boxes, enemies, doors) untouched
-          });
-        }
+    const remapped = JSON.parse(JSON.stringify(mapDataObj));
+    for (const layer of remapped.layers) {
+      if (layer.type === "tilelayer" && layer.data) {
+        layer.data = layer.data.map(gid => toThemeTerrainGid(gid, currentTheme));
       }
-
-      this.cache.tilemap.add("map", {
-        format: Phaser.Tilemaps.Formats.TILED_JSON,
-        data: remapped
-      });
-    }else{
-      //already ground just use map
-      this.cache.tilemap.add("map", {
-        format: Phaser.Tilemaps.Formats.TILED_JSON,
-        data: mapDataObj
-      });
     }
 
+    this.cache.tilemap.add("map", {
+      format: Phaser.Tilemaps.Formats.TILED_JSON,
+      data: remapped
+    });
   }
   else {
     this.load.tilemapTiledJSON("map", "assets/map1.json");

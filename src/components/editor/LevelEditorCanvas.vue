@@ -1,5 +1,5 @@
 <script>
-import { DEFAULT_THEME, THEMES } from "../levelPlayer/mechanics/themes.js";
+import { toThemeTerrainGid } from "../levelPlayer/mechanics/themeTiles.js";
 
 const WIDTH  = 256;
 const HEIGHT = 14;
@@ -184,14 +184,8 @@ export default {
     drawTile(ctx, gid, x, y) {
       if (gid === 0) return;
 
-      const theme = THEMES[this.theme] ?? DEFAULT_THEME;
-      const base = DEFAULT_THEME.tileset_index;
-      const frame = gid - 1;
-      const themedFrame = frame >= base && frame <= base + 27
-        ? frame + theme.tileset_index - base
-        : frame;
-
-      this.drawTilesetFrame(ctx, themedFrame, x, y);
+      const themedGid = toThemeTerrainGid(gid, this.theme);
+      this.drawTilesetFrame(ctx, themedGid - 1, x, y);
     },
 
     drawObject(ctx, obj) {
