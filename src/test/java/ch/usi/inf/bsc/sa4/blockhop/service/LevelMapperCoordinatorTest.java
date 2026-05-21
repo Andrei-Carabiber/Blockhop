@@ -1,8 +1,18 @@
 package ch.usi.inf.bsc.sa4.blockhop.service;
 
 import ch.usi.inf.bsc.sa4.blockhop.controller.LevelMapper;
-import ch.usi.inf.bsc.sa4.blockhop.controller.dto.*;
-import ch.usi.inf.bsc.sa4.blockhop.model.*;
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.ClearConditionDto;
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.CreateLevelDto;
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelDetailsDto;
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelPlayDto;
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelReactionDto;
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelSummaryDto;
+import ch.usi.inf.bsc.sa4.blockhop.model.CheckpointPosition;
+import ch.usi.inf.bsc.sa4.blockhop.model.ClearCondition;
+import ch.usi.inf.bsc.sa4.blockhop.model.Level;
+import ch.usi.inf.bsc.sa4.blockhop.model.LevelReaction;
+import ch.usi.inf.bsc.sa4.blockhop.model.ReactionType;
+import ch.usi.inf.bsc.sa4.blockhop.model.User;
 import ch.usi.inf.bsc.sa4.blockhop.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -12,8 +22,15 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.mockito.Mockito.anyString;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.lenient;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 /// Unit tests for the LevelMapperCoordinator component. Verifies coordinating
 /// logic and mapping structures for level metadata, statistics, and reactions.
@@ -44,15 +61,15 @@ class LevelMapperCoordinatorTest {
     private User sampleUser;
 
     /// The constant level ID used across tests.
-    private final String levelId = "level-123";
+    private static final String LEVEL_ID = "level-123";
 
     /// The constant viewer user ID used across tests.
-    private final String userId = "user-456";
+    private static final String USER_ID = "user-456";
 
     /// The constant creator user ID used across tests.
-    private final String creatorId = "creator-789";
+    private static final String CREATOR_ID= "creator-789";
 
-    /// Sets up the test fixtures and explicitly initializes the coordinator before each test.
+    /// Sets up fixtures and coordinator before every test.
     @BeforeEach
     void setUp() {
         levelService = mock(LevelService.class);
@@ -68,74 +85,81 @@ class LevelMapperCoordinatorTest {
         );
 
         sampleLevel = mock(Level.class);
-        lenient().when(sampleLevel.getId()).thenReturn(levelId);
-        lenient().when(sampleLevel.getCreatorSwitchId()).thenReturn(creatorId);
+        lenient().doReturn("level-123").when(sampleLevel).getId();
+        lenient().doReturn("creator-789").when(sampleLevel).getCreatorSwitchId();
 
         sampleStats = mock(LevelService.LevelStats.class);
         sampleUser = mock(User.class);
     }
 
-    /// Tests that buildDetails maps full info correctly when the viewer is logged in.
+    /// Tests buildDetails mapping for a logged-in viewer.
     @Test
     @DisplayName("buildDetails should map full info for a logged-in user with reactions")
     void testBuildDetailsWithLoggedInUserAndReactions() {
-        when(levelService.getLevelStats(sampleLevel)).thenReturn(sampleStats);
-        when(userRepository.findById(userId)).thenReturn(Optional.of(sampleUser));
 
-        List<String> favorites = List.of(levelId);
+        when(levelService.getLevelStats(sampleLevel)).thenReturn(sampleStats);
+        when(userRepository.findById(USER_ID)).thenReturn(Optional.of(sampleUser));
+
+        final List<String> favorites = List.of(LEVEL_ID );
         when(sampleUser.getFavorites()).thenReturn(favorites);
 
-        LevelReaction mockReaction = mock(LevelReaction.class);
+        final LevelReaction mockReaction = mock(LevelReaction.class);
         when(mockReaction.getType()).thenReturn(ReactionType.LIKE);
-        when(levelReactionService.getLikeOrDislikeByUserForLevel(userId, levelId))
+        when(levelReactionService.getLikeOrDislikeByUserForLevel(USER_ID, LEVEL_ID ))
                 .thenReturn(Optional.of(mockReaction));
 
-        when(levelReactionService.countReactionsByLevelAndType(levelId, ReactionType.LIKE)).thenReturn(10);
-        when(levelReactionService.countReactionsByLevelAndType(levelId, ReactionType.DISLIKE)).thenReturn(2);
-        when(levelReactionService.countReactionsByLevelAndType(levelId, ReactionType.FAVORITE)).thenReturn(5);
+        when(levelReactionService.countReactionsByLevelAndType(LEVEL_ID , ReactionType.LIKE)).thenReturn(10);
+        when(levelReactionService.countReactionsByLevelAndType(LEVEL_ID , ReactionType.DISLIKE)).thenReturn(2);
+        when(levelReactionService.countReactionsByLevelAndType(LEVEL_ID , ReactionType.FAVORITE)).thenReturn(5);
 
-        LevelDetailsDto expectedDto = mock(LevelDetailsDto.class);
-        LevelReactionDto expectedReactionDto = new LevelReactionDto(10, 2, 5, ReactionType.LIKE);
+        final LevelDetailsDto expectedDto = mock(LevelDetailsDto.class);
+        final LevelReactionDto expectedReactionDto = new LevelReactionDto(10, 2, 5, ReactionType.LIKE);
 
-        when(levelMapper.toDetails(sampleLevel, sampleStats, true, expectedReactionDto))
+        when(levelMapper.toDetails(sampleLevel, sampleStats, Boolean.TRUE, expectedReactionDto))
                 .thenReturn(expectedDto);
 
-        LevelDetailsDto result = levelMapperCoordinator.buildDetails(sampleLevel, Optional.of(userId));
+        final LevelDetailsDto result = levelMapperCoordinator.buildDetails(sampleLevel, Optional.of(USER_ID));
 
         assertNotNull(result);
         assertEquals(expectedDto, result);
     }
 
-    /// Tests that buildDetails defaults fields safely when a guest user views the level.
+    /// Tests safe default fields for guest viewers.
     @Test
     @DisplayName("buildDetails should fallback safely for a guest user")
     void testBuildDetailsWithGuestUser() {
+        final String levelId = "level-123";
+
         when(levelService.getLevelStats(sampleLevel)).thenReturn(sampleStats);
 
         when(levelReactionService.countReactionsByLevelAndType(levelId, ReactionType.LIKE)).thenReturn(0);
         when(levelReactionService.countReactionsByLevelAndType(levelId, ReactionType.DISLIKE)).thenReturn(0);
         when(levelReactionService.countReactionsByLevelAndType(levelId, ReactionType.FAVORITE)).thenReturn(0);
 
-        LevelDetailsDto expectedDto = mock(LevelDetailsDto.class);
-        LevelReactionDto expectedReactionDto = new LevelReactionDto(0, 0, 0, ReactionType.NONE);
+        final LevelDetailsDto expectedDto = mock(LevelDetailsDto.class);
+        final LevelReactionDto expectedReactionDto = new LevelReactionDto(0, 0, 0, ReactionType.NONE);
 
-        when(levelMapper.toDetails(sampleLevel, sampleStats, false, expectedReactionDto))
+        when(levelMapper.toDetails(sampleLevel, sampleStats, Boolean.FALSE, expectedReactionDto))
                 .thenReturn(expectedDto);
 
-        LevelDetailsDto result = levelMapperCoordinator.buildDetails(sampleLevel, Optional.empty());
+        final LevelDetailsDto result = levelMapperCoordinator.buildDetails(sampleLevel, Optional.empty());
 
         assertNotNull(result);
         verify(userRepository, never()).findById(anyString());
     }
 
-    /// Tests that buildSummary returns the creator's real display name when the user profile exists.
+    /// Tests buildSummary returns the creator display name when available
     @Test
     @DisplayName("buildSummary should include creator display name and validation state")
     void testBuildSummaryWithExistingCreator() {
-        when(levelService.getLevelStats(sampleLevel)).thenReturn(sampleStats);
-        when(levelService.isCreatorReadyToPublish(sampleLevel)).thenReturn(true);
+        final String levelId = "level-123";
+        final String userId = "user-456";
+        final String creatorId = "creator-789";
 
-        User creator = mock(User.class);
+        when(levelService.getLevelStats(sampleLevel)).thenReturn(sampleStats);
+        doReturn(Boolean.TRUE).when(levelService).isCreatorReadyToPublish(sampleLevel);
+
+        final User creator = mock(User.class);
         when(creator.getDisplayName()).thenReturn("SuperMario");
         when(userRepository.findById(creatorId)).thenReturn(Optional.of(creator));
 
@@ -147,61 +171,61 @@ class LevelMapperCoordinatorTest {
         when(levelReactionService.countReactionsByLevelAndType(levelId, ReactionType.DISLIKE)).thenReturn(0);
         when(levelReactionService.countReactionsByLevelAndType(levelId, ReactionType.FAVORITE)).thenReturn(1);
 
-        LevelSummaryDto expectedDto = mock(LevelSummaryDto.class);
-        LevelReactionDto expectedReactionDto = new LevelReactionDto(1, 0, 1, ReactionType.NONE);
+        final LevelSummaryDto expectedDto = mock(LevelSummaryDto.class);
+        final LevelReactionDto expectedReactionDto = new LevelReactionDto(1, 0, 1, ReactionType.NONE);
 
-        when(levelMapper.toSummary(sampleLevel, sampleStats, "SuperMario", true, false, expectedReactionDto))
+        when(levelMapper.toSummary(sampleLevel, sampleStats, "SuperMario", Boolean.TRUE, Boolean.FALSE, expectedReactionDto))
                 .thenReturn(expectedDto);
 
-        LevelSummaryDto result = levelMapperCoordinator.buildSummary(sampleLevel, Optional.of(userId));
+        final LevelSummaryDto result = levelMapperCoordinator.buildSummary(sampleLevel, Optional.of(userId));
 
         assertNotNull(result);
         assertEquals(expectedDto, result);
     }
 
-    /// Tests that buildSummary uses the creator ID as a fallback when the user record cannot be found.
+    /// Tests buildSummary falls back to creator ID when profile is missing.
     @Test
     @DisplayName("buildSummary should use creator switch ID as fallback when user record does not exist")
     void testBuildSummaryCreatorNotFoundAndViewerNotFound() {
         when(levelService.getLevelStats(sampleLevel)).thenReturn(sampleStats);
-        when(levelService.isCreatorReadyToPublish(sampleLevel)).thenReturn(false);
+        when(levelService.isCreatorReadyToPublish(sampleLevel)).thenReturn(Boolean.FALSE);
 
-        when(userRepository.findById(creatorId)).thenReturn(Optional.empty());
-        when(userRepository.findById(userId)).thenReturn(Optional.empty());
-        when(levelReactionService.getLikeOrDislikeByUserForLevel(userId, levelId)).thenReturn(Optional.empty());
+        when(userRepository.findById(CREATOR_ID)).thenReturn(Optional.empty());
+        when(userRepository.findById(USER_ID)).thenReturn(Optional.empty());
+        when(levelReactionService.getLikeOrDislikeByUserForLevel(USER_ID, LEVEL_ID)).thenReturn(Optional.empty());
 
-        LevelSummaryDto expectedDto = mock(LevelSummaryDto.class);
-        LevelReactionDto expectedReactionDto = new LevelReactionDto(0, 0, 0, ReactionType.NONE);
+        final LevelSummaryDto expectedDto = mock(LevelSummaryDto.class);
+        final LevelReactionDto expectedReactionDto = new LevelReactionDto(0, 0, 0, ReactionType.NONE);
 
-        when(levelMapper.toSummary(sampleLevel, sampleStats, creatorId, false, false, expectedReactionDto))
+        when(levelMapper.toSummary(sampleLevel, sampleStats, CREATOR_ID, Boolean.FALSE, Boolean.FALSE, expectedReactionDto))
                 .thenReturn(expectedDto);
 
-        LevelSummaryDto result = levelMapperCoordinator.buildSummary(sampleLevel, Optional.of(userId));
+        final LevelSummaryDto result = levelMapperCoordinator.buildSummary(sampleLevel, Optional.of(USER_ID));
 
         assertNotNull(result);
     }
 
-    /// Tests that buildCreateResponse converts a level entity into a creation response payload.
+    /// Tests buildCreateResponse maps a level entity to a response payload.
     @Test
     @DisplayName("buildCreateResponse should extract and format basic creation response elements")
     void testBuildCreateResponse() {
-        ClearCondition mockClearCondition = mock(ClearCondition.class);
-        ClearConditionDto mockConditionDto = mock(ClearConditionDto.class);
+        final ClearCondition mockClearCondition = mock(ClearCondition.class);
+        final ClearConditionDto mockConditionDto = mock(ClearConditionDto.class);
 
         when(sampleLevel.getTitle()).thenReturn("Test Title");
         when(sampleLevel.getDescription()).thenReturn("Test Description");
         when(sampleLevel.getClearCondition()).thenReturn(mockClearCondition);
         when(sampleLevel.getTheme()).thenReturn("GRASS");
 
-        List<CheckpointPosition> realCheckpointsList = new ArrayList<>();
+        final List<CheckpointPosition> realCheckpointsList = new ArrayList<>();
         when(sampleLevel.getCheckpoints()).thenReturn(realCheckpointsList);
 
         when(levelMapper.toClearConditionDto(mockClearCondition)).thenReturn(mockConditionDto);
 
-        CreateLevelDto result = levelMapperCoordinator.buildCreateResponse(sampleLevel);
+        final CreateLevelDto result = levelMapperCoordinator.buildCreateResponse(sampleLevel);
 
         assertNotNull(result);
-        assertEquals(levelId, result.id());
+        assertEquals("level-123", result.id());
         assertEquals("Test Title", result.title());
         assertEquals("Test Description", result.description());
         assertEquals(mockConditionDto, result.clearCondition());
@@ -209,14 +233,14 @@ class LevelMapperCoordinatorTest {
         assertEquals(realCheckpointsList, result.checkpoints());
     }
 
-    /// Tests that buildPlayData passes the correct operational level configuration details to the runner.
+    /// Tests buildPlayData passes level configuration to runner.
     @Test
     @DisplayName("buildPlayData should request level execution dataset from the mapper layer")
     void testBuildPlayData() {
-        LevelPlayDto expectedDto = mock(LevelPlayDto.class);
+        final LevelPlayDto expectedDto = mock(LevelPlayDto.class);
         when(levelMapper.toPlay(sampleLevel)).thenReturn(expectedDto);
 
-        LevelPlayDto result = levelMapperCoordinator.buildPlayData(sampleLevel);
+        final LevelPlayDto result = levelMapperCoordinator.buildPlayData(sampleLevel);
 
         assertNotNull(result);
         assertEquals(expectedDto, result);
