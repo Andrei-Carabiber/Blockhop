@@ -171,6 +171,9 @@ class LevelControllerTest {
     /// Free-text query value used in snow search tests.
     private static final String SNOW_QUERY = "snow";
 
+    /// Tolerance used when comparing double parameters captured by Mockito verifications.
+    private static final double EPSILON = 1e-9;
+
 
     /// Factory for RestTestClient instances with a mocked OAuth2 principal.
     @Autowired
@@ -893,7 +896,8 @@ class LevelControllerTest {
             final LevelSummaryDto dto1 = new LevelSummaryDto(TEST_LEVEL_ID, LEVEL1, USER1, true, true, 0, 0, 0.0, 0, "", "", 0, false, 0, 0, 0, ReactionType.NONE);
             final LevelSummaryDto dto2 = new LevelSummaryDto(TEST_LEVEL_ID, LEVEL2, USER1, true, true, 0, 0, 0.0, 0, "", "", 0, false, 0, 0, 0, ReactionType.NONE);
 
-            when(levelSearchService.searchLevels(any())).thenReturn(List.of(lvl1, lvl2));
+            when(levelSearchService.searchLevels(anyDouble(), anyDouble(), anyLong(), anyLong(), anyString(), anyString(), anyInt()))
+                    .thenReturn(List.of(lvl1, lvl2));
             when(levelMapperCoordinator.buildSummary(lvl1, Optional.empty())).thenReturn(dto1);
             when(levelMapperCoordinator.buildSummary(lvl2, Optional.empty())).thenReturn(dto2);
 
@@ -919,7 +923,8 @@ class LevelControllerTest {
             final Level lvl1 = createTestLevel(LEVEL1);
             final LevelSummaryDto dto1 = new LevelSummaryDto(TEST_LEVEL_ID, LEVEL1, USER1, true, true, 0, 0, 0.0, 0, "", "", 0, false, 0, 0, 0, ReactionType.NONE);
 
-            when(levelSearchService.searchLevels(any())).thenReturn(List.of(lvl1));
+            when(levelSearchService.searchLevels(anyDouble(), anyDouble(), anyLong(), anyLong(), anyString(), anyString(), anyInt()))
+                    .thenReturn(List.of(lvl1));
             when(levelMapperCoordinator.buildSummary(lvl1, Optional.empty())).thenReturn(dto1);
 
             final EntityExchangeResult<byte[]> result = authenticatedClients.authenticatedClient(USER1)
@@ -948,7 +953,7 @@ class LevelControllerTest {
         @Test
         @DisplayName("GET /levels/search should return 200 OK with empty list when no levels match")
             /* default */void testGetSearchedLevels200Empty() {
-            when(levelSearchService.searchLevels(any()))
+            when(levelSearchService.searchLevels(anyDouble(), anyDouble(), anyLong(), anyLong(), anyString(), anyString(), anyInt()))
                     .thenReturn(List.of());
 
             final EntityExchangeResult<byte[]> result = authenticatedClients.authenticatedClient(USER1)
@@ -967,7 +972,7 @@ class LevelControllerTest {
         @Test
         @DisplayName("GET /levels/search should return 400 BAD REQUEST when criteria are invalid")
             /* default */void testGetSearchedLevels400() {
-            when(levelSearchService.searchLevels(any()))
+            when(levelSearchService.searchLevels(anyDouble(), anyDouble(), anyLong(), anyLong(), anyString(), anyString(), anyInt()))
                     .thenThrow(new IllegalArgumentException("Invalid criteria"));
 
             final EntityExchangeResult<byte[]> result = authenticatedClients.authenticatedClient(USER1)
@@ -987,7 +992,7 @@ class LevelControllerTest {
         @Test
         @DisplayName("GET /levels/search should pass correct criteria to service")
             /* default */void testGetSearchedLevelsCriteriaPassedCorrectly() {
-            when(levelSearchService.searchLevels(any()))
+            when(levelSearchService.searchLevels(anyDouble(), anyDouble(), anyLong(), anyLong(), anyString(), anyString(), anyInt()))
                     .thenReturn(List.of());
 
             final EntityExchangeResult<byte[]> result = authenticatedClients.authenticatedClient(USER1)
@@ -1004,16 +1009,15 @@ class LevelControllerTest {
                     .expectBody()
                     .returnResult();
 
-            verify(levelSearchService).searchLevels(argThat(dto -> {
-                        final double epsilon = 1e-9;
-                        return  Math.abs(dto.minClearRate() - 0.5) < epsilon &&
-                                Math.abs(dto.maxClearRate() - 1.0) < epsilon &&
-                                dto.minAttempts() == 10L &&
-                                dto.maxAttempts() == 50L &&
-                                TEST_QUERY.equals(dto.q()) &&
-                                dto.maxResult() == 5;
-                    }
-            ));
+            verify(levelSearchService).searchLevels(
+                    doubleThat(d -> Math.abs(d - 0.5) < EPSILON),
+                    doubleThat(d -> Math.abs(d - 1.0) < EPSILON),
+                    eq(10L),
+                    eq(50L),
+                    eq("GROUND"),
+                    eq(TEST_QUERY),
+                    eq(5)
+            );
 
             Assertions.assertAll(
                     () -> Assertions.assertEquals(HttpStatus.OK, result.getStatus()),
@@ -1042,7 +1046,7 @@ class LevelControllerTest {
                     new ArrayList<>()
             );
 
-            when(levelSearchService.pickRandomMatch(any(), anyLong()))
+            when(levelSearchService.pickRandomMatch(anyDouble(), anyDouble(), anyLong(), anyLong(), anyString(), anyString(), anyInt(), anyLong()))
                     .thenReturn(Optional.of(lvl1));
             when(levelMapperCoordinator.buildPlayData(lvl1)).thenReturn(playDto);
 
@@ -1064,7 +1068,7 @@ class LevelControllerTest {
         @Test
         @DisplayName("GET /levels/search/random should return 404 NOT FOUND when no level matches")
             /* default */ void testGetRandomSearchedLevel404() {
-            when(levelSearchService.pickRandomMatch(any(), anyLong()))
+            when(levelSearchService.pickRandomMatch(anyDouble(), anyDouble(), anyLong(), anyLong(), anyString(), anyString(), anyInt(), anyLong()))
                     .thenReturn(Optional.empty());
 
             final EntityExchangeResult<byte[]> result = authenticatedClients.authenticatedClient(USER1)
@@ -1081,7 +1085,7 @@ class LevelControllerTest {
         @Test
         @DisplayName("GET /levels/search/random should return 200 OK with all parameters specified")
             /* default */ void testGetRandomSearchedLevel200WithAllParams() {
-            when(levelSearchService.pickRandomMatch(any(), anyLong()))
+            when(levelSearchService.pickRandomMatch(anyDouble(), anyDouble(), anyLong(), anyLong(), anyString(), anyString(), anyInt(), anyLong()))
                     .thenReturn(Optional.of(createTestLevel(LEVEL1)));
 
             final EntityExchangeResult<byte[]> result = authenticatedClients.authenticatedClient(USER1)
@@ -1106,7 +1110,7 @@ class LevelControllerTest {
         @Test
         @DisplayName("GET /levels/search/random should return 400 BAD REQUEST when criteria are invalid")
             /* default */void testGetRandomSearchedLevel400() {
-            when(levelSearchService.pickRandomMatch(any(), anyLong()))
+            when(levelSearchService.pickRandomMatch(anyDouble(), anyDouble(), anyLong(), anyLong(), anyString(), anyString(), anyInt(), anyLong()))
                     .thenThrow(new IllegalArgumentException("Invalid criteria"));
 
             final EntityExchangeResult<byte[]> result = authenticatedClients.authenticatedClient(USER1)
@@ -1126,7 +1130,7 @@ class LevelControllerTest {
         @Test
         @DisplayName("GET /levels/search/random should pass correct criteria to service")
             /* default */void testGetRandomSearchedLevelCriteriaPassedCorrectly() {
-            when(levelSearchService.pickRandomMatch(any(), anyLong()))
+            when(levelSearchService.pickRandomMatch(anyDouble(), anyDouble(), anyLong(), anyLong(), anyString(), anyString(), anyInt(), anyLong()))
                     .thenReturn(Optional.empty());
 
             final EntityExchangeResult<byte[]> result = authenticatedClients.authenticatedClient(USER1)
@@ -1143,16 +1147,16 @@ class LevelControllerTest {
                     .expectBody()
                     .returnResult();
 
-            verify(levelSearchService).pickRandomMatch(argThat(dto -> {
-                        final double epsilon = 1e-9;
-                        return Math.abs(dto.minClearRate() - 0.3) < epsilon &&
-                                Math.abs(dto.maxClearRate() - 0.7) < epsilon &&
-                                dto.minAttempts() == 2L &&
-                                dto.maxAttempts() == 20L &&
-                                SNOW_QUERY.equals(dto.q()) &&
-                                dto.maxResult() == 3;
-                    }
-            ), anyLong());
+            verify(levelSearchService).pickRandomMatch(
+                    doubleThat(d -> Math.abs(d - 0.3) < EPSILON),
+                    doubleThat(d -> Math.abs(d - 0.7) < EPSILON),
+                    eq(2L),
+                    eq(20L),
+                    eq("SNOW"),
+                    eq(SNOW_QUERY),
+                    eq(3),
+                    anyLong()
+            );
 
             Assertions.assertAll(
                     () -> Assertions.assertEquals(HttpStatus.NOT_FOUND, result.getStatus())

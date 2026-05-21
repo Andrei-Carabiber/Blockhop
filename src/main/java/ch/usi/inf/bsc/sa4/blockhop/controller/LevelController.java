@@ -6,12 +6,10 @@ import ch.usi.inf.bsc.sa4.blockhop.controller.dto.CreateLevelDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelSummaryDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelDetailsDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.UpdateLevelPropertiesDto;
-import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelSearchCriteriaDTO;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelPlayDto;
 import ch.usi.inf.bsc.sa4.blockhop.model.Level;
 import ch.usi.inf.bsc.sa4.blockhop.model.LevelOrderType;
 import ch.usi.inf.bsc.sa4.blockhop.model.LevelSortType;
-import ch.usi.inf.bsc.sa4.blockhop.model.LevelTheme;
 import ch.usi.inf.bsc.sa4.blockhop.service.LevelSearchService;
 import ch.usi.inf.bsc.sa4.blockhop.service.LevelService;
 import ch.usi.inf.bsc.sa4.blockhop.service.LevelMapperCoordinator;
@@ -63,12 +61,9 @@ public class LevelController {
     public ResponseEntity<CreateLevelDto> createLevel(
             @RequestBody final CreateLevelDto level,
             final OAuth2AuthenticationToken authentication) {
-
         final String userId = authentication.getPrincipal().getName();
         final Level created = levelService.createLevel(userId, level);
-
         final CreateLevelDto response = levelMapperCoordinator.buildCreateResponse(created);
-
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
@@ -87,17 +82,17 @@ public class LevelController {
     public ResponseEntity<List<LevelSummaryDto>> getPublishedLevels(
             @RequestParam(defaultValue = "ATTEMPTS") final LevelSortType sortBy,
             @RequestParam(defaultValue = "DESC") final LevelOrderType order) {
-
         final List<LevelSummaryDto> summaryList = levelService.getPublishedLevels(sortBy, order).stream()
                 .map(level -> levelMapperCoordinator.buildSummary(level, Optional.empty()))
                 .collect(Collectors.toList());
-
         return ResponseEntity.ok(summaryList);
     }
 
     /// Returns a level by its unique identifier.
     @GetMapping("/{id}")
-    public ResponseEntity<LevelDetailsDto> getLevel(@PathVariable("id") final String levelId, final OAuth2AuthenticationToken authentication) {
+    public ResponseEntity<LevelDetailsDto> getLevel(
+            @PathVariable("id") final String levelId,
+            final OAuth2AuthenticationToken authentication) {
         final Level level = levelService.getLevelById(levelId);
         final String userId = authentication.getPrincipal().getName();
         return ResponseEntity.ok(levelMapperCoordinator.buildDetails(level, Optional.of(userId)));
@@ -109,10 +104,8 @@ public class LevelController {
             @PathVariable("id") final String levelId,
             @RequestBody final UpdateLevelPropertiesDto dto,
             final OAuth2AuthenticationToken authentication) {
-
         final String userId = authentication.getPrincipal().getName();
         final Level updated = levelService.updateLevelProperties(levelId, userId, dto);
-
         return ResponseEntity.ok(levelMapperCoordinator.buildDetails(updated, Optional.of(userId)));
     }
 
@@ -121,7 +114,6 @@ public class LevelController {
     public ResponseEntity<LevelDetailsDto> duplicateLevel(
             @PathVariable("id") final String levelId,
             final OAuth2AuthenticationToken authentication) {
-
         final String userId = authentication.getPrincipal().getName();
         final Level original = levelService.getLevelById(levelId);
         final Level copy = levelService.duplicateOwnLevel(original, userId);
@@ -133,7 +125,6 @@ public class LevelController {
     public ResponseEntity<LevelDetailsDto> deleteLevel(
             @PathVariable("id") final String levelId,
             final OAuth2AuthenticationToken authentication) {
-
         final String userId = authentication.getPrincipal().getName();
         levelService.deleteOwnLevel(levelId, userId);
         return ResponseEntity.ok().build();
@@ -162,13 +153,11 @@ public class LevelController {
     /// Uploads a thumbnail of a level
     @PostMapping("/{id}/thumbnail")
     public ResponseEntity<Void> uploadThumbnail(
-            @PathVariable("id")  final String levelId,
+            @PathVariable("id") final String levelId,
             @RequestParam("thumbnail") final MultipartFile thumbnail,
             final OAuth2AuthenticationToken authentication) {
-
         final String userId = authentication.getPrincipal().getName();
         levelService.uploadThumbnail(levelId, userId, thumbnail);
-
         return ResponseEntity.ok().build();
     }
 
@@ -188,7 +177,6 @@ public class LevelController {
     public ResponseEntity<LevelPlayDto> getLevelForPlay(
             @PathVariable("id") final String levelId,
             final OAuth2AuthenticationToken authentication) {
-
         final String userId = authentication.getPrincipal().getName();
         final Level level = levelService.getLevelForPlay(levelId, userId);
         return ResponseEntity.ok(levelMapperCoordinator.buildPlayData(level));
@@ -200,18 +188,18 @@ public class LevelController {
             @RequestParam(defaultValue = "0", required = false) final double minClearRate,
             @RequestParam(defaultValue = "1", required = false) final double maxClearRate,
             @RequestParam(defaultValue = "0", required = false) final long minAttempts,
-            @RequestParam(defaultValue = MAXVALUE+"", required = false) final long maxAttempts,
-            @RequestParam(defaultValue = "GROUND,DIRT,SNOW,STONE,CASTLE,SAND",required = false) final String themes,
-            @RequestParam(defaultValue = "",required = false) final String q,
-            @RequestParam(defaultValue = "200", required = false) final int maxResults
-    ){
-        final List<LevelTheme> themesEnum = LevelTheme.fromCommaSeparated(themes);
-        final LevelSearchCriteriaDTO searchCriteriaDTO = new LevelSearchCriteriaDTO(minClearRate, maxClearRate, minAttempts, maxAttempts, themesEnum, q, maxResults);
-        final List<Level> filteredLevels = levelSearchService.searchLevels(searchCriteriaDTO);
+            @RequestParam(defaultValue = MAXVALUE + "", required = false) final long maxAttempts,
+            @RequestParam(defaultValue = "GROUND,DIRT,SNOW,STONE,CASTLE,SAND", required = false) final String themes,
+            @RequestParam(defaultValue = "", required = false) final String q,
+            @RequestParam(defaultValue = "200", required = false) final int maxResults) {
 
-        return ResponseEntity.ok(filteredLevels.stream()
-                .map(level -> levelMapperCoordinator.buildSummary(level, Optional.empty()))
-                .collect(Collectors.toList()));
+        return ResponseEntity.ok(
+                levelSearchService.searchLevels(
+                                minClearRate, maxClearRate, minAttempts, maxAttempts, themes, q, maxResults
+                        ).stream()
+                        .map(level -> levelMapperCoordinator.buildSummary(level, Optional.empty()))
+                        .collect(Collectors.toList())
+        );
     }
 
     /// Returns a random level meeting the search criteria
@@ -220,16 +208,15 @@ public class LevelController {
             @RequestParam(defaultValue = "0", required = false) final double minClearRate,
             @RequestParam(defaultValue = "1", required = false) final double maxClearRate,
             @RequestParam(defaultValue = "0", required = false) final long minAttempts,
-            @RequestParam(defaultValue = MAXVALUE+"", required = false) final long maxAttempts,
-            @RequestParam(defaultValue = "GROUND,DIRT,SNOW,STONE,CASTLE,SAND",required = false) final String themes,
-            @RequestParam(defaultValue = "",required = false) final String q,
-            @RequestParam(defaultValue = "200", required = false) final int maxResults
-    ){
-        final List<LevelTheme> themesEnum = LevelTheme.fromCommaSeparated(themes);
-        final LevelSearchCriteriaDTO searchCriteriaDTO = new LevelSearchCriteriaDTO(minClearRate, maxClearRate, minAttempts, maxAttempts, themesEnum, q, maxResults);
-        final Optional<Level> randomLevel = levelSearchService.pickRandomMatch(searchCriteriaDTO, System.currentTimeMillis());
+            @RequestParam(defaultValue = MAXVALUE + "", required = false) final long maxAttempts,
+            @RequestParam(defaultValue = "GROUND,DIRT,SNOW,STONE,CASTLE,SAND", required = false) final String themes,
+            @RequestParam(defaultValue = "", required = false) final String q,
+            @RequestParam(defaultValue = "200", required = false) final int maxResults) {
 
-        return randomLevel
+        return levelSearchService.pickRandomMatch(
+                        minClearRate, maxClearRate, minAttempts, maxAttempts,
+                        themes, q, maxResults, System.currentTimeMillis()
+                )
                 .map(level -> ResponseEntity.ok(levelMapperCoordinator.buildPlayData(level)))
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
