@@ -20,6 +20,8 @@ import ch.usi.inf.bsc.sa4.blockhop.controller.dto.CreateLevelDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelDetailsDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelSummaryDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.UpdateLevelPropertiesDto;
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelPlayDto;
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.ObjectLayerDto;
 import ch.usi.inf.bsc.sa4.blockhop.model.LevelSortType;
 import ch.usi.inf.bsc.sa4.blockhop.model.LevelOrderType;
 import ch.usi.inf.bsc.sa4.blockhop.model.ClearCondition;
@@ -242,8 +244,20 @@ class LevelControllerTest {
                 null
         );
 
+        final Level created = createTestLevel(LEVEL1);
+
         when(levelService.createLevel(anyString(), any(CreateLevelDto.class)))
-                .thenReturn(createTestLevel(LEVEL1));
+                .thenReturn(created);
+
+        when(levelMapperCoordinator.buildCreateResponse(created))
+                .thenReturn(new CreateLevelDto(
+                        null,
+                        LEVEL1,
+                        "",
+                        new ClearConditionDto(NONE, 0),
+                        null,
+                        null
+                ));
 
         final EntityExchangeResult<byte[]> result = authenticatedClients.authenticatedClient(USER1)
                 .post().uri(LEVELS_PATH)
@@ -752,7 +766,16 @@ class LevelControllerTest {
         void testGetLevelForPlay200() {
             final Level testLevel = createTestLevel(TEST_LEVEL_ID);
 
+            final LevelPlayDto playDto = new LevelPlayDto(
+                    TEST_LEVEL_ID,
+                    new WorldLayer(),
+                    new ObjectLayerDto(new ArrayList<>()),
+                    new ClearConditionDto(NONE, 0),
+                    "",
+                    new ArrayList<>()
+            );
             when(levelService.getLevelForPlay(TEST_LEVEL_ID, USER1)).thenReturn(testLevel);
+            when(levelMapperCoordinator.buildPlayData(testLevel)).thenReturn(playDto);
 
             final EntityExchangeResult<byte[]> result = authenticatedClients.authenticatedClient(USER1)
                     .get().uri("/levels/testLevel/play")
@@ -1008,8 +1031,20 @@ class LevelControllerTest {
         @Test
         @DisplayName("GET /levels/search/random should return 200 OK when a level is found")
             /* default */ void testGetRandomSearchedLevel200() {
+            final Level lvl1 = createTestLevel(LEVEL1);
+
+            final LevelPlayDto playDto = new LevelPlayDto(
+                    TEST_LEVEL_ID,
+                    new WorldLayer(),
+                    new ObjectLayerDto(new ArrayList<>()),
+                    new ClearConditionDto(NONE, 0),
+                    "",
+                    new ArrayList<>()
+            );
+
             when(levelSearchService.pickRandomMatch(any(), anyLong()))
-                    .thenReturn(Optional.of(createTestLevel(LEVEL1)));
+                    .thenReturn(Optional.of(lvl1));
+            when(levelMapperCoordinator.buildPlayData(lvl1)).thenReturn(playDto);
 
             final EntityExchangeResult<byte[]> result = authenticatedClients.authenticatedClient(USER1)
                     .get().uri(LEVELS_SEARCH_RANDOM)
