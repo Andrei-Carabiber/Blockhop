@@ -253,10 +253,11 @@ class LevelTest { /* default */
         void publishedSetter() {
             final boolean initialState = level.isPublished();
             level.setPublished(true);
+            final boolean modifiedState = level.isPublished();
 
             Assertions.assertAll(
                     () -> Assertions.assertFalse(initialState),
-                    () -> Assertions.assertTrue(true)
+                    () -> Assertions.assertNotEquals(initialState, modifiedState)
             );
         }
 
