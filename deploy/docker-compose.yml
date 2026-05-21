@@ -33,7 +33,7 @@ services:
       - backend_internal
       - frontend_public
     environment:
-      MONGO_URI: ${MONGO_URI}
+      MONGODB_URI: ${MONGO_URI}
       SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE}
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS}
       CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME}
@@ -57,3 +57,4 @@ services:
     container_name: nanokernels-frontend
     networks:
       - frontend_public
+    # TODO Nginx reverse proxy should route traffic directly to http://frontend:80 over the Docker network.
