@@ -35,7 +35,8 @@ class AttemptTest { /* default */
     @Test
     @DisplayName("should instantiate the test suite")
     void testSuiteInstantiates() {
-        new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START, STARTED_FROM_CHECKPOINT);
+        final Attempt attempt = new Attempt(VALID_USER_ID, VALID_LEVEL_ID, START, STARTED_FROM_CHECKPOINT);
+        Assertions.assertNotNull(attempt);
     }
 
     /// Tests for Attempt class constructors.

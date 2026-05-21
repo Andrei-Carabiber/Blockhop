@@ -58,7 +58,7 @@ public final class LevelReaction {
     /// @param type         the type of reaction
     /// @param reactionTime the time the reaction occurred
     @PersistenceCreator
-     LevelReaction(final String id, final String userId, final String levelId,
+    /* default */ LevelReaction(final String id, final String userId, final String levelId,
                           final ReactionType type, final LocalDateTime reactionTime) {
         this.id = id;
         this.userId = userId;

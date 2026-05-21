@@ -33,7 +33,8 @@ class CheckpointPositionTest {
     }
 
     private void createCheckpointPosition(final int x, final int y) {
-        new CheckpointPosition(x, y);
+        final CheckpointPosition checkpoint = new CheckpointPosition(x, y);
+        Assertions.assertNotNull(checkpoint);
     }
 
     @Test
