@@ -85,8 +85,8 @@ class LevelMapperCoordinatorTest {
         );
 
         sampleLevel = mock(Level.class);
-        lenient().doReturn("level-123").when(sampleLevel).getId();
-        lenient().doReturn("creator-789").when(sampleLevel).getCreatorSwitchId();
+        lenient().doReturn(LEVEL_ID).when(sampleLevel).getId();
+        lenient().doReturn(CREATOR_ID).when(sampleLevel).getCreatorSwitchId();
 
         sampleStats = mock(LevelService.LevelStats.class);
         sampleUser = mock(User.class);
@@ -100,17 +100,17 @@ class LevelMapperCoordinatorTest {
         when(levelService.getLevelStats(sampleLevel)).thenReturn(sampleStats);
         when(userRepository.findById(USER_ID)).thenReturn(Optional.of(sampleUser));
 
-        final List<String> favorites = List.of(LEVEL_ID );
+        final List<String> favorites = List.of(LEVEL_ID);
         when(sampleUser.getFavorites()).thenReturn(favorites);
 
         final LevelReaction mockReaction = mock(LevelReaction.class);
         when(mockReaction.getType()).thenReturn(ReactionType.LIKE);
-        when(levelReactionService.getLikeOrDislikeByUserForLevel(USER_ID, LEVEL_ID ))
+        when(levelReactionService.getLikeOrDislikeByUserForLevel(USER_ID, LEVEL_ID))
                 .thenReturn(Optional.of(mockReaction));
 
-        when(levelReactionService.countReactionsByLevelAndType(LEVEL_ID , ReactionType.LIKE)).thenReturn(10);
-        when(levelReactionService.countReactionsByLevelAndType(LEVEL_ID , ReactionType.DISLIKE)).thenReturn(2);
-        when(levelReactionService.countReactionsByLevelAndType(LEVEL_ID , ReactionType.FAVORITE)).thenReturn(5);
+        when(levelReactionService.countReactionsByLevelAndType(LEVEL_ID, ReactionType.LIKE)).thenReturn(10);
+        when(levelReactionService.countReactionsByLevelAndType(LEVEL_ID, ReactionType.DISLIKE)).thenReturn(2);
+        when(levelReactionService.countReactionsByLevelAndType(LEVEL_ID, ReactionType.FAVORITE)).thenReturn(5);
 
         final LevelDetailsDto expectedDto = mock(LevelDetailsDto.class);
         final LevelReactionDto expectedReactionDto = new LevelReactionDto(10, 2, 5, ReactionType.LIKE);
@@ -128,13 +128,11 @@ class LevelMapperCoordinatorTest {
     @Test
     @DisplayName("buildDetails should fallback safely for a guest user")
     void testBuildDetailsWithGuestUser() {
-        final String levelId = "level-123";
-
         when(levelService.getLevelStats(sampleLevel)).thenReturn(sampleStats);
 
-        when(levelReactionService.countReactionsByLevelAndType(levelId, ReactionType.LIKE)).thenReturn(0);
-        when(levelReactionService.countReactionsByLevelAndType(levelId, ReactionType.DISLIKE)).thenReturn(0);
-        when(levelReactionService.countReactionsByLevelAndType(levelId, ReactionType.FAVORITE)).thenReturn(0);
+        when(levelReactionService.countReactionsByLevelAndType(LEVEL_ID, ReactionType.LIKE)).thenReturn(0);
+        when(levelReactionService.countReactionsByLevelAndType(LEVEL_ID, ReactionType.DISLIKE)).thenReturn(0);
+        when(levelReactionService.countReactionsByLevelAndType(LEVEL_ID, ReactionType.FAVORITE)).thenReturn(0);
 
         final LevelDetailsDto expectedDto = mock(LevelDetailsDto.class);
         final LevelReactionDto expectedReactionDto = new LevelReactionDto(0, 0, 0, ReactionType.NONE);
@@ -152,24 +150,20 @@ class LevelMapperCoordinatorTest {
     @Test
     @DisplayName("buildSummary should include creator display name and validation state")
     void testBuildSummaryWithExistingCreator() {
-        final String levelId = "level-123";
-        final String userId = "user-456";
-        final String creatorId = "creator-789";
-
         when(levelService.getLevelStats(sampleLevel)).thenReturn(sampleStats);
         doReturn(Boolean.TRUE).when(levelService).isCreatorReadyToPublish(sampleLevel);
 
         final User creator = mock(User.class);
         when(creator.getDisplayName()).thenReturn("SuperMario");
-        when(userRepository.findById(creatorId)).thenReturn(Optional.of(creator));
+        when(userRepository.findById(CREATOR_ID)).thenReturn(Optional.of(creator));
 
-        when(userRepository.findById(userId)).thenReturn(Optional.of(sampleUser));
+        when(userRepository.findById(USER_ID)).thenReturn(Optional.of(sampleUser));
         when(sampleUser.getFavorites()).thenReturn(new ArrayList<>());
-        when(levelReactionService.getLikeOrDislikeByUserForLevel(userId, levelId)).thenReturn(Optional.empty());
+        when(levelReactionService.getLikeOrDislikeByUserForLevel(USER_ID, LEVEL_ID)).thenReturn(Optional.empty());
 
-        when(levelReactionService.countReactionsByLevelAndType(levelId, ReactionType.LIKE)).thenReturn(1);
-        when(levelReactionService.countReactionsByLevelAndType(levelId, ReactionType.DISLIKE)).thenReturn(0);
-        when(levelReactionService.countReactionsByLevelAndType(levelId, ReactionType.FAVORITE)).thenReturn(1);
+        when(levelReactionService.countReactionsByLevelAndType(LEVEL_ID, ReactionType.LIKE)).thenReturn(1);
+        when(levelReactionService.countReactionsByLevelAndType(LEVEL_ID, ReactionType.DISLIKE)).thenReturn(0);
+        when(levelReactionService.countReactionsByLevelAndType(LEVEL_ID, ReactionType.FAVORITE)).thenReturn(1);
 
         final LevelSummaryDto expectedDto = mock(LevelSummaryDto.class);
         final LevelReactionDto expectedReactionDto = new LevelReactionDto(1, 0, 1, ReactionType.NONE);
@@ -177,7 +171,7 @@ class LevelMapperCoordinatorTest {
         when(levelMapper.toSummary(sampleLevel, sampleStats, "SuperMario", true, false, expectedReactionDto))
                 .thenReturn(expectedDto);
 
-        final LevelSummaryDto result = levelMapperCoordinator.buildSummary(sampleLevel, Optional.of(userId));
+        final LevelSummaryDto result = levelMapperCoordinator.buildSummary(sampleLevel, Optional.of(USER_ID));
 
         assertNotNull(result);
         assertEquals(expectedDto, result);
@@ -225,7 +219,7 @@ class LevelMapperCoordinatorTest {
         final CreateLevelDto result = levelMapperCoordinator.buildCreateResponse(sampleLevel);
 
         assertNotNull(result);
-        assertEquals("level-123", result.id());
+        assertEquals(LEVEL_ID, result.id());
         assertEquals("Test Title", result.title());
         assertEquals("Test Description", result.description());
         assertEquals(mockConditionDto, result.clearCondition());

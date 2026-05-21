@@ -3,6 +3,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.CreateLevelDto;
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelSearchCriteriaDTO;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelSummaryDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelDetailsDto;
 import ch.usi.inf.bsc.sa4.blockhop.controller.dto.UpdateLevelPropertiesDto;
@@ -10,6 +11,7 @@ import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelPlayDto;
 import ch.usi.inf.bsc.sa4.blockhop.model.Level;
 import ch.usi.inf.bsc.sa4.blockhop.model.LevelOrderType;
 import ch.usi.inf.bsc.sa4.blockhop.model.LevelSortType;
+import ch.usi.inf.bsc.sa4.blockhop.model.LevelTheme;
 import ch.usi.inf.bsc.sa4.blockhop.service.LevelSearchService;
 import ch.usi.inf.bsc.sa4.blockhop.service.LevelService;
 import ch.usi.inf.bsc.sa4.blockhop.service.LevelMapperCoordinator;
@@ -193,10 +195,12 @@ public class LevelController {
             @RequestParam(defaultValue = "", required = false) final String q,
             @RequestParam(defaultValue = "200", required = false) final int maxResults) {
 
+        final LevelSearchCriteriaDTO criteria = new LevelSearchCriteriaDTO(
+                minClearRate, maxClearRate, minAttempts, maxAttempts,
+                LevelTheme.fromCommaSeparated(themes), q, maxResults);
+
         return ResponseEntity.ok(
-                levelSearchService.searchLevels(
-                                minClearRate, maxClearRate, minAttempts, maxAttempts, themes, q, maxResults
-                        ).stream()
+                levelSearchService.searchLevels(criteria).stream()
                         .map(level -> levelMapperCoordinator.buildSummary(level, Optional.empty()))
                         .collect(Collectors.toList())
         );
@@ -213,10 +217,11 @@ public class LevelController {
             @RequestParam(defaultValue = "", required = false) final String q,
             @RequestParam(defaultValue = "200", required = false) final int maxResults) {
 
-        return levelSearchService.pickRandomMatch(
-                        minClearRate, maxClearRate, minAttempts, maxAttempts,
-                        themes, q, maxResults, System.currentTimeMillis()
-                )
+        final LevelSearchCriteriaDTO criteria = new LevelSearchCriteriaDTO(
+                minClearRate, maxClearRate, minAttempts, maxAttempts,
+                LevelTheme.fromCommaSeparated(themes), q, maxResults);
+
+        return levelSearchService.pickRandomMatch(criteria, System.currentTimeMillis())
                 .map(level -> ResponseEntity.ok(levelMapperCoordinator.buildPlayData(level)))
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
