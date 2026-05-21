@@ -33,7 +33,7 @@ services:
       - backend_internal
       - frontend_public
     environment:
-      MONGODB_URI: ${MONGO_URI}
+      MONGODB_URI: ${MONGODB_URI}
       SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE}
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS}
       CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME}
