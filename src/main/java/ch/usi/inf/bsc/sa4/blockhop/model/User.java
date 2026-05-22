@@ -5,6 +5,7 @@ import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.SequencedSet;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.FieldType;
@@ -25,7 +26,7 @@ public final class User {
     /// The set of level IDs marked as favorites by this user. Insertion order
     /// reflects the chronology of additions (oldest first, most recent last);
     /// the public accessor exposes it reversed so callers see most-recent first.
-    private final LinkedHashSet<String> favorites = new LinkedHashSet<>();
+    private final SequencedSet<String> favorites = new LinkedHashSet<>();
 
     /// Constructs a new User.
     /// @spec.requires nothing
