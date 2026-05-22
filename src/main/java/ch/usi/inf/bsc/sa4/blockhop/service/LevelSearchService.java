@@ -41,7 +41,7 @@ public class LevelSearchService {
     /// @spec.requires nothing
     /// @spec.effects nothing
     /// @return list of published levels, sorted by number of attempts
-    public List<Level> searchLevels(final LevelSearchCriteriaDTO searchCriteria){
+    public List<Level> searchLevels(final LevelSearchCriteriaDTO searchCriteria) {
 
         final List<String> themes = searchCriteria.themeNames();
         final double minClearRate = searchCriteria.minClearRate();
@@ -64,12 +64,13 @@ public class LevelSearchService {
 
     /// Get a random level from filtered list by criteria
     /// @param  searchCriteria the DTO containing the criteria
+    /// @param  seed           seed for deterministic random selection
     ///
     /// @spec.requires nothing
     /// @spec.effects nothing
     /// @return a random Level that is playable
     /// @throws NoSuchElementException if no level could be found
-    public Optional<Level> pickRandomMatch(final LevelSearchCriteriaDTO searchCriteria, final long seed){
+    public Optional<Level> pickRandomMatch(final LevelSearchCriteriaDTO searchCriteria, final long seed) {
         final List<Level> criteriaList = searchLevels(searchCriteria);
 
         return criteriaList.isEmpty()

@@ -60,7 +60,7 @@ class UserServiceTest {
         /// A sample switch ID: "switch-456".
         ///
         private static final String SWITCH_ID_2 = "switch-456";
-        /// A sample switch ID: "switch-789.
+        /// A sample switch ID: "switch-789".
         ///
         private static final String SWITCH_ID_3 = "switch-789";
         /// A sample switch ID: "switch-999".

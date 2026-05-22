@@ -445,7 +445,7 @@ class WorldLayerServiceTest {
         }
 
         @Test
-        @DisplayName("clearWorldLayerTileForLevel throws IllegalStateexception if published")
+        @DisplayName("clearWorldLayerTileForLevel throws IllegalStatException if published")
         void clearTilePublished() {
 
             final Level level = createLevel(USER);
@@ -619,7 +619,7 @@ class WorldLayerServiceTest {
         }
 
         @Test
-        @DisplayName("applyWorldLayerBatchForLevel rejects unsupported tile gids")
+        @DisplayName("applyWorldLayerBatchForLevel rejects unsupported tile grids")
         void applyBatchRejectsUnsupportedGid() {
             final String levelId = LEVEL_ID;
             final Level level = createLevel(USER);

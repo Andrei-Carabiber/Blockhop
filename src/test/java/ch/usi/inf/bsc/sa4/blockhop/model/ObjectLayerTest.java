@@ -36,7 +36,7 @@ class ObjectLayerTest { /* default */
         @Test
         @DisplayName("method ObjectLayer() should work as expected")
         void testObjectLayerEmpty() {
-            ObjectLayer objectLayer = new ObjectLayer();
+            final ObjectLayer objectLayer = new ObjectLayer();
 
             Assertions.assertTrue(objectLayer.getObjects().isEmpty());
         }

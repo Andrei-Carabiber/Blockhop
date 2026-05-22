@@ -1,5 +1,8 @@
 package ch.usi.inf.bsc.sa4.blockhop.model;
 
+///
+/// Represents the type of condition required to clear a level.
+///
 public enum ClearConditionType {
     NONE,
     COLLECT_COINS,

@@ -32,12 +32,13 @@ class CheckpointPositionTest {
         Assertions.assertThrows(IllegalArgumentException.class, () -> createCheckpointPosition(x, y));
     }
 
-    private CheckpointPosition createCheckpointPosition(final int x, final int y) {
-        return new CheckpointPosition(x, y);
+    private void createCheckpointPosition(final int x, final int y) {
+        final CheckpointPosition checkpoint = new CheckpointPosition(x, y);
+        Assertions.assertNotNull(checkpoint);
     }
 
     @Test
-    @DisplayName("the copy constructor should modify this with the x and y of the othe CheckpointPosition.")
+    @DisplayName("the copy constructor should modify this with the x and y of the other CheckpointPosition.")
     void testCopyConstructor() {
         final CheckpointPosition other = new CheckpointPosition(1, 2);
         final CheckpointPosition checkpointPosition = new CheckpointPosition(other);

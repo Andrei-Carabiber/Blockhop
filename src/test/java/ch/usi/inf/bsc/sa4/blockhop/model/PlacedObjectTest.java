@@ -66,21 +66,21 @@ class PlacedObjectTest{ /* default */
 
     @ParameterizedTest(name = "Constructor creates a (in)valid box with type={0} and content={1}")
     @MethodSource("validContentsProvider")
-    void constructorCreatesValidBoxes(ObjectType type, ObjectType content){
+    void constructorCreatesValidBoxes(final ObjectType type, final ObjectType content){
         final PlacedObject placedObject = new PlacedObject(type, content);
 
         Assertions.assertAll(
             () -> Assertions.assertEquals(type, placedObject.getType(),
-                () -> "Constructor didn't store the type correctly"),
+                "Constructor didn't store the type correctly"),
             () -> Assertions.assertEquals(content, placedObject.getContent(),
-                () -> "Constructor didn't store the content correctly")
+                "Constructor didn't store the content correctly")
         );
     }
 
     @ParameterizedTest(name = "Constructor rejects a box with content {1}")
     @MethodSource("invalidBoxContentsProvider")
     @DisplayName("Constructor rejects boxes with invalid content")
-    void constructorRejectsBoxesWithInvalidContent(ObjectType type, ObjectType content){
+    void constructorRejectsBoxesWithInvalidContent(final ObjectType type, final ObjectType content){
         final Executable executable = () -> {
             PlacedObject _ = new PlacedObject(type, content);
         };
@@ -94,7 +94,7 @@ class PlacedObjectTest{ /* default */
     @ParameterizedTest(name = "Constructor rejects non-box object with type={0} and content={1}")
     @MethodSource("invalidNonBoxObjectsProvider")
     @DisplayName("Constructor rejects non-box objects with non-NONE content")
-    void constructorRejectsInvalidNonBoxObjects(ObjectType type, ObjectType content){
+    void constructorRejectsInvalidNonBoxObjects(final ObjectType type, final ObjectType content){
         final Executable executable = () -> {
             PlacedObject _ = new PlacedObject(type, content);
         };
@@ -114,10 +114,10 @@ class PlacedObjectTest{ /* default */
 
         Assertions.assertAll(
             () -> Assertions.assertEquals(original, copy, 
-                () -> "Copy constructor should create an equal placed object"
+                 "Copy constructor should create an equal placed object"
             ),
             () -> Assertions.assertNotSame(original, copy, 
-            () -> "Copy constructor should create a distinct object"
+             "Copy constructor should create a distinct object"
             )
         );
     }
@@ -129,9 +129,9 @@ class PlacedObjectTest{ /* default */
 
         Assertions.assertAll(
             () -> Assertions.assertEquals(ObjectType.BOX, placedObject.getType(),
-                () -> "getType() didn't return the expected value"),
+                 "getType() didn't return the expected value"),
             () -> Assertions.assertEquals(ObjectType.COIN_GOLD, placedObject.getContent(),
-                () -> "getContent() didn't return the expected value")
+                "getContent() didn't return the expected value")
         );
     }
 
@@ -140,7 +140,7 @@ class PlacedObjectTest{ /* default */
     void toStringReturnsExpectedRepresentation(){
         final PlacedObject placedObject = new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD);
         Assertions.assertEquals("PlacedObject{type=BOX, content=COIN_GOLD}", placedObject.toString(),
-            () -> "toString() didn't return the expected representation");
+             "toString() didn't return the expected representation");
     }
 
     @Test
@@ -149,7 +149,7 @@ class PlacedObjectTest{ /* default */
         final PlacedObject first = new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD);
         final PlacedObject second = new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD);
         Assertions.assertEquals(first, second, 
-            () -> "Two placed objects with the same type and content should be equal"
+             "Two placed objects with the same type and content should be equal"
         );
     }
 
@@ -159,7 +159,7 @@ class PlacedObjectTest{ /* default */
         final PlacedObject first = new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD);
         final PlacedObject second = new PlacedObject(ObjectType.BOX, ObjectType.NONE);
         Assertions.assertNotEquals(first, second, 
-            () -> "Two placed objects with different type or content shouldn't be equal"
+             "Two placed objects with different type or content shouldn't be equal"
         );
     }
 
@@ -169,6 +169,6 @@ class PlacedObjectTest{ /* default */
         final PlacedObject first = new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD);
         final PlacedObject second = new PlacedObject(ObjectType.BOX, ObjectType.COIN_GOLD);
         Assertions.assertEquals(first.hashCode(), second.hashCode(), 
-            () -> "Equal placed objects should have the same hash code");
+             "Equal placed objects should have the same hash code");
     }
 }

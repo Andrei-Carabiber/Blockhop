@@ -41,7 +41,7 @@ class UserTest { /* default */
 
     /// Sample level ids_3.
     private static final String LEVEL_3 = "level-3";
-    
+
     /// Tests that the constructor correctly creates a user with valid values
     @Test
     @DisplayName("Constructor creates user with valid switchId and username")
@@ -59,18 +59,16 @@ class UserTest { /* default */
     @Test
     @DisplayName("getSwitchId returns the correct identifier")
     void getSwitchIdReturnsCorrectValue() {
-        final User user = MARIO_USER;
 
-        Assertions.assertEquals(ABC123_SWITCH_ID, user.getSwitchId());
+        Assertions.assertEquals(ABC123_SWITCH_ID, MARIO_USER.getSwitchId());
     }
 
     /// Test that getUsername returns the correct username
     @Test
     @DisplayName("getUsername returns the correct username")
     void getUsernameReturnsCorrectValue() {
-        final User user = MARIO_USER;
 
-        Assertions.assertEquals(MARIO_NAME, user.getUsername());
+        Assertions.assertEquals(MARIO_NAME, MARIO_USER.getUsername());
     }
 
     /// Tests that setUsername updates the username when the input is valid
@@ -88,8 +86,8 @@ class UserTest { /* default */
     @Test
     @DisplayName("Constructor throws when switchId is blank")
     void constructorThrowsWhenSwitchIdIsBlank() {
-        final IllegalArgumentException exception = Assertions.assertThrows(IllegalArgumentException.class, () -> { 
-            User _ = new User("   ", MARIO_NAME); 
+        final IllegalArgumentException exception = Assertions.assertThrows(IllegalArgumentException.class, () -> {
+            User _ = new User("   ", MARIO_NAME);
         });
 
         Assertions.assertEquals("switchId must not be empty", exception.getMessage());
@@ -99,7 +97,7 @@ class UserTest { /* default */
     @Test
     @DisplayName("Constructor throws when username is blank")
     void constructorThrowsWhenUsernameIsBlank() {
-        final IllegalArgumentException exception = Assertions.assertThrows(IllegalArgumentException.class, () -> { 
+        final IllegalArgumentException exception = Assertions.assertThrows(IllegalArgumentException.class, () -> {
             User _ =new User(ABC123_SWITCH_ID, "   ");
         });
 
@@ -110,9 +108,8 @@ class UserTest { /* default */
     @Test
     @DisplayName("setUsername throws when username is blank")
     void setUsernameThrowsWhenUsernameIsBlank() {
-        final User user = MARIO_USER;
 
-        final IllegalArgumentException exception = Assertions.assertThrows(IllegalArgumentException.class, () -> user.setUsername("   "));
+        final IllegalArgumentException exception = Assertions.assertThrows(IllegalArgumentException.class, () -> MARIO_USER.setUsername("   "));
 
         Assertions.assertEquals("username must not be empty", exception.getMessage());
     }
@@ -122,20 +119,18 @@ class UserTest { /* default */
     @Test
     @DisplayName("equals returns true for users with the same switchId")
     void equalsReturnsTrueForSameSwitchId() {
-        final User first = MARIO_USER;
         final User second = new User(ABC123_SWITCH_ID, LUIGI);
 
-        Assertions.assertEquals(first, second);
+        Assertions.assertEquals(MARIO_USER, second);
     }
 
     /// Tests that two users with different switchId are not equal
     @Test
     @DisplayName("equals returns false for users with different switchId")
     void equalsReturnsFalseForDifferentSwitchId() {
-        final User first = MARIO_USER;
         final User second = new User("xyz999", MARIO_NAME);
 
-        Assertions.assertNotEquals(first, second);
+        Assertions.assertNotEquals(MARIO_USER, second);
     }
 
     /// Tests that a user is equal to itself
@@ -151,19 +146,17 @@ class UserTest { /* default */
     @Test
     @DisplayName("equals returns false when comparing to different type")
     void equalsReturnsFalseForDifferentType() {
-        final User user = MARIO_USER;
 
-        Assertions.assertNotEquals(ABC123_SWITCH_ID, user);
+        Assertions.assertNotEquals(ABC123_SWITCH_ID, MARIO_USER);
     }
 
     /// Tests that hashCode is the same for users with the same switchId
     @Test
     @DisplayName("hashCode is the same for equal users")
     void hashCodeIsSameForEqualUsers() {
-        final User first = MARIO_USER;
         final User second = new User(ABC123_SWITCH_ID, LUIGI);
 
-        Assertions.assertEquals(first.hashCode(), second.hashCode());
+        Assertions.assertEquals(MARIO_USER.hashCode(), second.hashCode());
     }
 
     /// Tests that toString contains both switchId and username.
@@ -251,5 +244,21 @@ class UserTest { /* default */
         Assertions.assertDoesNotThrow(() -> user.removeFavorite("missing"));
 
         Assertions.assertEquals(List.of(LEVEL_1), user.getFavorites());
+    }
+
+    /// Test display name extraction from an email format.
+    @Test
+    @DisplayName("getDisplayName extracts prefix from email username")
+    void testGetDisplayNameFromEmail() {
+        final User user = new User("switch123", "mario.rossi@domain.ch");
+        Assertions.assertEquals("mario.rossi", user.getDisplayName());
+    }
+
+    /// Test display name with a standard username.
+    @Test
+    @DisplayName("getDisplayName returns standard username unmodified")
+    void testGetDisplayNameFromStandardName() {
+        final User user = new User("switch123", "mario_super");
+        Assertions.assertEquals("mario_super", user.getDisplayName());
     }
 }

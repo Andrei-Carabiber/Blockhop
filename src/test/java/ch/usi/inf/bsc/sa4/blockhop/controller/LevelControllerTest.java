@@ -1,34 +1,5 @@
 package ch.usi.inf.bsc.sa4.blockhop.controller;
 
-import ch.usi.inf.bsc.sa4.blockhop.configuration.SecurityConfiguration;
-import ch.usi.inf.bsc.sa4.blockhop.controller.dto.ClearConditionDto;
-import ch.usi.inf.bsc.sa4.blockhop.controller.dto.CreateLevelDto;
-import ch.usi.inf.bsc.sa4.blockhop.controller.dto.UpdateLevelPropertiesDto;
-import ch.usi.inf.bsc.sa4.blockhop.model.ClearCondition;
-import ch.usi.inf.bsc.sa4.blockhop.model.Level;
-import ch.usi.inf.bsc.sa4.blockhop.model.WorldLayer;
-import ch.usi.inf.bsc.sa4.blockhop.model.ObjectLayer;
-import ch.usi.inf.bsc.sa4.blockhop.model.LevelSortType;
-import ch.usi.inf.bsc.sa4.blockhop.model.LevelOrderType;
-import ch.usi.inf.bsc.sa4.blockhop.repository.UserRepository;
-import ch.usi.inf.bsc.sa4.blockhop.service.LevelSearchService;
-import ch.usi.inf.bsc.sa4.blockhop.service.LevelReactionService;
-import ch.usi.inf.bsc.sa4.blockhop.service.LevelService;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Nested;
-import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
-import org.springframework.context.annotation.Import;
-import org.springframework.http.MediaType;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.web.servlet.MockMvc;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.NoSuchElementException;
-import java.util.Optional;
-
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -36,6 +7,47 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.oauth2Login;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.NoSuchElementException;
+import java.util.Optional;
+
+import ch.usi.inf.bsc.sa4.blockhop.configuration.SecurityConfiguration;
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.ClearConditionDto;
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.CreateLevelDto;
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelDetailsDto;
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelSummaryDto;
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.UpdateLevelPropertiesDto;
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.LevelPlayDto;
+import ch.usi.inf.bsc.sa4.blockhop.controller.dto.ObjectLayerDto;
+import ch.usi.inf.bsc.sa4.blockhop.model.LevelSortType;
+import ch.usi.inf.bsc.sa4.blockhop.model.LevelOrderType;
+import ch.usi.inf.bsc.sa4.blockhop.model.ClearCondition;
+import ch.usi.inf.bsc.sa4.blockhop.model.Level;
+import ch.usi.inf.bsc.sa4.blockhop.model.ObjectLayer;
+import ch.usi.inf.bsc.sa4.blockhop.model.ReactionType;
+import ch.usi.inf.bsc.sa4.blockhop.model.WorldLayer;
+import ch.usi.inf.bsc.sa4.blockhop.repository.UserRepository;
+import ch.usi.inf.bsc.sa4.blockhop.service.LevelMapperCoordinator;
+import ch.usi.inf.bsc.sa4.blockhop.service.LevelReactionService;
+import ch.usi.inf.bsc.sa4.blockhop.service.LevelSearchService;
+import ch.usi.inf.bsc.sa4.blockhop.service.LevelService;
+import com.jayway.jsonpath.JsonPath;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.client.EntityExchangeResult;
 
 
 ///
@@ -48,7 +60,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Import({SecurityConfiguration.class, RestTestClientDefaultsTestConfiguration.class, LevelMapper.class})
 class LevelControllerTest {
 
-
     /// The default name we use when we just need a generic level to test with.
     private static final String TEST_LEVEL = "LevelTest";
 
@@ -58,7 +69,7 @@ class LevelControllerTest {
     /// Second sample level name, mostly used to test sorting or multiple entries.
     private static final String LEVEL2 = "Level2";
 
-    /// Name assigned to duplicated levels.
+    /// Name assigned to duplicated levels .
     private static final String COPIED_TEST_LEVEL = "LevelTest (Copy)";
 
     /// The main test user ID we'll treat as the creator of the content.
@@ -98,7 +109,7 @@ class LevelControllerTest {
     private static final String TEST_ID = "testId";
 
     /// A specific string identifier for a level used throughout the test suites.
-    private static final String TESTLEVEL = "testLevel";
+    private static final String TEST_LEVEL_ID = "testLevel";
 
     /// The string representation of the default clear condition type.
     private static final String NONE = "NONE";
@@ -160,8 +171,6 @@ class LevelControllerTest {
     /// Free-text query value used in snow search tests.
     private static final String SNOW_QUERY = "snow";
 
-
-
     /// Factory for RestTestClient instances with a mocked OAuth2 principal.
     @Autowired
     private AuthenticatedRestTestClientFactory authenticatedClients;
@@ -181,18 +190,22 @@ class LevelControllerTest {
     /// The mocked UserRepository used to stub user lookups.
     @MockitoBean
     private UserRepository userRepository;
-    
+
     /// The mocked levelReactionService used to stub level reactions.
     @MockitoBean
     private LevelReactionService levelReactionService;
-    
+
+    /// The mocked coordinator used to stub DTO aggregations.
+    @MockitoBean
+    private LevelMapperCoordinator levelMapperCoordinator;
+
     @BeforeEach
     void setUp() {
         when(levelService.getLevelStats(any(Level.class)))
                 .thenReturn(new LevelService.LevelStats(10, 5, 0.5, 20));
 
         when(levelReactionService.getLikeOrDislikeByUserForLevel(any(), any()))
-            .thenReturn(Optional.empty());
+                .thenReturn(Optional.empty());
         when(levelReactionService.countReactionsByLevelAndType(any(), any()))
                 .thenReturn(0);
     }
@@ -211,9 +224,16 @@ class LevelControllerTest {
         );
     }
 
+    private String getBodyString(final EntityExchangeResult<byte[]> result) {
+        final byte[] body = result.getResponseBody();
+        return body == null
+                ? ""
+                : new String(body, StandardCharsets.UTF_8);
+    }
+
     @Test
     @DisplayName("POST /levels should create a level with 201 CREATED")
-    void testPostCreateLevel() throws Exception {
+    void testPostCreateLevel() {
         final CreateLevelDto dto = new CreateLevelDto(
                 null,
                 LEVEL1,
@@ -223,29 +243,46 @@ class LevelControllerTest {
                 null
         );
 
-        when(levelService.createLevel(anyString(), any(CreateLevelDto.class)))
-                .thenReturn(createTestLevel(LEVEL1));
+        final Level created = createTestLevel(LEVEL1);
 
-        authenticatedClients.authenticatedClient(USER1)
+        when(levelService.createLevel(anyString(), any(CreateLevelDto.class)))
+                .thenReturn(created);
+
+        when(levelMapperCoordinator.buildCreateResponse(created))
+                .thenReturn(new CreateLevelDto(
+                        null,
+                        LEVEL1,
+                        "",
+                        new ClearConditionDto(NONE, 0),
+                        null,
+                        null
+                ));
+
+        final EntityExchangeResult<byte[]> result = authenticatedClients.authenticatedClient(USER1)
                 .post().uri(LEVELS_PATH)
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(dto)
                 .exchange()
-                .expectStatus().isCreated()
                 .expectBody()
-                .jsonPath(TITLE).isEqualTo(LEVEL1)
-                .jsonPath("$.description").isEqualTo("")
-                .jsonPath(CLEAR_CONDITION_TYPE).isEqualTo(NONE)
-                .jsonPath("$.clearCondition.targetValue").isEqualTo(0);
+                .returnResult();
 
-        verify(levelService).createLevel(
-                eq(USER1),
-                any(CreateLevelDto.class));
+        verify(levelService).createLevel(eq(USER1), any(CreateLevelDto.class));
+
+        final String json = getBodyString(result);
+
+        Assertions.assertAll(
+                () -> Assertions.assertEquals(HttpStatus.CREATED, result.getStatus()),
+                () -> Assertions.assertNotNull(result.getResponseBody()),
+                () -> Assertions.assertEquals(LEVEL1, JsonPath.read(json, TITLE)),
+                () -> Assertions.assertEquals("", JsonPath.read(json, "$.description")),
+                () -> Assertions.assertEquals(NONE, JsonPath.read(json, CLEAR_CONDITION_TYPE)),
+                () -> Assertions.assertEquals(Integer.valueOf(0), JsonPath.read(json, "$.clearCondition.targetValue"))
+        );
     }
 
     @Test
     @DisplayName("POST /levels should return 400 bad request if clearCondition is invalid")
-    void testPostCreateLevel400() throws Exception {
+    void testPostCreateLevel400() {
         final CreateLevelDto dto = new CreateLevelDto(
                 null,
                 LEVEL1,
@@ -255,393 +292,537 @@ class LevelControllerTest {
                 null
         );
 
-        when(levelService
-                .createLevel(anyString(), any(CreateLevelDto.class)))
+        when(levelService.createLevel(anyString(), any(CreateLevelDto.class)))
                 .thenThrow(new IllegalArgumentException());
 
-        authenticatedClients.authenticatedClient(USER1)
+        final EntityExchangeResult<byte[]> result = authenticatedClients.authenticatedClient(USER1)
                 .post().uri(LEVELS_PATH)
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(dto)
                 .exchange()
-                .expectStatus().isBadRequest();
+                .expectBody()
+                .returnResult();
+
+        Assertions.assertAll(
+                () -> Assertions.assertEquals(HttpStatus.BAD_REQUEST, result.getStatus())
+        );
     }
 
     @Test
     @DisplayName("GET /levels should return all published levels with 200 OK")
-    void testGetPublishedLevels() throws Exception {
-        when(levelService.getPublishedLevels(LevelSortType.ATTEMPTS, LevelOrderType.DESC))
-                .thenReturn(List.of(
-                        createTestLevel(LEVEL1),
-                        createTestLevel(LEVEL2)
-                ));
+    void testGetPublishedLevels() {
+        final Level lvl1 = createTestLevel(LEVEL1);
+        final Level lvl2 = createTestLevel(LEVEL2);
 
-        authenticatedClients.authenticatedClient(USER1)
+        final LevelSummaryDto dto1 = new LevelSummaryDto(TEST_LEVEL_ID, LEVEL1, USER1, true, true, 0, 0, 0.0, 0, "", "", 0, false, 0, 0, 0, ReactionType.NONE);
+        final LevelSummaryDto dto2 = new LevelSummaryDto(TEST_LEVEL_ID, LEVEL2, USER1, true, true, 0, 0, 0.0, 0, "", "", 0, false, 0, 0, 0, ReactionType.NONE);
+
+        when(levelService.getPublishedLevels(LevelSortType.ATTEMPTS, LevelOrderType.DESC))
+                .thenReturn(List.of(lvl1, lvl2));
+        when(levelMapperCoordinator.buildSummary(lvl1, Optional.empty())).thenReturn(dto1);
+        when(levelMapperCoordinator.buildSummary(lvl2, Optional.empty())).thenReturn(dto2);
+
+        final EntityExchangeResult<byte[]> result = authenticatedClients.authenticatedClient(USER1)
                 .get().uri(LEVELS_PATH)
                 .exchange()
-                .expectStatus().isOk()
                 .expectBody()
-                .jsonPath(FIRST_TITLE).isEqualTo(LEVEL1)
-                .jsonPath(FIRST_CREATOR_NAME).isEqualTo(USER1)
-                .jsonPath(SECOND_TITLE).isEqualTo(LEVEL2)
-                .jsonPath(SECOND_CREATOR_NAME).isEqualTo(USER1);
+                .returnResult();
 
         verify(levelService).getPublishedLevels(LevelSortType.ATTEMPTS, LevelOrderType.DESC);
+
+        final String json = getBodyString(result);
+
+        Assertions.assertAll(
+                () -> Assertions.assertEquals(HttpStatus.OK, result.getStatus()),
+                () -> Assertions.assertNotNull(result.getResponseBody()),
+                () -> Assertions.assertEquals(LEVEL1, JsonPath.read(json, FIRST_TITLE)),
+                () -> Assertions.assertEquals(USER1, JsonPath.read(json, FIRST_CREATOR_NAME)),
+                () -> Assertions.assertEquals(LEVEL2, JsonPath.read(json, SECOND_TITLE)),
+                () -> Assertions.assertEquals(USER1, JsonPath.read(json, SECOND_CREATOR_NAME))
+        );
     }
 
+    /// Tests for retrieving the authenticated user's levels.
     @Nested
     @DisplayName("When getting my levels")
     class WhenGettingMyLevels {
 
         @Test
         @DisplayName("GET /levels/my should return all levels created by the authenticated user with 200 OK")
-        void testGetMyLevels200() throws Exception {
-            when(levelService.getLevelsCreatedByUser(USER1))
-                    .thenReturn(List.of(
-                            createTestLevel(LEVEL1),
-                            createTestLevel(LEVEL2)
-                    ));
+        void testGetMyLevels200() {
+            final Level lvl1 = createTestLevel(LEVEL1);
+            final Level lvl2 = createTestLevel(LEVEL2);
 
-            authenticatedClients.authenticatedClient(USER1)
+            final LevelSummaryDto dto1 = new LevelSummaryDto(TEST_LEVEL_ID, LEVEL1, USER1, true, true, 0, 0, 0.0, 0, "", "", 0, false, 0, 0, 0, ReactionType.NONE);
+            final LevelSummaryDto dto2 = new LevelSummaryDto(TEST_LEVEL_ID, LEVEL2, USER1, true, true, 0, 0, 0.0, 0, "", "", 0, false, 0, 0, 0, ReactionType.NONE);
+
+            when(levelService.getLevelsCreatedByUser(USER1)).thenReturn(List.of(lvl1, lvl2));
+            when(levelMapperCoordinator.buildSummary(lvl1, Optional.of(USER1))).thenReturn(dto1);
+            when(levelMapperCoordinator.buildSummary(lvl2, Optional.of(USER1))).thenReturn(dto2);
+
+            final EntityExchangeResult<byte[]> result = authenticatedClients.authenticatedClient(USER1)
                     .get().uri(MY_LEVELS_PATH)
                     .exchange()
-                    .expectStatus().isOk()
                     .expectBody()
-                    .jsonPath(FIRST_TITLE).isEqualTo(LEVEL1)
-                    .jsonPath(FIRST_CREATOR_NAME).isEqualTo(USER1)
-                    .jsonPath(SECOND_TITLE).isEqualTo(LEVEL2)
-                    .jsonPath(SECOND_CREATOR_NAME).isEqualTo(USER1);
+                    .returnResult();
 
             verify(levelService).getLevelsCreatedByUser(USER1);
+
+            final String json = getBodyString(result);
+
+            Assertions.assertAll(
+                    () -> Assertions.assertEquals(HttpStatus.OK, result.getStatus()),
+                    () -> Assertions.assertNotNull(result.getResponseBody()),
+                    () -> Assertions.assertEquals(LEVEL1, JsonPath.read(json, FIRST_TITLE)),
+                    () -> Assertions.assertEquals(USER1, JsonPath.read(json, FIRST_CREATOR_NAME)),
+                    () -> Assertions.assertEquals(LEVEL2, JsonPath.read(json, SECOND_TITLE)),
+                    () -> Assertions.assertEquals(USER1, JsonPath.read(json, SECOND_CREATOR_NAME))
+            );
         }
 
         @Test
         @DisplayName("GET /levels/my should return an empty list if the user has no levels")
-        void testGetMyLevelsEmpty() throws Exception {
+        void testGetMyLevelsEmpty() {
             when(levelService.getLevelsCreatedByUser(USER1))
                     .thenReturn(List.of());
 
-            authenticatedClients.authenticatedClient(USER1)
+            final EntityExchangeResult<byte[]> result = authenticatedClients.authenticatedClient(USER1)
                     .get().uri(MY_LEVELS_PATH)
                     .exchange()
-                    .expectStatus().isOk()
                     .expectBody()
-                    .json("[]");
+                    .returnResult();
 
             verify(levelService).getLevelsCreatedByUser(USER1);
+
+            Assertions.assertAll(
+                    () -> Assertions.assertEquals(HttpStatus.OK, result.getStatus()),
+                    () -> Assertions.assertNotNull(result.getResponseBody()),
+                    () -> Assertions.assertEquals("[]", getBodyString(result).trim())
+            );
         }
     }
 
+    /// Tests for fetching a level by ID.
     @Nested
     @DisplayName("When getting a level")
     class WhenGettingALevel {
 
         @Test
         @DisplayName("GET /levels/{id} should return the level with 200 OK")
-        void testGetLevel200() throws Exception {
+        void testGetLevel200() {
             final Level level = createTestLevel(LEVEL1);
+            final LevelDetailsDto detailsDto = new LevelDetailsDto(TEST_LEVEL_ID, LEVEL1, "", USER1, new WorldLayer(), new ObjectLayer(), 10, 5, 0.5, new ClearConditionDto(NONE, 0), "", "", new ArrayList<>(), false, 0, 0, 0, ReactionType.NONE);
 
             when(levelService.getLevelById(any())).thenReturn(level);
+            when(levelMapperCoordinator.buildDetails(level, Optional.of(USER2))).thenReturn(detailsDto);
 
-            authenticatedClients.authenticatedClient(USER2)
+            final EntityExchangeResult<byte[]> result = authenticatedClients.authenticatedClient(USER2)
                     .get().uri(TEST_ID_PATH)
                     .exchange()
-                    .expectStatus().isOk()
                     .expectBody()
-                    .jsonPath(TITLE).isEqualTo(LEVEL1)
-                    .jsonPath("$.creatorId").isEqualTo(USER1)
-                    .jsonPath("$.playersPlayed").isEqualTo(10)
-                    .jsonPath("$.playersCompleted").isEqualTo(5)
-                    .jsonPath(CLEAR_CONDITION_TYPE).isEqualTo(NONE);
+                    .returnResult();
 
             verify(levelService).getLevelById(TEST_ID);
+
+            final String json = getBodyString(result);
+
+            Assertions.assertAll(
+                    () -> Assertions.assertEquals(HttpStatus.OK, result.getStatus()),
+                    () -> Assertions.assertNotNull(result.getResponseBody()),
+                    () -> Assertions.assertEquals(LEVEL1, JsonPath.read(json, TITLE)),
+                    () -> Assertions.assertEquals(USER1, JsonPath.read(json, "$.creatorId")),
+                    () -> Assertions.assertEquals(Integer.valueOf(10), JsonPath.read(json, "$.playersPlayed")),
+                    () -> Assertions.assertEquals(Integer.valueOf(5), JsonPath.read(json, "$.playersCompleted")),
+                    () -> Assertions.assertEquals(NONE, JsonPath.read(json, CLEAR_CONDITION_TYPE))
+            );
         }
 
         @Test
         @DisplayName("GET /levels/{id} should return 404 not found if id does not exist")
-        void testGetLevel404() throws Exception {
+        void testGetLevel404() {
             when(levelService.getLevelById(any())).thenThrow(new NoSuchElementException());
 
-            authenticatedClients.authenticatedClient(USER2)
+            final EntityExchangeResult<byte[]> result = authenticatedClients.authenticatedClient(USER2)
                     .get().uri(TEST_ID_PATH)
                     .exchange()
-                    .expectStatus().isNotFound();
+                    .expectBody()
+                    .returnResult();
 
             verify(levelService).getLevelById(TEST_ID);
+
+            Assertions.assertAll(
+                    () -> Assertions.assertEquals(HttpStatus.NOT_FOUND, result.getStatus())
+            );
         }
     }
 
+    /// Tests for updating properties on an existing level.
     @Nested
     @DisplayName("When updating a level")
     class WhenUpdatingALevel {
 
         @Test
         @DisplayName("PATCH /levels/{id} should return 200 OK")
-        void testPatchUpdateLevel200() throws Exception {
+        void testPatchUpdateLevel200() {
             final Level testLevel = createTestLevel(TEST_LEVEL);
+            final LevelDetailsDto detailsDto = new LevelDetailsDto(TEST_LEVEL_ID, TEST_LEVEL, "", USER1, new WorldLayer(), new ObjectLayer(), 0, 0, 0.0, new ClearConditionDto(NONE, 0), "", "", new ArrayList<>(), false, 0, 0, 0, ReactionType.NONE);
 
-            when(levelService.updateLevelProperties(eq(TESTLEVEL), eq(USER1), any(UpdateLevelPropertiesDto.class)))
+            when(levelService.updateLevelProperties(eq(TEST_LEVEL_ID), eq(USER1), any(UpdateLevelPropertiesDto.class)))
                     .thenReturn(testLevel);
+            when(levelMapperCoordinator.buildDetails(testLevel, Optional.of(USER1))).thenReturn(detailsDto);
 
-            authenticatedClients.authenticatedClient(USER1)
+            final EntityExchangeResult<byte[]> result = authenticatedClients.authenticatedClient(USER1)
                     .patch().uri(TEST_LEVEL_PATH)
                     .contentType(MediaType.APPLICATION_JSON)
                     .body(createTestUpdateLevelPropertiesDto())
                     .exchange()
-                    .expectStatus().isOk()
                     .expectBody()
-                    .jsonPath(TITLE).isEqualTo(TEST_LEVEL)
-                    .jsonPath("$.creatorId").isEqualTo(USER1);
+                    .returnResult();
+
+            final String json = getBodyString(result);
+
+            Assertions.assertAll(
+                    () -> Assertions.assertEquals(HttpStatus.OK, result.getStatus()),
+                    () -> Assertions.assertNotNull(result.getResponseBody()),
+                    () -> Assertions.assertEquals(TEST_LEVEL, JsonPath.read(json, TITLE)),
+                    () -> Assertions.assertEquals(USER1, JsonPath.read(json, "$.creatorId"))
+            );
         }
 
         @Test
         @DisplayName("PATCH /levels/{id} should return 404 NOT FOUND if level does not exist")
-        void testPatchUpdateLevel404() throws Exception {
+        void testPatchUpdateLevel404() {
             when(levelService.updateLevelProperties(eq(NO_LEVEL), eq(USER1), any(UpdateLevelPropertiesDto.class)))
                     .thenThrow(new NoSuchElementException());
 
-            authenticatedClients.authenticatedClient(USER1)
+            final EntityExchangeResult<byte[]> result = authenticatedClients.authenticatedClient(USER1)
                     .patch().uri(NO_LEVEL_PATH)
                     .contentType(MediaType.APPLICATION_JSON)
                     .body(createTestUpdateLevelPropertiesDto())
                     .exchange()
-                    .expectStatus().isNotFound();
+                    .expectBody()
+                    .returnResult();
+
+            Assertions.assertAll(
+                    () -> Assertions.assertEquals(HttpStatus.NOT_FOUND, result.getStatus())
+            );
         }
 
         @Test
         @DisplayName("PATCH /levels/{id} should return 403 FORBIDDEN if user is not creator")
-        void testPatchUpdateLevel403Security() throws Exception {
-            when(levelService.updateLevelProperties(
-                    eq(FORBIDDEN_LEVEL),
-                    eq(USER1),
-                    any(UpdateLevelPropertiesDto.class)))
+        void testPatchUpdateLevel403Security() {
+            when(levelService.updateLevelProperties(eq(FORBIDDEN_LEVEL), eq(USER1), any(UpdateLevelPropertiesDto.class)))
                     .thenThrow(new SecurityException());
 
-            authenticatedClients.authenticatedClient(USER1)
+            final EntityExchangeResult<byte[]> result = authenticatedClients.authenticatedClient(USER1)
                     .patch().uri(FORBIDDEN_LEVEL_PATH)
                     .contentType(MediaType.APPLICATION_JSON)
                     .body(createTestUpdateLevelPropertiesDto())
                     .exchange()
-                    .expectStatus().isForbidden();
+                    .expectBody()
+                    .returnResult();
+
+            Assertions.assertAll(
+                    () -> Assertions.assertEquals(HttpStatus.FORBIDDEN, result.getStatus())
+            );
         }
 
         @Test
-        @DisplayName("PATCH /levels/{id} should return 403 FORBIDDEN if level is published")
-        void testPatchUpdateLevelForbiddenIllegalState() throws Exception {
-            when(levelService.updateLevelProperties(
-                    eq("PublishedLevel"),
-                    eq(USER1),
-                    any(UpdateLevelPropertiesDto.class)))
+        @DisplayName("PATCH /levels/{id} should return 409 Conflict if level is published")
+        void testPatchUpdateLevelForbiddenIllegalState() {
+            when(levelService.updateLevelProperties(eq("PublishedLevel"), eq(USER1), any(UpdateLevelPropertiesDto.class)))
                     .thenThrow(new IllegalStateException());
 
-            authenticatedClients.authenticatedClient(USER1)
+            final EntityExchangeResult<byte[]> result = authenticatedClients.authenticatedClient(USER1)
                     .patch().uri("/levels/PublishedLevel")
                     .contentType(MediaType.APPLICATION_JSON)
                     .body(createTestUpdateLevelPropertiesDto())
                     .exchange()
-                    .expectStatus().isEqualTo(409);
+                    .expectBody()
+                    .returnResult();
+
+            Assertions.assertAll(
+                    () -> Assertions.assertEquals(HttpStatus.CONFLICT, result.getStatus())
+            );
         }
     }
 
+
+    /// Tests for creating level duplicates.
     @Nested
     @DisplayName("When duplicating a level")
     class WhenDuplicatingALevel {
 
         @Test
         @DisplayName("POST /levels/{id}/duplicate should return 201 Created")
-        void testPostDuplicateLevel201() throws Exception {
+        void testPostDuplicateLevel201() {
             final Level testLevel = createTestLevel(TEST_LEVEL);
             final Level duplicate = createTestLevel(COPIED_TEST_LEVEL);
+            final LevelDetailsDto detailsDto = new LevelDetailsDto(TEST_LEVEL_ID, COPIED_TEST_LEVEL, "", USER1, new WorldLayer(), new ObjectLayer(), 0, 0, 0.0, new ClearConditionDto(NONE, 0), "", "", new ArrayList<>(), false, 0, 0, 0, ReactionType.NONE);
 
-            when(levelService.getLevelById(TESTLEVEL)).thenReturn(testLevel);
+            when(levelService.getLevelById(TEST_LEVEL_ID)).thenReturn(testLevel);
             when(levelService.duplicateOwnLevel(testLevel, USER1)).thenReturn(duplicate);
+            when(levelMapperCoordinator.buildDetails(duplicate, Optional.of(USER1))).thenReturn(detailsDto);
 
-            authenticatedClients.authenticatedClient(USER1)
+            final EntityExchangeResult<byte[]> result = authenticatedClients.authenticatedClient(USER1)
                     .post().uri("/levels/testLevel/duplicate")
                     .exchange()
-                    .expectStatus().isCreated()
                     .expectBody()
-                    .jsonPath(TITLE).isEqualTo(COPIED_TEST_LEVEL);
+                    .returnResult();
+
+            final String json = getBodyString(result);
+
+            Assertions.assertAll(
+                    () -> Assertions.assertEquals(HttpStatus.CREATED, result.getStatus()),
+                    () -> Assertions.assertNotNull(result.getResponseBody()),
+                    () -> Assertions.assertEquals(COPIED_TEST_LEVEL, JsonPath.read(json, TITLE))
+            );
         }
 
         @Test
         @DisplayName("POST /levels/{id}/duplicate should return 403 FORBIDDEN if user is not creator")
-        void testPostDuplicateLevel403() throws Exception {
+        void testPostDuplicateLevel403() {
             final Level testLevel = createTestLevel(TEST_LEVEL);
 
-            when(levelService.getLevelById(TESTLEVEL)).thenReturn(testLevel);
+            when(levelService.getLevelById(TEST_LEVEL_ID)).thenReturn(testLevel);
             when(levelService.duplicateOwnLevel(testLevel, USER2)).thenThrow(new SecurityException());
 
-            authenticatedClients.authenticatedClient(USER2)
+            final EntityExchangeResult<byte[]> result = authenticatedClients.authenticatedClient(USER2)
                     .post().uri("/levels/testLevel/duplicate")
                     .exchange()
-                    .expectStatus().isForbidden();
+                    .expectBody()
+                    .returnResult();
+
+            Assertions.assertAll(
+                    () -> Assertions.assertEquals(HttpStatus.FORBIDDEN, result.getStatus())
+            );
         }
 
         @Test
         @DisplayName("POST /levels/{id}/duplicate should return 404 NOT FOUND if level does not exist")
-        void testPostDuplicateLevel404() throws Exception {
+        void testPostDuplicateLevel404() {
             when(levelService.getLevelById(NO_LEVEL)).thenThrow(new NoSuchElementException());
 
-            authenticatedClients.authenticatedClient(USER1)
+            final EntityExchangeResult<byte[]> result = authenticatedClients.authenticatedClient(USER1)
                     .post().uri("/levels/NoLevel/duplicate")
                     .exchange()
-                    .expectStatus().isNotFound();
+                    .expectBody()
+                    .returnResult();
+
+            Assertions.assertAll(
+                    () -> Assertions.assertEquals(HttpStatus.NOT_FOUND, result.getStatus())
+            );
         }
     }
 
+    /// Tests for publishing a level.
     @Nested
     @DisplayName("When publishing a level")
     class WhenPublishingALevel {
 
         @Test
         @DisplayName("POST /levels/{id}/publish should return 200 OK")
-        void testPostPublishLevel200() throws Exception {
-            when(levelService.publishLevel(TESTLEVEL, USER1))
-                    .thenReturn(createTestLevel(TESTLEVEL));
+        void testPostPublishLevel200() {
+            when(levelService.publishLevel(TEST_LEVEL_ID, USER1)).thenReturn(createTestLevel(TEST_LEVEL_ID));
 
-            authenticatedClients.authenticatedClient(USER1)
+            final EntityExchangeResult<byte[]> result = authenticatedClients.authenticatedClient(USER1)
                     .post().uri("/levels/testLevel/publish")
                     .exchange()
-                    .expectStatus().isOk();
+                    .expectBody()
+                    .returnResult();
+
+            Assertions.assertAll(
+                    () -> Assertions.assertEquals(HttpStatus.OK, result.getStatus())
+            );
         }
 
         @Test
         @DisplayName("POST /levels/{id}/publish should return 404 NOT FOUND if level does not exist")
-        void testPostPublishLevel404() throws Exception {
-            when(levelService.publishLevel(NO_LEVEL, USER1))
-                    .thenThrow(new NoSuchElementException());
+        void testPostPublishLevel404() {
+            when(levelService.publishLevel(NO_LEVEL, USER1)).thenThrow(new NoSuchElementException());
 
-            authenticatedClients.authenticatedClient(USER1)
+            final EntityExchangeResult<byte[]> result = authenticatedClients.authenticatedClient(USER1)
                     .post().uri("/levels/NoLevel/publish")
                     .exchange()
-                    .expectStatus().isNotFound();
+                    .expectBody()
+                    .returnResult();
+
+            Assertions.assertAll(
+                    () -> Assertions.assertEquals(HttpStatus.NOT_FOUND, result.getStatus())
+            );
         }
 
         @Test
         @DisplayName("POST /levels/{id}/publish should return 403 FORBIDDEN if user is not owner")
-        void testPostPublishLevel403Security() throws Exception {
-            when(levelService.publishLevel(TESTLEVEL, USER2))
-                    .thenThrow(new SecurityException());
+        void testPostPublishLevel403Security() {
+            when(levelService.publishLevel(TEST_LEVEL_ID, USER2)).thenThrow(new SecurityException());
 
-            authenticatedClients.authenticatedClient(USER2)
+            final EntityExchangeResult<byte[]> result = authenticatedClients.authenticatedClient(USER2)
                     .post().uri("/levels/testLevel/publish")
                     .exchange()
-                    .expectStatus().isForbidden();
+                    .expectBody()
+                    .returnResult();
+
+            Assertions.assertAll(
+                    () -> Assertions.assertEquals(HttpStatus.FORBIDDEN, result.getStatus())
+            );
         }
 
         @Test
-        @DisplayName("POST /levels/{id}/publish should return 403 FORBIDDEN if level is not publishable")
-        void testPostPublishLevelForbiddenIllegalState() throws Exception {
-            when(levelService.publishLevel("NotPublishable", USER1))
-                    .thenThrow(new IllegalStateException());
+        @DisplayName("POST /levels/{id}/publish should return 409 Conflict if level is not publishable")
+        void testPostPublishLevelForbiddenIllegalState() {
+            when(levelService.publishLevel("NotPublishable", USER1)).thenThrow(new IllegalStateException());
 
-            authenticatedClients.authenticatedClient(USER1)
+            final EntityExchangeResult<byte[]> result = authenticatedClients.authenticatedClient(USER1)
                     .post().uri("/levels/NotPublishable/publish")
                     .exchange()
-                    .expectStatus().isEqualTo(409);
+                    .expectBody()
+                    .returnResult();
+
+            Assertions.assertAll(
+                    () -> Assertions.assertEquals(HttpStatus.CONFLICT, result.getStatus())
+            );
         }
     }
 
+    /// Tests for unpublishing a level.
     @Nested
     @DisplayName("When unpublishing a level")
     class WhenUnpublishingALevel {
 
         @Test
         @DisplayName("POST /levels/{id}/unpublish should return 200 OK")
-        void testPostUnpublishLevel200() throws Exception {
-            when(levelService.unpublishLevel(TESTLEVEL, USER1))
-                    .thenReturn(createTestLevel(TESTLEVEL));
+        void testPostUnpublishLevel200() {
+            when(levelService.unpublishLevel(TEST_LEVEL_ID, USER1)).thenReturn(createTestLevel(TEST_LEVEL_ID));
 
-            authenticatedClients.authenticatedClient(USER1)
+            final EntityExchangeResult<byte[]> result = authenticatedClients.authenticatedClient(USER1)
                     .post().uri("/levels/testLevel/unpublish")
                     .exchange()
-                    .expectStatus().isOk();
+                    .expectBody()
+                    .returnResult();
+
+            Assertions.assertAll(
+                    () -> Assertions.assertEquals(HttpStatus.OK, result.getStatus())
+            );
         }
 
         @Test
         @DisplayName("POST /levels/{id}/unpublish should return 404 NOT FOUND if level does not exist")
-        void testPostUnpublishLevel404() throws Exception {
-            when(levelService.unpublishLevel(NO_LEVEL, USER1))
-                    .thenThrow(new NoSuchElementException());
+        void testPostUnpublishLevel404() {
+            when(levelService.unpublishLevel(NO_LEVEL, USER1)).thenThrow(new NoSuchElementException());
 
-            authenticatedClients.authenticatedClient(USER1)
+            final EntityExchangeResult<byte[]> result = authenticatedClients.authenticatedClient(USER1)
                     .post().uri("/levels/NoLevel/unpublish")
                     .exchange()
-                    .expectStatus().isNotFound();
+                    .expectBody()
+                    .returnResult();
+
+            Assertions.assertAll(
+                    () -> Assertions.assertEquals(HttpStatus.NOT_FOUND, result.getStatus())
+            );
         }
 
         @Test
         @DisplayName("POST /levels/{id}/unpublish should return 403 FORBIDDEN if user is not owner")
-        void testPostUnpublishLevel403Security() throws Exception {
-            when(levelService.unpublishLevel(TESTLEVEL, USER2))
-                    .thenThrow(new SecurityException());
+        void testPostUnpublishLevel403Security() {
+            when(levelService.unpublishLevel(TEST_LEVEL_ID, USER2)).thenThrow(new SecurityException());
 
-            authenticatedClients.authenticatedClient(USER2)
+            final EntityExchangeResult<byte[]> result = authenticatedClients.authenticatedClient(USER2)
                     .post().uri("/levels/testLevel/unpublish")
                     .exchange()
-                    .expectStatus().isForbidden();
+                    .expectBody()
+                    .returnResult();
+
+            Assertions.assertAll(
+                    () -> Assertions.assertEquals(HttpStatus.FORBIDDEN, result.getStatus())
+            );
         }
 
         @Test
-        @DisplayName("POST /levels/{id}/unpublish should return 403 FORBIDDEN if level is not published")
-        void testPostUnpublishLevelForbiddenIllegalState() throws Exception {
-            when(levelService.unpublishLevel("NotPublished", USER1))
-                    .thenThrow(new IllegalStateException());
+        @DisplayName("POST /levels/{id}/unpublish should return 409 Conflict if level is not published")
+        void testPostUnpublishLevelForbiddenIllegalState() {
+            when(levelService.unpublishLevel("NotPublished", USER1)).thenThrow(new IllegalStateException());
 
-            authenticatedClients.authenticatedClient(USER1)
+            final EntityExchangeResult<byte[]> result = authenticatedClients.authenticatedClient(USER1)
                     .post().uri("/levels/NotPublished/unpublish")
                     .exchange()
-                    .expectStatus().isEqualTo(409);
+                    .expectBody()
+                    .returnResult();
+
+            Assertions.assertAll(
+                    () -> Assertions.assertEquals(HttpStatus.CONFLICT, result.getStatus())
+            );
         }
     }
 
+    /// Tests for loading level play contexts.
     @Nested
     @DisplayName("When getting a level for play")
     class WhenGettingALevelForPlay {
 
         @Test
         @DisplayName("GET /levels/{id}/play should return 200 OK")
-        void testGetLevelForPlay200() throws Exception {
-            final Level testLevel = createTestLevel(TESTLEVEL);
+        void testGetLevelForPlay200() {
+            final Level testLevel = createTestLevel(TEST_LEVEL_ID);
 
-            when(levelService.getLevelForPlay(TESTLEVEL, USER1))
-                    .thenReturn(testLevel);
+            final LevelPlayDto playDto = new LevelPlayDto(
+                    TEST_LEVEL_ID,
+                    new WorldLayer(),
+                    new ObjectLayerDto(new ArrayList<>()),
+                    new ClearConditionDto(NONE, 0),
+                    "",
+                    new ArrayList<>()
+            );
+            when(levelService.getLevelForPlay(TEST_LEVEL_ID, USER1)).thenReturn(testLevel);
+            when(levelMapperCoordinator.buildPlayData(testLevel)).thenReturn(playDto);
 
-            authenticatedClients.authenticatedClient(USER1)
+            final EntityExchangeResult<byte[]> result = authenticatedClients.authenticatedClient(USER1)
                     .get().uri("/levels/testLevel/play")
                     .exchange()
-                    .expectStatus().isOk()
                     .expectBody()
-                    .jsonPath(CLEAR_CONDITION_TYPE).isEqualTo(NONE);
+                    .returnResult();
+
+            final String json = getBodyString(result);
+
+            Assertions.assertAll(
+                    () -> Assertions.assertEquals(HttpStatus.OK, result.getStatus()),
+                    () -> Assertions.assertNotNull(result.getResponseBody()),
+                    () -> Assertions.assertEquals(NONE, JsonPath.read(json, CLEAR_CONDITION_TYPE))
+            );
         }
 
         @Test
         @DisplayName("GET /levels/{id}/play should return 403 FORBIDDEN if access denied")
-        void testGetLevelForPlay403() throws Exception {
-            when(levelService.getLevelForPlay(FORBIDDEN_LEVEL, USER2))
-                    .thenThrow(new SecurityException());
-            when(levelService.getLevelById(FORBIDDEN_LEVEL))
-                    .thenReturn(createTestLevel(FORBIDDEN_LEVEL));
+        void testGetLevelForPlay403() {
+            when(levelService.getLevelForPlay(FORBIDDEN_LEVEL, USER2)).thenThrow(new SecurityException());
+            when(levelService.getLevelById(FORBIDDEN_LEVEL)).thenReturn(createTestLevel(FORBIDDEN_LEVEL));
 
-            authenticatedClients.authenticatedClient(USER2)
+            final EntityExchangeResult<byte[]> result = authenticatedClients.authenticatedClient(USER2)
                     .get().uri("/levels/ForbiddenLevel/play")
                     .exchange()
-                    .expectStatus().isForbidden();
+                    .expectBody()
+                    .returnResult();
+
+            Assertions.assertAll(
+                    () -> Assertions.assertEquals(HttpStatus.FORBIDDEN, result.getStatus())
+            );
         }
 
         @Test
         @DisplayName("GET /levels/{id}/play should return 404 NOT FOUND if level does not exist")
-        void testGetLevelForPlay404() throws Exception {
-            when(levelService.getLevelForPlay(NO_LEVEL, USER1))
-                    .thenThrow(new NoSuchElementException());
-            when(levelService.getLevelById(NO_LEVEL))
-                    .thenThrow(new NoSuchElementException());
+        void testGetLevelForPlay404() {
+            when(levelService.getLevelForPlay(NO_LEVEL, USER1)).thenThrow(new NoSuchElementException());
+            when(levelService.getLevelById(NO_LEVEL)).thenThrow(new NoSuchElementException());
 
-            authenticatedClients.authenticatedClient(USER1)
+            final EntityExchangeResult<byte[]> result = authenticatedClients.authenticatedClient(USER1)
                     .get().uri("/levels/NoLevel/play")
                     .exchange()
-                    .expectStatus().isNotFound();
+                    .expectBody()
+                    .returnResult();
+
+            Assertions.assertAll(
+                    () -> Assertions.assertEquals(HttpStatus.NOT_FOUND, result.getStatus())
+            );
         }
     }
 
@@ -649,7 +830,7 @@ class LevelControllerTest {
     /// Uses MockMvc only for multipart requests.
     @Nested
     @DisplayName("When uploading a thumbnail")
-            /* default */ class WhenUploadingAThumbnail {
+            /* default */class WhenUploadingAThumbnail {
 
         @Test
         @DisplayName("POST /levels/{id}/thumbnail should return 404 NOT FOUND if level does not exist")
@@ -669,61 +850,78 @@ class LevelControllerTest {
         @Test
         @DisplayName("POST /levels/{id}/thumbnail should return 403 FORBIDDEN if user is not owner")
         void testPostUploadThumbnail403() throws Exception {
-            when(levelService.uploadThumbnail(eq(TESTLEVEL), eq(USER2), any()))
+            when(levelService.uploadThumbnail(eq(TEST_LEVEL_ID), eq(USER2), any()))
                     .thenThrow(new SecurityException());
 
-            mockMvc.perform(multipart(THUMBNAIL_PATH, TESTLEVEL)
+            mockMvc.perform(multipart(THUMBNAIL_PATH, TEST_LEVEL_ID)
                             .file("thumbnail", new byte[0])
                             .with(csrf())
                             .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER2))))
                     .andExpect(status().isForbidden());
 
-            verify(levelService).uploadThumbnail(eq(TESTLEVEL), eq(USER2), any());
+            verify(levelService).uploadThumbnail(eq(TEST_LEVEL_ID), eq(USER2), any());
         }
 
         @Test
         @DisplayName("POST /levels/{id}/thumbnail should return 200 OK")
         void testPostUploadThumbnail200() throws Exception {
-            when(levelService.uploadThumbnail(eq(TESTLEVEL), eq(USER1), any()))
-                    .thenReturn(createTestLevel(TESTLEVEL));
+            when(levelService.uploadThumbnail(eq(TEST_LEVEL_ID), eq(USER1), any()))
+                    .thenReturn(createTestLevel(TEST_LEVEL_ID));
 
-            mockMvc.perform(multipart(THUMBNAIL_PATH, TESTLEVEL)
+            mockMvc.perform(multipart(THUMBNAIL_PATH, TEST_LEVEL_ID)
                             .file("thumbnail", new byte[0])
                             .with(csrf())
                             .with(oauth2Login().attributes(attrs -> attrs.put(SUB, USER1))))
                     .andExpect(status().isOk());
 
-            verify(levelService).uploadThumbnail(eq(TESTLEVEL), eq(USER1), any());
+            verify(levelService).uploadThumbnail(eq(TEST_LEVEL_ID), eq(USER1), any());
         }
     }
 
     /// Tests for searching levels.
     @Nested
     @DisplayName("When searching levels")
-            /* default */ class WhenSearchingLevels {
+            /* default */class WhenSearchingLevels {
 
         @Test
         @DisplayName("GET /levels/search should return 200 OK with default parameters")
-            /* default */ void testGetSearchedLevels200WithDefaults() {
-            when(levelSearchService.searchLevels(any()))
-                    .thenReturn(List.of(createTestLevel(LEVEL1), createTestLevel(LEVEL2)));
+            /* default */void testGetSearchedLevels200WithDefaults() {
+            final Level lvl1 = createTestLevel(LEVEL1);
+            final Level lvl2 = createTestLevel(LEVEL2);
 
-            authenticatedClients.authenticatedClient(USER1)
+            final LevelSummaryDto dto1 = new LevelSummaryDto(TEST_LEVEL_ID, LEVEL1, USER1, true, true, 0, 0, 0.0, 0, "", "", 0, false, 0, 0, 0, ReactionType.NONE);
+            final LevelSummaryDto dto2 = new LevelSummaryDto(TEST_LEVEL_ID, LEVEL2, USER1, true, true, 0, 0, 0.0, 0, "", "", 0, false, 0, 0, 0, ReactionType.NONE);
+
+            when(levelSearchService.searchLevels(any())).thenReturn(List.of(lvl1, lvl2));
+            when(levelMapperCoordinator.buildSummary(lvl1, Optional.empty())).thenReturn(dto1);
+            when(levelMapperCoordinator.buildSummary(lvl2, Optional.empty())).thenReturn(dto2);
+
+            final EntityExchangeResult<byte[]> result = authenticatedClients.authenticatedClient(USER1)
                     .get().uri(SEARCH_PATH)
                     .exchange()
-                    .expectStatus().isOk()
                     .expectBody()
-                    .jsonPath(FIRST_TITLE).isEqualTo(LEVEL1)
-                    .jsonPath(SECOND_TITLE).isEqualTo(LEVEL2);
+                    .returnResult();
+
+            final String json = getBodyString(result);
+
+            Assertions.assertAll(
+                    () -> Assertions.assertEquals(HttpStatus.OK, result.getStatus()),
+                    () -> Assertions.assertNotNull(result.getResponseBody()),
+                    () -> Assertions.assertEquals(LEVEL1, JsonPath.read(json, FIRST_TITLE)),
+                    () -> Assertions.assertEquals(LEVEL2, JsonPath.read(json, SECOND_TITLE))
+            );
         }
 
         @Test
         @DisplayName("GET /levels/search should return 200 OK with all parameters specified")
-            /* default */ void testGetSearchedLevels200WithAllParams() {
-            when(levelSearchService.searchLevels(any()))
-                    .thenReturn(List.of(createTestLevel(LEVEL1)));
+            /* default */void testGetSearchedLevels200WithAllParams() {
+            final Level lvl1 = createTestLevel(LEVEL1);
+            final LevelSummaryDto dto1 = new LevelSummaryDto(TEST_LEVEL_ID, LEVEL1, USER1, true, true, 0, 0, 0.0, 0, "", "", 0, false, 0, 0, 0, ReactionType.NONE);
 
-            authenticatedClients.authenticatedClient(USER1)
+            when(levelSearchService.searchLevels(any())).thenReturn(List.of(lvl1));
+            when(levelMapperCoordinator.buildSummary(lvl1, Optional.empty())).thenReturn(dto1);
+
+            final EntityExchangeResult<byte[]> result = authenticatedClients.authenticatedClient(USER1)
                     .get().uri(uriBuilder -> uriBuilder.path(SEARCH_PATH)
                             .queryParam(MIN_CLEAR_RATE, "0.2")
                             .queryParam(MAX_CLEAR_RATE, "0.8")
@@ -734,47 +932,64 @@ class LevelControllerTest {
                             .queryParam(MAX_RESULTS, "10")
                             .build())
                     .exchange()
-                    .expectStatus().isOk()
                     .expectBody()
-                    .jsonPath(FIRST_TITLE).isEqualTo(LEVEL1);
+                    .returnResult();
+
+            final String json = getBodyString(result);
+
+            Assertions.assertAll(
+                    () -> Assertions.assertEquals(HttpStatus.OK, result.getStatus()),
+                    () -> Assertions.assertNotNull(result.getResponseBody()),
+                    () -> Assertions.assertEquals(LEVEL1, JsonPath.read(json, FIRST_TITLE))
+            );
         }
 
         @Test
         @DisplayName("GET /levels/search should return 200 OK with empty list when no levels match")
-            /* default */ void testGetSearchedLevels200Empty() {
+            /* default */void testGetSearchedLevels200Empty() {
             when(levelSearchService.searchLevels(any()))
                     .thenReturn(List.of());
 
-            authenticatedClients.authenticatedClient(USER1)
+            final EntityExchangeResult<byte[]> result = authenticatedClients.authenticatedClient(USER1)
                     .get().uri(SEARCH_PATH)
                     .exchange()
-                    .expectStatus().isOk()
                     .expectBody()
-                    .json("[]");
+                    .returnResult();
+
+            Assertions.assertAll(
+                    () -> Assertions.assertEquals(HttpStatus.OK, result.getStatus()),
+                    () -> Assertions.assertNotNull(result.getResponseBody()),
+                    () -> Assertions.assertEquals("[]", getBodyString(result).trim())
+            );
         }
 
         @Test
         @DisplayName("GET /levels/search should return 400 BAD REQUEST when criteria are invalid")
-            /* default */ void testGetSearchedLevels400() {
+            /* default */void testGetSearchedLevels400() {
             when(levelSearchService.searchLevels(any()))
                     .thenThrow(new IllegalArgumentException("Invalid criteria"));
 
-            authenticatedClients.authenticatedClient(USER1)
+            final EntityExchangeResult<byte[]> result = authenticatedClients.authenticatedClient(USER1)
                     .get().uri(uriBuilder -> uriBuilder.path(SEARCH_PATH)
                             .queryParam(MIN_CLEAR_RATE, "0.9")
                             .queryParam(MAX_CLEAR_RATE, "0.1")
                             .build())
                     .exchange()
-                    .expectStatus().isBadRequest();
+                    .expectBody()
+                    .returnResult();
+
+            Assertions.assertAll(
+                    () -> Assertions.assertEquals(HttpStatus.BAD_REQUEST, result.getStatus())
+            );
         }
 
         @Test
         @DisplayName("GET /levels/search should pass correct criteria to service")
-            /* default */ void testGetSearchedLevelsCriteriaPassedCorrectly() {
+            /* default */void testGetSearchedLevelsCriteriaPassedCorrectly() {
             when(levelSearchService.searchLevels(any()))
                     .thenReturn(List.of());
 
-            authenticatedClients.authenticatedClient(USER1)
+            final EntityExchangeResult<byte[]> result = authenticatedClients.authenticatedClient(USER1)
                     .get().uri(uriBuilder -> uriBuilder.path(SEARCH_PATH)
                             .queryParam(MIN_CLEAR_RATE, "0.5")
                             .queryParam(MAX_CLEAR_RATE, "1.0")
@@ -785,9 +1000,8 @@ class LevelControllerTest {
                             .queryParam(MAX_RESULTS, "5")
                             .build())
                     .exchange()
-                    .expectStatus().isOk()
                     .expectBody()
-                    .json("[]");
+                    .returnResult();
 
             verify(levelSearchService).searchLevels(argThat(dto -> {
                         final double epsilon = 1e-9;
@@ -799,10 +1013,16 @@ class LevelControllerTest {
                                 dto.maxResult() == 5;
                     }
             ));
+
+            Assertions.assertAll(
+                    () -> Assertions.assertEquals(HttpStatus.OK, result.getStatus()),
+                    () -> Assertions.assertNotNull(result.getResponseBody()),
+                    () -> Assertions.assertEquals("[]", getBodyString(result).trim())
+            );
         }
     }
 
-    /// Tests for getting a random level.
+    ///  Tests for getting a random level.
     @Nested
     @DisplayName("When getting a random searched level")
             /* default */ class WhenGettingRandomSearchedLevel {
@@ -810,15 +1030,34 @@ class LevelControllerTest {
         @Test
         @DisplayName("GET /levels/search/random should return 200 OK when a level is found")
             /* default */ void testGetRandomSearchedLevel200() {
-            when(levelSearchService.pickRandomMatch(any(), anyLong()))
-                    .thenReturn(Optional.of(createTestLevel(LEVEL1)));
+            final Level lvl1 = createTestLevel(LEVEL1);
 
-            authenticatedClients.authenticatedClient(USER1)
+            final LevelPlayDto playDto = new LevelPlayDto(
+                    TEST_LEVEL_ID,
+                    new WorldLayer(),
+                    new ObjectLayerDto(new ArrayList<>()),
+                    new ClearConditionDto(NONE, 0),
+                    "",
+                    new ArrayList<>()
+            );
+
+            when(levelSearchService.pickRandomMatch(any(), anyLong()))
+                    .thenReturn(Optional.of(lvl1));
+            when(levelMapperCoordinator.buildPlayData(lvl1)).thenReturn(playDto);
+
+            final EntityExchangeResult<byte[]> result = authenticatedClients.authenticatedClient(USER1)
                     .get().uri(LEVELS_SEARCH_RANDOM)
                     .exchange()
-                    .expectStatus().isOk()
                     .expectBody()
-                    .jsonPath(CLEAR_CONDITION_TYPE).isEqualTo(NONE);
+                    .returnResult();
+
+            final String json = getBodyString(result);
+
+            Assertions.assertAll(
+                    () -> Assertions.assertEquals(HttpStatus.OK, result.getStatus()),
+                    () -> Assertions.assertNotNull(result.getResponseBody()),
+                    () -> Assertions.assertEquals(NONE, JsonPath.read(json, CLEAR_CONDITION_TYPE))
+            );
         }
 
         @Test
@@ -827,10 +1066,15 @@ class LevelControllerTest {
             when(levelSearchService.pickRandomMatch(any(), anyLong()))
                     .thenReturn(Optional.empty());
 
-            authenticatedClients.authenticatedClient(USER1)
+            final EntityExchangeResult<byte[]> result = authenticatedClients.authenticatedClient(USER1)
                     .get().uri(LEVELS_SEARCH_RANDOM)
                     .exchange()
-                    .expectStatus().isNotFound();
+                    .expectBody()
+                    .returnResult();
+
+            Assertions.assertAll(
+                    () -> Assertions.assertEquals(HttpStatus.NOT_FOUND, result.getStatus())
+            );
         }
 
         @Test
@@ -839,7 +1083,7 @@ class LevelControllerTest {
             when(levelSearchService.pickRandomMatch(any(), anyLong()))
                     .thenReturn(Optional.of(createTestLevel(LEVEL1)));
 
-            authenticatedClients.authenticatedClient(USER1)
+            final EntityExchangeResult<byte[]> result = authenticatedClients.authenticatedClient(USER1)
                     .get().uri(uriBuilder -> uriBuilder.path(LEVELS_SEARCH_RANDOM)
                             .queryParam(MIN_CLEAR_RATE, "0.2")
                             .queryParam(MAX_CLEAR_RATE, "0.8")
@@ -850,31 +1094,41 @@ class LevelControllerTest {
                             .queryParam(MAX_RESULTS, "10")
                             .build())
                     .exchange()
-                    .expectStatus().isOk();
+                    .expectBody()
+                    .returnResult();
+
+            Assertions.assertAll(
+                    () -> Assertions.assertEquals(HttpStatus.OK, result.getStatus())
+            );
         }
 
         @Test
         @DisplayName("GET /levels/search/random should return 400 BAD REQUEST when criteria are invalid")
-            /* default */ void testGetRandomSearchedLevel400() {
+            /* default */void testGetRandomSearchedLevel400() {
             when(levelSearchService.pickRandomMatch(any(), anyLong()))
                     .thenThrow(new IllegalArgumentException("Invalid criteria"));
 
-            authenticatedClients.authenticatedClient(USER1)
+            final EntityExchangeResult<byte[]> result = authenticatedClients.authenticatedClient(USER1)
                     .get().uri(uriBuilder -> uriBuilder.path(LEVELS_SEARCH_RANDOM)
                             .queryParam(MIN_CLEAR_RATE, "0.9")
                             .queryParam(MAX_CLEAR_RATE, "0.1")
                             .build())
                     .exchange()
-                    .expectStatus().isBadRequest();
+                    .expectBody()
+                    .returnResult();
+
+            Assertions.assertAll(
+                    () -> Assertions.assertEquals(HttpStatus.BAD_REQUEST, result.getStatus())
+            );
         }
 
         @Test
         @DisplayName("GET /levels/search/random should pass correct criteria to service")
-            /* default */ void testGetRandomSearchedLevelCriteriaPassedCorrectly() {
+            /* default */void testGetRandomSearchedLevelCriteriaPassedCorrectly() {
             when(levelSearchService.pickRandomMatch(any(), anyLong()))
                     .thenReturn(Optional.empty());
 
-            authenticatedClients.authenticatedClient(USER1)
+            final EntityExchangeResult<byte[]> result = authenticatedClients.authenticatedClient(USER1)
                     .get().uri(uriBuilder -> uriBuilder.path(LEVELS_SEARCH_RANDOM)
                             .queryParam(MIN_CLEAR_RATE, "0.3")
                             .queryParam(MAX_CLEAR_RATE, "0.7")
@@ -885,23 +1139,23 @@ class LevelControllerTest {
                             .queryParam(MAX_RESULTS, "3")
                             .build())
                     .exchange()
-                    .expectStatus().isNotFound();
+                    .expectBody()
+                    .returnResult();
 
-            verify(levelSearchService).pickRandomMatch(argThat(dto ->{
-                    final double epsilon = 1e-9;
-                    return Math.abs(dto.minClearRate() - 0.3) < epsilon &&
-                            Math.abs(dto.maxClearRate() - 0.7) < epsilon &&
-                            dto.minAttempts() == 2L &&
-                            dto.maxAttempts() == 20L &&
-                            SNOW_QUERY.equals(dto.q()) &&
-                            dto.maxResult() == 3;
-            }
+            verify(levelSearchService).pickRandomMatch(argThat(dto -> {
+                        final double epsilon = 1e-9;
+                        return Math.abs(dto.minClearRate() - 0.3) < epsilon &&
+                                Math.abs(dto.maxClearRate() - 0.7) < epsilon &&
+                                dto.minAttempts() == 2L &&
+                                dto.maxAttempts() == 20L &&
+                                SNOW_QUERY.equals(dto.q()) &&
+                                dto.maxResult() == 3;
+                    }
             ), anyLong());
+
+            Assertions.assertAll(
+                    () -> Assertions.assertEquals(HttpStatus.NOT_FOUND, result.getStatus())
+            );
         }
     }
-
-
-
-
-
 }

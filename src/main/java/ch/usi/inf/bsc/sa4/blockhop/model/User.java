@@ -3,7 +3,6 @@ package ch.usi.inf.bsc.sa4.blockhop.model;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-
 import java.util.Objects;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
@@ -12,7 +11,7 @@ import org.springframework.data.mongodb.core.mapping.MongoId;
 
 /// Represents a registered user identified by their Nintendo Switch ID.
 @Document("users")
-public class User {
+public final class User {
 
     /// The Nintendo Switch identifier of this user.
     @Id
@@ -81,7 +80,7 @@ public class User {
     /// @param levelId the identifier of the favorite level
     public void addFavorite(final String levelId) {
         if (!favorites.contains(levelId)) {
-            favorites.add(0, levelId);
+            favorites.addFirst(levelId);
         }
     }
 
@@ -103,7 +102,7 @@ public class User {
     @Override
     public String toString() {
         return "User{" + "switchId='" + switchId + '\''
-                + ", username='" + username +  '\''
+                + ", username='" + username + '\''
                 + ", favorites=" + favorites + '}';
     }
 
@@ -116,15 +115,9 @@ public class User {
     /// @return true if the objects represent the same user
     @Override
     public boolean equals(final Object obj) {
-        if (this == obj) {
-            return true;
-        }
-
-        if (!(obj instanceof User other)) {
-            return false;
-        }
-
-        return switchId.equals(other.switchId);
+        return this == obj
+                || (obj instanceof User other
+                && switchId.equals(other.switchId));
     }
 
     /// Returns a hash code.
@@ -144,8 +137,8 @@ public class User {
     /// @param switchId the identifier to validate
     /// @return the validated identifier
     /// @throws IllegalArgumentException if switchId is blank
-    private static String validateSwitchId(String switchId) {
-        if (switchId.isBlank()) {
+    private static String validateSwitchId(final String switchId) {
+        if ( switchId.isBlank()) {
             throw new IllegalArgumentException("switchId must not be empty");
         }
         return switchId;
@@ -158,10 +151,27 @@ public class User {
     /// @param username the username to validate
     /// @return the validated username
     /// @throws IllegalArgumentException if username is blank
-    private static String validateUsername(String username) {
+    private static String validateUsername(final String username) {
         if (username.isBlank()) {
             throw new IllegalArgumentException("username must not be empty");
         }
         return username;
+    }
+
+    /// Resolves a display name from the user's username.
+    ///
+    /// @return a display-friendly name
+    public String getDisplayName() {
+        String displayName = this.switchId;
+
+        if (this.username != null) {
+            if (this.username.contains("@")) {
+                displayName = this.username.substring(0, this.username.indexOf('@'));
+            } else {
+                displayName = this.username;
+            }
+        }
+
+        return displayName;
     }
 }
