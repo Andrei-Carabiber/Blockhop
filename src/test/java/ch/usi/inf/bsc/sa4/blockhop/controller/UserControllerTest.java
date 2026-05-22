@@ -39,10 +39,6 @@ public class UserControllerTest {
     @MockitoBean
     private UserService userService;
 
-    /// Mocked level mapper required by UserController constructor.
-    @MockitoBean
-    private LevelMapper levelMapper;
-
     /// Mocked level mapper coordinator required by UserController constructor.
     @MockitoBean
     private LevelMapperCoordinator levelMapperCoordinator;
