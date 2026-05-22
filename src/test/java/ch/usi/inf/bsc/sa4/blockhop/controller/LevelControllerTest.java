@@ -69,7 +69,7 @@ class LevelControllerTest {
     /// Second sample level name, mostly used to test sorting or multiple entries.
     private static final String LEVEL2 = "Level2";
 
-    /// Name assigned to duplicated levels.
+    /// Name assigned to duplicated levels .
     private static final String COPIED_TEST_LEVEL = "LevelTest (Copy)";
 
     /// The main test user ID we'll treat as the creator of the content.
