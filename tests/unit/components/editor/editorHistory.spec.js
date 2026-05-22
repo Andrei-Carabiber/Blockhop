@@ -228,3 +228,35 @@ describe('createHistory - integrated push / undo / redo sequences', () => {
     expect(h.canRedo()).toBe(false)
   })
 })
+
+describe('createHistory - op kind round-trip', () => {
+  const ops = [
+    { kind: 'world.set', x: 4, y: 7, prevGid: 0, nextGid: 12 },
+    { kind: 'object.add', x: 10, y: 20, type: 'snail' },
+    { kind: 'object.remove', x: 10, y: 20, objectType: 'snail' },
+    { kind: 'object.update', x: 10, y: 20, newContent: 'shell' },
+    { kind: 'checkpoint.add', x: 5, y: 5, index: 1 },
+    { kind: 'checkpoint.remove', x: 5, y: 5, index: 1 },
+  ]
+
+  ops.forEach((op) => {
+    it(`round-trips ${op.kind} through push / undo / redo`, () => {
+      const h = createHistory({ limit: 5 })
+      h.push(op)
+      expect(h.undo()).toBe(op)
+      expect(h.redo()).toBe(op)
+      expect(h.canUndo()).toBe(true)
+      expect(h.canRedo()).toBe(false)
+    })
+  })
+
+  it('preserves mixed-kind ordering across an interleaved sequence', () => {
+    const h = createHistory({ limit: 10 })
+    h.push(ops[0])
+    h.push(ops[1])
+    h.push(ops[4])
+    expect(h.undo()).toBe(ops[4])
+    expect(h.undo()).toBe(ops[1])
+    expect(h.undo()).toBe(ops[0])
+  })
+})
