@@ -9,12 +9,14 @@ function makeBuffer({ saveFn, discardFn } = {}) {
   })
 }
 
+// checks if at the start everything is clean
 describe('useDirtyBuffer initial state', () => {
   it('hasUnsavedChanges is false on a fresh instance', () => {
     const { hasUnsavedChanges } = makeBuffer()
     expect(hasUnsavedChanges.value).toBe(false)
   })
 })
+
 
 describe('useDirtyBuffer push()', () => {
   it('flips hasUnsavedChanges to true after the first push', () => {
