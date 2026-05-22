@@ -12,8 +12,8 @@ vi.mock('@/services/creatorLevelsApi.js', () => ({
 }))
 
 const BASE_LEVEL = {
-  title: 'My Level',
-  description: 'A description',
+  title: 'L',
+  description: 'D',
   clearCondition: { type: 'NONE', targetValue: 0 },
   theme: 'GROUND',
   checkpoints: [],
@@ -101,12 +101,13 @@ describe('LevelMetadataEditorView - initial data loading', () => {
     expect(w.vm.loading).toBe(false)
   })
 })
+
+
+
 describe('LevelMetadataEditorView - checkpointCount loading', () => {
     it('passes the number of checkpoints from the loaded level to the form', async () => {
         const w = mountView({
-            title: 'T', description: 'D',
-            clearCondition: { type: 'NONE', targetValue: 0 },
-            theme: 'GROUND',
+            ...BASE_LEVEL,
             checkpoints: [{ x: 1, y: 1 }, { x: 2, y: 2 }],
         })
         await flushPromises()
@@ -115,11 +116,54 @@ describe('LevelMetadataEditorView - checkpointCount loading', () => {
 
     it('defaults checkpointCount to 0 when the backend returns no checkpoints', async () => {
         const w = mountView({
-            title: 'T', description: 'D',
-            clearCondition: { type: 'NONE', targetValue: 0 },
-            theme: 'GROUND',
+            ...BASE_LEVEL,
+            checkpoints: undefined,
         })
         await flushPromises()
         expect(w.vm.checkpointCount).toBe(0)
     })
 })
+
+
+
+describe('LevelMetadataEditorView - dirty buffer', () => {
+  it('hasUnsavedChanges is false right after loading', async () => {
+    const w = mountView()
+    await flushPromises()
+    expect(w.vm.hasUnsavedChanges).toBe(false)
+  })
+
+  it('becomes true when the title is changed', async () => {
+    const w = mountView()
+    await flushPromises()
+    w.vm.title = 'New Title'
+    await flushPromises()
+    expect(w.vm.hasUnsavedChanges).toBe(true)
+  })
+
+  it('becomes true when the description is changed', async () => {
+    const w = mountView()
+    await flushPromises()
+    w.vm.description = 'New Description'
+    await flushPromises()
+    expect(w.vm.hasUnsavedChanges).toBe(true)
+  })
+
+  it('becomes true when the theme is changed', async () => {
+    const w = mountView()
+    await flushPromises()
+    w.vm.theme = 'SNOW'
+    await flushPromises()
+    expect(w.vm.hasUnsavedChanges).toBe(true)
+  })
+
+  it('becomes true when clearCondition is changed', async () => {
+    const w = mountView()
+    await flushPromises()
+    w.vm.clearCondition = { type: 'KILL_ENEMIES', targetValue: 3 }
+    await flushPromises()
+    expect(w.vm.hasUnsavedChanges).toBe(true)
+  })
+})
+
+
