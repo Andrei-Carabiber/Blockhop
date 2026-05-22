@@ -1,5 +1,8 @@
 <script>
-import { DEFAULT_THEME, THEMES } from '../levelPlayer/mechanics/themes';
+import {
+  canonicalGidForTerrainOffset,
+  terrainGidForThemeOffset,
+} from "../levelPlayer/mechanics/themeTiles.js";
 
 // UI for selecting terrain tiles
 // Terrain tile offsets within each 28-tile theme block (0-based offset from theme base frame).
@@ -43,21 +46,21 @@ export default {
     theme: { type: String, default: "GROUND" },
   },
 
-  emits: ["update:selected-gid", "save", "discard"],
+  emits: ["selected-gid", "save", "discard"],
 
   computed: {
     //build the full tile list for the current theme
     availableTiles() {
-      const base = (THEMES[this.theme] ?? DEFAULT_THEME).tileset_index;
       const terrain = TERRAIN_OFFSETS.map(({ offset, key }) => ({
-        gid:  base + offset + 1,   // 1-indexed GID
+        gid: canonicalGidForTerrainOffset(offset),
+        displayGid: terrainGidForThemeOffset(offset, this.theme),
         key,
       }));
 
       return [
-        { gid: 0, key: "erase" },
+        { gid: 0, displayGid: 0, key: "erase" },
         ...terrain,
-        ...FUNCTIONAL_TILES,
+        ...FUNCTIONAL_TILES.map(tile => ({ ...tile, displayGid: tile.gid })),
       ];
     },
     themeLabel() {
@@ -112,7 +115,7 @@ export default {
         class="btn-tile"
         :class="{ active: selectedGid === tile.gid, erase: tile.gid === 0 }" 
         @click="selectTile(tile.gid)">
-        <div v-if="tile.gid !== 0" class="tile-image" :style="getTileBackgroundStyle(tile.gid)"></div>
+        <div v-if="tile.gid !== 0" class="tile-image" :style="getTileBackgroundStyle(tile.displayGid)"></div>
         <span class="tile-name">{{ $t(`worldLayer.${tile.key}`) }}</span>
       </div>
     </div>
