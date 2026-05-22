@@ -24,21 +24,16 @@ public class UserController {
     /// The service used to manage user operations.
     private final UserService userService;
 
-    /// The mapper used to convert Level entities to DTOs.
-    private final LevelMapper levelMapper;
-
     /// Coordinator responsible for orchestrating external metadata for mappings
     private final LevelMapperCoordinator levelMapperCoordinator;
 
     /// Constructs a new UserController with the required dependencies.
     ///
     /// @param userService the service layer for user operations
-    /// @param levelMapper the mapper used for level DTO conversion
     /// @param levelMapperCoordinator builds level DTOs with stats and user data
     ///
-    public UserController(final UserService userService, final LevelMapper levelMapper, final LevelMapperCoordinator levelMapperCoordinator) {
+    public UserController(final UserService userService, final LevelMapperCoordinator levelMapperCoordinator) {
         this.userService = userService;
-        this.levelMapper = levelMapper;
         this.levelMapperCoordinator = levelMapperCoordinator;
     }
 

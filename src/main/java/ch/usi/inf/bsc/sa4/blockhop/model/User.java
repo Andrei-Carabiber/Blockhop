@@ -2,8 +2,10 @@ package ch.usi.inf.bsc.sa4.blockhop.model;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.SequencedSet;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.FieldType;
@@ -21,8 +23,10 @@ public final class User {
     /// The display username of this user.
     private String username;
 
-    /// The list of level IDs marked as favorites by this user, ordered by recent.
-    private final List<String> favorites = new ArrayList<>();
+    /// The set of level IDs marked as favorites by this user. Insertion order
+    /// reflects the chronology of additions (oldest first, most recent last);
+    /// the public accessor exposes it reversed so callers see most-recent first.
+    private final SequencedSet<String> favorites = new LinkedHashSet<>();
 
     /// Constructs a new User.
     /// @spec.requires nothing
@@ -64,24 +68,26 @@ public final class User {
         this.username = validateUsername(username);
     }
 
-    /// Returns an unmodifiable view of favorite level IDs.
+    /// Returns an unmodifiable list of favorite level IDs.
     /// @spec.requires nothing
     /// @spec.modifies nothing
     /// @spec.effects returns favorite level IDs ordered from most recent to oldest
-    /// @return an unmodifiable view of the favorites list
+    /// @return an unmodifiable list of the favorites, most-recent first
     public List<String> getFavorites() {
-        return Collections.unmodifiableList(favorites);
+        final List<String> ordered = new ArrayList<>(favorites);
+        Collections.reverse(ordered);
+        return Collections.unmodifiableList(ordered);
     }
 
-    /// Adds a level ID to the favorites list.
+    /// Adds a level ID to the favorites.
     /// @spec.requires levelId is not null
     /// @spec.modifies this
-    /// @spec.effects inserts levelId at the front if not already present
+    /// @spec.effects ensures levelId is present and marks it as the most recent
+    ///     addition (subsequent calls with the same id refresh its position)
     /// @param levelId the identifier of the favorite level
     public void addFavorite(final String levelId) {
-        if (!favorites.contains(levelId)) {
-            favorites.addFirst(levelId);
-        }
+        favorites.remove(levelId);
+        favorites.add(levelId);
     }
 
     /// Removes a level ID from this user's favorites.
