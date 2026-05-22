@@ -167,3 +167,94 @@ describe('LevelMetadataEditorView - dirty buffer', () => {
 })
 
 
+
+
+describe('LevelMetadataEditorView - saveLevel()', () => {
+  it('calls updateLevelProperties with the current field values', async () => {
+    const w = mountView()
+    await flushPromises()
+    await w.vm.saveLevel()
+    expect(creatorLevelsApi.updateLevelProperties).toHaveBeenCalledWith(
+      'L1',
+      BASE_LEVEL.title,
+      BASE_LEVEL.description,
+      BASE_LEVEL.clearCondition,
+      BASE_LEVEL.theme,
+    )
+  })
+
+  it('navigates to studio after a successful save', async () => {
+    const push = vi.fn()
+    creatorLevelsApi.getLevelById.mockResolvedValue(BASE_LEVEL)
+    const w = mount(LevelMetadataEditorView, {
+      global: {
+        mocks: { $route: { params: { id: 'L1' } }, $router: { push } },
+        stubs: { LevelMetadataForm: true, UnsavedChangesDialog: true },
+      },
+    })
+    await flushPromises()
+    await w.vm.saveLevel()
+    expect(push).toHaveBeenCalledWith({ name: 'studio' })
+  })
+
+  it('surfaces a theme validation error returned by the API', async () => {
+    creatorLevelsApi.updateLevelProperties.mockRejectedValue(new Error('Invalid theme provided'))
+    const w = mountView()
+    await flushPromises()
+    await w.vm.saveLevel().catch(() => {})
+    expect(w.vm.themeError).toBeTruthy()
+  })
+
+  it('surfaces a generic save error for non-theme API errors', async () => {
+    creatorLevelsApi.updateLevelProperties.mockRejectedValue(new Error('network error'))
+    const w = mountView()
+    await flushPromises()
+    await w.vm.saveLevel().catch(() => {})
+    expect(w.vm.saveError).toBeTruthy()
+  })
+
+  it('clears hasUnsavedChanges after a successful save', async () => {
+    const w = mountView()
+    await flushPromises()
+    w.vm.title = 'Changed'
+    await flushPromises()
+    expect(w.vm.hasUnsavedChanges).toBe(true)
+    await w.vm.saveLevel()
+    expect(w.vm.hasUnsavedChanges).toBe(false)
+  })
+})
+
+
+
+describe('LevelMetadataEditorView - unsaved changes dialog', () => {
+  it('onDialogSave resolves the dialog promise with save', async () => {
+    const w = mountView()
+    await flushPromises()
+
+    // Manually open the dialog the same way the component does
+    const dialogPromise = w.vm.showDialog()
+    w.vm.onDialogSave()
+    const choice = await dialogPromise
+    expect(choice).toBe('save')
+  })
+
+  it('onDialogDiscard resolves the dialog promise with discard', async () => {
+    const w = mountView()
+    await flushPromises()
+    const dialogPromise = w.vm.showDialog()
+    w.vm.onDialogDiscard()
+    const choice = await dialogPromise
+    expect(choice).toBe('discard')
+  })
+
+  it('onDialogCancel resolves the dialog promise with cancel', async () => {
+    const w = mountView()
+    await flushPromises()
+    const dialogPromise = w.vm.showDialog()
+    w.vm.onDialogCancel()
+    const choice = await dialogPromise
+    expect(choice).toBe('cancel')
+  })
+})
+
+
