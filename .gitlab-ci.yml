@@ -101,7 +101,7 @@ package-backend-image:
   <<: *package_template
   script:
     # 1. Build the image and tag it with the commit SHA
-    - docker build -t $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHA -f AbsoluteNanoKernels/backend/Dockerfile AbsoluteNanoKernels/backend
+    - docker build -t $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHA -f backend/Dockerfile backend
     
     # 2. Push the SHA-tagged image
     - docker push $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHA
@@ -123,7 +123,7 @@ package-backend-image:
 package-frontend-image:
   <<: *package_template
   script:
-    - docker build -t $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHA -f AbsoluteNanoKernels/frontend/Dockerfile AbsoluteNanoKernels/frontend
+    - docker build -t $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHA -f frontend/Dockerfile frontend
     - docker push $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHA
     - >
       if [ "$CI_COMMIT_BRANCH" == "dev" ]; then
