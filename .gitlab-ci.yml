@@ -3,6 +3,7 @@ image: node:24
 stages:
   - install
   - build
+  - package
 
 cache:
   paths:
@@ -28,3 +29,39 @@ build_job:
     paths:
       - dist
     expire_in: 1 hour
+
+.package_template: &package_template
+  stage: package
+  image: docker:24
+  services:
+    - docker:24-dind
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "dev"'
+    - if: '$CI_COMMIT_TAG'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+  before_script:
+    # Authenticate with the GitLab Registry using built-in CI variables
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+
+package-frontend-image:
+  <<: *package_template
+  script:
+    # 1. Build the image and tag it with the commit SHA
+    - docker build -t $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHA -f Dockerfile .
+    
+    # 2. Push the SHA-tagged image
+    - docker push $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHA
+    
+    # 3. If on the 'dev' branch, also tag and push as 'latest'
+    - >
+      if [ "$CI_COMMIT_BRANCH" == "dev" ]; then
+        docker tag $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHA $CI_REGISTRY_IMAGE/frontend:latest
+        docker push $CI_REGISTRY_IMAGE/frontend:latest
+      fi
+      
+    # 4. If triggered by a Git tag, also tag and push with the exact version
+    - >
+      if [ -n "$CI_COMMIT_TAG" ]; then
+        docker tag $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHA $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_TAG
+        docker push $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_TAG
+      fi
