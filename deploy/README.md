@@ -19,20 +19,20 @@ docker login registry.gitlab.com -u <your-username> -p <your-personal-access-tok
 Fetch the latest backend and frontend images:
 
 ```bash
-docker pull registry.gitlab.com/<group>/<project>/backend:latest
-docker pull registry.gitlab.com/<group>/<project>/frontend:latest
+docker pull registry.gitlab.com/usi-si-teaching/bachelor-inf/2026/software-atelier-4/team-2-absolutenanokernels/backend/backend:latest
+docker pull registry.gitlab.com/usi-si-teaching/bachelor-inf/2026/software-atelier-4/team-2-absolutenanokernels/frontend/frontend:latest
 ```
 
 # 3. Run Locally with Compose
-To spin up the stack using the registry images instead of building them locally, create a temporary override file (e.g., docker-compose.override.yml) containing:
+To spin up the stack using the registry images instead of building them locally, create a temporary override file (e.g., docker-compose.registry-test.yml) containing:
 
 ```yml
 services:
   backend:
-    image: registry.gitlab.com/<group>/<project>/backend:latest
+    image: registry.gitlab.com/usi-si-teaching/bachelor-inf/2026/software-atelier-4/team-2-absolutenanokernels/backend/backend:latest
     build: !reset null
   frontend:
-    image: registry.gitlab.com/<group>/<project>/frontend:latest
+    image: registry.gitlab.com/usi-si-teaching/bachelor-inf/2026/software-atelier-4/team-2-absolutenanokernels/frontend/frontend:latest
     build: !reset null
 ```
 
