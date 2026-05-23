@@ -75,8 +75,8 @@ sonarqube-check:
     name: ${CI_DEPENDENCY_PROXY_DIRECT_GROUP_IMAGE_PREFIX}/sonarsource/sonar-scanner-cli:latest
     entrypoint: [ '' ]
   variables:
-    SONAR_USER_HOME: '${CI_PROJECT_DIR}/.sonar' # Defines the location of the analysis task cache
-    GIT_DEPTH: '0' # Tells git to fetch all the branches of the project, required by the analysis task
+    SONAR_USER_HOME: '${CI_PROJECT_DIR}/.sonar' 
+    GIT_DEPTH: '0' 
   cache:
     key: '${CI_JOB_NAME}'
     paths:
@@ -101,7 +101,7 @@ package-backend-image:
   <<: *package_template
   script:
     # 1. Build the image and tag it with the commit SHA
-    - docker build -t $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHA -f backend/Dockerfile backend
+    - docker build -t $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHA -f Dockerfile .
     
     # 2. Push the SHA-tagged image
     - docker push $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHA
@@ -115,23 +115,3 @@ package-backend-image:
       
     # 4. If triggered by a Git tag, also tag and push with the exact version
     - >
-      if [ -n "$CI_COMMIT_TAG" ]; then
-        docker tag $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHA $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_TAG
-        docker push $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_TAG
-      fi
-
-package-frontend-image:
-  <<: *package_template
-  script:
-    - docker build -t $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHA -f frontend/Dockerfile frontend
-    - docker push $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHA
-    - >
-      if [ "$CI_COMMIT_BRANCH" == "dev" ]; then
-        docker tag $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHA $CI_REGISTRY_IMAGE/frontend:latest
-        docker push $CI_REGISTRY_IMAGE/frontend:latest
-      fi
-    - >
-      if [ -n "$CI_COMMIT_TAG" ]; then
-        docker tag $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHA $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_TAG
-        docker push $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_TAG
-      fi
