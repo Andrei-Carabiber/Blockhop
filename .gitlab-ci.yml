@@ -10,6 +10,7 @@ stages:
   - build
   - test
   - quality
+  - package
   - deploy
 
 before_script:
@@ -20,6 +21,7 @@ workflow:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_COMMIT_BRANCH == "main"
     - if: $CI_COMMIT_BRANCH == "dev"
+    - if: $CI_COMMIT_TAG
 
 compile_job:
   stage: build
@@ -80,3 +82,54 @@ sonarqube-check:
       - .sonar/cache
   script:
     - sonar-scanner
+
+.package_template: &package_template
+  stage: package
+  image: docker:24
+  services:
+    - docker:24-dind
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "dev"'
+    - if: '$CI_COMMIT_TAG'
+  before_script:
+    # Authenticate with the GitLab Registry using built-in CI variables
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+
+package-backend-image:
+  <<: *package_template
+  script:
+    # 1. Build the image and tag it with the commit SHA
+    - docker build -t $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHA -f AbsoluteNanoKernels/backend/Dockerfile AbsoluteNanoKernels/backend
+    
+    # 2. Push the SHA-tagged image
+    - docker push $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHA
+    
+    # 3. If on the 'dev' branch, also tag and push as 'latest'
+    - >
+      if [ "$CI_COMMIT_BRANCH" == "dev" ]; then
+        docker tag $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHA $CI_REGISTRY_IMAGE/backend:latest
+        docker push $CI_REGISTRY_IMAGE/backend:latest
+      fi
+      
+    # 4. If triggered by a Git tag, also tag and push with the exact version
+    - >
+      if [ -n "$CI_COMMIT_TAG" ]; then
+        docker tag $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHA $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_TAG
+        docker push $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_TAG
+      fi
+
+package-frontend-image:
+  <<: *package_template
+  script:
+    - docker build -t $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHA -f AbsoluteNanoKernels/frontend/Dockerfile AbsoluteNanoKernels/frontend
+    - docker push $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHA
+    - >
+      if [ "$CI_COMMIT_BRANCH" == "dev" ]; then
+        docker tag $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHA $CI_REGISTRY_IMAGE/frontend:latest
+        docker push $CI_REGISTRY_IMAGE/frontend:latest
+      fi
+    - >
+      if [ -n "$CI_COMMIT_TAG" ]; then
+        docker tag $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHA $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_TAG
+        docker push $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_TAG
+      fi
