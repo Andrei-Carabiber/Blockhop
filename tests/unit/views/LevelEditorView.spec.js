@@ -100,6 +100,20 @@ describe('LevelEditorView - mount / unmount lifecycle', () => {
   })
 })
 
+
+
+describe('LevelEditorView - mount calls each API exactly once', () => {
+  it('calls getWorldLayer exactly once', async () => {
+    await mountView()
+    expect(WorldLayerApi.getWorldLayer).toHaveBeenCalledOnce()
+  })
+
+  it('calls getObjectLayer exactly once', async () => {
+    await mountView()
+    expect(ObjectLayerApi.getObjectLayer).toHaveBeenCalledOnce()
+  })
+})
+
 // ---------------------------------------------------------------------------
 // canUndo / canRedo flags
 // ---------------------------------------------------------------------------
@@ -566,6 +580,38 @@ describe('LevelEditorView - error paths', () => {
     expect(wrapper.vm.propertyError).toBe('patch boom')
     expect(wrapper.vm.canUndo).toBe(false)
     expect(wrapper.vm.isSavingProperties).toBe(false)
+  })
+})
+
+
+// ---------------------------------------------------------------------------
+// world set goes into dirtyOps not API  
+// ---------------------------------------------------------------------------
+
+describe('LevelEditorView - dirtyOps buffer', () => {
+  it('a world-set op pushes onto dirtyOps without calling updateTileInWorldLayer', async () => {
+    const wrapper = await mountView()
+    WorldLayerApi.updateTileInWorldLayer.mockClear()
+
+    wrapper.vm.handleTileUpdate(
+      { x: 1, y: 1, gid: 5 },
+      { kind: 'world.set', x: 1, y: 1, prevGid: 0, nextGid: 5 }
+    )
+
+    expect(wrapper.vm.dirtyOps.some(op => op.kind === 'world.set')).toBe(true)
+    expect(WorldLayerApi.updateTileInWorldLayer).not.toHaveBeenCalled()
+  })
+
+  it('hasUnsavedChanges becomes true after a tile update', async () => {
+    const wrapper = await mountView()
+    expect(wrapper.vm.hasUnsavedChanges).toBe(false)
+
+    wrapper.vm.handleTileUpdate(
+      { x: 0, y: 0, gid: 1 },
+      { kind: 'world.set', x: 0, y: 0, prevGid: 0, nextGid: 1 }
+    )
+
+    expect(wrapper.vm.hasUnsavedChanges).toBe(true)
   })
 })
 
