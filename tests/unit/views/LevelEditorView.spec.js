@@ -615,6 +615,131 @@ describe('LevelEditorView - dirtyOps buffer', () => {
   })
 })
 
+
+
+// ---------------------------------------------------------------------------
+// save() 
+// ---------------------------------------------------------------------------
+
+describe('LevelEditorView - save()', () => {
+  it('calls WorldLayerApi.saveBatch with collapsed world ops', async () => {
+    const wrapper = await mountView()
+    wrapper.vm.handleTileUpdate(
+      { x: 0, y: 0, gid: 5 },
+      { kind: 'world.set', x: 0, y: 0, prevGid: 0, nextGid: 5 }
+    )
+
+    await wrapper.vm.save()
+
+    expect(WorldLayerApi.saveBatch).toHaveBeenCalledWith(
+      'L1',
+      expect.arrayContaining([expect.objectContaining({ x: 0, y: 0, gid: 5 })])
+    )
+  })
+
+  it('calls ObjectLayerApi.saveBatch with object ops', async () => {
+    const wrapper = await mountView()
+    wrapper.vm.handleObjectAdd(
+      { x: 1, y: 1, object: 'BOX' },
+      { kind: 'object.add', x: 1, y: 1, nextObject: 'BOX' }
+    )
+
+    await wrapper.vm.save()
+
+    expect(ObjectLayerApi.saveBatch).toHaveBeenCalledWith(
+      'L1',
+      expect.arrayContaining([expect.objectContaining({ type: 'add', x: 1, y: 1, objectType: 'BOX' })])
+    )
+  })
+
+  it('clears dirtyOps and hasUnsavedChanges after a successful save', async () => {
+    const wrapper = await mountView()
+    wrapper.vm.handleTileUpdate(
+      { x: 0, y: 0, gid: 3 },
+      { kind: 'world.set', x: 0, y: 0, prevGid: 0, nextGid: 3 }
+    )
+
+    await wrapper.vm.save()
+
+    expect(wrapper.vm.dirtyOps).toHaveLength(0)
+    expect(wrapper.vm.hasUnsavedChanges).toBe(false)
+  })
+
+  it('does not call saveBatch when dirtyOps is empty', async () => {
+    const wrapper = await mountView()
+    await wrapper.vm.save()
+    expect(WorldLayerApi.saveBatch).not.toHaveBeenCalled()
+    expect(ObjectLayerApi.saveBatch).not.toHaveBeenCalled()
+  })
+})
+
+// ---------------------------------------------------------------------------
+// discard() — reloads from server, no PATCH
+// ---------------------------------------------------------------------------
+
+describe('LevelEditorView - discard()', () => {
+  it('calls getWorldLayer again on discard', async () => {
+    const wrapper = await mountView()
+    WorldLayerApi.getWorldLayer.mockClear()
+
+    await wrapper.vm.discard()
+
+    expect(WorldLayerApi.getWorldLayer).toHaveBeenCalledOnce()
+    expect(WorldLayerApi.getWorldLayer).toHaveBeenCalledWith('L1')
+  })
+
+  it('calls getObjectLayer again on discard', async () => {
+    const wrapper = await mountView()
+    ObjectLayerApi.getObjectLayer.mockClear()
+
+    await wrapper.vm.discard()
+
+    expect(ObjectLayerApi.getObjectLayer).toHaveBeenCalledOnce()
+  })
+
+  it('does NOT call saveBatch during discard', async () => {
+    const wrapper = await mountView()
+    wrapper.vm.handleTileUpdate(
+      { x: 0, y: 0, gid: 1 },
+      { kind: 'world.set', x: 0, y: 0, prevGid: 0, nextGid: 1 }
+    )
+    WorldLayerApi.saveBatch.mockClear()
+
+    await wrapper.vm.discard()
+
+    expect(WorldLayerApi.saveBatch).not.toHaveBeenCalled()
+    expect(ObjectLayerApi.saveBatch).not.toHaveBeenCalled()
+  })
+
+  it('does NOT call updateLevelProperties during discard', async () => {
+    const wrapper = await mountView()
+    wrapper.vm.handleTileUpdate(
+      { x: 0, y: 0, gid: 1 },
+      { kind: 'world.set', x: 0, y: 0, prevGid: 0, nextGid: 1 }
+    )
+    CreatorLevelsApi.updateLevelProperties.mockClear()
+
+    await wrapper.vm.discard()
+
+    expect(CreatorLevelsApi.updateLevelProperties).not.toHaveBeenCalled()
+  })
+
+  it('clears dirtyOps and hasUnsavedChanges after discard', async () => {
+    const wrapper = await mountView()
+    wrapper.vm.handleTileUpdate(
+      { x: 0, y: 0, gid: 1 },
+      { kind: 'world.set', x: 0, y: 0, prevGid: 0, nextGid: 1 }
+    )
+
+    await wrapper.vm.discard()
+
+    expect(wrapper.vm.dirtyOps).toHaveLength(0)
+    expect(wrapper.vm.hasUnsavedChanges).toBe(false)
+  })
+})
+
+
+
 // ---------------------------------------------------------------------------
 // White-box: compound conditions in applyOp / handleObjectRemove
 // (See lecture slides on Condition Coverage: each sub-expression of a
