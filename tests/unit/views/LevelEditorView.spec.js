@@ -824,6 +824,42 @@ describe('LevelEditorView - UnsavedChangesDialog', () => {
 
 
 // ---------------------------------------------------------------------------
+// Ctrl/Cmd+S — triggers save(), and does not propagate
+// NOT trigger undo, but nothing checks that it DOES trigger save.
+// ---------------------------------------------------------------------------
+
+describe('LevelEditorView - Ctrl/Cmd+S triggers save', () => {
+  it('Ctrl+S triggers save() and calls preventDefault', async () => {
+    const wrapper = await mountView()
+    const saveSpy = vi.spyOn(wrapper.vm, 'save').mockResolvedValue()
+    const evt = {
+      key: 's', ctrlKey: true, metaKey: false,
+      shiftKey: false, target: null, preventDefault: vi.fn(),
+    }
+
+    await wrapper.vm.onKeydown(evt)
+
+    expect(saveSpy).toHaveBeenCalledOnce()
+    expect(evt.preventDefault).toHaveBeenCalled()
+  })
+
+  it('Cmd+S triggers save() and calls preventDefault', async () => {
+    const wrapper = await mountView()
+    const saveSpy = vi.spyOn(wrapper.vm, 'save').mockResolvedValue()
+    const evt = {
+      key: 's', ctrlKey: false, metaKey: true,
+      shiftKey: false, target: null, preventDefault: vi.fn(),
+    }
+
+    await wrapper.vm.onKeydown(evt)
+
+    expect(saveSpy).toHaveBeenCalledOnce()
+    expect(evt.preventDefault).toHaveBeenCalled()
+  })
+})
+
+
+// ---------------------------------------------------------------------------
 // White-box: compound conditions in applyOp / handleObjectRemove
 // (See lecture slides on Condition Coverage: each sub-expression of a
 //  short-circuit && chain must be exercised on its own.)
