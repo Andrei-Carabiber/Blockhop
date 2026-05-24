@@ -42,6 +42,15 @@ describe('useDirtyBuffer save()', () => {
     expect(saveFn).toHaveBeenCalledOnce()
   })
 
+  it('passes the queued ops to saveFn', async () => {
+    const saveFn = vi.fn().mockResolvedValue()
+    const { save, push } = makeBuffer({ saveFn })
+    const op = { kind: 'world.set', x: 0, y: 0 }
+    push(op)
+    await save()
+    expect(saveFn).toHaveBeenCalledWith(expect.arrayContaining([op]))
+  })
+
   it('clears hasUnsavedChanges on success', async () => {
     const { save, push, hasUnsavedChanges } = makeBuffer()
     push({ kind: 'world.set' })
@@ -88,9 +97,16 @@ describe('useDirtyBuffer discard()', () => {
     await discard().catch(() => {})
     expect(hasUnsavedChanges.value).toBe(true)
   })
+
+  it('re-throws the error from discardFn', async () => {
+    const discardFn = vi.fn().mockRejectedValue(new Error('reload failed'))
+    const { discard, push } = makeBuffer({ discardFn })
+    push({})
+    await expect(discard()).rejects.toThrow('reload failed')
+  })
 })
 
-describe('useDirtyBuffer tryLeave()', () => {
+describe('useDirtyBuffer - tryLeave()', () => {
   it('returns true immediately when there are no unsaved changes', async () => {
     const showDialog = vi.fn()
     const { tryLeave } = makeBuffer()
@@ -107,31 +123,34 @@ describe('useDirtyBuffer tryLeave()', () => {
     expect(showDialog).toHaveBeenCalledOnce()
   })
 
-  it('returns true and calls save when the user chooses Save', async () => {
+  it('returns true, calls saveFn and clears dirty when user chooses Save', async () => {
     const saveFn = vi.fn().mockResolvedValue()
     const showDialog = vi.fn().mockResolvedValue('save')
-    const { tryLeave, push } = makeBuffer({ saveFn })
+    const { tryLeave, push, hasUnsavedChanges } = makeBuffer({ saveFn })
     push({})
     const result = await tryLeave(showDialog)
     expect(saveFn).toHaveBeenCalledOnce()
     expect(result).toBe(true)
+    expect(hasUnsavedChanges.value).toBe(false)
   })
 
-  it('returns true and calls discard when the user chooses Discard', async () => {
+  it('returns true, calls discardFn and clears dirty when user chooses Discard', async () => {
     const discardFn = vi.fn().mockResolvedValue()
     const showDialog = vi.fn().mockResolvedValue('discard')
-    const { tryLeave, push } = makeBuffer({ discardFn })
+    const { tryLeave, push, hasUnsavedChanges } = makeBuffer({ discardFn })
     push({})
     const result = await tryLeave(showDialog)
     expect(discardFn).toHaveBeenCalledOnce()
     expect(result).toBe(true)
+    expect(hasUnsavedChanges.value).toBe(false)
   })
 
-  it('returns false when the user chooses Cancel', async () => {
+  it('returns false and does not clear dirty when user chooses Cancel', async () => {
     const showDialog = vi.fn().mockResolvedValue('cancel')
-    const { tryLeave, push } = makeBuffer()
+    const { tryLeave, push, hasUnsavedChanges } = makeBuffer()
     push({})
     const result = await tryLeave(showDialog)
     expect(result).toBe(false)
+    expect(hasUnsavedChanges.value).toBe(true)
   })
 })
