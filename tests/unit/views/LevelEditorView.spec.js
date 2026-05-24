@@ -738,6 +738,89 @@ describe('LevelEditorView - discard()', () => {
   })
 })
 
+// ---------------------------------------------------------------------------
+// UnsavedChangesDialog 
+// ---------------------------------------------------------------------------
+
+describe('LevelEditorView - UnsavedChangesDialog', () => {
+  it('dialogVisible is false on mount', async () => {
+    const wrapper = await mountView()
+    expect(wrapper.vm.dialogVisible).toBe(false)
+  })
+
+  it('tryLeave opens the dialog when there are unsaved changes', async () => {
+    const wrapper = await mountView()
+    wrapper.vm.handleTileUpdate(
+      { x: 0, y: 0, gid: 1 },
+      { kind: 'world.set', x: 0, y: 0, prevGid: 0, nextGid: 1 }
+    )
+
+    const leavePromise = wrapper.vm.tryLeave()
+    await flushPromises()
+
+    expect(wrapper.vm.dialogVisible).toBe(true)
+
+    // Resolve so the test does not hang
+    wrapper.vm.onDialogCancel()
+    await leavePromise
+  })
+
+  it('tryLeave returns true immediately when there are no unsaved changes', async () => {
+    const wrapper = await mountView()
+    const result = await wrapper.vm.tryLeave()
+    expect(result).toBe(true)
+    expect(wrapper.vm.dialogVisible).toBe(false)
+  })
+
+  it('tryLeave returns false when the user cancels the dialog', async () => {
+    const wrapper = await mountView()
+    wrapper.vm.handleTileUpdate(
+      { x: 0, y: 0, gid: 1 },
+      { kind: 'world.set', x: 0, y: 0, prevGid: 0, nextGid: 1 }
+    )
+
+    const leavePromise = wrapper.vm.tryLeave()
+    await flushPromises()
+    wrapper.vm.onDialogCancel()
+    const result = await leavePromise
+
+    expect(result).toBe(false)
+  })
+
+  it('tryLeave saves and returns true when the user chooses Save', async () => {
+    const wrapper = await mountView()
+    wrapper.vm.handleTileUpdate(
+      { x: 0, y: 0, gid: 1 },
+      { kind: 'world.set', x: 0, y: 0, prevGid: 0, nextGid: 1 }
+    )
+
+    const leavePromise = wrapper.vm.tryLeave()
+    await flushPromises()
+    wrapper.vm.onDialogSave()
+    const result = await leavePromise
+
+    expect(result).toBe(true)
+    expect(WorldLayerApi.saveBatch).toHaveBeenCalledOnce()
+  })
+
+  it('tryLeave discards and returns true when the user chooses Discard', async () => {
+    const wrapper = await mountView()
+    wrapper.vm.handleTileUpdate(
+      { x: 0, y: 0, gid: 1 },
+      { kind: 'world.set', x: 0, y: 0, prevGid: 0, nextGid: 1 }
+    )
+    WorldLayerApi.getWorldLayer.mockClear()
+
+    const leavePromise = wrapper.vm.tryLeave()
+    await flushPromises()
+    wrapper.vm.onDialogDiscard()
+    const result = await leavePromise
+
+    expect(result).toBe(true)
+    expect(WorldLayerApi.getWorldLayer).toHaveBeenCalledOnce()
+  })
+})
+
 
 
 // ---------------------------------------------------------------------------
