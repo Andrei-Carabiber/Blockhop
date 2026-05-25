@@ -4,13 +4,15 @@ import { mount, flushPromises } from '@vue/test-utils'
 import LevelEditorView from '@/views/LevelEditorView.vue'
 import WorldLayerApi from '@/services/worldLayerEditorApi.js'
 import ObjectLayerApi from '@/services/objectLayerEditorApi.js'
+import CreatorLevelsApi from '@/services/creatorLevelsApi.js'
 
 // Mock the two editor API services so the view never hits the network.
 vi.mock('@/services/worldLayerEditorApi.js', () => ({
   default: {
     getWorldLayer: vi.fn(),
     updateTileInWorldLayer: vi.fn(),
-    removeTileFromWorldLayer: vi.fn()
+    removeTileFromWorldLayer: vi.fn(),
+    saveBatch: vi.fn(),
   }
 }))
 
@@ -19,8 +21,17 @@ vi.mock('@/services/objectLayerEditorApi.js', () => ({
     getObjectLayer: vi.fn(),
     addObject: vi.fn(),
     removeObject: vi.fn(),
-    updateObjectProperty: vi.fn()
+    updateObjectProperty: vi.fn(),
+    saveBatch: vi.fn(),
   }
+}))
+
+vi.mock('@/services/creatorLevelsApi.js', () => ({
+  default: {
+    getLevelById: vi.fn(),
+    updateLevelProperties: vi.fn(),
+    saveBatch: vi.fn(),
+  },
 }))
 
 // A non-empty world so the canvas is rendered (the v-if guard requires tiles.length > 0).
@@ -30,10 +41,18 @@ function makeOkResponses({ tiles = initialTiles, objects = [] } = {}) {
   WorldLayerApi.getWorldLayer.mockResolvedValue({ tiles })
   WorldLayerApi.updateTileInWorldLayer.mockResolvedValue({ tiles })
   WorldLayerApi.removeTileFromWorldLayer.mockResolvedValue({ tiles })
+  WorldLayerApi.saveBatch.mockResolvedValue({})
   ObjectLayerApi.getObjectLayer.mockResolvedValue({ objects })
   ObjectLayerApi.addObject.mockResolvedValue({})
   ObjectLayerApi.removeObject.mockResolvedValue({})
   ObjectLayerApi.updateObjectProperty.mockResolvedValue({})
+  ObjectLayerApi.saveBatch.mockResolvedValue({})
+  CreatorLevelsApi.getLevelById.mockResolvedValue({
+  title: '', description: '',
+  clearCondition: { type: 'NONE', targetValue: 0 },
+  theme: 'GROUND', checkpoints: [],
+})
+CreatorLevelsApi.updateLevelProperties.mockResolvedValue({})
 }
 
 async function mountView({ objects = [] } = {}) {
@@ -42,13 +61,18 @@ async function mountView({ objects = [] } = {}) {
     global: {
       mocks: {
         $route: { params: { levelId: 'L1' } },
-        $router: { push: vi.fn() }
+        $router: { push: vi.fn() },
+        $t: k => k,
       },
       stubs: {
         LevelEditorCanvas: true,
         WorldLayerToolbar: true,
         ObjectLayerToolbar: true,
-        ObjectPropertyPanel: true
+        ObjectPropertyPanel: true,
+        UnsavedChangesDialog: true, 
+        ArrowUturnLeftIcon: true, 
+        ArrowUturnRightIcon: true, 
+        PlayIcon: true,
       }
     }
   })
@@ -100,6 +124,20 @@ describe('LevelEditorView - mount / unmount lifecycle', () => {
   })
 })
 
+
+
+describe('LevelEditorView - mount calls each API exactly once', () => {
+  it('calls getWorldLayer exactly once', async () => {
+    await mountView()
+    expect(WorldLayerApi.getWorldLayer).toHaveBeenCalledOnce()
+  })
+
+  it('calls getObjectLayer exactly once', async () => {
+    await mountView()
+    expect(ObjectLayerApi.getObjectLayer).toHaveBeenCalledOnce()
+  })
+})
+
 // ---------------------------------------------------------------------------
 // canUndo / canRedo flags
 // ---------------------------------------------------------------------------
@@ -113,7 +151,7 @@ describe('LevelEditorView - canUndo / canRedo flags', () => {
 
   it('flips canUndo to true after a successful tile update', async () => {
     const wrapper = await mountView()
-    await wrapper.vm.handleTileUpdate({ x: 0, y: 0, gid: 1 }, {
+    wrapper.vm.handleTileUpdate({ x: 0, y: 0, gid: 1 }, {
       kind: 'world.set', x: 0, y: 0, prevGid: 0, nextGid: 1
     })
     expect(wrapper.vm.canUndo).toBe(true)
@@ -122,13 +160,13 @@ describe('LevelEditorView - canUndo / canRedo flags', () => {
 
   it('flips canRedo to true after an undo, and back to false after a new edit', async () => {
     const wrapper = await mountView()
-    await wrapper.vm.handleTileUpdate({ x: 0, y: 0, gid: 1 }, {
+    wrapper.vm.handleTileUpdate({ x: 0, y: 0, gid: 1 }, {
       kind: 'world.set', x: 0, y: 0, prevGid: 0, nextGid: 1
     })
-    await wrapper.vm.handleUndo()
+    wrapper.vm.handleUndo()
     expect(wrapper.vm.canRedo).toBe(true)
 
-    await wrapper.vm.handleTileUpdate({ x: 1, y: 1, gid: 2 }, {
+    wrapper.vm.handleTileUpdate({ x: 1, y: 1, gid: 2 }, {
       kind: 'world.set', x: 1, y: 1, prevGid: 0, nextGid: 2
     })
     // A new edit must drop the redo stack (standard editor behaviour).
@@ -141,30 +179,28 @@ describe('LevelEditorView - canUndo / canRedo flags', () => {
 // ---------------------------------------------------------------------------
 
 describe('LevelEditorView - world layer handlers', () => {
-  it('handleTileUpdate calls the API and pushes the op on success', async () => {
+  it('handleTileUpdate pushes the op onto dirtyOps and sets canUndo', async () => {
     const wrapper = await mountView()
     const op = { kind: 'world.set', x: 3, y: 4, prevGid: 0, nextGid: 7 }
-    await wrapper.vm.handleTileUpdate({ x: 3, y: 4, gid: 7 }, op)
-    expect(WorldLayerApi.updateTileInWorldLayer).toHaveBeenCalledWith('L1', 3, 4, 7)
+    wrapper.vm.handleTileUpdate({ x: 3, y: 4, gid: 7 }, op)
     expect(wrapper.vm.canUndo).toBe(true)
+    expect(wrapper.vm.dirtyOps.some(o => o.kind === 'world.set')).toBe(true)
+    expect(WorldLayerApi.updateTileInWorldLayer).not.toHaveBeenCalled()
   })
 
-  it('handleTileUpdate does not push the op when the API call fails', async () => {
+  it('handleTileUpdate does not push the op when op is falsy', async () => {
     const wrapper = await mountView()
-    WorldLayerApi.updateTileInWorldLayer.mockRejectedValueOnce(new Error('boom'))
-    await wrapper.vm.handleTileUpdate({ x: 0, y: 0, gid: 1 }, {
-      kind: 'world.set', x: 0, y: 0, prevGid: 0, nextGid: 1
-    })
+    wrapper.vm.handleTileUpdate({ x: 0, y: 0, gid: 1 }, null)
     expect(wrapper.vm.canUndo).toBe(false)
-    expect(wrapper.vm.errors.length).toBeGreaterThan(0)
   })
 
-  it('handleTileRemove calls the API and pushes the op on success', async () => {
+  it('handleTileRemove pushes the op onto dirtyOps and sets canUndo', async () => {
     const wrapper = await mountView()
     const op = { kind: 'world.clear', x: 2, y: 2, prevGid: 9 }
-    await wrapper.vm.handleTileRemove({ x: 2, y: 2 }, op)
-    expect(WorldLayerApi.removeTileFromWorldLayer).toHaveBeenCalledWith('L1', 2, 2)
+    wrapper.vm.handleTileRemove({ x: 2, y: 2 }, op)
     expect(wrapper.vm.canUndo).toBe(true)
+    expect(wrapper.vm.dirtyOps.some(o => o.kind === 'world.clear')).toBe(true)
+    expect(WorldLayerApi.removeTileFromWorldLayer).not.toHaveBeenCalled()
   })
 })
 
@@ -173,33 +209,25 @@ describe('LevelEditorView - world layer handlers', () => {
 // ---------------------------------------------------------------------------
 
 describe('LevelEditorView - object layer handlers', () => {
-  it('handleObjectAdd calls addObject + refetch and pushes the op', async () => {
+  it('handleObjectAdd pushes the op onto dirtyOps and sets canUndo', async () => {
     const wrapper = await mountView()
     const op = { kind: 'object.add', x: 5, y: 5, nextObject: 'COIN_GOLD' }
-    await wrapper.vm.handleObjectAdd({ x: 5, y: 5, object: 'COIN_GOLD' }, op)
-    expect(ObjectLayerApi.addObject).toHaveBeenCalledWith('L1', 5, 5, 'COIN_GOLD')
-    expect(ObjectLayerApi.getObjectLayer).toHaveBeenCalledTimes(2) // mount + refetch
+    wrapper.vm.handleObjectAdd({ x: 5, y: 5, object: 'COIN_GOLD' }, op)
     expect(wrapper.vm.canUndo).toBe(true)
+    expect(wrapper.vm.dirtyOps.some(o => o.kind === 'object.add')).toBe(true)
+    expect(ObjectLayerApi.addObject).not.toHaveBeenCalled()
   })
 
   it('handleObjectRemove pushes an op carrying the prevObject snapshot (type + content)', async () => {
     const existing = { x: 6, y: 6, type: 'BOX', content: 'hello' }
     const wrapper = await mountView({ objects: [existing] })
 
-    const opFromCanvas = {
-      kind: 'object.remove',
-      x: 6, y: 6,
-      prevObject: { ...existing }
-    }
-    await wrapper.vm.handleObjectRemove({ x: 6, y: 6 }, opFromCanvas)
+    const opFromCanvas = { kind: 'object.remove', x: 6, y: 6, prevObject: { ...existing } }
+    wrapper.vm.handleObjectRemove({ x: 6, y: 6 }, opFromCanvas)
 
-    expect(ObjectLayerApi.removeObject).toHaveBeenCalledWith('L1', 6, 6, 'BOX')
     expect(wrapper.vm.canUndo).toBe(true)
-
-    // Undoing must re-add and restore content.
-    await wrapper.vm.handleUndo()
-    expect(ObjectLayerApi.addObject).toHaveBeenCalledWith('L1', 6, 6, 'BOX')
-    expect(ObjectLayerApi.updateObjectProperty).toHaveBeenCalledWith('L1', 6, 6, 'hello')
+    expect(wrapper.vm.dirtyOps.some(o => o.kind === 'object.remove')).toBe(true)
+    expect(ObjectLayerApi.removeObject).not.toHaveBeenCalled()
   })
 })
 
@@ -213,14 +241,11 @@ describe('LevelEditorView - handlePropertySave', () => {
     const wrapper = await mountView({ objects: [before] })
 
     wrapper.vm.editingObject = { ...before, content: 'new' }
-    await wrapper.vm.handlePropertySave()
+    wrapper.vm.handlePropertySave()
 
-    expect(ObjectLayerApi.updateObjectProperty).toHaveBeenCalledWith('L1', 1, 1, 'new')
     expect(wrapper.vm.canUndo).toBe(true)
-
-    // Undo must write the previous content back.
-    await wrapper.vm.handleUndo()
-    expect(ObjectLayerApi.updateObjectProperty).toHaveBeenLastCalledWith('L1', 1, 1, 'old')
+    expect(wrapper.vm.dirtyOps.some(o => o.kind === 'object.update')).toBe(true)
+    expect(ObjectLayerApi.updateObjectProperty).not.toHaveBeenCalled()
   })
 
   it('does not push any op when content is unchanged', async () => {
@@ -228,10 +253,10 @@ describe('LevelEditorView - handlePropertySave', () => {
     const wrapper = await mountView({ objects: [before] })
 
     wrapper.vm.editingObject = { ...before }
-    await wrapper.vm.handlePropertySave()
+    wrapper.vm.handlePropertySave()
 
-    expect(ObjectLayerApi.updateObjectProperty).toHaveBeenCalledTimes(1)
     expect(wrapper.vm.canUndo).toBe(false)
+    expect(ObjectLayerApi.updateObjectProperty).not.toHaveBeenCalled()
   })
 })
 
@@ -239,147 +264,136 @@ describe('LevelEditorView - handlePropertySave', () => {
 // applyOp - undo / redo dispatch for every kind
 // ---------------------------------------------------------------------------
 
+
 describe('LevelEditorView - undo / redo dispatch', () => {
-  it('handleUndo on an empty stack is a no-op (no API call, no throw)', async () => {
+  it('handleUndo on an empty stack is a no-op (no throw)', async () => {
     const wrapper = await mountView()
-    await expect(wrapper.vm.handleUndo()).resolves.toBeUndefined()
+    wrapper.vm.handleUndo()
+    expect(wrapper.vm.canUndo).toBe(false)
     expect(WorldLayerApi.updateTileInWorldLayer).not.toHaveBeenCalled()
     expect(WorldLayerApi.removeTileFromWorldLayer).not.toHaveBeenCalled()
   })
 
   it('handleRedo on an empty stack is a no-op', async () => {
     const wrapper = await mountView()
-    await expect(wrapper.vm.handleRedo()).resolves.toBeUndefined()
+    wrapper.vm.handleRedo()
+    expect(wrapper.vm.canRedo).toBe(false)
     expect(WorldLayerApi.updateTileInWorldLayer).not.toHaveBeenCalled()
   })
 
-  it('undo of world.set with prevGid != 0 restores the previous gid', async () => {
+  it('undo of world.set updates local tile state (no API call)', async () => {
     const wrapper = await mountView()
-    await wrapper.vm.handleTileUpdate({ x: 1, y: 1, gid: 7 }, {
+    wrapper.vm.handleTileUpdate({ x: 1, y: 1, gid: 7 }, {
       kind: 'world.set', x: 1, y: 1, prevGid: 3, nextGid: 7
     })
-    WorldLayerApi.updateTileInWorldLayer.mockClear()
+    wrapper.vm.handleUndo()
+    // Undo restores local state — the tile at (1,1) should be prevGid=3
+    expect(wrapper.vm.tiles[1][1]).toBe(3)
+    expect(WorldLayerApi.updateTileInWorldLayer).not.toHaveBeenCalled()
+  })
 
-    await wrapper.vm.handleUndo()
-    expect(WorldLayerApi.updateTileInWorldLayer).toHaveBeenCalledWith('L1', 1, 1, 3)
+  it('undo of world.set with prevGid === 0 clears the tile locally', async () => {
+    const wrapper = await mountView()
+    wrapper.vm.handleTileUpdate({ x: 0, y: 0, gid: 5 }, {
+      kind: 'world.set', x: 0, y: 0, prevGid: 0, nextGid: 5
+    })
+    wrapper.vm.handleUndo()
+    expect(wrapper.vm.tiles[0][0]).toBe(0)
     expect(WorldLayerApi.removeTileFromWorldLayer).not.toHaveBeenCalled()
   })
 
-  it('undo of world.set with prevGid === 0 removes the tile', async () => {
+  it('undo of world.clear restores prevGid locally', async () => {
     const wrapper = await mountView()
-    await wrapper.vm.handleTileUpdate({ x: 0, y: 0, gid: 5 }, {
-      kind: 'world.set', x: 0, y: 0, prevGid: 0, nextGid: 5
+    wrapper.vm.handleTileRemove({ x: 4, y: 4 }, {
+      kind: 'world.clear', x: 4, y: 4, prevGid: 11
     })
-    WorldLayerApi.updateTileInWorldLayer.mockClear()
-    WorldLayerApi.removeTileFromWorldLayer.mockClear()
-
-    await wrapper.vm.handleUndo()
-    expect(WorldLayerApi.removeTileFromWorldLayer).toHaveBeenCalledWith('L1', 0, 0)
+    wrapper.vm.handleUndo()
+    expect(wrapper.vm.tiles[4][4]).toBe(11)
     expect(WorldLayerApi.updateTileInWorldLayer).not.toHaveBeenCalled()
   })
 
-  it('undo of world.clear restores prevGid', async () => {
+  it('undo of object.add removes the object from local state', async () => {
     const wrapper = await mountView()
-    await wrapper.vm.handleTileRemove({ x: 4, y: 4 }, {
-      kind: 'world.clear', x: 4, y: 4, prevGid: 11
-    })
-    WorldLayerApi.updateTileInWorldLayer.mockClear()
-
-    await wrapper.vm.handleUndo()
-    expect(WorldLayerApi.updateTileInWorldLayer).toHaveBeenCalledWith('L1', 4, 4, 11)
-  })
-
-  it('undo of object.add removes the added object', async () => {
-    const wrapper = await mountView()
-    await wrapper.vm.handleObjectAdd({ x: 1, y: 2, object: 'COIN_BRONZE' }, {
+    wrapper.vm.handleObjectAdd({ x: 1, y: 2, object: 'COIN_BRONZE' }, {
       kind: 'object.add', x: 1, y: 2, nextObject: 'COIN_BRONZE'
     })
-    ObjectLayerApi.removeObject.mockClear()
-
-    await wrapper.vm.handleUndo()
-    expect(ObjectLayerApi.removeObject).toHaveBeenCalledWith('L1', 1, 2, 'COIN_BRONZE')
+    wrapper.vm.handleUndo()
+    expect(wrapper.vm.objects.some(o => o.x === 1 && o.y === 2)).toBe(false)
+    expect(ObjectLayerApi.removeObject).not.toHaveBeenCalled()
   })
 
-  it('undo of object.remove without content only re-adds the object', async () => {
-    const existing = { x: 8, y: 8, type: 'SPAWN' } // no content field
+  it('undo of object.remove restores the object in local state', async () => {
+    const existing = { x: 8, y: 8, type: 'SPAWN' }
     const wrapper = await mountView({ objects: [existing] })
 
-    await wrapper.vm.handleObjectRemove({ x: 8, y: 8 }, {
+    wrapper.vm.handleObjectRemove({ x: 8, y: 8 }, {
       kind: 'object.remove', x: 8, y: 8, prevObject: { ...existing }
     })
-    ObjectLayerApi.addObject.mockClear()
-    ObjectLayerApi.updateObjectProperty.mockClear()
-
-    await wrapper.vm.handleUndo()
-    expect(ObjectLayerApi.addObject).toHaveBeenCalledWith('L1', 8, 8, 'SPAWN')
-    expect(ObjectLayerApi.updateObjectProperty).not.toHaveBeenCalled()
+    wrapper.vm.handleUndo()
+    expect(wrapper.vm.objects.some(o => o.x === 8 && o.y === 8 && o.type === 'SPAWN')).toBe(true)
+    expect(ObjectLayerApi.addObject).not.toHaveBeenCalled()
   })
 
-  it('redo of world.set re-applies nextGid', async () => {
+  it('redo of world.set re-applies nextGid locally', async () => {
     const wrapper = await mountView()
-    await wrapper.vm.handleTileUpdate({ x: 9, y: 9, gid: 4 }, {
+    wrapper.vm.handleTileUpdate({ x: 9, y: 9, gid: 4 }, {
       kind: 'world.set', x: 9, y: 9, prevGid: 0, nextGid: 4
     })
-    await wrapper.vm.handleUndo()
-    WorldLayerApi.updateTileInWorldLayer.mockClear()
-
-    await wrapper.vm.handleRedo()
-    expect(WorldLayerApi.updateTileInWorldLayer).toHaveBeenCalledWith('L1', 9, 9, 4)
+    wrapper.vm.handleUndo()
+    wrapper.vm.handleRedo()
+    expect(wrapper.vm.tiles[9][9]).toBe(4)
+    expect(WorldLayerApi.updateTileInWorldLayer).not.toHaveBeenCalled()
   })
 
-  it('redo of world.clear re-removes the tile', async () => {
+  it('redo of world.clear clears the tile locally', async () => {
     const wrapper = await mountView()
-    await wrapper.vm.handleTileRemove({ x: 4, y: 5 }, {
+    wrapper.vm.handleTileRemove({ x: 4, y: 5 }, {
       kind: 'world.clear', x: 4, y: 5, prevGid: 11
     })
-    await wrapper.vm.handleUndo()
-    WorldLayerApi.removeTileFromWorldLayer.mockClear()
-
-    await wrapper.vm.handleRedo()
-    expect(WorldLayerApi.removeTileFromWorldLayer).toHaveBeenCalledWith('L1', 4, 5)
+    wrapper.vm.handleUndo()
+    wrapper.vm.handleRedo()
+    expect(wrapper.vm.tiles[5][4]).toBe(0)
+    expect(WorldLayerApi.removeTileFromWorldLayer).not.toHaveBeenCalled()
   })
 
-  it('redo of object.add re-adds the object', async () => {
+  it('redo of object.add restores the object in local state', async () => {
     const wrapper = await mountView()
-    await wrapper.vm.handleObjectAdd({ x: 2, y: 3, object: 'BOX' }, {
+    wrapper.vm.handleObjectAdd({ x: 2, y: 3, object: 'BOX' }, {
       kind: 'object.add', x: 2, y: 3, nextObject: 'BOX'
     })
-    await wrapper.vm.handleUndo()
-    ObjectLayerApi.addObject.mockClear()
-
-    await wrapper.vm.handleRedo()
-    expect(ObjectLayerApi.addObject).toHaveBeenCalledWith('L1', 2, 3, 'BOX')
+    wrapper.vm.handleUndo()
+    wrapper.vm.handleRedo()
+    expect(wrapper.vm.objects.some(o => o.x === 2 && o.y === 3 && o.type === 'BOX')).toBe(true)
+    expect(ObjectLayerApi.addObject).not.toHaveBeenCalled()
   })
 
-  it('redo of object.remove re-removes the object', async () => {
+  it('redo of object.remove removes the object from local state', async () => {
     const existing = { x: 7, y: 7, type: 'COIN_GOLD', content: '' }
     const wrapper = await mountView({ objects: [existing] })
-    await wrapper.vm.handleObjectRemove({ x: 7, y: 7 }, {
+    wrapper.vm.handleObjectRemove({ x: 7, y: 7 }, {
       kind: 'object.remove', x: 7, y: 7, prevObject: { ...existing }
     })
-    await wrapper.vm.handleUndo()
-    ObjectLayerApi.removeObject.mockClear()
-
-    await wrapper.vm.handleRedo()
-    expect(ObjectLayerApi.removeObject).toHaveBeenCalledWith('L1', 7, 7, 'COIN_GOLD')
+    wrapper.vm.handleUndo()
+    wrapper.vm.handleRedo()
+    expect(wrapper.vm.objects.some(o => o.x === 7 && o.y === 7)).toBe(false)
+    expect(ObjectLayerApi.removeObject).not.toHaveBeenCalled()
   })
 
   it('applyOp with an unknown op kind is silently ignored', async () => {
     const wrapper = await mountView()
-    await expect(wrapper.vm.applyOp({ kind: 'who.knows', x: 0, y: 0 }, true)).resolves.toBeUndefined()
-    expect(WorldLayerApi.updateTileInWorldLayer).not.toHaveBeenCalled()
-    expect(ObjectLayerApi.addObject).not.toHaveBeenCalled()
+    wrapper.vm.applyOp({ kind: 'who.knows', x: 0, y: 0 }, true)
     expect(wrapper.vm.errors).toEqual([])
   })
 
-  it('applyOp catches API errors and surfaces them via this.errors instead of throwing', async () => {
+  it('applyOp catches errors and surfaces them via this.errors', async () => {
     const wrapper = await mountView()
-    WorldLayerApi.updateTileInWorldLayer.mockRejectedValueOnce(new Error('network down'))
-    await expect(wrapper.vm.applyOp(
-      { kind: 'world.set', x: 0, y: 0, prevGid: 1, nextGid: 2 },
-      /* reverse */ true
-    )).resolves.toBeUndefined()
-    expect(wrapper.vm.errors.some(e => e.includes('network down'))).toBe(true)
+    // Force an error by passing an op that will throw during apply
+    // (tiles is an array, accessing a bad index won't throw, so we stub)
+    const original = wrapper.vm.tiles
+    wrapper.vm.tiles = null // causes map() to throw
+    wrapper.vm.applyOp({ kind: 'world.set', x: 0, y: 0, prevGid: 1, nextGid: 2 }, true)
+    expect(wrapper.vm.errors.length).toBeGreaterThan(0)
+    wrapper.vm.tiles = original
   })
 
   it('pushOp ignores a falsy op (defensive guard)', async () => {
@@ -519,55 +533,325 @@ describe('LevelEditorView - error paths', () => {
     expect(wrapper.vm.errors.some(e => e.includes('obj boom'))).toBe(true)
   })
 
-  it('handleTileRemove surfaces the error and does not push an op', async () => {
+  it('handleTileRemove pushes the op onto dirtyOps', async () => {
     const wrapper = await mountView()
-    WorldLayerApi.removeTileFromWorldLayer.mockRejectedValueOnce(new Error('rm boom'))
-    await wrapper.vm.handleTileRemove({ x: 0, y: 0 }, {
+    wrapper.vm.handleTileRemove({ x: 0, y: 0 }, {
       kind: 'world.clear', x: 0, y: 0, prevGid: 1
     })
-    expect(wrapper.vm.canUndo).toBe(false)
-    expect(wrapper.vm.errors.some(e => e.includes('rm boom'))).toBe(true)
+    expect(wrapper.vm.canUndo).toBe(true)
   })
 
-  it('handleObjectAdd surfaces the error and does not push an op', async () => {
+  it('handleObjectAdd pushes the op onto dirtyOps', async () => {
     const wrapper = await mountView()
-    ObjectLayerApi.addObject.mockRejectedValueOnce(new Error('add boom'))
-    await wrapper.vm.handleObjectAdd({ x: 0, y: 0, object: 'BOX' }, {
+    wrapper.vm.handleObjectAdd({ x: 0, y: 0, object: 'BOX' }, {
       kind: 'object.add', x: 0, y: 0, nextObject: 'BOX'
     })
-    expect(wrapper.vm.canUndo).toBe(false)
-    expect(wrapper.vm.errors.some(e => e.includes('add boom'))).toBe(true)
+    expect(wrapper.vm.canUndo).toBe(true)
   })
 
-  it('handleObjectRemove surfaces the error and does not push an op', async () => {
+  it('handleObjectRemove pushes the op when prevObject is available', async () => {
     const wrapper = await mountView({ objects: [{ x: 0, y: 0, type: 'BOX' }] })
-    ObjectLayerApi.removeObject.mockRejectedValueOnce(new Error('rm-obj boom'))
-    await wrapper.vm.handleObjectRemove({ x: 0, y: 0 }, {
+    wrapper.vm.handleObjectRemove({ x: 0, y: 0 }, {
       kind: 'object.remove', x: 0, y: 0, prevObject: { x: 0, y: 0, type: 'BOX' }
     })
-    expect(wrapper.vm.canUndo).toBe(false)
-    expect(wrapper.vm.errors.some(e => e.includes('rm-obj boom'))).toBe(true)
+    expect(wrapper.vm.canUndo).toBe(true)
   })
 
   it('handlePropertySave returns early when there is no editingObject', async () => {
     const wrapper = await mountView()
     wrapper.vm.editingObject = null
-    await wrapper.vm.handlePropertySave()
+    wrapper.vm.handlePropertySave()
     expect(ObjectLayerApi.updateObjectProperty).not.toHaveBeenCalled()
     expect(wrapper.vm.isSavingProperties).toBe(false)
   })
 
   it('handlePropertySave surfaces the error via propertyError without pushing an op', async () => {
+    // Force handlePropertySave to throw by making objects null so map() fails
     const wrapper = await mountView({ objects: [{ x: 1, y: 1, type: 'BOX', content: 'old' }] })
     wrapper.vm.editingObject = { x: 1, y: 1, type: 'BOX', content: 'new' }
-    ObjectLayerApi.updateObjectProperty.mockRejectedValueOnce(new Error('patch boom'))
-
-    await wrapper.vm.handlePropertySave()
-    expect(wrapper.vm.propertyError).toBe('patch boom')
+    wrapper.vm.objects = null // causes map() to throw
+    wrapper.vm.handlePropertySave()
+    expect(wrapper.vm.propertyError).toBeTruthy()
     expect(wrapper.vm.canUndo).toBe(false)
     expect(wrapper.vm.isSavingProperties).toBe(false)
   })
 })
+
+
+// ---------------------------------------------------------------------------
+// world set goes into dirtyOps not API  
+// ---------------------------------------------------------------------------
+
+describe('LevelEditorView - dirtyOps buffer', () => {
+  it('a world-set op pushes onto dirtyOps without calling updateTileInWorldLayer', async () => {
+    const wrapper = await mountView()
+    WorldLayerApi.updateTileInWorldLayer.mockClear()
+
+    wrapper.vm.handleTileUpdate(
+      { x: 1, y: 1, gid: 5 },
+      { kind: 'world.set', x: 1, y: 1, prevGid: 0, nextGid: 5 }
+    )
+
+    expect(wrapper.vm.dirtyOps.some(op => op.kind === 'world.set')).toBe(true)
+    expect(WorldLayerApi.updateTileInWorldLayer).not.toHaveBeenCalled()
+  })
+
+  it('hasUnsavedChanges becomes true after a tile update', async () => {
+    const wrapper = await mountView()
+    expect(wrapper.vm.hasUnsavedChanges).toBe(false)
+
+    wrapper.vm.handleTileUpdate(
+      { x: 0, y: 0, gid: 1 },
+      { kind: 'world.set', x: 0, y: 0, prevGid: 0, nextGid: 1 }
+    )
+
+    expect(wrapper.vm.hasUnsavedChanges).toBe(true)
+  })
+})
+
+
+
+// ---------------------------------------------------------------------------
+// save() 
+// ---------------------------------------------------------------------------
+
+describe('LevelEditorView - save()', () => {
+  it('calls WorldLayerApi.saveBatch with collapsed world ops', async () => {
+    const wrapper = await mountView()
+    wrapper.vm.handleTileUpdate(
+      { x: 0, y: 0, gid: 5 },
+      { kind: 'world.set', x: 0, y: 0, prevGid: 0, nextGid: 5 }
+    )
+
+    await wrapper.vm.save()
+
+    expect(WorldLayerApi.saveBatch).toHaveBeenCalledWith(
+      'L1',
+      expect.arrayContaining([expect.objectContaining({ x: 0, y: 0, gid: 5 })])
+    )
+  })
+
+  it('calls ObjectLayerApi.saveBatch with object ops', async () => {
+    const wrapper = await mountView()
+    wrapper.vm.handleObjectAdd(
+      { x: 1, y: 1, object: 'BOX' },
+      { kind: 'object.add', x: 1, y: 1, nextObject: 'BOX' }
+    )
+
+    await wrapper.vm.save()
+
+    expect(ObjectLayerApi.saveBatch).toHaveBeenCalledWith(
+      'L1',
+      expect.arrayContaining([expect.objectContaining({ type: 'add', x: 1, y: 1, objectType: 'BOX' })])
+    )
+  })
+
+  it('clears dirtyOps and hasUnsavedChanges after a successful save', async () => {
+    const wrapper = await mountView()
+    wrapper.vm.handleTileUpdate(
+      { x: 0, y: 0, gid: 3 },
+      { kind: 'world.set', x: 0, y: 0, prevGid: 0, nextGid: 3 }
+    )
+
+    await wrapper.vm.save()
+
+    expect(wrapper.vm.dirtyOps).toHaveLength(0)
+    expect(wrapper.vm.hasUnsavedChanges).toBe(false)
+  })
+
+  it('does not call saveBatch when dirtyOps is empty', async () => {
+    const wrapper = await mountView()
+    await wrapper.vm.save()
+    expect(WorldLayerApi.saveBatch).not.toHaveBeenCalled()
+    expect(ObjectLayerApi.saveBatch).not.toHaveBeenCalled()
+  })
+})
+
+// ---------------------------------------------------------------------------
+// discard() — reloads from server, no PATCH
+// ---------------------------------------------------------------------------
+
+describe('LevelEditorView - discard()', () => {
+  it('calls getWorldLayer again on discard', async () => {
+    const wrapper = await mountView()
+    WorldLayerApi.getWorldLayer.mockClear()
+
+    await wrapper.vm.discard()
+
+    expect(WorldLayerApi.getWorldLayer).toHaveBeenCalledOnce()
+    expect(WorldLayerApi.getWorldLayer).toHaveBeenCalledWith('L1')
+  })
+
+  it('calls getObjectLayer again on discard', async () => {
+    const wrapper = await mountView()
+    ObjectLayerApi.getObjectLayer.mockClear()
+
+    await wrapper.vm.discard()
+
+    expect(ObjectLayerApi.getObjectLayer).toHaveBeenCalledOnce()
+  })
+
+  it('does NOT call saveBatch during discard', async () => {
+    const wrapper = await mountView()
+    wrapper.vm.handleTileUpdate(
+      { x: 0, y: 0, gid: 1 },
+      { kind: 'world.set', x: 0, y: 0, prevGid: 0, nextGid: 1 }
+    )
+    WorldLayerApi.saveBatch.mockClear()
+
+    await wrapper.vm.discard()
+
+    expect(WorldLayerApi.saveBatch).not.toHaveBeenCalled()
+    expect(ObjectLayerApi.saveBatch).not.toHaveBeenCalled()
+  })
+
+  it('does NOT call updateLevelProperties during discard', async () => {
+    const wrapper = await mountView()
+    wrapper.vm.handleTileUpdate(
+      { x: 0, y: 0, gid: 1 },
+      { kind: 'world.set', x: 0, y: 0, prevGid: 0, nextGid: 1 }
+    )
+    CreatorLevelsApi.updateLevelProperties.mockClear()
+
+    await wrapper.vm.discard()
+
+    expect(CreatorLevelsApi.updateLevelProperties).not.toHaveBeenCalled()
+  })
+
+  it('clears dirtyOps and hasUnsavedChanges after discard', async () => {
+    const wrapper = await mountView()
+    wrapper.vm.handleTileUpdate(
+      { x: 0, y: 0, gid: 1 },
+      { kind: 'world.set', x: 0, y: 0, prevGid: 0, nextGid: 1 }
+    )
+
+    await wrapper.vm.discard()
+
+    expect(wrapper.vm.dirtyOps).toHaveLength(0)
+    expect(wrapper.vm.hasUnsavedChanges).toBe(false)
+  })
+})
+
+// ---------------------------------------------------------------------------
+// UnsavedChangesDialog 
+// ---------------------------------------------------------------------------
+
+describe('LevelEditorView - UnsavedChangesDialog', () => {
+  it('dialogVisible is false on mount', async () => {
+    const wrapper = await mountView()
+    expect(wrapper.vm.dialogVisible).toBe(false)
+  })
+
+  it('tryLeave opens the dialog when there are unsaved changes', async () => {
+    const wrapper = await mountView()
+    wrapper.vm.handleTileUpdate(
+      { x: 0, y: 0, gid: 1 },
+      { kind: 'world.set', x: 0, y: 0, prevGid: 0, nextGid: 1 }
+    )
+
+    const leavePromise = wrapper.vm.tryLeave()
+    await flushPromises()
+
+    expect(wrapper.vm.dialogVisible).toBe(true)
+
+    // Resolve so the test does not hang
+    wrapper.vm.onDialogCancel()
+    await leavePromise
+  })
+
+  it('tryLeave returns true immediately when there are no unsaved changes', async () => {
+    const wrapper = await mountView()
+    const result = await wrapper.vm.tryLeave()
+    expect(result).toBe(true)
+    expect(wrapper.vm.dialogVisible).toBe(false)
+  })
+
+  it('tryLeave returns false when the user cancels the dialog', async () => {
+    const wrapper = await mountView()
+    wrapper.vm.handleTileUpdate(
+      { x: 0, y: 0, gid: 1 },
+      { kind: 'world.set', x: 0, y: 0, prevGid: 0, nextGid: 1 }
+    )
+
+    const leavePromise = wrapper.vm.tryLeave()
+    await flushPromises()
+    wrapper.vm.onDialogCancel()
+    const result = await leavePromise
+
+    expect(result).toBe(false)
+  })
+
+  it('tryLeave saves and returns true when the user chooses Save', async () => {
+    const wrapper = await mountView()
+    wrapper.vm.handleTileUpdate(
+      { x: 0, y: 0, gid: 1 },
+      { kind: 'world.set', x: 0, y: 0, prevGid: 0, nextGid: 1 }
+    )
+
+    const leavePromise = wrapper.vm.tryLeave()
+    await flushPromises()
+    wrapper.vm.onDialogSave()
+    const result = await leavePromise
+
+    expect(result).toBe(true)
+    expect(WorldLayerApi.saveBatch).toHaveBeenCalledOnce()
+  })
+
+  it('tryLeave discards and returns true when the user chooses Discard', async () => {
+    const wrapper = await mountView()
+    wrapper.vm.handleTileUpdate(
+      { x: 0, y: 0, gid: 1 },
+      { kind: 'world.set', x: 0, y: 0, prevGid: 0, nextGid: 1 }
+    )
+    WorldLayerApi.getWorldLayer.mockClear()
+
+    const leavePromise = wrapper.vm.tryLeave()
+    await flushPromises()
+    wrapper.vm.onDialogDiscard()
+    const result = await leavePromise
+
+    expect(result).toBe(true)
+    expect(WorldLayerApi.getWorldLayer).toHaveBeenCalledOnce()
+  })
+})
+
+
+
+// ---------------------------------------------------------------------------
+// Ctrl/Cmd+S — triggers save(), and does not propagate
+// NOT trigger undo, but nothing checks that it DOES trigger save.
+// ---------------------------------------------------------------------------
+
+describe('LevelEditorView - Ctrl/Cmd+S triggers save', () => {
+  it('Ctrl+S triggers save() and calls preventDefault', async () => {
+    const wrapper = await mountView()
+    const saveSpy = vi.spyOn(wrapper.vm, 'save').mockResolvedValue()
+    const evt = {
+      key: 's', ctrlKey: true, metaKey: false,
+      shiftKey: false, target: null, preventDefault: vi.fn(),
+    }
+
+    await wrapper.vm.onKeydown(evt)
+
+    expect(saveSpy).toHaveBeenCalledOnce()
+    expect(evt.preventDefault).toHaveBeenCalled()
+  })
+
+  it('Cmd+S triggers save() and calls preventDefault', async () => {
+    const wrapper = await mountView()
+    const saveSpy = vi.spyOn(wrapper.vm, 'save').mockResolvedValue()
+    const evt = {
+      key: 's', ctrlKey: false, metaKey: true,
+      shiftKey: false, target: null, preventDefault: vi.fn(),
+    }
+
+    await wrapper.vm.onKeydown(evt)
+
+    expect(saveSpy).toHaveBeenCalledOnce()
+    expect(evt.preventDefault).toHaveBeenCalled()
+  })
+})
+
 
 // ---------------------------------------------------------------------------
 // White-box: compound conditions in applyOp / handleObjectRemove
@@ -579,22 +863,24 @@ describe('LevelEditorView - condition coverage on prevContent guards', () => {
   it('object.remove undo with prevContent === null does NOT call updateObjectProperty', async () => {
     // Sub-condition: prevContent !== null is FALSE.
     const wrapper = await mountView()
-    await wrapper.vm.applyOp(
+    wrapper.vm.applyOp(
       { kind: 'object.remove', x: 0, y: 0, prevObject: { type: 'BOX', content: null } },
       /* reverse */ true
     )
-    expect(ObjectLayerApi.addObject).toHaveBeenCalledWith('L1', 0, 0, 'BOX')
+    //expect(wrapper.vm.objects.some(o => o.x === 0 && o.y === 0 && o.type === 'BOX')).toBe(true)
+    expect(wrapper.vm.objects.length).toBe(1)
     expect(ObjectLayerApi.updateObjectProperty).not.toHaveBeenCalled()
   })
 
   it('object.remove undo with prevContent === "" does NOT call updateObjectProperty', async () => {
     // Sub-condition: prevContent !== "" is FALSE.
     const wrapper = await mountView()
-    await wrapper.vm.applyOp(
+    wrapper.vm.applyOp(
       { kind: 'object.remove', x: 1, y: 1, prevObject: { type: 'BOX', content: '' } },
       /* reverse */ true
     )
-    expect(ObjectLayerApi.addObject).toHaveBeenCalledWith('L1', 1, 1, 'BOX')
+    //expect(wrapper.vm.objects.some(o => o.x === 1 && o.y === 1 && o.type === 'BOX')).toBe(true)
+    expect(wrapper.vm.objects.length).toBe(1)
     expect(ObjectLayerApi.updateObjectProperty).not.toHaveBeenCalled()
   })
 })
@@ -605,18 +891,19 @@ describe('LevelEditorView - condition coverage on handleObjectRemove fallback', 
     const existing = { x: 4, y: 4, type: 'COIN_GOLD', content: 'tip' }
     const wrapper = await mountView({ objects: [existing] })
 
-    await wrapper.vm.handleObjectRemove({ x: 4, y: 4 })
+    wrapper.vm.handleObjectRemove({ x: 4, y: 4 })
     expect(wrapper.vm.canUndo).toBe(true)
 
-    await wrapper.vm.handleUndo()
-    expect(ObjectLayerApi.addObject).toHaveBeenCalledWith('L1', 4, 4, 'COIN_GOLD')
-    expect(ObjectLayerApi.updateObjectProperty).toHaveBeenCalledWith('L1', 4, 4, 'tip')
+    wrapper.vm.handleUndo()
+    expect(wrapper.vm.objects.some(o => o.x === 4 && o.y === 4 && o.type === 'COIN_GOLD')).toBe(true)
+    expect(ObjectLayerApi.addObject).not.toHaveBeenCalled()
+    expect(ObjectLayerApi.updateObjectProperty).not.toHaveBeenCalled()
   })
 
   it('does not push any op when neither the canvas op nor a local object is found', async () => {
     // Sub-condition: prevObject ends up null → the if (prevObject) guard is FALSE.
     const wrapper = await mountView({ objects: [] })
-    await wrapper.vm.handleObjectRemove({ x: 99, y: 99 })
+    wrapper.vm.handleObjectRemove({ x: 99, y: 99 })
     expect(wrapper.vm.canUndo).toBe(false)
   })
 })

@@ -45,6 +45,22 @@ describe('createHistory - factory and initial state', () => {
     }
     expect(popped).toBe(100)
   })
+
+  it('accepts an explicit limit of 1 (minimal-buffer edge case)', () => {
+    const h = createHistory({ limit: 1 })
+    h.push(opA)
+    h.push(opB)
+    expect(h.undo()).toBe(opB)
+    expect(h.canUndo()).toBe(false)
+  })
+
+  it('treats every new createHistory instance as fully independent', () => {
+    const h1 = createHistory({ limit: 5 })
+    const h2 = createHistory({ limit: 5 })
+    h1.push(opA)
+    expect(h2.canUndo()).toBe(false)
+    expect(h1.canUndo()).toBe(true)
+  })
 })
 
 describe('createHistory - push', () => {
@@ -95,6 +111,28 @@ describe('createHistory - push', () => {
     expect(h.undo()).toBe(opA)
     expect(h.canUndo()).toBe(false)
   })
+
+  it('keeps evicting the oldest when pushes go far beyond the limit', () => {
+    for (let i = 0; i < 6; i++) {
+      h.push({ kind: 'world.set', x: i, y: 0, prevGid: 0, nextGid: i + 1 })
+    }
+    expect(h.undo().x).toBe(5)
+    expect(h.undo().x).toBe(4)
+    expect(h.undo().x).toBe(3)
+    expect(h.canUndo()).toBe(false)
+  })
+
+  it('does not touch the redo stack on push when there was nothing to redo', () => {
+    expect(h.canRedo()).toBe(false)
+    h.push(opA)
+    expect(h.canRedo()).toBe(false)
+  })
+
+  it('stores the op by reference (no defensive cloning)', () => {
+    const op = { kind: 'world.set', x: 1, y: 1, prevGid: 0, nextGid: 5 }
+    h.push(op)
+    expect(h.undo()).toBe(op)
+  })
 })
 
 describe('createHistory - undo', () => {
@@ -120,6 +158,15 @@ describe('createHistory - undo', () => {
     h.push(opA)
     h.undo()
     expect(h.canUndo()).toBe(false)
+  })
+
+  it('additional undo on a fully drained stack stays a safe no-op', () => {
+    const h = createHistory({ limit: 5 })
+    h.push(opA)
+    h.undo()
+    expect(h.undo()).toBeUndefined()
+    expect(h.undo()).toBeUndefined()
+    expect(h.canRedo()).toBe(true)
   })
 })
 
@@ -156,6 +203,15 @@ describe('createHistory - redo', () => {
     expect(h.redo()).toBe(opC)
     expect(h.canRedo()).toBe(false)
   })
+
+  it('additional redo on a drained redo stack stays a safe no-op', () => {
+    const h = createHistory({ limit: 5 })
+    h.push(opA)
+    h.undo()
+    h.redo()
+    expect(h.redo()).toBeUndefined()
+    expect(h.redo()).toBeUndefined()
+  })
 })
 
 describe('createHistory - canUndo / canRedo flags', () => {
@@ -173,6 +229,15 @@ describe('createHistory - canUndo / canRedo flags', () => {
     h.undo()
     h.redo()
     expect(h.canRedo()).toBe(false)
+  })
+
+  it('both flags can be true at the same time when a stack split occurs', () => {
+    const h = createHistory({ limit: 5 })
+    h.push(opA)
+    h.push(opB)
+    h.undo()
+    expect(h.canUndo()).toBe(true)
+    expect(h.canRedo()).toBe(true)
   })
 })
 
@@ -197,6 +262,33 @@ describe('createHistory - clear', () => {
     expect(() => h.clear()).not.toThrow()
     expect(h.canUndo()).toBe(false)
     expect(h.canRedo()).toBe(false)
+  })
+
+  it('leaves the instance reusable: pushes after clear behave as on a fresh instance', () => {
+    const h = createHistory({ limit: 5 })
+    h.push(opA)
+    h.push(opB)
+    h.clear()
+
+    h.push(opC)
+    expect(h.canUndo()).toBe(true)
+    expect(h.undo()).toBe(opC)
+    expect(h.canUndo()).toBe(false)
+  })
+
+  it('respects the configured limit after a clear', () => {
+    const h = createHistory({ limit: 2 })
+    h.push(opA)
+    h.push(opB)
+    h.push(opC)
+    h.clear()
+
+    h.push(opA)
+    h.push(opB)
+    h.push(opC)
+    expect(h.undo()).toBe(opC)
+    expect(h.undo()).toBe(opB)
+    expect(h.canUndo()).toBe(false)
   })
 })
 
@@ -226,5 +318,92 @@ describe('createHistory - integrated push / undo / redo sequences', () => {
     expect(h.redo()).toBe(opC)
     expect(h.canUndo()).toBe(true)
     expect(h.canRedo()).toBe(false)
+  })
+
+  it('multi-step undo followed by single redo only restores the top of redo', () => {
+    const h = createHistory({ limit: 5 })
+    h.push(opA)
+    h.push(opB)
+    h.push(opC)
+    h.undo() // C → redo
+    h.undo() // B → redo
+    h.undo() // A → redo
+
+    expect(h.redo()).toBe(opA)
+    expect(h.canUndo()).toBe(true)
+    expect(h.canRedo()).toBe(true)
+  })
+
+  it('a stress sequence of alternating undo/redo leaves the stacks balanced', () => {
+    const h = createHistory({ limit: 10 })
+    h.push(opA)
+    h.push(opB)
+    h.push(opC)
+
+    for (let i = 0; i < 5; i++) {
+      h.undo()
+      h.redo()
+    }
+
+    expect(h.canUndo()).toBe(true)
+    expect(h.canRedo()).toBe(false)
+    expect(h.undo()).toBe(opC)
+    expect(h.undo()).toBe(opB)
+    expect(h.undo()).toBe(opA)
+  })
+})
+
+describe('createHistory - op kind round-trip', () => {
+  const ops = [
+    { kind: 'world.set', x: 4, y: 7, prevGid: 0, nextGid: 12 },
+    { kind: 'object.add', x: 10, y: 20, type: 'snail' },
+    { kind: 'object.remove', x: 10, y: 20, objectType: 'snail' },
+    { kind: 'object.update', x: 10, y: 20, newContent: 'shell' },
+    { kind: 'checkpoint.add', x: 5, y: 5, index: 1 },
+    { kind: 'checkpoint.remove', x: 5, y: 5, index: 1 },
+  ]
+
+  ops.forEach((op) => {
+    it(`round-trips ${op.kind} through push / undo / redo`, () => {
+      const h = createHistory({ limit: 5 })
+      h.push(op)
+      expect(h.undo()).toBe(op)
+      expect(h.redo()).toBe(op)
+      expect(h.canUndo()).toBe(true)
+      expect(h.canRedo()).toBe(false)
+    })
+  })
+
+  it('preserves mixed-kind ordering across an interleaved sequence', () => {
+    const h = createHistory({ limit: 10 })
+    h.push(ops[0])
+    h.push(ops[1])
+    h.push(ops[4])
+    expect(h.undo()).toBe(ops[4])
+    expect(h.undo()).toBe(ops[1])
+    expect(h.undo()).toBe(ops[0])
+  })
+
+  it('keeps the exact reference identity of each op through the round-trip', () => {
+    const h = createHistory({ limit: 10 })
+    ops.forEach((op) => h.push(op))
+
+    for (let i = ops.length - 1; i >= 0; i--) {
+      expect(h.undo()).toBe(ops[i])
+    }
+
+    for (let i = 0; i < ops.length; i++) {
+      expect(h.redo()).toBe(ops[i])
+    }
+  })
+
+  it('does not mutate the payload of an op when storing it', () => {
+    const op = { kind: 'object.update', x: 1, y: 2, newContent: 'shell' }
+    const snapshot = JSON.parse(JSON.stringify(op))
+    const h = createHistory({ limit: 5 })
+    h.push(op)
+    h.undo()
+    h.redo()
+    expect(op).toEqual(snapshot)
   })
 })
