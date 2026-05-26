@@ -39,5 +39,5 @@ services:
 Then, start the stack using both files:
 
 ```bash
-docker compose -f docker-compose.yml -f docker-compose.override.yml --env-file .env.example up -d
+docker compose -f docker-compose.yml -f docker-compose.registry-test.yml.yml --env-file .env.example up -d
 ```
