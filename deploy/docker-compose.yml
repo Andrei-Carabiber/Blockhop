@@ -11,9 +11,7 @@ services:
       MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD}
 
   backend:
-    build:
-      context: ../
-      dockerfile: Dockerfile
+    image: ${CI_REGISTRY_IMAGE}/backend:latest
     container_name: nanokernels-backend
     networks:
       - backend_internal
