@@ -1,8 +1,6 @@
 services:
   frontend:
-    build:
-      context: .
-      dockerfile: Dockerfile
+    image: ${CI_REGISTRY_IMAGE}/frontend:latest
     container_name: nanokernels-frontend
     ports:
       - "80:80"
