@@ -1,0 +1,15 @@
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: nanokernels-frontend
+    ports:
+      - "80:80"
+      - "443:443"
+    networks:
+      - deploy_backend_internal
+
+networks:
+  deploy_backend_internal:
+    external: true
