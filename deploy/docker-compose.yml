@@ -15,6 +15,7 @@ services:
     container_name: nanokernels-backend
     networks:
       - backend_internal
+      - lab-05-network
     ports:
       - "8080:8080"
     depends_on:
@@ -30,6 +31,9 @@ services:
 networks:
   backend_internal:
     driver: bridge
+  lab-05-network:
+    external: true
+    name: lab-05-network
 
 volumes:
   mongo_data:
