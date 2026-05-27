@@ -6,8 +6,11 @@ services:
       - "80:80"
       - "443:443"
     networks:
-      - deploy_backend_internal
+      - lab-05-network
+    volumes:
+      - /home/gitlab-cd/certbot/etc/letsencrypt:/etc/letsencrypt:ro
 
 networks:
-  deploy_backend_internal:
+  lab-05-network:
     external: true
+    name: lab-05-network
