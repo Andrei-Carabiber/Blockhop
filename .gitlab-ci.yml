@@ -25,11 +25,12 @@ workflow:
 
 compile_job:
   stage: build
-  script: gradle compileJava
+  script: gradle bootJar -x test
   artifacts:
     when: always
     paths:
       - build/classes
+      - build/libs
     expire_in: 1 hour
 
 javadoc_job:
