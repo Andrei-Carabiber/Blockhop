@@ -3,7 +3,7 @@ services:
     image: mongo:7
     container_name: nanokernels-mongo
     networks:
-      - backend_internal
+      - lab-05-network
     volumes:
       - mongo_data:/data/db
     environment:
@@ -14,10 +14,7 @@ services:
     image: ${CI_REGISTRY_IMAGE}/backend:latest
     container_name: lab-05-backend
     networks:
-      - backend_internal
       - lab-05-network
-    ports:
-      - "8080:8080"
     depends_on:
       - mongo
     environment:
@@ -29,8 +26,6 @@ services:
       CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET}
 
 networks:
-  backend_internal:
-    driver: bridge
   lab-05-network:
     external: true
     name: lab-05-network
