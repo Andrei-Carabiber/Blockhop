@@ -137,6 +137,7 @@ deploy_backend:
     - export SPRING_PROFILES_ACTIVE=prod
     - export CORS_ALLOWED_ORIGINS=https://nanokernels.sa4.si.usi.ch
     - cd deploy
-    - docker --context remote compose -f docker-compose.yml down
+    - docker --context remote compose -f docker-compose.yml down --remove-orphans
+    - docker --context remote rm -f lab-05-backend nanokernels-mongo 2>/dev/null || true
     - docker --context remote compose -f docker-compose.yml pull
     - docker --context remote compose -f docker-compose.yml up -d
