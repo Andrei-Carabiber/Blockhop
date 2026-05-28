@@ -1,7 +1,7 @@
 services:
   frontend:
     image: ${CI_REGISTRY_IMAGE}/frontend:latest
-    container_name: nanokernels-frontend
+    container_name: lab-05-frontend
     ports:
       - "80:80"
       - "443:443"
