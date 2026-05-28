@@ -1,7 +1,9 @@
 package ch.usi.inf.bsc.sa4.blockhop.configuration;
 
+import java.util.Arrays;
 import java.util.List;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -25,6 +27,11 @@ import org.springframework.security.config.Customizer;
 @Configuration
 @EnableWebSecurity
 public class SecurityConfiguration {
+
+    /// Comma-separated list of origins allowed by CORS, injected from the
+    /// `CORS_ALLOWED_ORIGINS` environment variable. Defaults to the local dev origin.
+    @Value("${cors.allowed-origins:http://localhost:3000}")
+    private String allowedOriginsProperty = "http://localhost:3000";
 
     ///
     /// Configures the security filter chain for HTTP requests.
@@ -59,7 +66,10 @@ public class SecurityConfiguration {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         final CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOrigins(List.of("http://localhost:3000"));
+        configuration.setAllowedOrigins(Arrays.stream(allowedOriginsProperty.split(","))
+                .map(String::trim)
+                .filter(s -> !s.isEmpty())
+                .toList());
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("*"));
         configuration.setAllowCredentials(Boolean.TRUE);

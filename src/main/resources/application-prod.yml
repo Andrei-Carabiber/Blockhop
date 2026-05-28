@@ -1,0 +1,15 @@
+spring:
+  data:
+    mongodb:
+      # application.yml uses spring.mongodb.uri (non-standard) — this sets the correct
+      # Spring Data property so the backend actually connects to the dockerized Mongo.
+      uri: ${MONGODB_URI}
+
+cors:
+  allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000}
+
+logging:
+  level:
+    org:
+      springframework:
+        security: INFO
