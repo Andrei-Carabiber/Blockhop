@@ -29,8 +29,8 @@ export default {
 
   methods: {
     login() {
-      window.location.href =
-        "http://localhost:8080/oauth2/authorization/switch-edu-id";
+      const apiBase = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8080";
+      window.location.href = `${apiBase}/oauth2/authorization/switch-edu-id`;
     },
   },
 

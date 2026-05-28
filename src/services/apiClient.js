@@ -1,4 +1,4 @@
-const BASE_URL = 'http://localhost:8080';
+const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080';
 
 export async function request(endpoint, options = {}) {
     const url = `${BASE_URL}${endpoint}`;
@@ -11,7 +11,7 @@ export async function request(endpoint, options = {}) {
     const response = await fetch(url, defaultOptions);
 
     if (response.status === 401) {
-        window.location.href = 'http://localhost:8080/oauth2/authorization/switch-edu-id';
+        window.location.href = `${BASE_URL}/oauth2/authorization/switch-edu-id`;
         return;
     }
 
