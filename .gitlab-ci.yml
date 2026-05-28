@@ -50,5 +50,5 @@ package-frontend-image:
   rules:
     - if: $CI_COMMIT_BRANCH == "dev"
   script:
-    - docker build --pull --build-arg VITE_API_BASE_URL=$VITE_API_BASE_URL -t $CI_REGISTRY_IMAGE/frontend .
-    - docker push $CI_REGISTRY_IMAGE/frontend
+    - docker build --pull --build-arg VITE_API_BASE_URL=$VITE_API_BASE_URL -t $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHA -t $CI_REGISTRY_IMAGE/frontend:latest .
+    - docker push $CI_REGISTRY_IMAGE/frontend --all-tags
