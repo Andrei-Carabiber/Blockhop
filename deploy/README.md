@@ -20,8 +20,8 @@ docker login registry.gitlab.com -u <your-username> -p <your-personal-access-tok
 Fetch the latest backend and frontend images:
 
 ```bash
-docker pull [registry.gitlab.com/usi-si-teaching/bachelor-inf/2026/software-atelier-4/team-2-absolutenanokernels/backend/backend:latest](https://registry.gitlab.com/usi-si-teaching/bachelor-inf/2026/software-atelier-4/team-2-absolutenanokernels/backend/backend:latest)
-docker pull [registry.gitlab.com/usi-si-teaching/bachelor-inf/2026/software-atelier-4/team-2-absolutenanokernels/frontend/frontend:latest](https://registry.gitlab.com/usi-si-teaching/bachelor-inf/2026/software-atelier-4/team-2-absolutenanokernels/frontend/frontend:latest)
+docker pull https://registry.gitlab.com/usi-si-teaching/bachelor-inf/2026/software-atelier-4/team-2-absolutenanokernels/backend/backend:latest
+docker pull registry.gitlab.com/usi-si-teaching/bachelor-inf/2026/software-atelier-4/team-2-absolutenanokernels/frontend/frontend:latest
 
 ```
 
@@ -31,10 +31,10 @@ To spin up the stack using the registry images instead of building them locally,
 ```yml
 services:
   backend:
-    image: [registry.gitlab.com/usi-si-teaching/bachelor-inf/2026/software-atelier-4/team-2-absolutenanokernels/backend/backend:latest](https://registry.gitlab.com/usi-si-teaching/bachelor-inf/2026/software-atelier-4/team-2-absolutenanokernels/backend/backend:latest)
+    image: https://registry.gitlab.com/usi-si-teaching/bachelor-inf/2026/software-atelier-4/team-2-absolutenanokernels/backend/backend:latest
     build: !reset null
   frontend:
-    image: [registry.gitlab.com/usi-si-teaching/bachelor-inf/2026/software-atelier-4/team-2-absolutenanokernels/frontend/frontend:latest](https://registry.gitlab.com/usi-si-teaching/bachelor-inf/2026/software-atelier-4/team-2-absolutenanokernels/frontend/frontend:latest)
+    image: https://registry.gitlab.com/usi-si-teaching/bachelor-inf/2026/software-atelier-4/team-2-absolutenanokernels/frontend/frontend:latest
     build: !reset null
 
 ```
@@ -93,7 +93,7 @@ Deployments are fully automated via GitLab CI/CD:
 Once the CI job completes, verify the deployment is healthy:
 
 ```bash
-curl -fsSL [https://nanokernels.sa4.si.usi.ch/api/actuator/health](https://nanokernels.sa4.si.usi.ch/api/actuator/health)
+curl -fsSL https://nanokernels.sa4.si.usi.ch/api/actuator/health
 
 ```
 
