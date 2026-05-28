@@ -1,8 +1,16 @@
 image: node:24
 
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == "main"
+    - if: $CI_COMMIT_BRANCH == "dev"
+    - if: $CI_COMMIT_TAG
+
 stages:
   - install
   - build
+  - package
 
 cache:
   paths:
@@ -20,6 +28,8 @@ install_job:
 
 build_job:
   stage: build
+  variables:
+    VITE_API_BASE_URL: "$VITE_API_BASE_URL"
   script:
     - npm ci
     - npm run build
@@ -28,3 +38,17 @@ build_job:
     paths:
       - dist
     expire_in: 1 hour
+
+package-frontend-image:
+  stage: package
+  image: docker:24
+  services:
+    - docker:24-dind
+  before_script:
+    # Authenticate with the GitLab Registry using built-in CI variables
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+  rules:
+    - if: $CI_COMMIT_BRANCH == "dev"
+  script:
+    - docker build --pull --build-arg VITE_API_BASE_URL=$VITE_API_BASE_URL -t $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHA -t $CI_REGISTRY_IMAGE/frontend:latest .
+    - docker push $CI_REGISTRY_IMAGE/frontend --all-tags
