@@ -123,15 +123,16 @@ deploy_backend:
   tags:
     - ci-dev-runner
   image: docker:24
+  variables:
+    DOCKER_HOST: ""
   before_script:
     - *devops
   script:
-    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
     - setup_ssh_docker_host
-    - unset DOCKER_HOST
     - docker context create --docker "host=ssh://$SSH_HOST" remote
     - docker context use remote
     - docker info
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
     - export MONGODB_URI="$MONGODB_URI_PROD"
     - export SPRING_PROFILES_ACTIVE=prod
     - export CORS_ALLOWED_ORIGINS=https://nanokernels.sa4.si.usi.ch
