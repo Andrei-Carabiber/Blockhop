@@ -52,65 +52,89 @@ docker compose -f docker-compose.yml -f docker-compose.registry-test.yml --env-f
 
 ## Prerequisites
 * SSH access to the VM (`nanokernels.sa4.si.usi.ch`) as user `gitlab-cd`.
-* Docker and Docker Compose installed on the VM.
+* Docker installed on the VM (no local docker compose needed: the runner drives the remote daemon over SSH).
 * DNS configured to point `nanokernels.sa4.si.usi.ch` to the VM IP.
 * The pre-created docker network `lab-05-network` (set up by USI).
+* TLS certificates from certbot mounted into the frontend container.
 
-## How the `deploy_vm` Job Works
-On a `vX.Y.Z` tag, the `deploy_vm` job in `.gitlab-ci.yml`:
-1. Loads the SSH private key from the `DOCKER_CD_KEY` CI/CD variable (Variable type, base64-encoded so GitLab can mask it) and base64-decodes it into `~/.ssh/id_rsa`.
-2. SSH-es into the VM as `gitlab-cd`.
-3. `docker login` against the GitLab Container Registry using `$CI_JOB_TOKEN`.
-4. `cd /home/gitlab-cd/backend/deploy` → `docker compose pull && docker compose up -d`.
-5. `cd /home/gitlab-cd/frontend` → `docker compose pull && docker compose up -d`.
+## How the deploy works
+The deploy follows the lab pattern: the GitLab runner creates a **docker context** with SSH transport pointing at the VM, then runs `docker --context remote compose ...` locally. The compose file is read on the runner; the containers run on the VM. The VM is "dumb" — it only exposes its docker daemon over SSH and runs containers. No repo clone, no `.env` file on the VM.
 
-This requires the VM to be pre-provisioned with the two deploy directories and their `.env` files. The CI script exports `CI_COMMIT_TAG` over SSH so compose picks the tag-specific image (falls back to `:latest` if no tag).
+Two independent jobs deploy the two microservices:
+* `deploy_backend` in `backend/.gitlab-ci.yml` — triggers on `$CI_COMMIT_TAG`, deploys mongo + backend via `backend/deploy/docker-compose.yml`.
+* `deploy_frontend` in `frontend/.gitlab-ci.yml` — triggers on `$CI_COMMIT_TAG`, deploys nginx via `frontend/docker-compose.yml`.
+
+Each pipeline:
+1. Loads the SSH private key from `DOCKER_CD_KEY` (base64-encoded) into the runner's ssh-agent.
+2. `docker login` against the GitLab Container Registry on the runner.
+3. `docker context create --docker "host=ssh://gitlab-cd@nanokernels.sa4.si.usi.ch" remote` and `docker context use remote`.
+4. Exports env vars needed by the compose file (CI variables interpolated into `${VAR}` placeholders).
+5. `docker --context remote compose -f <compose-file> pull` then `up -d`.
+
+The image tag selected is `${CI_COMMIT_TAG}` if set, else `latest` (see the `image:` line in each compose file).
 
 ## First-Time VM Setup
 Performed manually once, before the first automated deploy. SSH into the VM as `gitlab-cd`:
 
 ```bash
-# 1. Clone both repos directly into /home/gitlab-cd/ (use the exact target dir names)
-cd /home/gitlab-cd
-git clone <backend-repo-url> backend
-git clone <frontend-repo-url> frontend
-
-# 2. Verify the external docker network exists (USI pre-created it)
+# 1. Verify the external docker network exists (USI pre-created it)
 docker network ls | grep lab-05-network
 
-# 3. Generate TLS certificates with certbot in standalone mode
+# 2. Generate TLS certificates with certbot in standalone mode
 sudo certbot certonly --standalone -d nanokernels.sa4.si.usi.ch
-# Certs must end up under /home/gitlab-cd/certbot/etc/letsencrypt
+# Certs must end up under /home/gitlab-cd/certbot/etc/letsencrypt (mounted into the frontend container)
 
-# 4. Backend env file
-cd /home/gitlab-cd/backend/deploy
-cp .env.example .env
-# Edit .env: MongoDB root user/password, Cloudinary creds, CORS_ALLOWED_ORIGINS,
-# SPRING_PROFILES_ACTIVE=prod, MONGODB_URI, CI_REGISTRY_IMAGE pointing to the backend registry path.
-
-# 5. Frontend env file
-cd /home/gitlab-cd/frontend
-cat > .env <<'EOF'
-CI_REGISTRY_IMAGE=registry.gitlab.com/usi-si-teaching/bachelor-inf/2026/software-atelier-4/team-2-absolutenanokernels/frontend
-EOF
+# 3. Confirm the gitlab-cd user can run docker without sudo (member of the docker group)
+docker ps
 ```
 
-## CI/CD Variable Required on GitLab
-The `deploy_vm` job needs **one** CI/CD variable, inherited from the group `Team 2 - AbsoluteNanoKernels`:
+No git clone is required on the VM. No `.env` file is required on the VM. The compose file is read on the runner; env vars come from GitLab CI variables.
 
-| Key | Type | Value | Flags |
+## CI/CD Variables Required on GitLab
+
+Inherited from the group `Team 2 - AbsoluteNanoKernels`:
+
+| Key | Where | Flags | Purpose |
 |---|---|---|---|
-| `DOCKER_CD_KEY` | **Variable** | the SSH private key matching the public key authorized on the VM, **base64-encoded** (single line, no newlines — required so GitLab can mask it) | Masked |
+| `DOCKER_CD_KEY` | Group | Masked | SSH private key for `gitlab-cd@nanokernels.sa4.si.usi.ch`, **base64-encoded** (single line) |
 
-This variable is provisioned by the TA at the group level, so both the backend and frontend projects inherit it automatically. The registry credentials (`CI_REGISTRY_USER`, `CI_REGISTRY_PASSWORD`, `CI_REGISTRY`, `CI_REGISTRY_IMAGE`) are predefined by GitLab — no setup needed.
+Defined on the **backend** project:
+
+| Key | Flags | Purpose |
+|---|---|---|
+| `MONGODB_URI_PROD` | Protected + Masked | Full MongoDB connection URI for prod (e.g. `mongodb://<user>:<pass>@mongodb:27017/blockhop?authSource=admin`) |
+| `MONGO_INITDB_ROOT_USERNAME` | Protected + Masked | Root user created on mongo container first boot (must match the user in `MONGODB_URI_PROD`) |
+| `MONGO_INITDB_ROOT_PASSWORD` | Protected + Masked | Root password (must match the password in `MONGODB_URI_PROD`) |
+| `CLOUDINARY_CLOUD_NAME` | Masked | Cloudinary cloud name |
+| `CLOUDINARY_API_KEY` | Masked | Cloudinary API key |
+| `CLOUDINARY_API_SECRET` | Masked | Cloudinary API secret |
+
+Defined on the **frontend** project:
+
+| Key | Flags | Purpose |
+|---|---|---|
+| `VITE_API_BASE_URL` | (none) | Public URL of the backend API, baked into the JS at build time (e.g. `https://nanokernels.sa4.si.usi.ch/api`) |
+
+> **Protected tags**: the deploy jobs run on `$CI_COMMIT_TAG`. The CI variables marked Protected are only exposed to jobs running on a protected ref. Verify `v*` is in Settings → Repository → Protected tags on **both** the backend and frontend projects.
+
+The registry credentials (`CI_REGISTRY_USER`, `CI_REGISTRY_PASSWORD`, `CI_REGISTRY`, `CI_REGISTRY_IMAGE`) are predefined by GitLab — no setup needed.
 
 ## Deploy a Release
-Deployment is fully automated on git tag push:
+Each microservice is independently deployable. To cut a full release, tag **both** repos with the same `vX.Y.Z`:
 
-1. Push a Git tag (e.g., `git tag v1.0.0 && git push origin v1.0.0`) on the backend repo.
-2. The pipeline runs the `package-backend-image` job to push `:vX.Y.Z` and `:latest` to the registry.
-3. The `deploy_vm` job (rule: `if: $CI_COMMIT_TAG`) runs automatically once `package-backend-image` is green.
-4. Smoke test (see below) once the job finishes.
+```bash
+# Backend repo
+git tag v1.0.0 && git push origin v1.0.0
+# Frontend repo
+git tag v1.0.0 && git push origin v1.0.0
+```
+
+On each repo the pipeline:
+1. Builds and packages the image, pushing `:vX.Y.Z` and `:latest` to the registry.
+2. Runs the `deploy_backend` / `deploy_frontend` job (rule: `if: $CI_COMMIT_TAG`) once the package job is green.
+3. Pulls and restarts the relevant container(s) on the VM via the remote docker context.
+
+You can also deploy a single microservice in isolation by tagging only its repo (useful for patch releases on one side only).
 
 ### Smoke Test
 Once the CI job completes, verify the deployment is healthy:
@@ -124,15 +148,17 @@ curl -fsSL https://nanokernels.sa4.si.usi.ch/api/actuator/health
 Tags are immutable. If a deployed release is broken:
 
 1. Do not overwrite or move the existing tag.
-2. In GitLab CI/CD, find the pipeline of the previous stable tag.
-3. Manually re-trigger the `deploy_vm` job for that previous stable tag.
+2. In GitLab CI/CD, find the pipeline of the previous stable tag (on the affected repo: backend, frontend, or both).
+3. Manually re-trigger the `deploy_backend` / `deploy_frontend` job for that previous stable tag.
 4. Cut a new patch release (e.g., `v1.0.1`) to introduce the fix.
 
 ## Common Troubleshooting
-* **HTTPS/Cert Errors:** Confirm `/home/gitlab-cd/certbot/etc/letsencrypt` is correctly mounted into the frontend container.
-* **CORS Errors:** Verify `CORS_ALLOWED_ORIGINS=https://nanokernels.sa4.si.usi.ch` is correctly set in the VM's `.env` file.
+* **HTTPS/Cert Errors:** Confirm `/home/gitlab-cd/certbot/etc/letsencrypt` exists on the VM and is mounted into the frontend container.
+* **CORS Errors:** Verify `CORS_ALLOWED_ORIGINS=https://nanokernels.sa4.si.usi.ch` is exported in the `deploy_backend` job (or hardcoded in `deploy/docker-compose.yml`).
 * **OAuth Redirect URI Mismatch:** Ensure the production realm issuer and callback URIs match `https://nanokernels.sa4.si.usi.ch` exactly.
-* **Mongo Data Persistence:** Confirm the `mongo_data` named volume exists and is mounted.
+* **Mongo Authentication Failed:** The values of `MONGO_INITDB_ROOT_USERNAME/PASSWORD` and the user:pass embedded in `MONGODB_URI_PROD` must match exactly.
+* **`ssh: Connection refused / timed out` on the runner:** verify the job uses `tags: [ci-dev-runner]` (USI internal runner). Public SaaS runners are blocked by the VM firewall.
+* **Mongo Data Persistence:** Confirm the `mongo_data` named volume exists on the VM (`docker volume ls`).
 
 ## Presentation Group Coordination
 * **Live Demo URL:** `https://nanokernels.sa4.si.usi.ch`
