@@ -105,6 +105,8 @@ package-backend-image:
 deploy_vm:
   stage: deploy
   image: alpine:3.20
+  tags:
+    - ci-dev-runner
   variables:
     SSH_HOST: nanokernels.sa4.si.usi.ch
     SSH_USER: gitlab-cd
