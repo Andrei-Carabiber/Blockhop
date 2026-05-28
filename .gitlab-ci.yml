@@ -137,5 +137,6 @@ deploy_backend:
     - export SPRING_PROFILES_ACTIVE=prod
     - export CORS_ALLOWED_ORIGINS=https://nanokernels.sa4.si.usi.ch
     - cd deploy
+    - docker --context remote compose -f docker-compose.yml down
     - docker --context remote compose -f docker-compose.yml pull
     - docker --context remote compose -f docker-compose.yml up -d
