@@ -89,6 +89,7 @@ deploy_frontend:
     - docker context use remote
     - docker info
     - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
-    - docker --context remote compose -f docker-compose.yml down
+    - docker --context remote compose -f docker-compose.yml down --remove-orphans
+    - docker --context remote rm -f lab-05-frontend 2>/dev/null || true
     - docker --context remote compose -f docker-compose.yml pull
     - docker --context remote compose -f docker-compose.yml up -d
