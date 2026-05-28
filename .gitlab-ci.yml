@@ -6,21 +6,6 @@ variables:
   SONARQUBE_PROJECT_KEY: sa4-2026-${CI_PROJECT_ID}
   SONARQUBE_PROJECT_NAME: sa4-2026/team-2-backend
 
-.devops: &devops |
-  function setup_ssh_docker_host() {
-    echo "Setting up ssh agent proxy..."
-    apk add openssh-client
-    
-    eval $(ssh-agent -s)
-    
-    mkdir -p ~/.ssh
-    echo "$DOCKER_CD_KEY" | base64 -d > ~/.ssh/id_rsa
-    chmod 600 ~/.ssh/id_rsa
-    
-    ssh-keyscan -H "$SSH_HOST" >> ~/.ssh/known_hosts
-    ssh-add ~/.ssh/id_rsa
-  }
-
 stages:
   - build
   - test
@@ -119,25 +104,30 @@ package-backend-image:
 
 deploy_vm:
   stage: deploy
-  image: docker:28
+  image: alpine:3.20
   variables:
-    DOCKER_HOST: tcp://docker:2375
-    DOCKER_TLS_CERTDIR: ""
     SSH_HOST: nanokernels.sa4.si.usi.ch
     SSH_USER: gitlab-cd
+    BACKEND_DEPLOY_DIR: /home/gitlab-cd/backend/deploy
+    FRONTEND_DEPLOY_DIR: /home/gitlab-cd/frontend
   before_script:
-    - *devops
+    - apk add --no-cache openssh-client
+    - mkdir -p ~/.ssh && chmod 700 ~/.ssh
+    - echo "$DOCKER_CD_KEY" | base64 -d > ~/.ssh/id_rsa
+    - chmod 600 ~/.ssh/id_rsa
+    - ssh-keyscan -H "$SSH_HOST" >> ~/.ssh/known_hosts
   script:
-    - echo "Logging in to Gitlab Container registry..."
-    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
-    - setup_ssh_docker_host
-    - unset DOCKER_HOST
-    - docker context create --docker "host=ssh://$SSH_USER@$SSH_HOST" remote
-    - docker context use remote
-    - docker info
-    - docker compose -f backend/docker-compose.yml pull
-    - docker compose -f backend/docker-compose.yml up -d
-    - docker compose -f frontend/docker-compose.yml pull
-    - docker compose -f frontend/docker-compose.yml up -d
+    - |
+      ssh "$SSH_USER@$SSH_HOST" bash -s <<EOF
+      set -e
+      export CI_COMMIT_TAG="$CI_COMMIT_TAG"
+      echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+      cd $BACKEND_DEPLOY_DIR
+      docker compose pull
+      docker compose up -d
+      cd $FRONTEND_DEPLOY_DIR
+      docker compose pull
+      docker compose up -d
+      EOF
   rules:
     - if: $CI_COMMIT_TAG

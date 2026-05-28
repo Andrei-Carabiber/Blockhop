@@ -51,43 +51,66 @@ docker compose -f docker-compose.yml -f docker-compose.registry-test.yml --env-f
 # -- VM Deployment Runbook (Release 2B) --
 
 ## Prerequisites
-* SSH access to the VM (`nanokernels.sa4.si.usi.ch`).
+* SSH access to the VM (`nanokernels.sa4.si.usi.ch`) as user `gitlab-cd`.
 * Docker and Docker Compose installed on the VM.
 * DNS configured to point `nanokernels.sa4.si.usi.ch` to the VM IP.
+* The pre-created docker network `lab-05-network` (set up by USI).
 
-## First-Time Setup
-If this is the first time the VM is being provisioned, SSH into the machine as `gitlab-cd` and perform the following steps manually:
+## How the `deploy_vm` Job Works
+On a `vX.Y.Z` tag, the `deploy_vm` job in `.gitlab-ci.yml`:
+1. Loads the SSH private key from the `DOCKER_CD_KEY` CI/CD variable (Variable type, base64-encoded so GitLab can mask it) and base64-decodes it into `~/.ssh/id_rsa`.
+2. SSH-es into the VM as `gitlab-cd`.
+3. `docker login` against the GitLab Container Registry using `$CI_JOB_TOKEN`.
+4. `cd /home/gitlab-cd/backend/deploy` → `docker compose pull && docker compose up -d`.
+5. `cd /home/gitlab-cd/frontend` → `docker compose pull && docker compose up -d`.
+
+This requires the VM to be pre-provisioned with the two deploy directories and their `.env` files. The CI script exports `CI_COMMIT_TAG` over SSH so compose picks the tag-specific image (falls back to `:latest` if no tag).
+
+## First-Time VM Setup
+Performed manually once, before the first automated deploy. SSH into the VM as `gitlab-cd`:
 
 ```bash
-# 1. Clone the repository
-git clone <repository_url>
-cd <repository_dir>
+# 1. Clone both repos directly into /home/gitlab-cd/ (use the exact target dir names)
+cd /home/gitlab-cd
+git clone <backend-repo-url> backend
+git clone <frontend-repo-url> frontend
 
-# 2. Create the external network
-docker network create lab-05-network
+# 2. Verify the external docker network exists (USI pre-created it)
+docker network ls | grep lab-05-network
 
-# 3. Generate TLS certificates (Standalone mode)
+# 3. Generate TLS certificates with certbot in standalone mode
 sudo certbot certonly --standalone -d nanokernels.sa4.si.usi.ch
-# Ensure certs are placed in /home/gitlab-cd/certbot/etc/letsencrypt
+# Certs must end up under /home/gitlab-cd/certbot/etc/letsencrypt
 
-# 4. Configure environment variables
-cd backend/deploy
+# 4. Backend env file
+cd /home/gitlab-cd/backend/deploy
 cp .env.example .env
-# Edit .env with real secrets and credentials. DO NOT use root/root for Mongo.
+# Edit .env: MongoDB root user/password, Cloudinary creds, CORS_ALLOWED_ORIGINS,
+# SPRING_PROFILES_ACTIVE=prod, MONGODB_URI, CI_REGISTRY_IMAGE pointing to the backend registry path.
 
-# 5. Registry Authentication
-# Important: Do NOT use a Personal Access Token on the VM. 
-# Go to GitLab -> Settings -> Repository -> Deploy Tokens and create a token with `read_registry` scope.
-docker login registry.gitlab.com -u <deploy-token-username> -p <deploy-token-password>
-
+# 5. Frontend env file
+cd /home/gitlab-cd/frontend
+cat > .env <<'EOF'
+CI_REGISTRY_IMAGE=registry.gitlab.com/usi-si-teaching/bachelor-inf/2026/software-atelier-4/team-2-absolutenanokernels/frontend
+EOF
 ```
 
-## Deploy a Release
-Deployments are fully automated via GitLab CI/CD:
+## CI/CD Variable Required on GitLab
+The `deploy_vm` job needs **one** CI/CD variable, inherited from the group `Team 2 - AbsoluteNanoKernels`:
 
-1. Create a Git tag (e.g., `v1.0.0`) and push it.
-2. Ensure the pipeline successfully builds and packages the images to the registry.
-3. Manually trigger the `deploy_vm` job in the GitLab UI for your tag.
+| Key | Type | Value | Flags |
+|---|---|---|---|
+| `DOCKER_CD_KEY` | **Variable** | the SSH private key matching the public key authorized on the VM, **base64-encoded** (single line, no newlines — required so GitLab can mask it) | Masked |
+
+This variable is provisioned by the TA at the group level, so both the backend and frontend projects inherit it automatically. The registry credentials (`CI_REGISTRY_USER`, `CI_REGISTRY_PASSWORD`, `CI_REGISTRY`, `CI_REGISTRY_IMAGE`) are predefined by GitLab — no setup needed.
+
+## Deploy a Release
+Deployment is fully automated on git tag push:
+
+1. Push a Git tag (e.g., `git tag v1.0.0 && git push origin v1.0.0`) on the backend repo.
+2. The pipeline runs the `package-backend-image` job to push `:vX.Y.Z` and `:latest` to the registry.
+3. The `deploy_vm` job (rule: `if: $CI_COMMIT_TAG`) runs automatically once `package-backend-image` is green.
+4. Smoke test (see below) once the job finishes.
 
 ### Smoke Test
 Once the CI job completes, verify the deployment is healthy:
