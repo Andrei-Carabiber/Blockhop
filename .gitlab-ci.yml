@@ -39,7 +39,7 @@ build_job:
       - dist
     expire_in: 1 hour
 
-.package_template: &package_template
+package-frontend-image:
   stage: package
   image: docker:24
   services:
@@ -47,9 +47,6 @@ build_job:
   before_script:
     # Authenticate with the GitLab Registry using built-in CI variables
     - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
-
-package-frontend-image:
-  <<: *package_template
   rules:
     - if: $CI_COMMIT_BRANCH == "dev"
   script:

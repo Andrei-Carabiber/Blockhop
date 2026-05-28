@@ -1,6 +1,6 @@
 services:
   frontend:
-    image: ${CI_REGISTRY_IMAGE}/frontend:latest
+    image: ${CI_REGISTRY_IMAGE}/frontend:${CI_COMMIT_TAG:-latest}
     container_name: lab-05-frontend
     ports:
       - "80:80"
