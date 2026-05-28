@@ -123,10 +123,6 @@ deploy_backend:
   tags:
     - ci-dev-runner
   image: docker:24
-  services:
-    - docker:24-dind
-  variables:
-    DOCKER_TLS_CERTDIR: ""
   before_script:
     - *devops
   script:
