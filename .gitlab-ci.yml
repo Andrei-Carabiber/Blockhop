@@ -25,11 +25,10 @@ workflow:
 
 compile_job:
   stage: build
-  script: gradle bootJar -x test
+  script: gradle assemble
   artifacts:
     when: always
     paths:
-      - build/classes
       - build/libs
     expire_in: 1 hour
 
@@ -95,23 +94,8 @@ sonarqube-check:
 
 package-backend-image:
   <<: *package_template
+  rules:
+    - if: $CI_COMMIT_BRANCH == "dev"
   script:
-    # 1. Build the image and tag it with the commit SHA
-    - docker build -t $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHA -f Dockerfile .
-    
-    # 2. Push the SHA-tagged image
-    - docker push $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHA
-    
-    # 3. If on the 'dev' branch, also tag and push as 'latest'
-    - >
-      if [ "$CI_COMMIT_BRANCH" == "dev" ]; then
-        docker tag $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHA $CI_REGISTRY_IMAGE/backend:latest
-        docker push $CI_REGISTRY_IMAGE/backend:latest
-      fi
-      
-    # 4. If triggered by a Git tag, also tag and push with the exact version
-    - >
-      if [ -n "$CI_COMMIT_TAG" ]; then
-        docker tag $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHA $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_TAG
-        docker push $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_TAG
-      fi
+    - docker build --pull -t $CI_REGISTRY_IMAGE/backend .
+    - docker push $CI_REGISTRY_IMAGE/backend

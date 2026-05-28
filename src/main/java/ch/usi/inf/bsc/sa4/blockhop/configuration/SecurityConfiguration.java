@@ -31,7 +31,7 @@ public class SecurityConfiguration {
     /// Comma-separated list of origins allowed by CORS, injected from the
     /// `CORS_ALLOWED_ORIGINS` environment variable. Defaults to the local dev origin.
     @Value("${cors.allowed-origins:http://localhost:3000}")
-    private String allowedOriginsProperty;
+    private String allowedOriginsProperty = "http://localhost:3000";
 
     ///
     /// Configures the security filter chain for HTTP requests.
