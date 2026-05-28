@@ -5,6 +5,9 @@ spring:
       # Spring Data property so the backend actually connects to the dockerized Mongo.
       uri: ${MONGODB_URI}
 
+cors:
+  allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000}
+
 logging:
   level:
     org:
