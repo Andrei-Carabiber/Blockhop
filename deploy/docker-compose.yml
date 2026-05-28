@@ -12,7 +12,7 @@ services:
 
   backend:
     image: ${CI_REGISTRY_IMAGE}/backend:latest
-    container_name: nanokernels-backend
+    container_name: lab-05-backend
     networks:
       - backend_internal
       - lab-05-network
