@@ -120,11 +120,12 @@ deploy_vm:
     - |
       ssh "$SSH_USER@$SSH_HOST" bash -s <<EOF
       set -e
-      export CI_COMMIT_TAG="$CI_COMMIT_TAG"
       echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+      export CI_COMMIT_TAG="$CI_COMMIT_TAG"
       cd $BACKEND_DEPLOY_DIR
       docker compose pull
       docker compose up -d
+      unset CI_COMMIT_TAG
       cd $FRONTEND_DEPLOY_DIR
       docker compose pull
       docker compose up -d
