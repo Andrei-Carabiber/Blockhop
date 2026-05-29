@@ -130,5 +130,7 @@ src/main/java/ch/usi/inf/bsc/sa4/blockhop/
 └── BlockhopApplication.java
 ```
 
+---
+
 ## License
 This project is licensed under the GNU General Public License v3.0.
