@@ -129,3 +129,8 @@ src/main/java/ch/usi/inf/bsc/sa4/blockhop/
 ├── service/            # Business logic
 └── BlockhopApplication.java
 ```
+
+---
+
+## License
+This project is licensed under the GNU General Public License v3.0.
