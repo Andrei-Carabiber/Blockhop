@@ -1,0 +1,8 @@
+services:
+  backend:
+    image: registry.gitlab.com/usi-si-teaching/bachelor-inf/2026/software-atelier-4/team-2-absolutenanokernels/backend/backend:378fc61bd0cd328718d5074c9a80d4bbc5cf1534
+    build: !reset null
+  frontend:
+    image: registry.gitlab.com/usi-si-teaching/bachelor-inf/2026/software-atelier-4/team-2-absolutenanokernels/frontend/frontend:6243bda70994201e7e982ab34afcb22098c71b68
+    build: !reset null
+    volumes: !reset []

@@ -1,0 +1,143 @@
+image: gradle:jdk25
+
+variables:
+  GRADLE_OPTS: "-Dorg.gradle.daemon=false"
+  MONGODB_URI: "mongodb://mongo:27017/blockhop_test"
+  SONARQUBE_PROJECT_KEY: sa4-2026-${CI_PROJECT_ID}
+  SONARQUBE_PROJECT_NAME: sa4-2026/team-2-backend
+  SSH_HOST: "gitlab-cd@nanokernels.sa4.si.usi.ch"
+  DOCKER_STAGING_HOST: "nanokernels.sa4.si.usi.ch"
+
+stages:
+  - build
+  - test
+  - quality
+  - package
+  - deploy
+
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == "main"
+    - if: $CI_COMMIT_BRANCH == "dev"
+    - if: $CI_COMMIT_TAG
+
+compile_job:
+  stage: build
+  before_script:
+    - export GRADLE_USER_HOME=`pwd`/.gradle
+  script: gradle assemble
+  artifacts:
+    when: always
+    paths:
+      - build/libs
+    expire_in: 1 hour
+
+javadoc_job:
+  stage: build
+  before_script:
+    - export GRADLE_USER_HOME=`pwd`/.gradle
+  script: gradle javadoc
+  artifacts: 
+    when: always
+    paths:
+      - build/docs
+    expire_in: 1 hour
+
+test_job:
+  stage: test
+  before_script:
+    - export GRADLE_USER_HOME=`pwd`/.gradle
+  script: gradle test
+  artifacts:
+    when: always
+    paths:
+      - build/reports/jacoco/test/*
+      - build/reports/tests/*
+      - build/test-results/test/TEST-*
+      - build/classes
+    reports:
+      junit: [ build/reports/jacoco/test/jacocoTestReport.xml, build/test-results/test/**/TEST-*.xml ]
+    expire_in: 1 hour
+
+pages:
+  stage: deploy
+  script:
+    - mv build/docs/javadoc public
+  artifacts:
+    paths:
+      - public
+  only:
+    - dev
+
+sonarqube-check:
+  stage: quality
+  allow_failure: true
+  tags:
+    - ci-dev-runner
+  image:
+    name: ${CI_DEPENDENCY_PROXY_DIRECT_GROUP_IMAGE_PREFIX}/sonarsource/sonar-scanner-cli:latest
+    entrypoint: [ '' ]
+  variables:
+    SONAR_USER_HOME: '${CI_PROJECT_DIR}/.sonar' 
+    GIT_DEPTH: '0' 
+  cache:
+    key: '${CI_JOB_NAME}'
+    paths:
+      - .sonar/cache
+  script:
+    - sonar-scanner
+
+package-backend-image:
+  stage: package
+  image: docker:24
+  services:
+    - docker:24-dind
+  before_script:
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+  rules:
+    - if: $CI_COMMIT_BRANCH == "dev"
+    - if: $CI_COMMIT_TAG 
+  script:
+    - docker build --pull -t $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHA .
+    - if [ "$CI_COMMIT_BRANCH" = "dev" ]; then docker tag $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHA $CI_REGISTRY_IMAGE/backend:latest; fi
+    - if [ -n "$CI_COMMIT_TAG" ]; then docker tag $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHA $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_TAG; fi
+    - docker push $CI_REGISTRY_IMAGE/backend --all-tags
+
+.devops: &devops |
+  function setup_ssh_docker_host() {
+    echo "Setting up ssh agent proxy..."
+    apk add openssh-client
+    eval $(ssh-agent -s)
+    mkdir -p ~/.ssh
+    echo "$DOCKER_CD_KEY" | base64 -d > ~/.ssh/id_rsa
+    chmod 600 ~/.ssh/id_rsa
+    ssh-keyscan -H "$DOCKER_STAGING_HOST" >> ~/.ssh/known_hosts
+    ssh-add ~/.ssh/id_rsa
+  }
+
+deploy_backend:
+  stage: deploy
+  rules:
+    - if: $CI_COMMIT_TAG
+  tags:
+    - ci-dev-runner
+  image: docker:24
+  variables:
+    DOCKER_HOST: ""
+  before_script:
+    - *devops
+  script:
+    - setup_ssh_docker_host
+    - docker context create --docker "host=ssh://$SSH_HOST" remote
+    - docker context use remote
+    - docker info
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+    - export MONGODB_URI="$MONGODB_URI_PROD"
+    - export SPRING_PROFILES_ACTIVE=prod
+    - export CORS_ALLOWED_ORIGINS=https://nanokernels.sa4.si.usi.ch
+    - cd deploy
+    - docker --context remote compose -f docker-compose.yml down --remove-orphans
+    - docker --context remote rm -f lab-05-backend nanokernels-mongo 2>/dev/null || true
+    - docker --context remote compose -f docker-compose.yml pull
+    - docker --context remote compose -f docker-compose.yml up -d

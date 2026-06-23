@@ -1,0 +1,29 @@
+spring:
+  data:
+    mongodb:
+      # application.yml uses spring.mongodb.uri (non-standard) — this sets the correct
+      # Spring Data property so the backend actually connects to the dockerized Mongo.
+      uri: ${MONGODB_URI}
+
+  security:
+    oauth2:
+      client:
+        registration:
+          switch-edu-id:
+            # Override default redirect-uri because the backend is reverse-proxied
+            # under the /api/ prefix by nginx, which would otherwise be lost.
+            redirect-uri: https://nanokernels.sa4.si.usi.ch/api/login/oauth2/code/switch-edu-id
+
+server:
+  # Honor X-Forwarded-* headers set by nginx so Spring sees the original
+  # scheme (https) and host instead of the internal http://lab-05-backend:8080.
+  forward-headers-strategy: framework
+
+cors:
+  allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000}
+
+logging:
+  level:
+    org:
+      springframework:
+        security: INFO
