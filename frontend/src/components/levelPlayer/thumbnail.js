@@ -1,0 +1,149 @@
+import StartGame from "./main";
+
+/**
+ * 
+ * @param {object} mapData Tilemap JSON data
+ * @returns {object} x, y (starting coordinates of crop), width, height
+ */
+function generateCrop(mapData) {
+  const DOOR_GID = 42;
+
+  // World Layer 
+  // 1D array treated as 2D matrix of size mapData.width * mapData.height
+  const MAP_WIDTH = mapData.width;
+  const MAP_HEIGHT = mapData.height;
+  let data = mapData.layers[0].data;
+
+  let row = 0;
+  let col = 0;
+
+  let min_row = Infinity;
+  let max_row = 0;
+
+  let min_col = Infinity;
+  let max_col = 0;
+
+  // Iterate through array
+  for (let i = 0; i < MAP_WIDTH * MAP_HEIGHT; i++) {
+    row = Math.floor(i / MAP_WIDTH);
+    col = i % MAP_WIDTH;
+
+    if (data[i] !== 0) {
+        if (col < min_col) min_col = col;
+        if (row > max_row) max_row = row;
+
+        if (col > max_col) max_col = col;
+        if (row < min_row) min_row = row;
+    }
+  }
+
+  // Convert to px, as Object Layer uses this.
+  let min_col_in_px = min_col * mapData.tilewidth;
+  let max_row_in_px = (max_row + 1) * mapData.tileheight;
+
+  let max_col_in_px = (max_col + 1) * mapData.tilewidth;
+  let min_row_in_px = min_row * mapData.tileheight;
+
+  // Object Layer
+  const objectLayer = mapData.layers[1].objects;
+  objectLayer.forEach(object => {
+    const x = object["x"];
+    const y = object["y"];
+    const gid = object["gid"];
+
+    // Handling door (occupies two rows)
+    let additional_rows = 0;
+    if (gid == DOOR_GID) {
+      additional_rows =  mapData.tileheight * 2;
+    };
+
+    if (x < min_col_in_px) min_col_in_px = x;
+    if (x + mapData.tilewidth > max_col_in_px) max_col_in_px = x + mapData.tilewidth;
+    if (y - additional_rows < min_row_in_px) min_row_in_px = y - additional_rows;
+    if (y > max_row_in_px) max_row_in_px = y;
+  });
+
+  return {
+    x: min_col_in_px,
+    y: min_row_in_px,
+    width: max_col_in_px - min_col_in_px,
+    height: max_row_in_px - min_row_in_px
+  }
+}
+
+/**
+ * Generates a thumbnail image (Blob) from a Phaser scene.
+ *
+ * @param {number} width Canvas width
+ * @param {number} height Canvas height
+ * @param {object} mapData Tilemap JSON data
+ * @param {string} theme Level theme key
+ * @returns {Promise<Blob>}
+ */
+export function generateThumbnail({
+  width,
+  height,
+  mapData,
+  theme,
+}) {
+  return new Promise((resolve, reject) => {
+
+    const renderScale = 0.25;
+
+    // Calculate canvas dimensions based on tilemap size to maintain aspect ratio
+    const { x, y, width: cropWidth, height: cropHeight } = generateCrop(mapData);
+
+    // Scaling values
+    const scaledWidth = mapData.width * mapData.tilewidth * renderScale;
+    const scaledHeight = mapData.height * mapData.tileheight * renderScale;
+    const scaledX = x * renderScale;
+    const scaledY = y * renderScale;
+    const scaledCropWidth = cropWidth * renderScale;
+    const scaledCropHeight = cropHeight * renderScale;
+
+    // Create a temporary container that's hidden from view
+    const tempContainer = document.createElement("div");
+    tempContainer.style.position = "absolute";
+    tempContainer.style.left = "-9999px";
+    tempContainer.style.top = "-9999px";
+    tempContainer.style.width = scaledWidth + "px";
+    tempContainer.style.height = scaledHeight + "px";
+    document.body.appendChild(tempContainer);
+
+    let game = StartGame(tempContainer, scaledWidth, scaledHeight, mapData, true, theme);
+
+    game.events.once("ready", () => {
+      const scene = game.scene.getScene("main");
+
+      scene.events.once("create", () => {
+        scene.time.delayedCall(0, () => {
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              game.renderer.snapshotArea(scaledX, scaledY, scaledCropWidth, scaledCropHeight, (image) => {
+                if (!image) {
+                  reject(new Error("Snapshot failed"));
+                  game.destroy(true);
+                  document.body.removeChild(tempContainer);
+                  return;
+                }
+
+                fetch(image.src)
+                  .then((res) => res.blob())
+                  .then((blob) => {
+                    game.destroy(true);
+                    document.body.removeChild(tempContainer);
+                    resolve(blob);
+                  })
+                  .catch((err) => {
+                    reject(err);
+                    game.destroy(true);
+                    document.body.removeChild(tempContainer);
+                  });
+              }, 'image/jpeg');
+            });
+          });
+        });
+      });
+    });
+  });
+}

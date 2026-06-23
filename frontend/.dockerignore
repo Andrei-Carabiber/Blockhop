@@ -1,0 +1,9 @@
+node_modules
+build
+.gradle
+.git
+.idea
+.vscode
+*.iml
+.env
+.env.*

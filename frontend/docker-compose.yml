@@ -1,0 +1,16 @@
+services:
+  frontend:
+    image: ${CI_REGISTRY_IMAGE}/frontend:${CI_COMMIT_TAG:-latest}
+    container_name: lab-05-frontend
+    ports:
+      - "80:80"
+      - "443:443"
+    networks:
+      - lab-05-network
+    volumes:
+      - /home/gitlab-cd/certbot/etc/letsencrypt:/etc/letsencrypt:ro
+
+networks:
+  lab-05-network:
+    external: true
+    name: lab-05-network

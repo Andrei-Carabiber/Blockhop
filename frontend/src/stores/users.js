@@ -1,0 +1,62 @@
+import { defineStore } from 'pinia'
+import * as authApi from '@/services/authApi'
+
+export const useUsersStore = defineStore('users', {
+    state: () => ({
+        user: null,
+        isAuthenticated: false,
+        error: null
+    }),
+
+    actions: {
+         async fetchUser() {
+            this.error = null;
+            
+            try {
+                const user = await authApi.getAuthenticatedUser();
+
+                if (user) {
+                    this.user = user;
+                    this.isAuthenticated = true;
+                } else {
+                    this.resetState();
+                }
+
+            } catch (e) {
+                console.error("fetchUser error:", e);
+                this.error = "Failed to fetch user.";
+                this.resetState();
+            } 
+        },
+
+
+        
+
+          async logout() {
+            this.error = null;
+            try {
+                this.resetState();
+                await authApi.logout();
+            } catch (e) {
+                console.error("logout error:", e);
+                this.error = "Failed to logout.";
+                console.log(this.error);
+            }
+            
+        },
+
+
+        async initAuth() {
+            this.error = null;
+            await this.fetchUser();
+        },
+
+
+         resetState() {
+            this.user = null;
+            this.isAuthenticated = false;
+        }
+
+       
+    }
+})
